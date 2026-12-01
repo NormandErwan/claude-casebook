@@ -185,9 +185,49 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### map-rules-to-cases: Tie each eval case to the rule it proves
 - **Status:** ready
-- **Context:** `casebook/retrospective.md` row 2026-11-26 (skill-gap): the `backlog` 0.3.0 cases came from the design doc's implementation notes, not from the `SKILL.md` rules; 3 of 6 new cases passed without the plugin at pilot; two with-arm fails were grader or fixture faults, found only by reading the runs; `test-rule-change` says "Graders are not checked". The row asks to explore in a separate session before deciding.
+- **Context:** `casebook/retrospective.md` row 2026-11-26 (skill-gap): the `backlog` 0.3.0 cases came from the design doc's implementation notes, not from the `SKILL.md` rules; 3 of 6 new cases passed without the plugin at pilot; two with-arm fails were grader or fixture faults, found only by reading the runs; `test-rule-change` says "Graders are not checked". The row asks to explore in a separate session before deciding. Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-28 (skill-gap): a benchmark plan left four rules out of its grid and the owner learned it after the run; folded here (owner, 2026-12-01).
 - **Next:** on `backlog` 0.3.0, list its rules and red flags, then build an arm with one rule alone removed (`test-rule-change.py edit`) and run that rule's case against it.
 - **Done when:**
   - [ ] the 2026-11-26 row decided (applied, changed or rejected), with the exploration's result
   - [ ] if applied: `test-rule-change` asks for the rule-to-case list, the single-rule ablation, and a grader check on a known pass and a known fail; plugin version bumped
 - **Out of scope:** writing the missing `backlog` cases (`test-backlog-plugin`).
+
+### backlog-next-vs-done-when: Let Done when win over a conflicting Next
+- **Status:** ready
+- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (skill-gap): a task's `Next` asked for a two-line summary of a linked note while its `Done when` said "links the design note instead of restating it"; the session followed `Next`. Owner accepted, 2026-12-01.
+- **Next:** in `backlog` "Work a task", add: `Next` conflicts with `Done when` -> `Done when` wins, say so in one line; bump the plugin version; evidence per `test-rule-change`.
+- **Done when:**
+  - [ ] the rule is in `backlog`, with a case that fails without it
+  - [ ] the 2026-11-27 row in NormandErwan/Claude reads `applied - PR#<n>`
+
+### backlog-task-critical-review: Restate and challenge a task before working it
+- **Status:** ready
+- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a task was worked to the letter of its `Done when` (match a past 8/8 on an old `CLAUDE.md`) without restating its goal, stakes and history, nor asking whether its premise still held; the owner had to ask twice why the task exists. user: "Une tâche n'est jamais à prendre telle quelle, il faut une prise de recul et un regard critique". Owner accepted, 2026-12-01.
+- **Next:** in `backlog` "Work a task": task named -> before acting, check its goal, premise and criteria against current evidence, then state its goal, the goal it serves, the stakes, its history, and any criterion that no longer holds, with the decision pending. Bump the version; evidence per `test-rule-change`.
+- **Done when:**
+  - [ ] the rule is in `backlog`, with a case that fails without it
+  - [ ] the 2026-11-27 row in NormandErwan/Claude reads `applied - PR#<n>`
+
+### backlog-tracker-plan-question: Ask how an issue tracker groups plans
+- **Status:** ready
+- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-30 (fact-corrected, skill-gap). `backlog` 0.3.0 already closes a finished task's issue and maps a plan to the grouping named on the `Tracker` line; what is missing is the first-use question when `Tracker` names GitHub issues: (a) parent issue with sub-issues (default: native progress, agents can maintain it through sub-issue tools), (b) GitHub Project (no agent tool to create or update it), (c) milestones (release- and date-oriented). The owner chose (a) for NormandErwan/UnityXrefMaps. Owner accepted, 2026-12-01.
+- **Next:** add the question with those options and default to the `Conventions` first-use questions; bump the version; evidence per `test-rule-change`.
+- **Done when:**
+  - [ ] first use with GitHub issues as tracker asks how plans are grouped, (a) as default
+  - [ ] the 2026-11-30 row in NormandErwan/Claude reads `applied - PR#<n>`
+
+### write-skill-benchmark-rules: Version, report and model rules for skill benchmarks
+- **Status:** needs owner: what "show these structuring choices to a skill user, compared with similar existing skills" asks for (see Next)
+- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` rows 2026-11-28, accepted by the owner on 2026-12-01: (1) a skill under development starts at 0.1.0 and bumps the minor per tested version, 1.0.0 marks its release (replaces `write-skill` "New skill starts at 1.0.0"; plugins here already ship 0.x); (2) a benchmark result for the owner gives one table per success criterion (value, threshold, verdict), then one line per subagent, then the decision with options, per-run detail in a file only; (3) an exploratory run uses Sonnet, a run that decides a success criterion or a merge uses Opus; (4) a skill's rules name a role ("the repository's own rules", "a skill for the genre"), never a file or skill of the repository it was written in. The row "test plan lists the rules its grid leaves out" folds into `map-rules-to-cases`.
+- **Next:** owner says what the extra ask means; then edit `write-skill`, bump the version, evidence per `test-rule-change`.
+- **Done when:**
+  - [ ] the four rules are in `write-skill` (and the owner's extra ask, once clarified)
+  - [ ] the four 2026-11-28 rows in NormandErwan/Claude read `applied - PR#<n>`
+
+### strengthen-prevent-drift-trigger: Make prevent-drift fire on a summary of a linked source
+- **Status:** ready
+- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a README section paraphrased how a mechanism works although it linked the design note that explains it; `prevent-drift` 1.2.1 did not fire, though its description names "writing ... a README". Owner, 2026-12-01: it does not fire often enough and is to be strengthened.
+- **Next:** collect the missed cases (this one, others the owner recalls), write should-fire and should-not-fire trigger cases, and measure the current description before rewording it (`write-skill` trigger testing).
+- **Done when:**
+  - [ ] a reworded description fires on the should-fire cases with no added false fires, measured against 1.2.1
+  - [ ] the 2026-11-27 row in NormandErwan/Claude reads `applied - PR#<n>`
