@@ -142,6 +142,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Next:** in a web session, run one minimal hook per event in the skill's table and record what reaches the model; also add a hook mid-session and record whether it runs before a restart.
 - **Done when:**
   - [ ] each table row confirmed or corrected, with the Claude Code version next to the date
+  - [ ] the `Stop` row notes that `last_assistant_message` was an earlier turn's on a turn ended without text, fixed in Claude Code 2.1.339 ([changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21339), ticked in NormandErwan/Claude#172, 2026-12-10)
   - [ ] `red-s2.md` disagreement resolved, plugin version bumped
   - [ ] mid-session hook behaviour recorded; if it does not run, "Before shipping a hook" adds a live run in a fresh process (headless `claude -p` from the repo root, subagent case included)
   - [ ] the retrospective rows read `applied` with this PR (NormandErwan/Claude's in a PR on that repo)
@@ -233,3 +234,30 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Done when:**
   - [ ] a reworded description fires on the should-fire cases with no added false fires, measured against 1.2.1
   - [ ] the 2026-11-27 row in NormandErwan/Claude reads `applied - PR#<n>`
+
+### reconcile-persuasion-unhobbling: Reconcile write-prompt's persuasion advice with harness unhobbling
+- **Status:** ready
+- **Context:** owner ticked it in NormandErwan/Claude#172 (Claude watch, 2026-12-10). [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses) (claude.dev, 2026-12-08) lists harness patterns to drop as models improve: IMPORTANT/MUST boosters, verification rituals, scripted reasoning, forced sub-agent delegation, outdated fixed-process rules. It gives the reason instead of the booster, and ships `prompt-audit` and `harness-audit` (added to `anthropics/skills` on 2026-12-04). `plugins/write-prompt/skills/write-prompt/references/persuasion-principles.md` recommends Authority + Commitment framing for discipline-enforcing rules. Related: `reword-write-skill-musts` (the same question for `write-skill`).
+- **Next:** read the post and both audit skills, then list where `persuasion-principles.md` and the post disagree, each with the evidence behind each side.
+- **Done when:**
+  - [ ] `persuasion-principles.md` agrees with the post, or states why it differs, plugin version bumped, evidence per `test-rule-change`
+  - [ ] `prompt-audit` run on NormandErwan/Claude `CLAUDE.md`, each kept finding filed as a row in that repo's `RETROSPECTIVE.md`
+- **Out of scope:** rewording `write-skill` (`reword-write-skill-musts`).
+
+### outcome-labelled-cases: Label rule-change eval cases from later outcomes
+- **Status:** ready
+- **Context:** owner ticked it in NormandErwan/Claude#172 (Claude watch, 2026-12-10). [Our PRs doubled every 45 days](https://claude.dev/blog/our-prs-doubled-every-45-days) (claude.dev, 2026-12-08): Anthropic builds its code-review eval from real outcomes (incidents, reverts, fix-forwards, failed canaries) rather than from review comments. Here, cases are written from the rule and graded on the reply alone (`EVALS.md`, `test-rule-change`). The repository's outcomes are `casebook/retrospective.md` rows, reverts and follow-up fixes.
+- **Next:** list the outcomes recorded since 2026-11-01 (retrospective rows, reverted or fixed-forward commits) and check which existing cases, if any, would have caught each one.
+- **Done when:**
+  - [ ] `EVALS.md` says how a case is drawn from an outcome (the row or commit it came from, linked in the case)
+  - [ ] at least one case derived that way, for an outcome no current case covers
+- **Out of scope:** tying cases to rules (`map-rules-to-cases`).
+
+### skill-background-false: Document the background frontmatter key in write-skill
+- **Status:** ready
+- **Context:** owner ticked it in NormandErwan/Claude#172 (Claude watch, 2026-12-10). Since Claude Code [2.1.337](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21337), Desktop, cloud and Remote Control sessions offer "Run in background" for a running skill; `background: false` in the frontmatter keeps it in the conversation. `plugins/write-skill/skills/write-skill/references/schemas.md` does not name the key. A skill that questions the user breaks when sent to the background; `interview-me` is one, but it comes from `addyosmani/agent-skills` (NormandErwan/Claude `skills.txt`), so setting the key there means a fork or an upstream PR.
+- **Next:** check the key in the Claude Code docs and changelog, then add it to `schemas.md` with when to set it.
+- **Done when:**
+  - [ ] `schemas.md` documents `background`, with its source and version, plugin version bumped
+  - [ ] every skill in this repository that asks the user questions is checked and carries `background: false` where it needs it
+- **Out of scope:** forking `interview-me` (an owner decision for NormandErwan/Claude).
