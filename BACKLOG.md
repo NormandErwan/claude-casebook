@@ -22,6 +22,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] map-rules-to-cases
   - [ ] decide-results-location
   - [ ] move-write-skill-evals
+  - [ ] outcome-labelled-cases
 
 ### list-evaluated-plugins: List every evaluated plugin in the marketplace
 - **Goal:** each plugin under `plugins/` is in `.claude-plugin/marketplace.json`, or the reason it is not is in its `casebook/provenance.md` row.
