@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# claude plugin eval raw output; the measure goes in casebook/provenance.md
+plugins/*/evals/results/

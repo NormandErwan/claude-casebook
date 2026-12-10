@@ -1,6 +1,6 @@
 # A/B harness calibration, 2026-11-16
 
-> Copied 2026-11-16 from NormandErwan/Claude `docs/` (research and evidence). Repository paths below are that repo's, except `scripts/`, which sits beside this folder.
+> Copied 2026-11-16 from NormandErwan/Claude `docs/` (research and evidence). Repository paths below are that repo's, except `scripts/`, which is `plugins/casebook/skills/test-rule-change/scripts/` here.
 
 Checks that casebook `test-rule-change`'s scripts (`claude plugin eval`, each arm's `CLAUDE.md`
 printed by a plugin `SessionStart` hook) reproduce a known `claude -p` result:
