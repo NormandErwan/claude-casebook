@@ -19,8 +19,8 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] `test-rule-change` ties each changed rule to a case, or marks it uncovered with its reason
   - [ ] where research and eval results live is written in `CLAUDE.md` "Layout"
 - **Tasks:**
-  - [ ] map-rules-to-cases
   - [ ] decide-results-location
+  - [ ] map-rules-to-cases
   - [ ] move-write-skill-evals
   - [ ] outcome-labelled-cases
 
@@ -30,7 +30,9 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] every plugin under `plugins/` listed, or its reason recorded in `casebook/provenance.md`
 - **Tasks:**
   - [ ] run-casebook-evals
+  - [ ] compare-casebook-hook
   - [ ] run-prevent-drift-evals
+  - [ ] strengthen-prevent-drift-trigger
   - [ ] run-find-cause-evals
   - [ ] recheck-write-hook-behaviours
   - [ ] run-write-hook-evals
@@ -43,12 +45,18 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Tasks:**
   - [ ] run-write-skill-evals
   - [ ] reword-write-skill-musts
+  - [ ] reconcile-persuasion-unhobbling
+  - [ ] write-skill-benchmark-rules
+  - [ ] skill-background-false
 
 ### backlog-tested: Cover every backlog rule with a case
 - **Goal:** each rule and red flag of the `backlog` skill has a case that fails when that rule alone is removed, or a written reason it has none.
 - **Done when:**
   - [ ] the `backlog` provenance row lists each rule with its case or its reason
 - **Tasks:**
+  - [ ] backlog-next-vs-done-when
+  - [ ] backlog-task-critical-review
+  - [ ] backlog-tracker-plan-question
   - [ ] test-backlog-plugin
   - [ ] check-backlog-ruled-out
 
@@ -188,6 +196,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### map-rules-to-cases: Tie each eval case to the rule it proves
 - **Status:** ready
+- **Blocked by:** decide-results-location
 - **Context:** `casebook/retrospective.md` row 2026-11-26 (skill-gap): the `backlog` 0.3.0 cases came from the design doc's implementation notes, not from the `SKILL.md` rules; 3 of 6 new cases passed without the plugin at pilot; two with-arm fails were grader or fixture faults, found only by reading the runs; `test-rule-change` says "Graders are not checked". The row asks to explore in a separate session before deciding. Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-28 (skill-gap): a benchmark plan left four rules out of its grid and the owner learned it after the run; folded here (owner, 2026-12-01).
 - **Next:** on `backlog` 0.3.0, list its rules and red flags, then build an arm with one rule alone removed (`test-rule-change.py edit`) and run that rule's case against it.
 - **Done when:**
@@ -230,6 +239,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### strengthen-prevent-drift-trigger: Make prevent-drift fire on a summary of a linked source
 - **Status:** ready
+- **Blocked by:** run-prevent-drift-evals
 - **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a README section paraphrased how a mechanism works although it linked the design note that explains it; `prevent-drift` 1.2.1 did not fire, though its description names "writing ... a README". Owner, 2026-12-01: it does not fire often enough and is to be strengthened.
 - **Next:** collect the missed cases (this one, others the owner recalls), write should-fire and should-not-fire trigger cases, and measure the current description before rewording it (`write-skill` trigger testing).
 - **Done when:**
