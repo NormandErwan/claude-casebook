@@ -17,10 +17,10 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Goal:** a passing eval case is evidence for the rule it targets, not for the whole plugin or the model's own reading.
 - **Done when:**
   - [ ] `test-rule-change` ties each changed rule to a case, or marks it uncovered with its reason
-  - [ ] where research and eval results live is written in `CLAUDE.md` "Layout"
+  - [x] where research and eval results live is written in `CLAUDE.md` "Layout"
 - **Tasks:**
   - [ ] map-rules-to-cases
-  - [ ] decide-results-location
+  - [x] decide-results-location
   - [ ] move-write-skill-evals
   - [ ] outcome-labelled-cases
 
@@ -164,16 +164,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] the owner decides to build it or drops the task
   - [ ] if built: `test-rule-change.py` prints the estimate after the pilot, step 5 of `SKILL.md` asks to state it, plugin version bumped
 - **Out of scope:** removing `--max-cost-usd`: it stays the only hard cap `plugin eval` offers.
-
-### decide-results-location: Decide where research and eval results live
-- **Status:** needs owner: inside the skill dir, at the repository root, or in a plugin-level folder
-- **Context:** interim: `test-rule-change`'s research and results sit in its skill dir,
-  `research/` (owner, 2026-11-16), so they ship with each install (about 150 KB, no context cost).
-  `docs/research/` holds one root-level note; `EVALS.md` keeps cases in `plugins/<name>/evals/`.
-- **Next:** list each kind of file (research note, eval cases, run results JSON, comparison table) and ask the owner where each goes, with the install size of each option.
-- **Done when:**
-  - [ ] the rule written in `CLAUDE.md` "Layout"
-  - [ ] existing research and result files moved to match it, and links updated
 
 ### check-backlog-ruled-out: Check backlog 0.2.0 on the next three unfinished tasks
 - **Status:** blocked: waits until three sessions, in any repository using `backlog` 0.2.0, leave a task unfinished after a failed approach or an owner decision
