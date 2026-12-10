@@ -10,6 +10,13 @@ another project.
 - `METHOD.md` explains why; the `casebook` skills say how. A procedure step lives in a skill,
   never restated in `METHOD.md`: link to it.
 - `casebook/` holds this repository's own ledgers, kept with its own `casebook` skills.
+- Eval cases sit in `plugins/<name>/evals/<case>/`, where `claude plugin eval` looks. Its raw
+  output, `evals/results/`, is not committed: the measure and cost go in the rule's
+  `casebook/provenance.md` row.
+- Research notes go in `docs/research/<date>-<topic>.md`; result files a note or a row relies on
+  go in `docs/evidence/<date>-<topic>/`. Neither ships with a plugin install: a skill links them
+  by GitHub URL. `plugins/{write-skill,write-hook}/skills/*/evals/` are pre-casebook history
+  (`EVALS.md`), kept in place.
 
 ## Changing a skill
 

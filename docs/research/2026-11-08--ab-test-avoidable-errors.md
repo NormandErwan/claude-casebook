@@ -1,6 +1,6 @@
 # Avoidable errors in the skill-scan A/B/C test
 
-> Copied 2026-11-16 from NormandErwan/Claude `docs/` (research and evidence). Repository paths below are that repo's, except `scripts/`, which sits beside this folder.
+> Copied 2026-11-16 from NormandErwan/Claude `docs/` (research and evidence). Repository paths below are that repo's, except `scripts/`, which is `plugins/casebook/skills/test-rule-change/scripts/` here.
 
 For the `BACKLOG.md` task "Find or build a reusable harness for rule and skill A/B tests". Each
 error cost runs, money or trust in a result during the 2026-11-08 skill-scan test

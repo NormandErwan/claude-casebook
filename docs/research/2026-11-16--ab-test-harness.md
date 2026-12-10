@@ -1,6 +1,6 @@
 # A reusable harness for rule and skill A/B tests
 
-> Copied 2026-11-16 from NormandErwan/Claude `docs/` (research and evidence). Repository paths below are that repo's, except `scripts/`, which sits beside this folder.
+> Copied 2026-11-16 from NormandErwan/Claude `docs/` (research and evidence). Repository paths below are that repo's, except `scripts/`, which is `plugins/casebook/skills/test-rule-change/scripts/` here.
 
 For the `BACKLOG.md` task "Find or build a reusable harness for rule and skill A/B tests". Scored
 against the 15 errors in `2026-11-08-ab-test-avoidable-errors.md`.
