@@ -178,11 +178,13 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### map-rules-to-cases: Tie each eval case to the rule it proves
 - **Status:** ready
-- **Context:** `casebook/retrospective.md` row 2026-11-26 (skill-gap): the `backlog` 0.3.0 cases came from the design doc's implementation notes, not from the `SKILL.md` rules; 3 of 6 new cases passed without the plugin at pilot; two with-arm fails were grader or fixture faults, found only by reading the runs; `test-rule-change` says "Graders are not checked". The row asks to explore in a separate session before deciding. Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-28 (skill-gap): a benchmark plan left four rules out of its grid and the owner learned it after the run; folded here (owner, 2026-12-01).
+- **Context:** `casebook/retrospective.md` row 2026-11-26 (skill-gap): the `backlog` 0.3.0 cases came from the design doc's implementation notes, not from the `SKILL.md` rules; 3 of 6 new cases passed without the plugin at pilot; two with-arm fails were grader or fixture faults, found only by reading the runs; `test-rule-change` says "Graders are not checked". The row asks to explore in a separate session before deciding. Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-28 (skill-gap): a benchmark plan left four rules out of its grid and the owner learned it after the run; folded here (owner, 2026-12-01). Also NormandErwan/Claude `RETROSPECTIVE.md` rows 2026-12-09 (skill-gap, `write-documents` evals): a case failed on two rule versions and the agent recalibrated the grader's threshold, which had no recorded basis and contradicted the skill, instead of asking the owner; a new LLM grader went to a paid run unchecked and contradicted another grader of the same case ($0.64). Folded here (owner, 2026-12-11).
 - **Next:** on `backlog` 0.3.0, list its rules and red flags, then build an arm with one rule alone removed (`test-rule-change.py edit`) and run that rule's case against it.
 - **Done when:**
   - [ ] the 2026-11-26 row decided (applied, changed or rejected), with the exploration's result
   - [ ] if applied: `test-rule-change` asks for the rule-to-case list, the single-rule ablation, and a grader check on a known pass and a known fail; plugin version bumped
+  - [ ] `write-skill` (evaluating skills): a new or changed LLM grader is judged by hand on one passing and one failing sample, with its deciding sentence, before any scored run; a case failing on two rule versions has its grader checked (recorded basis, owner's intent) before a third, and a threshold with no recorded basis goes to the owner; plugin version bumped
+  - [ ] the two 2026-12-09 grader rows in NormandErwan/Claude read `applied - NormandErwan/claude-casebook PR#<n>`
 - **Out of scope:** writing the missing `backlog` cases (`test-backlog-plugin`).
 
 ### backlog-next-vs-done-when: Let Done when win over a conflicting Next
