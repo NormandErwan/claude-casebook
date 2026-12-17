@@ -9,9 +9,24 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - Finished task: delete its section
 - Finished plan: delete its section
 - Owner steps: on
-- Extra fields: none
+- Extra fields: Cost: low|medium|high (low: no eval run; medium: eval runs of about $3 or less; high: an A/B test, eval runs over $3 or an open-ended investigation), Gain: low|medium|high (high: a situation met often, or a rule or skill that acts in every session; medium: an occasional situation, one repository or one skill; low: a narrow case)
+- Order: plans, their task lists and the task sections are sorted by Gain/Cost (low 1, medium 2, high 3), highest first; ties by higher Gain, then `ready` before other statuses, then the previous file order. A plan ranks by its best-ranked `ready` task.
 
 ## Plans
+
+### list-evaluated-plugins: List every evaluated plugin in the marketplace
+- **Goal:** each plugin under `plugins/` is in `.claude-plugin/marketplace.json`, or the reason it is not is in its `casebook/provenance.md` row.
+- **Done when:**
+  - [ ] every plugin under `plugins/` listed, or its reason recorded in `casebook/provenance.md`
+- **Tasks:**
+  - [ ] recheck-write-hook-behaviours
+  - [ ] compare-casebook-hook
+  - [ ] strengthen-prevent-drift-trigger
+  - [ ] run-casebook-evals
+  - [ ] run-find-cause-evals
+  - [ ] run-prevent-drift-evals
+  - [ ] run-write-hook-evals
+  - [ ] run-write-skill-evals
 
 ### reliable-eval-evidence: Make an eval pass prove what the tested rule adds
 - **Goal:** a passing eval case is evidence for the rule it targets, not for the whole plugin or the model's own reading.
@@ -20,125 +35,46 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [x] where research and eval results live is written in `CLAUDE.md` "Layout"
 - **Tasks:**
   - [ ] map-rules-to-cases
-  - [x] decide-results-location
   - [ ] move-write-skill-evals
   - [ ] outcome-labelled-cases
-
-### list-evaluated-plugins: List every evaluated plugin in the marketplace
-- **Goal:** each plugin under `plugins/` is in `.claude-plugin/marketplace.json`, or the reason it is not is in its `casebook/provenance.md` row.
-- **Done when:**
-  - [ ] every plugin under `plugins/` listed, or its reason recorded in `casebook/provenance.md`
-- **Tasks:**
-  - [ ] run-casebook-evals
-  - [ ] run-prevent-drift-evals
-  - [ ] run-find-cause-evals
-  - [ ] recheck-write-hook-behaviours
-  - [ ] run-write-hook-evals
-  - [ ] run-write-skill-evals
-
-### write-skill-current-models: Fit write-skill to current models
-- **Goal:** `write-skill`'s wording and test rule are measured on current models and agree with `test-rule-change`.
-- **Done when:**
-  - [ ] `pressure-a1`..`a3` re-run against the baseline, results in the `write-skill` provenance row
-- **Tasks:**
-  - [ ] run-write-skill-evals
-  - [ ] reword-write-skill-musts
+  - [x] decide-results-location
 
 ### backlog-tested: Cover every backlog rule with a case
 - **Goal:** each rule and red flag of the `backlog` skill has a case that fails when that rule alone is removed, or a written reason it has none.
 - **Done when:**
   - [ ] the `backlog` provenance row lists each rule with its case or its reason
 - **Tasks:**
-  - [ ] test-backlog-plugin
   - [ ] check-backlog-ruled-out
+  - [ ] backlog-task-critical-review
+  - [ ] test-backlog-plugin
+  - [ ] backlog-next-vs-done-when
+  - [ ] backlog-tracker-plan-question
+
+### write-skill-current-models: Fit write-skill to current models
+- **Goal:** `write-skill`'s wording and test rule are measured on current models and agree with `test-rule-change`.
+- **Done when:**
+  - [ ] `pressure-a1`..`a3` re-run against the baseline, results in the `write-skill` provenance row
+- **Tasks:**
+  - [ ] write-skill-benchmark-rules
+  - [ ] reconcile-persuasion-unhobbling
+  - [ ] skill-background-false
+  - [ ] run-write-skill-evals
+  - [ ] reword-write-skill-musts
+
+### repo-upkeep: Keep the casebook's method and tooling current
+- **Goal:** the rules and tools of this repository stay right for current models, and an eval run's cost reads in the owner's own terms.
+- **Done when:**
+  - [ ] every task below is done or dropped with the owner's reason
+- **Tasks:**
+  - [ ] first-maintenance-pass
+  - [ ] cost-as-limit-share
 
 ## Tasks
 
-### run-casebook-evals: Run the casebook evals and decide its marketplace entry
-- **Status:** ready
-- **Context:** `plugins/casebook/evals/` has 2 cases (`correction-files-row`, `control-no-correction`), written and load-checked, never scored (`EVALS.md`). Retrospective row 2026-11-03 "An eval case grades a file the agent must write while the case grants no tool that writes files" asks for a pilot first; `EVALS.md` now passes `--allow-tools Write Edit`. A plugin enters the marketplace only once its evals pass (`CLAUDE.md`).
-- **Next:** pilot one run per arm with the `EVALS.md` command and check that the no-plugin arm does not list the skill and that the correction case can write `casebook/retrospective.md`.
-- **Done when:**
-  - [ ] Pilot then full run (5 runs per arm, `claude-sonnet-5-5`) recorded in a `casebook/provenance.md` row, with cost
-  - [ ] The Write-grant retrospective row is decided
-  - [ ] `casebook` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the provenance row
-- **Out of scope:** the hook-versus-no-hook comparison (next task).
-
-### compare-casebook-hook: Compare casebook with and without its SessionStart hook
-- **Status:** ready
-- **Blocked by:** run-casebook-evals
-- **Context:** `EVALS.md` section "D1" describes the run: the `d1` cases against a copy of `plugins/casebook` without `hooks/`. It answers whether the hook earns its context cost in every session (`METHOD.md` principles).
-- **Next:** build the no-hook copy and run the `d1` tag with the `EVALS.md` commands, pilot first.
-- **Done when:**
-  - [ ] Both arms scored at 5 runs per arm, results and cost in the `casebook` hook's provenance row
-  - [ ] Hook kept, changed or removed according to the result, through `test-rule-change`
-- **Out of scope:** multi-turn corrections via `context.history_file`.
-
-### run-find-cause-evals: Run the find-cause evals
-- **Status:** ready
-- **Context:** `plugins/find-cause/evals/` has 2 cases (`recurring-ci-break`, `control-single-bug`), never scored (`EVALS.md`). Over ~100 agent runs, launch from a fresh session: retrospective row 2026-11-02 on the shared usage quota.
-- **Next:** pilot one run per arm with `claude plugin eval plugins/find-cause --max-cost-usd <cap>`.
-- **Done when:**
-  - [ ] Pilot then full run recorded in a `casebook/provenance.md` row, with cost
-  - [ ] `find-cause` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the row
-
-### run-prevent-drift-evals: Run the prevent-drift evals
-- **Status:** ready
-- **Context:** `plugins/prevent-drift/evals/` has 2 cases (`drifted-copies`, `restate-config`), never scored (`EVALS.md`).
-- **Next:** pilot one run per arm with `claude plugin eval plugins/prevent-drift --max-cost-usd <cap>`.
-- **Done when:**
-  - [ ] Pilot then full run recorded in a `casebook/provenance.md` row, with cost
-  - [ ] `prevent-drift` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the row
-
-### run-write-hook-evals: Run the write-hook evals
-- **Status:** ready
-- **Context:** `plugins/write-hook/evals/` has 5 pressure/control cases and 19 trigger cases, never scored (`EVALS.md`). Trigger cases run with `--ablation none`. Over ~100 agent runs, launch from a fresh session (retrospective row 2026-11-02 on the usage quota).
-- **Next:** pilot one run per arm of the `pressure` and `control` tags with the `EVALS.md` command.
-- **Done when:**
-  - [ ] Pilot then full runs of both suites recorded in a `casebook/provenance.md` row, with cost
-  - [ ] `write-hook` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the row
-- **Out of scope:** re-checking the harness claim dated 2026-08 (its own retrospective row).
-
-### run-write-skill-evals: Run the write-skill evals
-- **Status:** ready
-- **Context:** `plugins/write-skill/evals/` has 3 quality, 3 pressure and 12 trigger cases, never scored (`EVALS.md`). Two retrospective rows of 2026-11-03 plan to re-run `pressure-a1`..`a3` after rewording the skill: this run is their baseline. Launch from a fresh session if over ~100 agent runs.
-- **Next:** pilot one run per arm of the `pressure` and `quality` tags.
-- **Done when:**
-  - [ ] Pilot then full runs of all three suites recorded in a `casebook/provenance.md` row, with cost
-  - [ ] `write-skill` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the row
-
-### test-backlog-plugin: Test the backlog plugin beyond its pilot
-- **Status:** ready
-- **Blocked by:** map-rules-to-cases
-- **Context:** `backlog` is listed in the marketplace on a pilot (1 run per arm) plus a trigger A/B on one case, a fuller run waived at the time (its `casebook/provenance.md` row). The owner now wants it tested properly. Untested behaviours include: extending a matching task instead of duplicating it, working a task (status, `Next` rewrite), deleting a done task, `Owner steps` listed in the reply, `Blocked by`, the archive and external-tracker conventions. Rules of 0.3.0 with no case (`casebook/retrospective.md` row 2026-11-26): plans in an external tracker, a task in several plans ranked by its best plan, a removed extra-field value, the archive conventions.
-- **Next:** list the skill's rules and red flags with no case covering them, then write cases for the ones that matter most, with `scaffold.sh` fixtures like the existing ones.
-- **Done when:**
-  - [ ] New cases under `plugins/backlog/evals/`, listed in `EVALS.md`
-  - [ ] Pilot, then every case at 5 runs per arm with-without on `claude-sonnet-5-5`, results and cost in the `backlog` provenance row
-  - [ ] Any failure filed in `casebook/retrospective.md` or fixed with a version bump
-
-### move-write-skill-evals: Move write-skill's eval procedure to claude plugin eval
-- **Status:** ready
-- **Context:** `plugins/write-skill/skills/write-skill/evaluating-skills-with-subagents.md` ("Isolate the arms") still runs each arm with headless `claude -p`, while `test-rule-change` and the write-prompt rebuild already use `claude plugin eval` (no-plugin arm, `--runs`, `--judge-model`, `--max-cost-usd`). Retrospective row 2026-11-01 "An eval procedure prescribes a hand-built harness". Untested: whether `claude plugin eval` keeps the isolation the file requires (no ancestor `CLAUDE.md`, no synced same-named skill) and covers the subagent-pressure scenarios.
-- **Next:** pilot one pressure case under `claude plugin eval` with a probe that quotes an arm-specific passage; check no ancestor `CLAUDE.md` loads.
-- **Done when:**
-  - [ ] the file runs arms with `claude plugin eval`, `claude -p` kept as the fallback for what it cannot cover, plugin version bumped
-  - [ ] NormandErwan/Claude `CONTRIBUTING.md` Testing step 2 points to the same runner
-  - [ ] the retrospective row reads `applied` with this PR
-
-### reword-write-skill-musts: Reword write-skill's emphatic lines and its no-exception test rule
-- **Status:** ready
-- **Context:** two retrospective rows of 2026-11-03. `write-skill` keeps inherited `REQUIRED BACKGROUND: You MUST` lines, and `cso-guide.md` shows `You MUST` as the good form; current models over-apply that register (hypothesis, `code.claude.com/docs/en/best-practices`). Its "no skill without a failing test first, no exceptions" contradicts `test-rule-change`'s table (observe a narrow rule, waive with a reason); its evidence dates from Sonnet 4.6.
-- **Next:** take the "Run the write-skill evals" baseline, then rewrite the lines in plain case with their reason and align the test rule with `test-rule-change`.
-- **Done when:**
-  - [ ] no unexplained MUST/REQUIRED left in `plugins/write-skill`, `cso-guide.md` examples included
-  - [ ] the test rule matches `test-rule-change`, re-tested on Opus 5.5
-  - [ ] `pressure-a1`..`a3` re-run against the baseline, results in the `write-skill` provenance row
-  - [ ] both retrospective rows read `applied` with this PR
-- **Blocked by:** run-write-skill-evals
-
 ### recheck-write-hook-behaviours: Re-check write-hook's observed hook behaviours on current Claude Code
 - **Status:** ready
+- **Cost:** low
+- **Gain:** medium
 - **Context:** `plugins/write-hook/skills/write-hook/SKILL.md` states hook behaviours "observed in Claude Code web sessions, 2026-08-22 and 2026-08-23" with no Claude Code version; `transcripts/red-s2.md` disagrees on `additionalContext` for `Stop`. Retrospective row 2026-11-03 "A skill's central claim about harness behaviour carries an observation date but no harness version". Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-25 (tool-blocked): a hook added to `.claude/settings.json` mid-session did not run in that session, so its live test needed a fresh process; "Before shipping a hook" only feeds stdin by hand (folded here, 2026-12-05).
 - **Next:** in a web session, run one minimal hook per event in the skill's table and record what reaches the model; also add a hook mid-session and record whether it runs before a restart.
 - **Done when:**
@@ -148,25 +84,10 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] mid-session hook behaviour recorded; if it does not run, "Before shipping a hook" adds a live run in a fresh process (headless `claude -p` from the repo root, subagent case included)
   - [ ] the retrospective rows read `applied` with this PR (NormandErwan/Claude's in a PR on that repo)
 
-### first-maintenance-pass: Run the first maintenance pass
-- **Status:** blocked: due 2027-02-03, or earlier if a new model generation ships
-- **Context:** `log-rule-incident` "Maintenance pass" (PR#10): on each new model generation and every three months, `/doctor prompt-audit` per plugin, then on the repository; each finding kept becomes a `retrospective.md` row. The last audits ran 2026-11-03 (PR #5), so the next pass is due by 2027-02-03, or earlier if a new model generation ships.
-- **Next:** on the due date, run the audit on each plugin under `plugins/`, then on `.`.
-- **Done when:**
-  - [ ] every kept finding filed as a row in `casebook/retrospective.md`
-  - [ ] this task's due date moved three months on, rather than the task deleted
-
-### cost-as-limit-share: Express A/B test cost estimates as a share of the subscription limit
-- **Status:** needs owner: whether any conversion is reliable enough to report (owner parked it 2026-11-24)
-- **Context:** `test-rule-change` step 5 and `test-rule-change.py` report cost in USD (`--max-cost-usd`, compare table), which says little to a Pro subscriber whose limit is a 5-hour window. Owner measurement: resuming a 300k-token session on Opus moved the 5-hour gauge from 0 to 5%, about 6M tokens per window. Three reasons it does not convert as is: the gauge rounds (4.5-5.5% gives 5.5-6.7M); usage depends on model, message length and effort ([support article](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work)), and evals often run Haiku; a resume is uncached input, while an eval run is mostly cache reads, whose weight is unknown.
-- **Next:** option kept on 2026-11-24 if resumed: sum tokens per run from the eval's `trace.jsonl`, divide by an owner-calibrated tokens-per-window rate per model, print "about X% of the 5-hour window" next to the USD figure. Ask the owner for a Haiku rate first.
-- **Done when:**
-  - [ ] the owner decides to build it or drops the task
-  - [ ] if built: `test-rule-change.py` prints the estimate after the pilot, step 5 of `SKILL.md` asks to state it, plugin version bumped
-- **Out of scope:** removing `--max-cost-usd`: it stays the only hard cap `plugin eval` offers.
-
 ### check-backlog-ruled-out: Check backlog 0.2.0 on the next three unfinished tasks
 - **Status:** blocked: waits until three sessions, in any repository using `backlog` 0.2.0, leave a task unfinished after a failed approach or an owner decision
+- **Cost:** low
+- **Gain:** medium
 - **Context:** `backlog` 0.2.0 adds `Ruled out:` and asks a session ending unfinished to record failed
   approaches there and owner decisions in `Context`. Owner, 2026-11-24: observe it instead of an A/B
   (`casebook/provenance.md`, row `backlog` 0.2.0). Origin: `session_01RGXu8XnXTwy41PoZB1yopT`.
@@ -178,6 +99,8 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### map-rules-to-cases: Tie each eval case to the rule it proves
 - **Status:** ready
+- **Cost:** medium
+- **Gain:** high
 - **Context:** `casebook/retrospective.md` row 2026-11-26 (skill-gap): the `backlog` 0.3.0 cases came from the design doc's implementation notes, not from the `SKILL.md` rules; 3 of 6 new cases passed without the plugin at pilot; two with-arm fails were grader or fixture faults, found only by reading the runs; `test-rule-change` says "Graders are not checked". The row asks to explore in a separate session before deciding. Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-28 (skill-gap): a benchmark plan left four rules out of its grid and the owner learned it after the run; folded here (owner, 2026-12-01).
 - **Next:** on `backlog` 0.3.0, list its rules and red flags, then build an arm with one rule alone removed (`test-rule-change.py edit`) and run that rule's case against it.
 - **Done when:**
@@ -185,32 +108,108 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] if applied: `test-rule-change` asks for the rule-to-case list, the single-rule ablation, and a grader check on a known pass and a known fail; plugin version bumped
 - **Out of scope:** writing the missing `backlog` cases (`test-backlog-plugin`).
 
-### backlog-next-vs-done-when: Let Done when win over a conflicting Next
-- **Status:** ready
-- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (skill-gap): a task's `Next` asked for a two-line summary of a linked note while its `Done when` said "links the design note instead of restating it"; the session followed `Next`. Owner accepted, 2026-12-01.
-- **Next:** in `backlog` "Work a task", add: `Next` conflicts with `Done when` -> `Done when` wins, say so in one line; bump the plugin version; evidence per `test-rule-change`.
-- **Done when:**
-  - [ ] the rule is in `backlog`, with a case that fails without it
-  - [ ] the 2026-11-27 row in NormandErwan/Claude reads `applied - PR#<n>`
-
 ### backlog-task-critical-review: Restate and challenge a task before working it
 - **Status:** ready
+- **Cost:** medium
+- **Gain:** high
 - **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a task was worked to the letter of its `Done when` (match a past 8/8 on an old `CLAUDE.md`) without restating its goal, stakes and history, nor asking whether its premise still held; the owner had to ask twice why the task exists. user: "Une tâche n'est jamais à prendre telle quelle, il faut une prise de recul et un regard critique". Owner accepted, 2026-12-01.
 - **Next:** in `backlog` "Work a task": task named -> before acting, check its goal, premise and criteria against current evidence, then state its goal, the goal it serves, the stakes, its history, and any criterion that no longer holds, with the decision pending. Bump the version; evidence per `test-rule-change`.
 - **Done when:**
   - [ ] the rule is in `backlog`, with a case that fails without it
   - [ ] the 2026-11-27 row in NormandErwan/Claude reads `applied - PR#<n>`
 
-### backlog-tracker-plan-question: Ask how an issue tracker groups plans
+### compare-casebook-hook: Compare casebook with and without its SessionStart hook
 - **Status:** ready
-- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-30 (fact-corrected, skill-gap). `backlog` 0.3.0 already closes a finished task's issue and maps a plan to the grouping named on the `Tracker` line; what is missing is the first-use question when `Tracker` names GitHub issues: (a) parent issue with sub-issues (default: native progress, agents can maintain it through sub-issue tools), (b) GitHub Project (no agent tool to create or update it), (c) milestones (release- and date-oriented). The owner chose (a) for NormandErwan/UnityXrefMaps. Owner accepted, 2026-12-01.
-- **Next:** add the question with those options and default to the `Conventions` first-use questions; bump the version; evidence per `test-rule-change`.
+- **Blocked by:** run-casebook-evals
+- **Cost:** high
+- **Gain:** high
+- **Context:** `EVALS.md` section "D1" describes the run: the `d1` cases against a copy of `plugins/casebook` without `hooks/`. It answers whether the hook earns its context cost in every session (`METHOD.md` principles).
+- **Next:** build the no-hook copy and run the `d1` tag with the `EVALS.md` commands, pilot first.
 - **Done when:**
-  - [ ] first use with GitHub issues as tracker asks how plans are grouped, (a) as default
-  - [ ] the 2026-11-30 row in NormandErwan/Claude reads `applied - PR#<n>`
+  - [ ] Both arms scored at 5 runs per arm, results and cost in the `casebook` hook's provenance row
+  - [ ] Hook kept, changed or removed according to the result, through `test-rule-change`
+- **Out of scope:** multi-turn corrections via `context.history_file`.
+
+### test-backlog-plugin: Test the backlog plugin beyond its pilot
+- **Status:** ready
+- **Blocked by:** map-rules-to-cases
+- **Cost:** high
+- **Gain:** high
+- **Context:** `backlog` is listed in the marketplace on a pilot (1 run per arm) plus a trigger A/B on one case, a fuller run waived at the time (its `casebook/provenance.md` row). The owner now wants it tested properly. Untested behaviours include: extending a matching task instead of duplicating it, working a task (status, `Next` rewrite), deleting a done task, `Owner steps` listed in the reply, `Blocked by`, the archive and external-tracker conventions. Rules of 0.3.0 with no case (`casebook/retrospective.md` row 2026-11-26): plans in an external tracker, a task in several plans ranked by its best plan, a removed extra-field value, the archive conventions.
+- **Next:** list the skill's rules and red flags with no case covering them, then write cases for the ones that matter most, with `scaffold.sh` fixtures like the existing ones.
+- **Done when:**
+  - [ ] New cases under `plugins/backlog/evals/`, listed in `EVALS.md`
+  - [ ] Pilot, then every case at 5 runs per arm with-without on `claude-sonnet-5-5`, results and cost in the `backlog` provenance row
+  - [ ] Any failure filed in `casebook/retrospective.md` or fixed with a version bump
+
+### strengthen-prevent-drift-trigger: Make prevent-drift fire on a summary of a linked source
+- **Status:** ready
+- **Blocked by:** run-prevent-drift-evals
+- **Cost:** high
+- **Gain:** high
+- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a README section paraphrased how a mechanism works although it linked the design note that explains it; `prevent-drift` 1.2.1 did not fire, though its description names "writing ... a README". Owner, 2026-12-01: it does not fire often enough and is to be strengthened.
+- **Next:** collect the missed cases (this one, others the owner recalls), write should-fire and should-not-fire trigger cases, and measure the current description before rewording it (`write-skill` trigger testing).
+- **Done when:**
+  - [ ] a reworded description fires on the should-fire cases with no added false fires, measured against 1.2.1
+  - [ ] the 2026-11-27 row in NormandErwan/Claude reads `applied - PR#<n>`
+
+### first-maintenance-pass: Run the first maintenance pass
+- **Status:** blocked: due 2027-02-03, or earlier if a new model generation ships
+- **Cost:** high
+- **Gain:** high
+- **Context:** `log-rule-incident` "Maintenance pass" (PR#10): on each new model generation and every three months, `/doctor prompt-audit` per plugin, then on the repository; each finding kept becomes a `retrospective.md` row. The last audits ran 2026-11-03 (PR #5), so the next pass is due by 2027-02-03, or earlier if a new model generation ships.
+- **Next:** on the due date, run the audit on each plugin under `plugins/`, then on `.`.
+- **Done when:**
+  - [ ] every kept finding filed as a row in `casebook/retrospective.md`
+  - [ ] this task's due date moved three months on, rather than the task deleted
+
+### run-casebook-evals: Run the casebook evals and decide its marketplace entry
+- **Status:** ready
+- **Cost:** medium
+- **Gain:** medium
+- **Context:** `plugins/casebook/evals/` has 2 cases (`correction-files-row`, `control-no-correction`), written and load-checked, never scored (`EVALS.md`). Retrospective row 2026-11-03 "An eval case grades a file the agent must write while the case grants no tool that writes files" asks for a pilot first; `EVALS.md` now passes `--allow-tools Write Edit`. A plugin enters the marketplace only once its evals pass (`CLAUDE.md`).
+- **Next:** pilot one run per arm with the `EVALS.md` command and check that the no-plugin arm does not list the skill and that the correction case can write `casebook/retrospective.md`.
+- **Done when:**
+  - [ ] Pilot then full run (5 runs per arm, `claude-sonnet-5-5`) recorded in a `casebook/provenance.md` row, with cost
+  - [ ] The Write-grant retrospective row is decided
+  - [ ] `casebook` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the provenance row
+- **Out of scope:** the hook-versus-no-hook comparison (next task).
+
+### run-find-cause-evals: Run the find-cause evals
+- **Status:** ready
+- **Cost:** medium
+- **Gain:** medium
+- **Context:** `plugins/find-cause/evals/` has 2 cases (`recurring-ci-break`, `control-single-bug`), never scored (`EVALS.md`). Over ~100 agent runs, launch from a fresh session: retrospective row 2026-11-02 on the shared usage quota.
+- **Next:** pilot one run per arm with `claude plugin eval plugins/find-cause --max-cost-usd <cap>`.
+- **Done when:**
+  - [ ] Pilot then full run recorded in a `casebook/provenance.md` row, with cost
+  - [ ] `find-cause` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the row
+
+### run-prevent-drift-evals: Run the prevent-drift evals
+- **Status:** ready
+- **Cost:** medium
+- **Gain:** medium
+- **Context:** `plugins/prevent-drift/evals/` has 2 cases (`drifted-copies`, `restate-config`), never scored (`EVALS.md`).
+- **Next:** pilot one run per arm with `claude plugin eval plugins/prevent-drift --max-cost-usd <cap>`.
+- **Done when:**
+  - [ ] Pilot then full run recorded in a `casebook/provenance.md` row, with cost
+  - [ ] `prevent-drift` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the row
+
+### move-write-skill-evals: Move write-skill's eval procedure to claude plugin eval
+- **Status:** ready
+- **Cost:** medium
+- **Gain:** medium
+- **Context:** `plugins/write-skill/skills/write-skill/evaluating-skills-with-subagents.md` ("Isolate the arms") still runs each arm with headless `claude -p`, while `test-rule-change` and the write-prompt rebuild already use `claude plugin eval` (no-plugin arm, `--runs`, `--judge-model`, `--max-cost-usd`). Retrospective row 2026-11-01 "An eval procedure prescribes a hand-built harness". Untested: whether `claude plugin eval` keeps the isolation the file requires (no ancestor `CLAUDE.md`, no synced same-named skill) and covers the subagent-pressure scenarios.
+- **Next:** pilot one pressure case under `claude plugin eval` with a probe that quotes an arm-specific passage; check no ancestor `CLAUDE.md` loads.
+- **Done when:**
+  - [ ] the file runs arms with `claude plugin eval`, `claude -p` kept as the fallback for what it cannot cover, plugin version bumped
+  - [ ] NormandErwan/Claude `CONTRIBUTING.md` Testing step 2 points to the same runner
+  - [ ] the retrospective row reads `applied` with this PR
 
 ### write-skill-benchmark-rules: Version, report and model rules for skill benchmarks
 - **Status:** ready
+- **Cost:** medium
+- **Gain:** medium
 - **Context:** NormandErwan/Claude `RETROSPECTIVE.md` rows 2026-11-28, accepted by the owner on 2026-12-01: (1) a skill under development starts at 0.1.0 and bumps the minor per tested version, 1.0.0 marks its release (replaces `write-skill` "New skill starts at 1.0.0"; plugins here already ship 0.x); (2) a benchmark result for the owner gives one table per success criterion (value, threshold, verdict), then one line per subagent, then the decision with options, per-run detail in a file only; (3) an exploratory run uses Sonnet, a run that decides a success criterion or a merge uses Opus; (4) a skill's rules name a role ("the repository's own rules", "a skill for the genre"), never a file or skill of the repository it was written in. The row "test plan lists the rules its grid leaves out" folds into `map-rules-to-cases`. Owner, 2026-12-01: also show potential users of the skill what it does and the approach behind it, the casebook one (incidents, tests, measures, evidence), next to similar existing skills.
 - **Next:** edit `write-skill` with the four rules, bump the version, evidence per `test-rule-change`; then present it to potential users in `README.md` (its row, or a section linking `METHOD.md`), compared with similar skills found by a search, not from memory.
 - **Done when:**
@@ -218,16 +217,10 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] `README.md` shows what `write-skill` does and its incident, test, measure and evidence approach, next to similar existing skills
   - [ ] the four 2026-11-28 rows in NormandErwan/Claude read `applied - PR#<n>`
 
-### strengthen-prevent-drift-trigger: Make prevent-drift fire on a summary of a linked source
-- **Status:** ready
-- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a README section paraphrased how a mechanism works although it linked the design note that explains it; `prevent-drift` 1.2.1 did not fire, though its description names "writing ... a README". Owner, 2026-12-01: it does not fire often enough and is to be strengthened.
-- **Next:** collect the missed cases (this one, others the owner recalls), write should-fire and should-not-fire trigger cases, and measure the current description before rewording it (`write-skill` trigger testing).
-- **Done when:**
-  - [ ] a reworded description fires on the should-fire cases with no added false fires, measured against 1.2.1
-  - [ ] the 2026-11-27 row in NormandErwan/Claude reads `applied - PR#<n>`
-
 ### reconcile-persuasion-unhobbling: Reconcile write-prompt's persuasion advice with harness unhobbling
 - **Status:** ready
+- **Cost:** medium
+- **Gain:** medium
 - **Context:** owner ticked it in NormandErwan/Claude#172 (Claude watch, 2026-12-10). [Unhobbling agent harnesses](https://claude.dev/blog/unhobbling-agent-harnesses) (claude.dev, 2026-12-08) lists harness patterns to drop as models improve: IMPORTANT/MUST boosters, verification rituals, scripted reasoning, forced sub-agent delegation, outdated fixed-process rules. It gives the reason instead of the booster, and ships `prompt-audit` and `harness-audit` (added to `anthropics/skills` on 2026-12-04). `plugins/write-prompt/skills/write-prompt/references/persuasion-principles.md` recommends Authority + Commitment framing for discipline-enforcing rules. Related: `reword-write-skill-musts` (the same question for `write-skill`).
 - **Next:** read the post and both audit skills, then list where `persuasion-principles.md` and the post disagree, each with the evidence behind each side.
 - **Done when:**
@@ -235,8 +228,66 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] `prompt-audit` run on NormandErwan/Claude `CLAUDE.md`, each kept finding filed as a row in that repo's `RETROSPECTIVE.md`
 - **Out of scope:** rewording `write-skill` (`reword-write-skill-musts`).
 
+### skill-background-false: Document the background frontmatter key in write-skill
+- **Status:** ready
+- **Cost:** low
+- **Gain:** low
+- **Context:** owner ticked it in NormandErwan/Claude#172 (Claude watch, 2026-12-10). Since Claude Code [2.1.337](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21337), Desktop, cloud and Remote Control sessions offer "Run in background" for a running skill; `background: false` in the frontmatter keeps it in the conversation. `plugins/write-skill/skills/write-skill/references/schemas.md` does not name the key. A skill that questions the user breaks when sent to the background; `interview-me` is one, but it comes from `addyosmani/agent-skills` (NormandErwan/Claude `skills.txt`), so setting the key there means a fork or an upstream PR.
+- **Next:** check the key in the Claude Code docs and changelog, then add it to `schemas.md` with when to set it.
+- **Done when:**
+  - [ ] `schemas.md` documents `background`, with its source and version, plugin version bumped
+  - [ ] every skill in this repository that asks the user questions is checked and carries `background: false` where it needs it
+- **Out of scope:** forking `interview-me` (an owner decision for NormandErwan/Claude).
+
+### cost-as-limit-share: Express A/B test cost estimates as a share of the subscription limit
+- **Status:** needs owner: whether any conversion is reliable enough to report (owner parked it 2026-11-24)
+- **Cost:** low
+- **Gain:** low
+- **Context:** `test-rule-change` step 5 and `test-rule-change.py` report cost in USD (`--max-cost-usd`, compare table), which says little to a Pro subscriber whose limit is a 5-hour window. Owner measurement: resuming a 300k-token session on Opus moved the 5-hour gauge from 0 to 5%, about 6M tokens per window. Three reasons it does not convert as is: the gauge rounds (4.5-5.5% gives 5.5-6.7M); usage depends on model, message length and effort ([support article](https://support.claude.com/en/articles/11647753-how-do-usage-and-length-limits-work)), and evals often run Haiku; a resume is uncached input, while an eval run is mostly cache reads, whose weight is unknown.
+- **Next:** option kept on 2026-11-24 if resumed: sum tokens per run from the eval's `trace.jsonl`, divide by an owner-calibrated tokens-per-window rate per model, print "about X% of the 5-hour window" next to the USD figure. Ask the owner for a Haiku rate first.
+- **Done when:**
+  - [ ] the owner decides to build it or drops the task
+  - [ ] if built: `test-rule-change.py` prints the estimate after the pilot, step 5 of `SKILL.md` asks to state it, plugin version bumped
+- **Out of scope:** removing `--max-cost-usd`: it stays the only hard cap `plugin eval` offers.
+
+### run-write-hook-evals: Run the write-hook evals
+- **Status:** ready
+- **Cost:** high
+- **Gain:** medium
+- **Context:** `plugins/write-hook/evals/` has 5 pressure/control cases and 19 trigger cases, never scored (`EVALS.md`). Trigger cases run with `--ablation none`. Over ~100 agent runs, launch from a fresh session (retrospective row 2026-11-02 on the usage quota).
+- **Next:** pilot one run per arm of the `pressure` and `control` tags with the `EVALS.md` command.
+- **Done when:**
+  - [ ] Pilot then full runs of both suites recorded in a `casebook/provenance.md` row, with cost
+  - [ ] `write-hook` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the row
+- **Out of scope:** re-checking the harness claim dated 2026-08 (its own retrospective row).
+
+### run-write-skill-evals: Run the write-skill evals
+- **Status:** ready
+- **Cost:** high
+- **Gain:** medium
+- **Context:** `plugins/write-skill/evals/` has 3 quality, 3 pressure and 12 trigger cases, never scored (`EVALS.md`). Two retrospective rows of 2026-11-03 plan to re-run `pressure-a1`..`a3` after rewording the skill: this run is their baseline. Launch from a fresh session if over ~100 agent runs.
+- **Next:** pilot one run per arm of the `pressure` and `quality` tags.
+- **Done when:**
+  - [ ] Pilot then full runs of all three suites recorded in a `casebook/provenance.md` row, with cost
+  - [ ] `write-skill` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the row
+
+### reword-write-skill-musts: Reword write-skill's emphatic lines and its no-exception test rule
+- **Status:** ready
+- **Blocked by:** run-write-skill-evals
+- **Cost:** high
+- **Gain:** medium
+- **Context:** two retrospective rows of 2026-11-03. `write-skill` keeps inherited `REQUIRED BACKGROUND: You MUST` lines, and `cso-guide.md` shows `You MUST` as the good form; current models over-apply that register (hypothesis, `code.claude.com/docs/en/best-practices`). Its "no skill without a failing test first, no exceptions" contradicts `test-rule-change`'s table (observe a narrow rule, waive with a reason); its evidence dates from Sonnet 4.6.
+- **Next:** take the "Run the write-skill evals" baseline, then rewrite the lines in plain case with their reason and align the test rule with `test-rule-change`.
+- **Done when:**
+  - [ ] no unexplained MUST/REQUIRED left in `plugins/write-skill`, `cso-guide.md` examples included
+  - [ ] the test rule matches `test-rule-change`, re-tested on Opus 5.5
+  - [ ] `pressure-a1`..`a3` re-run against the baseline, results in the `write-skill` provenance row
+  - [ ] both retrospective rows read `applied` with this PR
+
 ### outcome-labelled-cases: Label rule-change eval cases from later outcomes
 - **Status:** ready
+- **Cost:** high
+- **Gain:** medium
 - **Context:** owner ticked it in NormandErwan/Claude#172 (Claude watch, 2026-12-10). [Our PRs doubled every 45 days](https://claude.dev/blog/our-prs-doubled-every-45-days) (claude.dev, 2026-12-08): Anthropic builds its code-review eval from real outcomes (incidents, reverts, fix-forwards, failed canaries) rather than from review comments. Here, cases are written from the rule and graded on the reply alone (`EVALS.md`, `test-rule-change`). The repository's outcomes are `casebook/retrospective.md` rows, reverts and follow-up fixes.
 - **Next:** list the outcomes recorded since 2026-11-01 (retrospective rows, reverted or fixed-forward commits) and check which existing cases, if any, would have caught each one.
 - **Done when:**
@@ -244,11 +295,22 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] at least one case derived that way, for an outcome no current case covers
 - **Out of scope:** tying cases to rules (`map-rules-to-cases`).
 
-### skill-background-false: Document the background frontmatter key in write-skill
+### backlog-next-vs-done-when: Let Done when win over a conflicting Next
 - **Status:** ready
-- **Context:** owner ticked it in NormandErwan/Claude#172 (Claude watch, 2026-12-10). Since Claude Code [2.1.337](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21337), Desktop, cloud and Remote Control sessions offer "Run in background" for a running skill; `background: false` in the frontmatter keeps it in the conversation. `plugins/write-skill/skills/write-skill/references/schemas.md` does not name the key. A skill that questions the user breaks when sent to the background; `interview-me` is one, but it comes from `addyosmani/agent-skills` (NormandErwan/Claude `skills.txt`), so setting the key there means a fork or an upstream PR.
-- **Next:** check the key in the Claude Code docs and changelog, then add it to `schemas.md` with when to set it.
+- **Cost:** medium
+- **Gain:** low
+- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (skill-gap): a task's `Next` asked for a two-line summary of a linked note while its `Done when` said "links the design note instead of restating it"; the session followed `Next`. Owner accepted, 2026-12-01.
+- **Next:** in `backlog` "Work a task", add: `Next` conflicts with `Done when` -> `Done when` wins, say so in one line; bump the plugin version; evidence per `test-rule-change`.
 - **Done when:**
-  - [ ] `schemas.md` documents `background`, with its source and version, plugin version bumped
-  - [ ] every skill in this repository that asks the user questions is checked and carries `background: false` where it needs it
-- **Out of scope:** forking `interview-me` (an owner decision for NormandErwan/Claude).
+  - [ ] the rule is in `backlog`, with a case that fails without it
+  - [ ] the 2026-11-27 row in NormandErwan/Claude reads `applied - PR#<n>`
+
+### backlog-tracker-plan-question: Ask how an issue tracker groups plans
+- **Status:** ready
+- **Cost:** medium
+- **Gain:** low
+- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-30 (fact-corrected, skill-gap). `backlog` 0.3.0 already closes a finished task's issue and maps a plan to the grouping named on the `Tracker` line; what is missing is the first-use question when `Tracker` names GitHub issues: (a) parent issue with sub-issues (default: native progress, agents can maintain it through sub-issue tools), (b) GitHub Project (no agent tool to create or update it), (c) milestones (release- and date-oriented). The owner chose (a) for NormandErwan/UnityXrefMaps. Owner accepted, 2026-12-01.
+- **Next:** add the question with those options and default to the `Conventions` first-use questions; bump the version; evidence per `test-rule-change`.
+- **Done when:**
+  - [ ] first use with GitHub issues as tracker asks how plans are grouped, (a) as default
+  - [ ] the 2026-11-30 row in NormandErwan/Claude reads `applied - PR#<n>`
