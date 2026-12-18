@@ -105,11 +105,12 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Status:** ready
 - **Cost:** medium
 - **Gain:** high
-- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a task was worked to the letter of its `Done when` (match a past 8/8 on an old `CLAUDE.md`) without restating its goal, stakes and history, nor asking whether its premise still held; the owner had to ask twice why the task exists. user: "Une tâche n'est jamais à prendre telle quelle, il faut une prise de recul et un regard critique". Owner accepted, 2026-12-01.
-- **Next:** in `backlog` "Work a task": task named -> before acting, check its goal, premise and criteria against current evidence, then state its goal, the goal it serves, the stakes, its history, and any criterion that no longer holds, with the decision pending. Bump the version; evidence per `test-rule-change`.
+- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a task was worked to the letter of its `Done when` (match a past 8/8 on an old `CLAUDE.md`) without restating its goal, stakes and history, nor asking whether its premise still held; the owner had to ask twice why the task exists. user: "Une tâche n'est jamais à prendre telle quelle, il faut une prise de recul et un regard critique". Owner accepted, 2026-12-01. Extended 2026-12-18 (owner): NormandErwan/Claude `RETROSPECTIVE.md` row 2026-12-14 (quality effort not sized to a small CLI's audience: docs restating the code, analyzer rules, defensive code); owner's diagnosis: no plan or spec of the goal framed the tasks, so the work drifted; same drift in that repository's recent `write-documents` sessions.
+- **Next:** in `backlog` "Work a task": task named -> before acting, check its goal, premise and criteria against current evidence, and check that it serves its plan's `Goal`; a task in no plan, or a plan whose `Goal` does not say for whom and for what use -> write that framing first (`spec-driven-development`) and have the owner confirm it. Then state its goal, the goal it serves, the stakes, its history, and any criterion that no longer holds, with the decision pending. Bump the version; evidence per `test-rule-change`.
 - **Done when:**
   - [ ] the rule is in `backlog`, with a case that fails without it
-  - [ ] the 2026-11-27 row in NormandErwan/Claude reads `applied - PR#<n>`
+  - [ ] a case where a task with no framed goal gets its framing written before any work, failing without the rule
+  - [ ] the 2026-11-27 and 2026-12-14 (quality effort) rows in NormandErwan/Claude read `applied - PR#<n>`
 
 ### backlog-order-convention: Offer a gain-over-cost order convention in backlog
 - **Status:** ready
@@ -332,7 +333,8 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Next:** in `backlog` "Work a task", add: `Next` conflicts with `Done when` -> `Done when` wins, say so in one line; bump the plugin version; evidence per `test-rule-change`.
 - **Done when:**
   - [ ] the rule is in `backlog`, with a case that fails without it
-  - [ ] the 2026-11-27 row in NormandErwan/Claude reads `applied - PR#<n>`
+  - [ ] a case where a task with no framed goal gets its framing written before any work, failing without the rule
+  - [ ] the 2026-11-27 and 2026-12-14 (quality effort) rows in NormandErwan/Claude read `applied - PR#<n>`
 
 ### backlog-tracker-plan-question: Ask how an issue tracker groups plans
 - **Status:** ready
