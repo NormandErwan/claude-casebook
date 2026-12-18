@@ -70,6 +70,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] every task below is done or dropped with the owner's reason
 - **Tasks:**
   - [ ] first-maintenance-pass
+  - [ ] pilot-trace-no-cost-cap
   - [ ] cost-as-limit-share
 
 ## Tasks
@@ -91,13 +92,13 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Status:** ready
 - **Cost:** medium
 - **Gain:** high
-- **Context:** `casebook/retrospective.md` row 2026-11-26 (skill-gap): the `backlog` 0.3.0 cases came from the design doc's implementation notes, not from the `SKILL.md` rules; 3 of 6 new cases passed without the plugin at pilot; two with-arm fails were grader or fixture faults, found only by reading the runs; `test-rule-change` says "Graders are not checked". The row asks to explore in a separate session before deciding. Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-28 (skill-gap): a benchmark plan left four rules out of its grid and the owner learned it after the run; folded here (owner, 2026-12-01). Also NormandErwan/Claude `RETROSPECTIVE.md` rows 2026-12-09 (skill-gap, `write-documents` evals): a case failed on two rule versions and the agent recalibrated the grader's threshold, which had no recorded basis and contradicted the skill, instead of asking the owner; a new LLM grader went to a paid run unchecked and contradicted another grader of the same case ($0.64). Folded here (owner, 2026-12-11). Related: NormandErwan/Claude `plugin-eval-fidelity-gap` and `runner-rules-real-sessions` may change the default runner of `test-rule-change`; check their state before editing it.
+- **Context:** `casebook/retrospective.md` row 2026-11-26 (skill-gap): the `backlog` 0.3.0 cases came from the design doc's implementation notes, not from the `SKILL.md` rules; 3 of 6 new cases passed without the plugin at pilot; two with-arm fails were grader or fixture faults, found only by reading the runs; `test-rule-change` says "Graders are not checked". The row asks to explore in a separate session before deciding. Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-28 (skill-gap): a benchmark plan left four rules out of its grid and the owner learned it after the run; folded here (owner, 2026-12-01). Also NormandErwan/Claude `RETROSPECTIVE.md` rows 2026-12-09 (skill-gap, `write-documents` evals): a case failed on two rule versions and the agent recalibrated the grader's threshold, which had no recorded basis and contradicted the skill, instead of asking the owner; a new LLM grader went to a paid run unchecked and contradicted another grader of the same case ($0.64). Folded here (owner, 2026-12-11). Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-23 (skill-gap): an LLM grader with an escape path ("PASS if it names a new fact") passed 5/5 replies that called a fact from the case's own context new; only the hand read caught it. Folded here at that ledger's processing, 2026-12-18. Related: NormandErwan/Claude `plugin-eval-fidelity-gap` and `runner-rules-real-sessions` may change the default runner of `test-rule-change`; check their state before editing it.
 - **Next:** on `backlog` 0.3.0, list its rules and red flags, then build an arm with one rule alone removed (`test-rule-change.py edit`) and run that rule's case against it.
 - **Done when:**
   - [ ] the 2026-11-26 row decided (applied, changed or rejected), with the exploration's result
   - [ ] if applied: `test-rule-change` asks for the rule-to-case list, the single-rule ablation, and a grader check on a known pass and a known fail; plugin version bumped
-  - [ ] `write-skill` (evaluating skills): a new or changed LLM grader is judged by hand on one passing and one failing sample, with its deciding sentence, before any scored run; a case failing on two rule versions has its grader checked (recorded basis, owner's intent) before a third, and a threshold with no recorded basis goes to the owner; plugin version bumped
-  - [ ] the two 2026-12-09 grader rows in NormandErwan/Claude read `applied - NormandErwan/claude-casebook PR#<n>`
+  - [ ] `write-skill` (evaluating skills): a new or changed LLM grader is judged by hand on one passing and one failing sample, with its deciding sentence, before any scored run; a case failing on two rule versions has its grader checked (recorded basis, owner's intent) before a third, and a threshold with no recorded basis goes to the owner; a grader's escape path names what does not count (facts already in the case's context); plugin version bumped
+  - [ ] the two 2026-12-09 grader rows and the 2026-11-23 escape-path row in NormandErwan/Claude read `applied - NormandErwan/claude-casebook PR#<n>`
 - **Out of scope:** writing the missing `backlog` cases (`test-backlog-plugin`).
 
 ### backlog-task-critical-review: Restate and challenge a task before working it
@@ -211,6 +212,18 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] `persuasion-principles.md` agrees with the post, or states why it differs, plugin version bumped, evidence per `test-rule-change`
   - [ ] `prompt-audit` run on NormandErwan/Claude `CLAUDE.md`, each kept finding filed as a row in that repo's `RETROSPECTIVE.md`
 - **Out of scope:** rewording `write-skill` (`reword-write-skill-musts`).
+
+### pilot-trace-no-cost-cap: Keep the pilot's trace and bound paid runs by a hidden time limit
+- **Status:** ready
+- **Cost:** medium
+- **Gain:** medium
+- **Context:** two NormandErwan/Claude `RETROSPECTIVE.md` rows of 2026-11-23, accepted at that ledger's processing on 2026-12-18. New-preference: the owner wants no cost cap on paid runs, since a cap the agent can read changed its replies (all 5 runs of the drift probe's T6 cited the budget); bound each run by a time limit the agent does not see instead. Skill-gap: `test-rule-change.py preflight` writes the pilot's result JSON in a `TemporaryDirectory` (`check_pilot`), so its reply and trace are gone and the pilot cannot show the setup works (a 26 s pilot at $0.28 could not be read; NormandErwan/Claude task `verify-sources-not-firing`, Ruled out). Today `run` refuses a paid run without `--max-cost-usd`, and `preflight` caps its pilot at $1.
+- **Next:** check in `claude plugin eval --help` and its case format whether a per-run time limit exists that the agent does not see; then make `preflight` keep the pilot's result JSON at a named path, print that path, the trace path and the reply's last lines.
+- **Done when:**
+  - [ ] `preflight` leaves the pilot's result JSON and trace on disk and prints their paths and the reply's last lines
+  - [ ] `run` no longer requires `--max-cost-usd`; each run is bounded by a time limit the agent does not see, or the owner's decision if `claude plugin eval` offers none
+  - [ ] `test-rule-change` `SKILL.md` steps 4-5 and its table match the script; `scripts/test_cli.py` passes; plugin version bumped
+  - [ ] the two 2026-11-23 rows in NormandErwan/Claude read `applied - NormandErwan/claude-casebook PR#<n>`
 
 ### skill-background-false: Document the background frontmatter key in write-skill
 - **Status:** ready
