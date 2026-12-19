@@ -31,7 +31,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] check-backlog-ruled-out
   - [x] backlog-next-vs-done-when
   - [x] backlog-tracker-plan-question
-  - [ ] test-backlog-plugin
+  - [ ] test-backlog-plugin (scored; two failing cases to classify)
   - [ ] roll-out-backlog-release
   - [ ] observe-backlog-30-days
 
@@ -97,7 +97,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### roll-out-backlog-release: Roll out the scored backlog release to the repositories using it
 - **Status:** ready
-- **Blocked by:** test-backlog-plugin
 - **Cost:** low
 - **Gain:** high
 - **Context:** owner, 2026-12-19: once the plan's rule tasks are merged and scored in one run, the new version is tried in real use in the other repositories using `backlog`; `observe-backlog-30-days` and `check-backlog-ruled-out` rely on it. Updating the plugin in those repositories is the owner's to do. Requirements: all.
@@ -157,16 +156,16 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Out of scope:** writing the missing `backlog` cases (`test-backlog-plugin`).
 
 ### test-backlog-plugin: Score every backlog case in one grouped run
-- **Status:** ready
+- **Status:** in progress: scored 2026-12-19 (total $3.29, `casebook/provenance.md`); two cases still failing, one weak
 - **Cost:** medium
 - **Gain:** high
 - **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $1.12 estimated for 18 cases with the skill and the 10 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
-- **Next:** pilot one case per arm with the `backlog` command of `EVALS.md`, then run every case once with the skill and the new cases once without it.
+- **Next:** classify the two cases failing with the skill after a re-run, from a transcript (`--keep-temp`, one run each, about $0.2): `folder-mode-finishes-task` (`other-task-kept`) and `task-without-goal-framed-first` (`plan-written`); an eval defect is fixed in the case and re-run once, a skill defect goes to the owner with the proposed line (for the second: `Task in no plan` writes the framing into `## Plans` of `BACKLOG.md`, not only in the reply). Then decide `next-vs-done-when-conflict`, which passes without the skill (a weakness, now in the spec's `Evidence`): harden its fixture or accept it.
 - **Done when:**
-  - [ ] every case passes with the skill, a failing case re-run once before any conclusion
-  - [ ] each new case fails without the skill, or its weakness is written in the spec's `Evidence` column
-  - [ ] results and cost in the `backlog` row of `casebook/provenance.md`; total paid runs of the plan under $5
-  - [ ] the spec's statuses and evidence updated
+  - [ ] every case passes with the skill, a failing case re-run once before any conclusion (16 of 18 pass; the two others are listed in `Next`)
+  - [x] each new case fails without the skill, or its weakness is written in the spec's `Evidence` column
+  - [x] results and cost in the `backlog` row of `casebook/provenance.md`; total paid runs of the plan under $5
+  - [x] the spec's statuses and evidence updated
 - **Out of scope:** Haiku; single-rule ablations (`map-rules-to-cases`); outcome-derived cases for other plugins (`outcome-labelled-cases`).
 
 ### calibrate-claude-md-with-context-engineering: Calibrate CLAUDE.md once with context-engineering
