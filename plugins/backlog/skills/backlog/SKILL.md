@@ -15,11 +15,10 @@ or task), or in an external tracker it names.
 
 Read the `## Conventions` block of `BACKLOG.md` first. Its values override this skill.
 
-No `BACKLOG.md` -> before writing anything, ask the user the first six lines of
-the block below, in one message, default first; give the `Extra fields` example
-`Priority: P1|P2|P3, Area: docs|evals`. "Defaults" or no preference -> defaults. Write the chosen
-values, `Ids` and `Plan fields` with their defaults, then the task. Say in one line that those two
-lines can be changed in the block:
+No `BACKLOG.md` -> before writing anything, ask the user each line of the block below, in one
+message, default first; give the `Extra fields` example `Priority: P1|P2|P3, Area: docs|evals`,
+and the `Ids` forms with one id each (`run-evals`, `T001`, `T001-run-evals`). "Defaults" or no
+preference -> defaults. Write only the chosen values, then the task:
 
 ```
 # Backlog

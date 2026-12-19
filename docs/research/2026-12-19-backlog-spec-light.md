@@ -33,7 +33,7 @@ a plan light enough for a small project and still able to frame its tasks.
 | Defaults | Every new element is off or empty by default | Most elements on by default: heavier than the 0.3.0 default of `none`, which refused to impose the owner's choices |
 | Folder mode | `BACKLOG.md` always keeps the Conventions (and an optional `## Order`); `backlog/plans/<id>.md`, `backlog/tasks/<id>.md`, `backlog/archive/`; the file name is the id; the switch happens only on the user's request; order from an optional `## Order` list in `BACKLOG.md` (ids not listed rank after, in id order) | An automatic conversion; YAML front matter instead of the field list; a `backlog/README.md` for the Conventions (owner: always a `BACKLOG.md`) |
 | Form of an id | A line `Ids`: `slug` (default), `number`, `number-slug`, or a pattern with `<n>` and `<slug>`; a number is `T` (task) or `P` (plan) and 3 digits, each kind counted apart, read at the `<n>` position only; two branches taking one number or one slug: the later one gets a new id of its form | Numbers only, as in 0.3.0's research (two branches take the same number): the owner chose to allow them and accept the renumbering |
-| First use | Six questions as in 0.3.0; `Ids` and `Plan fields` written with their defaults and mentioned in one line | Eight questions in one message |
+| First use | Eight lines asked in one message, with an example for `Extra fields` and for `Ids` (owner, 2026-12-19): the form of an id cannot be corrected after the first task | Six asked and two written with their defaults: the first task would take a slug id the owner may not want. Seven asked (`Ids` only): the owner chose all eight |
 
 ## Not done here
 
