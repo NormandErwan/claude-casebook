@@ -242,6 +242,7 @@ in the reply, in the format above, for the user to file.
   they are now, and that it serves its plan's `Goal`. Open the reply with the task's goal, the
   goal it serves, its stakes and its history. A false premise or a criterion that no longer holds
   -> change nothing, say which and why, leave the decision to the user.
+- `Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line.
 - Task in no plan, or in a plan whose `Goal` does not say for whom and for what use -> before any
   work, write that framing as `Plan a goal` says (`Goal`, `Done when`, the task listed) and ask
   the user to confirm it.
@@ -282,6 +283,7 @@ in the reply, in the format above, for the user to file.
 - A secret's value written in the backlog.
 - A task worked to the letter of its fields: premise or criteria unchecked, or work started with no framed goal.
 - Two tasks in one branch or one PR because the session was given one branch.
+- Following a `Next` that a `Done when` criterion rules out.
 - A session ends with an approach failed or an owner decision made, and the task does not carry it.
 - Deleting a task whose `Owner steps` the owner has not confirmed.
 - A task with `Owner steps` filed or handed over, and the reply does not list them.
