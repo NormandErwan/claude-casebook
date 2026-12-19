@@ -30,7 +30,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [x] compare-spec-skill-vs-plugin-specs
   - [ ] check-backlog-ruled-out
   - [x] backlog-next-vs-done-when
-  - [ ] backlog-tracker-plan-question
+  - [x] backlog-tracker-plan-question
   - [ ] test-backlog-plugin
   - [ ] roll-out-backlog-release
   - [ ] observe-backlog-30-days
@@ -158,7 +158,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-plugin: Score every backlog case in one grouped run
 - **Status:** ready
-- **Blocked by:** backlog-tracker-plan-question
 - **Cost:** medium
 - **Gain:** high
 - **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $1.12 estimated for 18 cases with the skill and the 10 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
@@ -282,17 +281,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] `schemas.md` documents `background`, with its source and version, plugin version bumped
   - [ ] every skill in this repository that asks the user questions is checked and carries `background: false` where it needs it
 - **Out of scope:** forking `interview-me` (an owner decision for NormandErwan/Claude).
-
-### backlog-tracker-plan-question: Ask how an issue tracker groups plans
-- **Status:** ready
-- **Cost:** low
-- **Gain:** low
-- **Context:** spec `plugins/backlog/SPEC.md` R3 and R11, incident I4. NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-30 (fact-corrected, skill-gap). `backlog` 0.3.0 already closes a finished task's issue and maps a plan to the grouping named on the `Tracker` line; what is missing is the first-use question when `Tracker` names GitHub issues: (a) parent issue with sub-issues (default: native progress, agents can maintain it through sub-issue tools), (b) GitHub Project (no agent tool to create or update it), (c) milestones (release- and date-oriented). The owner chose (a) for NormandErwan/UnityXrefMaps. Owner accepted, 2026-12-01.
-- **Next:** add the question with those options and default to the `Conventions` first-use questions; bump the version; write a case for I4, run only in `test-backlog-plugin`; update R3 and R11 in the spec in the same PR.
-- **Done when:**
-  - [ ] first use with GitHub issues as tracker asks how plans are grouped, (a) as default, with a case for I4 (scored in `test-backlog-plugin`)
-  - [ ] the spec's R3 and R11 rows name the new rule and case, status `unverified` until `test-backlog-plugin`
-  - [ ] the 2026-11-30 row in NormandErwan/Claude reads `applied - PR#<n>`
 
 ### cost-as-limit-share: Express A/B test cost estimates as a share of the subscription limit
 - **Status:** needs owner: whether any conversion is reliable enough to report (owner parked it 2026-11-24)

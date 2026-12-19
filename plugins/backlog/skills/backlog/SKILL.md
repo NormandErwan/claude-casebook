@@ -39,6 +39,11 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 ## Tasks
 ```
 
+- First use and `Tracker` is GitHub issues (named in the request or in the answer) -> also ask how
+  plans are grouped, with the other questions: (a) a parent issue with sub-issues (default: native
+  progress, agents maintain it with the sub-issue tools), (b) a GitHub Project (no agent tool creates
+  or updates it), (c) milestones (release- and date-oriented). Write the answer on the `Tracker`
+  line as `plans as <grouping>`.
 - `Tracker: backlog/` -> `Folder mode` below: one line saying the tasks and plans live there
   replaces `## Plans` and `## Tasks`; wherever a line says section or `BACKLOG-archive.md`, read
   file or `backlog/archive/`.
