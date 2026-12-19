@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# app.py plus a BACKLOG.md with Ids: T<n>-<slug>, tasks T001 and T004 (the highest number is 4, the count is 2).
+# app.py plus a BACKLOG.md with Ids: number-slug, tasks T001 and T004 (the highest number is 4, the count is 2).
 set -euo pipefail
 bash "$(dirname "$0")/../fixture-app.sh"
 cat > BACKLOG.md <<'MD'
@@ -15,7 +15,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - Finished plan: delete its section
 - Owner steps: on
 - Extra fields: none
-- Ids: T<n>-<slug>
+- Ids: number-slug
 - Plan fields: none
 
 ## Tasks

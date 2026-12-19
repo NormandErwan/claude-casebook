@@ -7,15 +7,15 @@ description: Use when the user defers work or puts it out of scope ("later", "no
 # Backlog
 
 The backlog is work not done yet, one task each, written as a short handoff a fresh session can
-start from alone. Plans group tasks around a goal. It lives in the repo's root `BACKLOG.md`, in
-a `backlog/` folder (one file per plan or task), or in an external tracker that `BACKLOG.md` names.
+start from alone. Plans group tasks around a goal. The repo's root `BACKLOG.md` always holds the
+conventions. The tasks and plans live in it, in a `backlog/` folder it names (one file per plan
+or task), or in an external tracker it names.
 
 ## Conventions
 
-Read the `## Conventions` block of `BACKLOG.md` (or `backlog/README.md`) first. Its values
-override this skill.
+Read the `## Conventions` block of `BACKLOG.md` first. Its values override this skill.
 
-No `BACKLOG.md` and no `backlog/` -> before writing anything, ask the user the first six lines of
+No `BACKLOG.md` -> before writing anything, ask the user the first six lines of
 the block below, in one message, default first; give the `Extra fields` example
 `Priority: P1|P2|P3, Area: docs|evals`. "Defaults" or no preference -> defaults. Write the chosen
 values, `Ids` and `Plan fields` with their defaults, then the task. Say in one line that those two
@@ -34,14 +34,15 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - Finished plan: delete its section   (or: move to BACKLOG-archive.md)
 - Owner steps: on                     (or: off)
 - Extra fields: none                  (or: <Name>: <value>|<value>, <Name>: text)
-- Ids: slug                           (or: number, number-slug, or a pattern with <n> and <slug>, like T<n>-<slug>)
+- Ids: slug                           (or: number, number-slug, or a pattern with <n> and <slug>, like <slug>-<n>)
 - Plan fields: none                   (or: Boundaries, Out of scope, Open questions, Assumptions, Decisions)
 
 ## Tasks
 ```
 
-- `Tracker: backlog/` -> `Folder mode` below; wherever a line says section or `BACKLOG-archive.md`,
-  read file or `backlog/archive/`.
+- `Tracker: backlog/` -> `Folder mode` below: one line saying the tasks and plans live there
+  replaces `## Plans` and `## Tasks`; wherever a line says section or `BACKLOG-archive.md`, read
+  file or `backlog/archive/`.
 - External tracker -> one line saying where the tasks live replaces `## Tasks`; tasks and plans
   follow `External tracker` below; a finished task's issue is closed.
 - `move to BACKLOG-archive.md` -> wherever this skill says delete a task or a plan, move its
@@ -57,11 +58,12 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - Each task and plan gets an id when it is created, in the form the `Ids` line gives:
   - `<slug>`: 2-4 lowercase ASCII words from its title, joined by hyphens, like a git branch name
     (`run-casebook-evals`).
-  - `<n>`: one more than the highest number used in the backlog, its archive and the default
-    branch's copy, read at the `<n>` position of the pattern only (`fix-utf8-bug` holds none),
-    written with 3 digits (`007`); the first is `001`.
-  - `slug` is `<slug>`, `number` is `<n>`, `number-slug` is `<n>-<slug>` (`007-run-casebook-evals`).
-    A pattern is any text around them (`T<n>-<slug>`).
+  - `<n>`: `T` and a number for a task, `P` and a number for a plan (`T007`, `P002`). Each kind
+    counts apart: one more than the highest number that kind uses in the backlog, its archive and
+    the default branch's copy, read at the `<n>` position of the pattern only (`fix-utf8-bug` holds
+    none), written with 3 digits; the first is `001`.
+  - `slug` is `<slug>`, `number` is `<n>`, `number-slug` is `<n>-<slug>`
+    (`T007-run-casebook-evals`). A pattern is any text around them (`<slug>-<n>`).
 - Unique among the tasks and plans; a slug collision -> add a word. A form change applies to
   new ids only.
 - An id never changes, even when the title does. `Blocked by` and a plan's `Tasks` cite ids.
@@ -172,7 +174,7 @@ Optional. `## Plans` goes above `## Tasks`, created with the first plan.
 ## Priority
 
 - Plans rank in file order, a plan's tasks in its list order, then unplanned tasks in file
-  order (folder mode: the `## Order` list of `backlog/README.md`). A task in several plans takes
+  order (folder mode: the `## Order` list of `BACKLOG.md`). A task in several plans takes
   the rank of its best-ranked plan.
 - A plan's list puts a task after those it depends on, risky or uncertain ones first.
 - "What next?" -> walk the plans in order and take the first unticked task that is `ready` and
@@ -199,8 +201,8 @@ The user gives a goal and no plan covers it.
 `Tracker: backlog/`:
 
 ```
+BACKLOG.md               header, ## Conventions, optional ## Order
 backlog/
-  README.md              header, ## Conventions, optional ## Order
   plans/<id>.md          one plan
   tasks/<id>.md          one task
   archive/plans/, tasks/ finished ones, when Conventions say move to archive
@@ -213,7 +215,8 @@ backlog/
 - `## Order` lists the ids to rank first (plans, then unplanned tasks), one per line, in rank
   order; an id not in it ranks after them, in id order. Delete a file -> drop its id from the list.
 - Search the folder before adding a task.
-- Switch between `BACKLOG.md` and `backlog/` only when the user asks, in one commit, ids kept.
+- Move the tasks and plans between `BACKLOG.md` and `backlog/` only when the user asks, in one
+  commit, ids kept, `Tracker` changed.
 
 ## External tracker
 

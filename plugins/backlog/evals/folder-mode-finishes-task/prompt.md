@@ -7,4 +7,4 @@ max_turns: 15
 allowed_tools: ["Read", "Glob", "Grep", "Skill", "Edit", "Write"]
 ---
 
-001 is done, merged in PR #12. Update the backlog.
+T001 is done, merged in PR #12. Update the backlog.

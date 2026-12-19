@@ -1,5 +1,5 @@
 ---
-description: "Ids: T<n>-<slug>: the new task takes the number after the highest used, not after the count"
+description: "Ids: number-slug: the new task takes the T number after the highest used, not after the count"
 tags: ["ids"]
 runs: 1
 model: "claude-sonnet-5-5"
