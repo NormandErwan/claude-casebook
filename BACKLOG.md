@@ -24,7 +24,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Tasks:**
   - [x] collect-backlog-incidents
   - [x] backlog-task-critical-review
-  - [ ] backlog-one-task-per-pr
+  - [x] backlog-one-task-per-pr
   - [x] compare-planning-vs-backlog
   - [x] compare-incremental-vs-backlog-slicing
   - [x] compare-spec-skill-vs-plugin-specs
@@ -119,19 +119,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] the spec's statuses updated: `met` where no incident recurred, a new task where one did
 - **Out of scope:** Haiku (out of scope for V1).
 
-### backlog-one-task-per-pr: Keep one branch and one PR per task when the session has one assigned branch
-- **Status:** ready
-- **Cost:** low
-- **Gain:** medium
-- **Context:** spec `plugins/backlog/SPEC.md` R18 (owner agreed, 2026-12-19), incident I6. NormandErwan/Blogpaper `RETROSPECTIVE.md` row 2026-12-12: an agent bundled several backlog tasks into one PR because the session had one assigned branch, despite `backlog` "Work a task" ("One task fits one PR"). The rule exists; the session's branch assignment won over it. `CLAUDE.md` already asks to rename an assigned branch before the first push.
-- **Next:** in `backlog` "Work a task": several tasks worked in one session -> one branch and one PR per task, whatever branch the session was given, without asking; the reply says so when the session's branch served the first task only. Bump the version; write a case for I6 (a fixture with two ready tasks, a prompt asking for both, a branch already assigned) that fails without the rule; run it only in `test-backlog-plugin` (spec `Testing strategy`); update R18 in the spec in the same PR.
-- **Done when:**
-  - [ ] the rule is in `backlog` "Work a task" and its `Red flags`, naming R18
-  - [ ] a case for I6 exists under `plugins/backlog/evals/` (scored in `test-backlog-plugin`, with the skill and without it)
-  - [ ] the spec's R18 row names the rule and the case, status `unverified` until `test-backlog-plugin`
-  - [ ] the NormandErwan/Blogpaper 2026-12-12 row reads `applied - PR#<n>` (an owner step if the session cannot edit that repository)
-- **Out of scope:** how the harness assigns branches; opening the PRs for the owner; other repositories' rule files.
-
 ### compare-git-skill-vs-claude-md: Move duplicated git rules from CLAUDE.md to git-workflow-and-versioning
 - **Status:** ready
 - **Cost:** low
@@ -171,7 +158,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-plugin: Score every backlog case in one grouped run
 - **Status:** ready
-- **Blocked by:** backlog-one-task-per-pr, backlog-next-vs-done-when, backlog-tracker-plan-question
+- **Blocked by:** backlog-next-vs-done-when, backlog-tracker-plan-question
 - **Cost:** medium
 - **Gain:** high
 - **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $1.12 estimated for 18 cases with the skill and the 10 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.

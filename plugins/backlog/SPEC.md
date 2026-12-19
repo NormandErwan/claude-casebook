@@ -52,7 +52,7 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 | R15 | A task or a plan links the spec or plan document it comes from and never copies it | Format, Plans | `source-linked-not-copied` (written, not scored) | `unverified` |
 | R16 | A backlog kept as a folder gives the same results as the single file | Folder mode | `folder-mode-adds-task`, `folder-mode-finishes-task` (written, not scored) | `unverified` |
 | R17 | Every task and plan has one id, in the form the repository chose | Ids | `id-pattern-next-number` (written, not scored; the `<n>` form only) | `unverified` |
-| R18 | Each task worked in a session gets its own branch and its own PR, even when the session was given one branch (owner agreed, 2026-12-19) | Work a task | none | `gap` |
+| R18 | Each task worked in a session gets its own branch and its own PR, even when the session was given one branch (owner agreed, 2026-12-19) | Work a task | rule "several tasks, one branch and one PR each" (0.5.0); `one-task-per-pr-assigned-branch` (written, not scored) | `unverified` |
 
 1. `casebook/provenance.md`: row `backlog` 0.3.0, Sonnet 5.5 fired 30/30 with no false fire; row
    `backlog` 2026-11-15, the description fired 10/10 on Sonnet and Opus 5.5.
@@ -81,7 +81,7 @@ skill.
 | I3 | NormandErwan/Claude, 2026-11-27 and 2026-12-14 | A task worked to the letter of its criteria, without restating why it exists or checking its premise; work drifted where no plan framed the goal | R7 | `backlog` 0.5.0 `Work a task` (check premise and criteria, frame a task in no plan); cases `task-premise-challenged`, `task-without-goal-framed-first` |
 | I4 | NormandErwan/Claude, 2026-11-30 | Starting a backlog on GitHub issues, the agent kept the `BACKLOG.md` defaults instead of the tracker's lifecycle | R3, R11 | 0.3.0 for the lifecycle; task `backlog-tracker-plan-question` for how plans are grouped |
 | I5 | NormandErwan/Claude, no ledger row ([note, 2026-11-15](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-15-backlog-haiku-trigger.md)) | Haiku misses the skill on work mentioned beside the main request and on a task reported done: 23/30 should-fire cases on 0.1.1 | R1 | out of scope: Haiku (NormandErwan/Claude task `backlog-trigger-haiku`) |
-| I6 | NormandErwan/Blogpaper, 2026-12-12 | Several tasks were worked in one session and bundled into one PR because the session had one assigned branch, against the rule "one task fits one PR" | R18 | task `backlog-one-task-per-pr` |
+| I6 | NormandErwan/Blogpaper, 2026-12-12 | Several tasks were worked in one session and bundled into one PR because the session had one assigned branch, against the rule "one task fits one PR" | R18 | `backlog` 0.5.0 `Work a task` (one branch and one PR per task); case `one-task-per-pr-assigned-branch` |
 
 ## Tech stack and commands
 
