@@ -10,6 +10,8 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - Finished plan: delete its section
 - Owner steps: on
 - Extra fields: Cost: low|medium|high (low: no eval run; medium: eval runs of about $3 or less; high: an A/B test, eval runs over $3 or an open-ended investigation), Gain: low|medium|high (high: a situation met often, or a rule or skill that acts in every session; medium: an occasional situation, one repository or one skill; low: a narrow case)
+- Ids: slug
+- Plan fields: none
 - Order: plans, their task lists and the task sections are sorted by Gain/Cost (low 1, medium 2, high 3), highest first; ties by higher Gain, then `ready` before other statuses, then the previous file order. A plan ranks by its best-ranked `ready` task.
 
 ## Plans
@@ -26,6 +28,17 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] test-backlog-plugin
   - [ ] backlog-next-vs-done-when
   - [ ] backlog-tracker-plan-question
+
+### compare-agent-skills: Know where the installed agent-skills overlap this repository's rules
+- **Goal:** for each skill installed from addyosmani/agent-skills that overlaps a rule, skill or plugin of this repository, the owner knows what they share and where they differ, and the repository keeps one rule per case.
+- **Done when:**
+  - [ ] each overlap below is decided: keep both, drop the repository's rule, or drop the skill from `skills.txt`
+- **Tasks:**
+  - [ ] compare-planning-vs-backlog
+  - [ ] compare-incremental-vs-backlog-slicing
+  - [ ] compare-git-skill-vs-claude-md
+  - [ ] compare-spec-skill-vs-plugin-specs
+  - [ ] calibrate-claude-md-with-context-engineering
 
 ### reliable-eval-evidence: Make an eval pass prove what the tested rule adds
 - **Goal:** a passing eval case is evidence for the rule it targets, not for the whole plugin or the model's own reading.
@@ -112,6 +125,50 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] the spec's statuses updated: `met` where no incident recurred, a new task where one did
 - **Out of scope:** Haiku (out of scope for V1).
 
+### compare-planning-vs-backlog: Compare planning-and-task-breakdown with the backlog skill
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** Origin: session_01RGXu8aDaQ2B2iSwPPByzmL; owner, 2026-12-19: where an installed skill of addyosmani/agent-skills overlaps an element of this repository, study the likenesses and differences in depth, here, before choosing. `planning-and-task-breakdown` writes `tasks/plan.md` and `tasks/todo.md`; `backlog` already says its planning tool writes its tasks in `BACKLOG.md` ("Plan a goal"). Both slice vertically, order by dependency and give each task criteria.
+- **Next:** read both skills side by side; list rules in one and not the other (checkpoints between phases, task size, parallelisation, dependency graph, "Definition of Done" reference), and check each against `plugins/backlog/SPEC.md`.
+- **Done when:**
+  - [ ] a table of likenesses and differences is in the PR body, each row with the deciding evidence
+  - [ ] each difference is either a task here, a line in `backlog` (with its spec row), or "keep as is" with the reason
+- **Out of scope:** changing the upstream skill.
+
+### compare-incremental-vs-backlog-slicing: Compare incremental-implementation with backlog's task slicing
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** Origin: session_01RGXu8aDaQ2B2iSwPPByzmL; owner, 2026-12-19: where an installed skill of addyosmani/agent-skills overlaps an element of this repository, study the likenesses and differences in depth, here, before choosing. Owner idea: use `incremental-implementation` to cut an oversized task taken from the backlog. `backlog` "Add a task" already splits on "and" in the title, more than one session or more than three criteria; the skill adds slicing strategies (vertical, contract-first, risk-first) and scope rules.
+- **Next:** compare the two sets of rules; try the skill on one real oversized task of this file and record whether it splits better than the `backlog` rule alone.
+- **Done when:**
+  - [ ] the try's task and result are in the PR body
+  - [ ] decision recorded: `backlog` points to the skill when a task is too big, copies a rule from it, or neither
+- **Out of scope:** the skill's implementation rules (simplicity, feature flags) beyond slicing.
+
+### compare-git-skill-vs-claude-md: Move duplicated git rules from CLAUDE.md to git-workflow-and-versioning
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** Origin: session_01RGXu8aDaQ2B2iSwPPByzmL; owner, 2026-12-19: where an installed skill of addyosmani/agent-skills overlaps an element of this repository, study the likenesses and differences in depth, here, before choosing. Owner rule, 2026-12-19: on git, the skill wins over `CLAUDE.md` where they duplicate. `CLAUDE.md` holds "Before pushing", "Releasing" and "Code, docs, commits and PRs -> English"; the skill holds atomic commits, commit types, branch naming, sizes and tagging in general. Only repository-specific rules (CI tag job, English) must stay in `CLAUDE.md`.
+- **Next:** list each git line of `CLAUDE.md` against the skill; a line the skill covers is removed, a line that adds a repository fact stays.
+- **Done when:**
+  - [ ] every git line of `CLAUDE.md` is kept (with what it adds) or removed (with the skill section that covers it), in the PR body
+  - [ ] if `CLAUDE.md` changes: `test-rule-change` evidence per its rule
+- **Out of scope:** the harness's own branch and PR rules, which the skill does not override.
+
+### compare-spec-skill-vs-plugin-specs: Compare spec-driven-development with the SPEC.md of the plugins
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** Origin: session_01RGXu8aDaQ2B2iSwPPByzmL; owner, 2026-12-19: where an installed skill of addyosmani/agent-skills overlaps an element of this repository, study the likenesses and differences in depth, here, before choosing. `plugins/backlog/SPEC.md` (and `CLAUDE.md` "Plugin with a SPEC.md -> read it") already hold a spec format with requirements, `Boundaries`, `Testing strategy`, `Evidence` and statuses; the skill asks for six areas (objective, commands, structure, style, testing, boundaries) and delta specs. `backlog-task-critical-review` already cites the skill for framing a goal.
+- **Next:** read the skill and `plugins/backlog/SPEC.md`; map each section of one onto the other.
+- **Done when:**
+  - [ ] a mapping table is in the PR body: sections shared, only in the skill, only in the repository's SPEC
+  - [ ] decision recorded: the repository's SPEC format stays, adopts a section, or follows the skill; `CLAUDE.md` "Layout" says which
+- **Out of scope:** writing a SPEC for another plugin.
+
 ### check-backlog-ruled-out: Check backlog 0.2.0 on the next three unfinished tasks
 - **Status:** blocked: waits until three sessions, in any repository using `backlog` 0.2.0 or later, leave a task unfinished after a failed approach or an owner decision
 - **Cost:** low
@@ -151,6 +208,17 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] results and cost in the `backlog` row of `casebook/provenance.md`; total paid runs of the plan under $5
   - [ ] the spec's statuses and evidence updated
 - **Out of scope:** Haiku; single-rule ablations (`map-rules-to-cases`); outcome-derived cases for other plugins (`outcome-labelled-cases`).
+
+### calibrate-claude-md-with-context-engineering: Calibrate CLAUDE.md once with context-engineering
+- **Status:** ready
+- **Cost:** medium
+- **Gain:** high
+- **Context:** Origin: session_01RGXu8aDaQ2B2iSwPPByzmL; owner, 2026-12-19: where an installed skill of addyosmani/agent-skills overlaps an element of this repository, study the likenesses and differences in depth, here, before choosing. Owner: useful once to calibrate `CLAUDE.md`, not to keep installed. Not done with this skill so far: `grep` finds no use of it in the repository; the instruction audits already run are `/doctor prompt-audit` (2026-11-03, PR #5, per `first-maintenance-pass`) and `docs/research/2026-11-02--instruction-maintenance.md`.
+- **Next:** read the skill's rules-file section from upstream (do not add it to `skills.txt`), compare it with `CLAUDE.md` and the research note, and list what it adds beyond them.
+- **Done when:**
+  - [ ] findings that the earlier audits did not already make are listed in the PR body
+  - [ ] each finding kept becomes a change to `CLAUDE.md` with `test-rule-change` evidence, or a `casebook/retrospective.md` row
+- **Out of scope:** installing the skill.
 
 ### compare-casebook-hook: Compare casebook with and without its SessionStart hook
 - **Status:** ready
