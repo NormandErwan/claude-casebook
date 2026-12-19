@@ -243,8 +243,9 @@ in the reply, in the format above, for the user to file.
   goal it serves, its stakes and its history. A false premise or a criterion that no longer holds
   -> change nothing, say which and why, leave the decision to the user.
 - Task in no plan, or in a plan whose `Goal` does not say for whom and for what use -> before any
-  work, write that framing as `Plan a goal` says (`Goal`, `Done when`, the task listed) and ask
-  the user to confirm it.
+  work, write that framing in the backlog as a plan (`Goal`, `Done when`, the task listed), as
+  `Plan a goal` says, not only in the reply; then ask the user to confirm it, and change nothing
+  else until they do.
 - Task named with `Status: owner steps pending` -> give the owner its `Owner steps`, ask
   whether they worked.
 - Start -> set `Status: in progress (<branch>)`.
