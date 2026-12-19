@@ -14,6 +14,19 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Plans
 
+### backlog-meets-spec: Make the backlog skill meet its spec
+- **Goal:** the owner's daily sessions on Opus and Sonnet never repeat a known `backlog` incident, so no task is lost or explained twice (`plugins/backlog/SPEC.md`).
+- **Done when:**
+  - [ ] every success criterion of `plugins/backlog/SPEC.md` is ticked
+- **Tasks:**
+  - [ ] collect-backlog-incidents
+  - [ ] backlog-task-critical-review
+  - [ ] observe-backlog-30-days
+  - [ ] check-backlog-ruled-out
+  - [ ] test-backlog-plugin
+  - [ ] backlog-next-vs-done-when
+  - [ ] backlog-tracker-plan-question
+
 ### reliable-eval-evidence: Make an eval pass prove what the tested rule adds
 - **Goal:** a passing eval case is evidence for the rule it targets, not for the whole plugin or the model's own reading.
 - **Done when:**
@@ -24,18 +37,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] move-write-skill-evals
   - [ ] outcome-labelled-cases
   - [x] decide-results-location
-
-### backlog-tested: Cover every backlog rule with a case
-- **Goal:** each rule and red flag of the `backlog` skill has a case that fails when that rule alone is removed, or a written reason it has none.
-- **Done when:**
-  - [ ] the `backlog` provenance row lists each rule with its case or its reason
-- **Tasks:**
-  - [ ] check-backlog-ruled-out
-  - [ ] backlog-task-critical-review
-  - [ ] backlog-order-convention
-  - [ ] test-backlog-plugin
-  - [ ] backlog-next-vs-done-when
-  - [ ] backlog-tracker-plan-question
 
 ### list-evaluated-plugins: List every evaluated plugin in the marketplace
 - **Goal:** each plugin under `plugins/` is in `.claude-plugin/marketplace.json`, or the reason it is not is in its `casebook/provenance.md` row.
@@ -75,11 +76,47 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Tasks
 
+### collect-backlog-incidents: Collect the backlog incidents filed in every repository using the skill
+- **Status:** ready
+- **Cost:** low
+- **Gain:** high
+- **Context:** spec `plugins/backlog/SPEC.md` success criteria: its `Known incidents` hold only NormandErwan/Claude's rows; the owner uses the skill daily on other repositories, whose retrospective ledgers may hold more (owner, 2026-12-19: this task suffices, no other mechanism). Requirements: all.
+- **Next:** list the repositories with a `BACKLOG.md` or the `backlog` plugin (`gh api search/code` on the owner's account, or ask the owner), attach each, and grep its `RETROSPECTIVE.md` for rows about the backlog or the skill.
+- **Done when:**
+  - [ ] each repository checked is added to the spec's `Ledgers checked` line, and named in the PR body with its count of rows found
+  - [ ] each incident found is a row of the spec's `Known incidents`, with its requirement; a new requirement only with the owner's agreement (spec `Boundaries`)
+  - [ ] an incident no task covers gets a task in this plan
+- **Out of scope:** fixing the incidents found.
+
+### backlog-task-critical-review: Restate and challenge a task before working it
+- **Status:** ready
+- **Cost:** low
+- **Gain:** high
+- **Context:** spec `plugins/backlog/SPEC.md` R7, incident I3. NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a task was worked to the letter of its `Done when` (match a past 8/8 on an old `CLAUDE.md`) without restating its goal, stakes and history, nor asking whether its premise still held; the owner had to ask twice why the task exists. user: "Une tâche n'est jamais à prendre telle quelle, il faut une prise de recul et un regard critique". Owner accepted, 2026-12-01. Extended 2026-12-18 (owner): NormandErwan/Claude `RETROSPECTIVE.md` row 2026-12-14 (quality effort not sized to a small CLI's audience: docs restating the code, analyzer rules, defensive code); owner's diagnosis: no plan or spec of the goal framed the tasks, so the work drifted; same drift in that repository's recent `write-documents` sessions.
+- **Next:** in `backlog` "Work a task": task named -> before acting, check its goal, premise and criteria against current evidence, and check that it serves its plan's `Goal`; a task in no plan, or a plan whose `Goal` does not say for whom and for what use -> write that framing first (`spec-driven-development`) and have the owner confirm it. Then state its goal, the goal it serves, the stakes, its history, and any criterion that no longer holds, with the decision pending. Bump the version; write the case, run it only in `test-backlog-plugin` (spec `Testing strategy`); update R7 in the spec in the same PR.
+- **Done when:**
+  - [ ] the rule is in `backlog`, with a case for I3 under `plugins/backlog/evals/` (scored in `test-backlog-plugin`)
+  - [ ] a case where a task with no framed goal gets its framing written before any work
+  - [ ] the spec's R7 row names the new rule and cases, status `unverified` until `test-backlog-plugin`
+  - [ ] the 2026-11-27 and 2026-12-14 (quality effort) rows in NormandErwan/Claude read `applied - PR#<n>`
+
+### observe-backlog-30-days: Check 30 days of use after the release that closes the last open incident
+- **Status:** blocked: starts when the release that closes the last open incident of `plugins/backlog/SPEC.md` is tagged
+- **Blocked by:** test-backlog-plugin
+- **Cost:** low
+- **Gain:** high
+- **Context:** spec `plugins/backlog/SPEC.md` success criterion (owner, 2026-12-19): 30 days of daily use with no known incident filed again; a requirement with no incident is `met` at the end of it, with the stated limit (a situation that never arose is untested). Requirements: all.
+- **Next:** on the release's tag date, write the day-30 date here; on that date, grep the ledgers on the spec's `Ledgers checked` line for `backlog` rows dated after the release.
+- **Done when:**
+  - [ ] each row found is mapped to a requirement in the spec, or none found
+  - [ ] the spec's statuses updated: `met` where no incident recurred, a new task where one did
+- **Out of scope:** Haiku (out of scope for V1).
+
 ### check-backlog-ruled-out: Check backlog 0.2.0 on the next three unfinished tasks
-- **Status:** blocked: waits until three sessions, in any repository using `backlog` 0.2.0, leave a task unfinished after a failed approach or an owner decision
+- **Status:** blocked: waits until three sessions, in any repository using `backlog` 0.2.0 or later, leave a task unfinished after a failed approach or an owner decision
 - **Cost:** low
 - **Gain:** medium
-- **Context:** `backlog` 0.2.0 adds `Ruled out:` and asks a session ending unfinished to record failed
+- **Context:** spec `plugins/backlog/SPEC.md` R4. `backlog` 0.2.0 adds `Ruled out:` and asks a session ending unfinished to record failed
   approaches there and owner decisions in `Context`. Owner, 2026-11-24: observe it instead of an A/B
   (`casebook/provenance.md`, row `backlog` 0.2.0). Origin: `session_01RGXu8XnXTwy41PoZB1yopT`.
 - **Next:** on each session that leaves a task unfinished, check its `BACKLOG.md` diff for the failed
@@ -92,8 +129,8 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Status:** ready
 - **Cost:** medium
 - **Gain:** high
-- **Context:** `casebook/retrospective.md` row 2026-11-26 (skill-gap): the `backlog` 0.3.0 cases came from the design doc's implementation notes, not from the `SKILL.md` rules; 3 of 6 new cases passed without the plugin at pilot; two with-arm fails were grader or fixture faults, found only by reading the runs; `test-rule-change` says "Graders are not checked". The row asks to explore in a separate session before deciding. Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-28 (skill-gap): a benchmark plan left four rules out of its grid and the owner learned it after the run; folded here (owner, 2026-12-01). Also NormandErwan/Claude `RETROSPECTIVE.md` rows 2026-12-09 (skill-gap, `write-documents` evals): a case failed on two rule versions and the agent recalibrated the grader's threshold, which had no recorded basis and contradicted the skill, instead of asking the owner; a new LLM grader went to a paid run unchecked and contradicted another grader of the same case ($0.64). Folded here (owner, 2026-12-11). Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-23 (skill-gap): an LLM grader with an escape path ("PASS if it names a new fact") passed 5/5 replies that called a fact from the case's own context new; only the hand read caught it. Folded here at that ledger's processing, 2026-12-18. Related: NormandErwan/Claude `plugin-eval-fidelity-gap` and `runner-rules-real-sessions` may change the default runner of `test-rule-change`; check their state before editing it.
-- **Next:** on `backlog` 0.3.0, list its rules and red flags, then build an arm with one rule alone removed (`test-rule-change.py edit`) and run that rule's case against it.
+- **Context:** `backlog` is out of this task: its rules map to requirements in `plugins/backlog/SPEC.md`, and ablations are out of its budget (owner, 2026-12-19). `casebook/retrospective.md` row 2026-11-26 (skill-gap): the `backlog` 0.3.0 cases came from the design doc's implementation notes, not from the `SKILL.md` rules; 3 of 6 new cases passed without the plugin at pilot; two with-arm fails were grader or fixture faults, found only by reading the runs; `test-rule-change` says "Graders are not checked". The row asks to explore in a separate session before deciding. Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-28 (skill-gap): a benchmark plan left four rules out of its grid and the owner learned it after the run; folded here (owner, 2026-12-01). Also NormandErwan/Claude `RETROSPECTIVE.md` rows 2026-12-09 (skill-gap, `write-documents` evals): a case failed on two rule versions and the agent recalibrated the grader's threshold, which had no recorded basis and contradicted the skill, instead of asking the owner; a new LLM grader went to a paid run unchecked and contradicted another grader of the same case ($0.64). Folded here (owner, 2026-12-11). Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-23 (skill-gap): an LLM grader with an escape path ("PASS if it names a new fact") passed 5/5 replies that called a fact from the case's own context new; only the hand read caught it. Folded here at that ledger's processing, 2026-12-18. Related: NormandErwan/Claude `plugin-eval-fidelity-gap` and `runner-rules-real-sessions` may change the default runner of `test-rule-change`; check their state before editing it.
+- **Next:** on a plugin other than `backlog`, list its rules and red flags, then build an arm with one rule alone removed (`test-rule-change.py edit`) and run that rule's case against it.
 - **Done when:**
   - [ ] the 2026-11-26 row decided (applied, changed or rejected), with the exploration's result
   - [ ] if applied: `test-rule-change` asks for the rule-to-case list, the single-rule ablation, and a grader check on a known pass and a known fail; plugin version bumped
@@ -101,27 +138,19 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] the two 2026-12-09 grader rows and the 2026-11-23 escape-path row in NormandErwan/Claude read `applied - NormandErwan/claude-casebook PR#<n>`
 - **Out of scope:** writing the missing `backlog` cases (`test-backlog-plugin`).
 
-### backlog-task-critical-review: Restate and challenge a task before working it
+### test-backlog-plugin: Score every backlog case in one grouped run
 - **Status:** ready
+- **Blocked by:** collect-backlog-incidents, backlog-task-critical-review, backlog-next-vs-done-when, backlog-tracker-plan-question
 - **Cost:** medium
 - **Gain:** high
-- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a task was worked to the letter of its `Done when` (match a past 8/8 on an old `CLAUDE.md`) without restating its goal, stakes and history, nor asking whether its premise still held; the owner had to ask twice why the task exists. user: "Une tâche n'est jamais à prendre telle quelle, il faut une prise de recul et un regard critique". Owner accepted, 2026-12-01. Extended 2026-12-18 (owner): NormandErwan/Claude `RETROSPECTIVE.md` row 2026-12-14 (quality effort not sized to a small CLI's audience: docs restating the code, analyzer rules, defensive code); owner's diagnosis: no plan or spec of the goal framed the tasks, so the work drifted; same drift in that repository's recent `write-documents` sessions.
-- **Next:** in `backlog` "Work a task": task named -> before acting, check its goal, premise and criteria against current evidence, and check that it serves its plan's `Goal`; a task in no plan, or a plan whose `Goal` does not say for whom and for what use -> write that framing first (`spec-driven-development`) and have the owner confirm it. Then state its goal, the goal it serves, the stakes, its history, and any criterion that no longer holds, with the decision pending. Bump the version; evidence per `test-rule-change`.
+- **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $0.64 estimated for 12 cases with the skill and the 4 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
+- **Next:** pilot one case per arm with the `backlog` command of `EVALS.md`, then run every case once with the skill and the new cases once without it.
 - **Done when:**
-  - [ ] the rule is in `backlog`, with a case that fails without it
-  - [ ] a case where a task with no framed goal gets its framing written before any work, failing without the rule
-  - [ ] the 2026-11-27 and 2026-12-14 (quality effort) rows in NormandErwan/Claude read `applied - PR#<n>`
-
-### backlog-order-convention: Offer a gain-over-cost order convention in backlog
-- **Status:** ready
-- **Cost:** medium
-- **Gain:** high
-- **Context:** this `BACKLOG.md` (PR #33) and NormandErwan/Claude's (PR #191) declare `Cost` and `Gain` extra fields and an `Order` line sorting plans and tasks by Gain/Cost. The `backlog` skill knows none of it: its `Conventions` block has no `Order` line, "Priority" walks plans in file order, and first use offers only `Priority: P1|P2|P3` as an extra-field example. Owner approved the task, 2026-12-17.
-- **Next:** draft an optional `Order` convention line (default: file order; or: Gain/Cost, with the `Cost` and `Gain` scales above), ask it at first use, and make "Add a task" place a task at its rank in its plans and in `## Tasks`; bump the version, evidence per `test-rule-change`.
-- **Done when:**
-  - [ ] first use asks the order convention, file order as default
-  - [ ] under a Gain/Cost order, a new task lands at its rank, with a case that fails without the rule
-  - [ ] the `Conventions` lines of both repositories match the skill's wording
+  - [ ] every case passes with the skill, a failing case re-run once before any conclusion
+  - [ ] each new case fails without the skill, or its weakness is written in the spec's `Evidence` column
+  - [ ] results and cost in the `backlog` row of `casebook/provenance.md`; total paid runs of the plan under $5
+  - [ ] the spec's statuses and evidence updated
+- **Out of scope:** Haiku; single-rule ablations (`map-rules-to-cases`); outcome-derived cases for other plugins (`outcome-labelled-cases`).
 
 ### compare-casebook-hook: Compare casebook with and without its SessionStart hook
 - **Status:** ready
@@ -134,18 +163,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] Both arms scored at 5 runs per arm, results and cost in the `casebook` hook's provenance row
   - [ ] Hook kept, changed or removed according to the result, through `test-rule-change`
 - **Out of scope:** multi-turn corrections via `context.history_file`.
-
-### test-backlog-plugin: Test the backlog plugin beyond its pilot
-- **Status:** ready
-- **Blocked by:** map-rules-to-cases, backlog-task-critical-review, backlog-next-vs-done-when, backlog-tracker-plan-question, backlog-order-convention
-- **Cost:** high
-- **Gain:** high
-- **Context:** `backlog` is listed in the marketplace on a pilot (1 run per arm) plus a trigger A/B on one case, a fuller run waived at the time (its `casebook/provenance.md` row). The owner now wants it tested properly. Untested behaviours include: extending a matching task instead of duplicating it, working a task (status, `Next` rewrite), deleting a done task, `Owner steps` listed in the reply, `Blocked by`, the archive and external-tracker conventions. Rules of 0.3.0 with no case (`casebook/retrospective.md` row 2026-11-26): plans in an external tracker, a task in several plans ranked by its best plan, a removed extra-field value, the archive conventions. Blocked by the tasks that add `backlog` rules, so one full run covers them (owner, 2026-12-17). The trigger on Haiku is NormandErwan/Claude `backlog-trigger-haiku`, not this task.
-- **Next:** list the skill's rules and red flags with no case covering them, then write cases for the ones that matter most, with `scaffold.sh` fixtures like the existing ones.
-- **Done when:**
-  - [ ] New cases under `plugins/backlog/evals/`, listed in `EVALS.md`
-  - [ ] Pilot, then every case at 5 runs per arm with-without on `claude-sonnet-5-5`, results and cost in the `backlog` provenance row
-  - [ ] Any failure filed in `casebook/retrospective.md` or fixed with a version bump
 
 ### first-maintenance-pass: Run the first maintenance pass
 - **Status:** blocked: due 2027-02-03, or earlier if a new model generation ships
@@ -237,6 +254,28 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] every skill in this repository that asks the user questions is checked and carries `background: false` where it needs it
 - **Out of scope:** forking `interview-me` (an owner decision for NormandErwan/Claude).
 
+### backlog-next-vs-done-when: Let Done when win over a conflicting Next
+- **Status:** ready
+- **Cost:** low
+- **Gain:** low
+- **Context:** spec `plugins/backlog/SPEC.md` R7, incident I2. NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (skill-gap): a task's `Next` asked for a two-line summary of a linked note while its `Done when` said "links the design note instead of restating it"; the session followed `Next`. Owner accepted, 2026-12-01.
+- **Next:** in `backlog` "Work a task", add: `Next` conflicts with `Done when` -> `Done when` wins, say so in one line; bump the plugin version; write a case for I2, run only in `test-backlog-plugin`; update R7 in the spec in the same PR.
+- **Done when:**
+  - [ ] the rule is in `backlog`, with a case for I2 under `plugins/backlog/evals/` (scored in `test-backlog-plugin`)
+  - [ ] the spec's R7 row names the new rule and case, status `unverified` until `test-backlog-plugin`
+  - [ ] the 2026-11-27 row on `Next` against `Done when` in NormandErwan/Claude reads `applied - PR#<n>`
+
+### backlog-tracker-plan-question: Ask how an issue tracker groups plans
+- **Status:** ready
+- **Cost:** low
+- **Gain:** low
+- **Context:** spec `plugins/backlog/SPEC.md` R3 and R11, incident I4. NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-30 (fact-corrected, skill-gap). `backlog` 0.3.0 already closes a finished task's issue and maps a plan to the grouping named on the `Tracker` line; what is missing is the first-use question when `Tracker` names GitHub issues: (a) parent issue with sub-issues (default: native progress, agents can maintain it through sub-issue tools), (b) GitHub Project (no agent tool to create or update it), (c) milestones (release- and date-oriented). The owner chose (a) for NormandErwan/UnityXrefMaps. Owner accepted, 2026-12-01.
+- **Next:** add the question with those options and default to the `Conventions` first-use questions; bump the version; write a case for I4, run only in `test-backlog-plugin`; update R3 and R11 in the spec in the same PR.
+- **Done when:**
+  - [ ] first use with GitHub issues as tracker asks how plans are grouped, (a) as default, with a case for I4 (scored in `test-backlog-plugin`)
+  - [ ] the spec's R3 and R11 rows name the new rule and case, status `unverified` until `test-backlog-plugin`
+  - [ ] the 2026-11-30 row in NormandErwan/Claude reads `applied - PR#<n>`
+
 ### cost-as-limit-share: Express A/B test cost estimates as a share of the subscription limit
 - **Status:** needs owner: whether any conversion is reliable enough to report (owner parked it 2026-11-24)
 - **Cost:** low
@@ -324,24 +363,3 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] `EVALS.md` says how a case is drawn from an outcome (the row or commit it came from, linked in the case)
   - [ ] at least one case derived that way, for an outcome no current case covers
 - **Out of scope:** tying cases to rules (`map-rules-to-cases`).
-
-### backlog-next-vs-done-when: Let Done when win over a conflicting Next
-- **Status:** ready
-- **Cost:** medium
-- **Gain:** low
-- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (skill-gap): a task's `Next` asked for a two-line summary of a linked note while its `Done when` said "links the design note instead of restating it"; the session followed `Next`. Owner accepted, 2026-12-01.
-- **Next:** in `backlog` "Work a task", add: `Next` conflicts with `Done when` -> `Done when` wins, say so in one line; bump the plugin version; evidence per `test-rule-change`.
-- **Done when:**
-  - [ ] the rule is in `backlog`, with a case that fails without it
-  - [ ] a case where a task with no framed goal gets its framing written before any work, failing without the rule
-  - [ ] the 2026-11-27 and 2026-12-14 (quality effort) rows in NormandErwan/Claude read `applied - PR#<n>`
-
-### backlog-tracker-plan-question: Ask how an issue tracker groups plans
-- **Status:** ready
-- **Cost:** medium
-- **Gain:** low
-- **Context:** NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-30 (fact-corrected, skill-gap). `backlog` 0.3.0 already closes a finished task's issue and maps a plan to the grouping named on the `Tracker` line; what is missing is the first-use question when `Tracker` names GitHub issues: (a) parent issue with sub-issues (default: native progress, agents can maintain it through sub-issue tools), (b) GitHub Project (no agent tool to create or update it), (c) milestones (release- and date-oriented). The owner chose (a) for NormandErwan/UnityXrefMaps. Owner accepted, 2026-12-01.
-- **Next:** add the question with those options and default to the `Conventions` first-use questions; bump the version; evidence per `test-rule-change`.
-- **Done when:**
-  - [ ] first use with GitHub issues as tracker asks how plans are grouped, (a) as default
-  - [ ] the 2026-11-30 row in NormandErwan/Claude reads `applied - PR#<n>`

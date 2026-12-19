@@ -1,0 +1,150 @@
+# Spec: backlog skill - V1
+
+V1 describes `backlog` 0.3.0 and the target of its next release: every requirement below `met`. `SKILL.md` says how the agent does its work; this file says what must hold, why, and
+how we know. A change to the skill, an eval case, a backlog task or a plan about the skill cites
+the requirement it serves (`R1`...).
+
+## Objective
+
+The owner never loses work not done yet, and never explains a task twice: any session on the
+Claude models Opus or Sonnet can pick a task up from the backlog alone and finish it.
+
+- **Users:** the repository owner, working alone on several repositories every day, and the agents
+  that read and write the backlog for them.
+- **Why now:** the skill works well in daily use, but five incidents are on record and the tasks
+  meant to fix them piled up with no shared goal.
+
+## Assumptions
+
+1. The owner's sessions that touch the backlog run on Opus or Sonnet; Haiku is out of scope.
+2. Each repository using the skill files its incidents in its own retrospective ledger, through the
+   shared `CLAUDE.md` rule. The incident-collection task maps them to requirements once; each later
+   processing of a ledger maps its new `backlog` rows. No other mechanism is needed.
+3. A case run once with the skill (and once without it, for a new case) is enough to catch a
+   regression. A failing case is re-run once before any conclusion. Limit: a case that passes
+   without the skill by chance is not caught this way (0.3.0's full run: `finish-task-in-plans`
+   passed 4/5 without the skill).
+4. `claude plugin eval` (Claude Code's eval runner for a plugin's cases) stays the runner; the
+   casebook tasks that may change it do not block this spec.
+
+## Requirements
+
+Column `SKILL.md`: the section that holds the rule. Column Evidence: an eval case in `evals/`, a
+test note, or an observation in use. Status: `met` (rule and evidence), `unverified` (rule, no
+evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known incidents`.
+
+| Id | The skill guarantees that... | `SKILL.md` | Evidence | Status |
+|---|---|---|---|---|
+| R1 | Work left undone in a session becomes a task without the owner asking twice | description, Add a task | 0.3.0 full run (1); `control-no-backlog` | `met` |
+| R2 | A matching task is extended, not duplicated | Add a task | none | `unverified` |
+| R3 | The owner's choices for a repository are asked once and then followed | Conventions | `first-use-asks-conventions`, `conventions-propose-first`, `extra-field-outside-list` | `met`; partly `gap` |
+| R4 | A task is enough for a fresh session to start the work alone | Format, Work a task | `check-backlog-ruled-out` (observation, no session checked yet) | `unverified` |
+| R5 | References to a task or a plan survive a format upgrade | Ids | `migrate-v0-2-0` | `met` |
+| R6 | References to a task or a plan survive a title change | Ids | none | `unverified` |
+| R7 | A session works a task with judgement, not to the letter of its fields | Work a task | none | `gap` |
+| R8 | The owner gets every action only they can do, ready to run, and the task waits for their confirmation | Format, Work a task | A/B test (2) | `met` |
+| R9 | The backlog matches the state of the work: statuses, finished tasks, plans | Work a task, Plans | `finish-task-in-plans`, `drop-plan-keeps-tasks` | `met` |
+| R10 | "What next?" gets one answer, from the order the repository declared | Priority | `next-task-by-plan` (file order); an `Order` line in `Conventions`: none | `met` for file order; `unverified` for an `Order` line |
+| R11 | On an external issue tracker, R1-R10 hold through the tracker's own lifecycle and grouping | External tracker | none | `unverified`; partly `gap` |
+| R12 | No backlog edit is lost when a cloud container ends | Work a task | none | `unverified` |
+| R13 | No secret is written in the backlog | Format | none | `unverified` |
+
+1. `casebook/provenance.md`: row `backlog` 0.3.0, Sonnet 5.5 fired 30/30 with no false fire; row
+   `backlog` 2026-11-15, the description fired 10/10 on Sonnet and Opus 5.5.
+2. A/B test: the same cases run on two versions of the skill in NormandErwan/Claude, 1.0.0 against
+   2.0.0 (the version ported here), Opus 5.5. Owner steps
+   kept apart 0/8 against 8/8; each with its command, check and undo 0/8 against 8/8
+   ([note](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-09-backlog-owner-steps-ab.md)).
+
+`SKILL.md`'s `Red flags` section restates the rules of the sections above; it maps to their
+requirements.
+
+## Known incidents
+
+An incident is a ledger row: a line in a repository's retrospective file recording what went
+wrong. Each one here is a regression to guard. Ledgers checked: NormandErwan/Claude,
+NormandErwan/claude-casebook (no `backlog` incident).
+
+| Id | Ledger row | What happened | Req. | Covered by |
+|---|---|---|---|---|
+| I1 | NormandErwan/Claude, 2026-11-09 | Owner-only steps mixed with the agent's in one task; the owner never got a step list | R8 | NormandErwan/Claude `backlog` 2.0.0, ported here, and its A/B test |
+| I2 | NormandErwan/Claude, 2026-11-27 | A task's `Next` asked for what its `Done when` ruled out; the session followed `Next` | R7 | task `backlog-next-vs-done-when` |
+| I3 | NormandErwan/Claude, 2026-11-27 and 2026-12-14 | A task worked to the letter of its criteria, without restating why it exists or checking its premise; work drifted where no plan framed the goal | R7 | task `backlog-task-critical-review` |
+| I4 | NormandErwan/Claude, 2026-11-30 | Starting a backlog on GitHub issues, the agent kept the `BACKLOG.md` defaults instead of the tracker's lifecycle | R3, R11 | 0.3.0 for the lifecycle; task `backlog-tracker-plan-question` for how plans are grouped |
+| I5 | NormandErwan/Claude, 2026-11-15 ([note](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-15-backlog-haiku-trigger.md)) | Haiku misses the skill on work mentioned beside the main request and on a task reported done: 23/30 should-fire cases on 0.1.1 | R1 | out of scope: Haiku (NormandErwan/Claude task `backlog-trigger-haiku`) |
+
+## Tech stack and commands
+
+- A Claude Code plugin: `SKILL.md` (frontmatter `name`, `version`, `description`, then the body),
+  its `plugin.json` at the same version, and eval cases for `claude plugin eval`.
+- Validate: `claude plugin validate --strict plugins/backlog` (CI runs it on every plugin).
+- Evals: the `backlog` command in `EVALS.md` at the repository root.
+
+## Project structure
+
+```
+plugins/backlog/
+  .claude-plugin/plugin.json   version, shared with SKILL.md
+  SPEC.md                      this file: requirements, incidents, validation
+  skills/backlog/SKILL.md      the rules the agent follows
+  skills/backlog/SOURCES.md    origin and licence of the skill's content
+  evals/<case>/                one eval case: case.yaml, prompt.md, scaffold.sh, graders/
+  evals/fixture-*.sh           repositories the scaffolds build
+casebook/provenance.md         why each version exists, with its test and cost
+```
+
+## Code style
+
+`SKILL.md` follows `write-skill` and `write-prompt` (plugins of this repository): each rule reads
+situation -> action, one idea per sentence. Shape:
+
+```
+- <situation the agent recognises> -> <action>, <what the reply says>.
+```
+
+## Testing strategy
+
+- **Use first.** A new incident about the skill, in any repository, is filed in that repository's
+  ledger with the requirement it breaks. A change that fits no requirement adds one here first; a
+  change serving two cites both.
+- **A case per incident.** A new eval case is written for an incident, not for every rule. Other
+  requirements are observed in use.
+- **One grouped run per release.** Rule changes land one task per PR without a paid run. Once the
+  plan's rule changes are merged, a single run scores every case: each case once with the skill,
+  new cases also once without it, to show they fail without the rule. This departs from the 5 runs
+  per arm `EVALS.md` describes, for the budget's sake (owner, 2026-12-19).
+- **Budget: $5 for the whole plan.** The 0.3.0 full run cost $2.63 for 70 runs, about $0.04 a run
+  (Sonnet answering, Haiku grading). With 8 existing and 4 new cases (one each for I2 and I4, two for
+  I3): 12 + 4 = 16 runs, about $0.64. A 1-run pilot first and the re-runs of failing cases fit in the rest.
+
+## Boundaries
+
+- **Always:** a change to the skill cites its requirement; a requirement's evidence and status
+  change in the PR that changes them.
+- **Ask the owner first:** adding, dropping or rewording a requirement; any paid run beyond the
+  budget.
+- **Never:** restate a `SKILL.md` rule here (name its section); mark a requirement `met` without
+  evidence.
+
+## Success criteria
+
+- [ ] R2-R13 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
+      use below.
+- [ ] I2, I3 and I4 each have a case (two for I3) that passes with the skill and fails without it.
+- [ ] The incidents filed in the other repositories using the skill are listed in `Known
+      incidents`, each with its requirement (task `collect-backlog-incidents`).
+- [ ] The plan's paid runs cost under $5 in total, recorded in `casebook/provenance.md`.
+- [ ] 30 days of daily use after the release that closes the last open incident, with no known
+      incident filed again. Limit: no incident can also mean the situation never arose (no task
+      renamed in 30 days leaves R6 untested).
+
+## Out of scope (deferred)
+
+- A case for every rule and red flag: too expensive for the budget; cases follow incidents.
+- Runs that remove one rule at a time, and checks of the graders: casebook-wide work in
+  `map-rules-to-cases`.
+- Haiku: out of scope for V1 (owner, 2026-12-19); its trigger gap is I5.
+
+## Open questions
+
+None.
