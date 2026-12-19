@@ -26,7 +26,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] backlog-task-critical-review
   - [ ] compare-planning-vs-backlog
   - [ ] compare-incremental-vs-backlog-slicing
-  - [ ] compare-spec-skill-vs-plugin-specs
+  - [x] compare-spec-skill-vs-plugin-specs
   - [ ] check-backlog-ruled-out
   - [ ] backlog-next-vs-done-when
   - [ ] backlog-tracker-plan-question
@@ -42,7 +42,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] compare-planning-vs-backlog
   - [ ] compare-incremental-vs-backlog-slicing
   - [ ] compare-git-skill-vs-claude-md
-  - [ ] compare-spec-skill-vs-plugin-specs
+  - [x] compare-spec-skill-vs-plugin-specs
   - [ ] calibrate-claude-md-with-context-engineering
 
 ### reliable-eval-evidence: Make an eval pass prove what the tested rule adds
@@ -175,17 +175,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] every git line of `CLAUDE.md` is kept (with what it adds) or removed (with the skill section that covers it), in the PR body
   - [ ] if `CLAUDE.md` changes: `test-rule-change` evidence per its rule
 - **Out of scope:** the harness's own branch and PR rules, which the skill does not override.
-
-### compare-spec-skill-vs-plugin-specs: Compare spec-driven-development with the SPEC.md of the plugins
-- **Status:** ready
-- **Cost:** low
-- **Gain:** medium
-- **Context:** Origin: session_01RGXu8aDaQ2B2iSwPPByzmL; owner, 2026-12-19: where an installed skill of addyosmani/agent-skills overlaps an element of this repository, study the likenesses and differences in depth, here, before choosing. `plugins/backlog/SPEC.md` (and `CLAUDE.md` "Plugin with a SPEC.md -> read it") already hold a spec format with requirements, `Boundaries`, `Testing strategy`, `Evidence` and statuses; the skill asks for six areas (objective, commands, structure, style, testing, boundaries) and delta specs. `backlog-task-critical-review` already cites the skill for framing a goal.
-- **Next:** read the skill and `plugins/backlog/SPEC.md`; map each section of one onto the other.
-- **Done when:**
-  - [ ] a mapping table is in the PR body: sections shared, only in the skill, only in the repository's SPEC
-  - [ ] decision recorded: the repository's SPEC format stays, adopts a section, or follows the skill; `CLAUDE.md` "Layout" says which
-- **Out of scope:** writing a SPEC for another plugin.
 
 ### check-backlog-ruled-out: Check backlog 0.2.0 on the next three unfinished tasks
 - **Status:** blocked: waits until three sessions, in any repository using `backlog` 0.2.0 or later, leave a task unfinished after a failed approach or an owner decision

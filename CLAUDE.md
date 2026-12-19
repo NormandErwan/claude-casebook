@@ -10,6 +10,10 @@ another project.
 - `METHOD.md` explains why; the `casebook` skills say how. A procedure step lives in a skill,
   never restated in `METHOD.md`: link to it.
 - `casebook/` holds this repository's own ledgers, kept with its own `casebook` skills.
+- A plugin's `SPEC.md` follows the `spec-driven-development` template (objective, stack and commands,
+  structure, style, testing, boundaries, success criteria, out of scope, open questions), plus
+  `Assumptions`, `Requirements` (id, evidence, status) and `Known incidents`. No delta specs or
+  capability map: edit the spec in place.
 - Eval cases sit in `plugins/<name>/evals/<case>/`, where `claude plugin eval` looks. Its raw
   output, `evals/results/`, is not committed: the measure and cost go in the rule's
   `casebook/provenance.md` row.
