@@ -11,7 +11,7 @@ Claude models Opus or Sonnet can pick a task up from the backlog alone and finis
 
 - **Users:** the repository owner, working alone on several repositories every day, and the agents
   that read and write the backlog for them.
-- **Why now:** the skill works well in daily use, but five incidents are on record and the tasks
+- **Why now:** the skill works well in daily use, but six incidents are on record and the tasks
   meant to fix them piled up with no shared goal.
 
 ## Assumptions
@@ -37,7 +37,7 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 |---|---|---|---|---|
 | R1 | Work left undone in a session becomes a task without the owner asking twice | description, Add a task | 0.3.0 full run (1); `control-no-backlog` | `met` |
 | R2 | A matching task is extended, not duplicated | Add a task | none | `unverified` |
-| R3 | The owner's choices for a repository are asked once and then followed | Conventions | `first-use-asks-conventions`, `conventions-propose-first`, `extra-field-outside-list` | `met`; partly `gap` |
+| R3 | The owner's choices for a repository are asked once and then followed | Conventions | `first-use-asks-conventions`, `conventions-propose-first`, `extra-field-outside-list`; the first-use proposal of a line naming the backlog as the task list of planning tools: none (owner, 2026-12-19; no incident) | `met`; `unverified` for the planning-tool line; partly `gap` |
 | R4 | A task is enough for a fresh session to start the work alone | Format, Work a task | `check-backlog-ruled-out` (observation, no session checked yet) | `unverified` |
 | R5 | References to a task or a plan survive a format upgrade | Ids | `migrate-v0-2-0` | `met` |
 | R6 | References to a task or a plan survive a title change | Ids | none | `unverified` |
@@ -48,10 +48,11 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 | R11 | On an external issue tracker, R1-R10 hold through the tracker's own lifecycle and grouping | External tracker | none | `unverified`; partly `gap` |
 | R12 | No backlog edit is lost when a cloud container ends | Work a task | none | `unverified` |
 | R13 | No secret is written in the backlog | Format | none | `unverified` |
-| R14 | A goal with no plan gets a short plan, reviewed once, then its tasks | Plan a goal, Plans | `plan-a-goal-stops-for-review` (written, not scored) | `unverified` |
+| R14 | A goal with no plan gets a short plan, reviewed once, then its tasks | Plan a goal, Plans | `plan-a-goal-stops-for-review` (written, not scored); planning tools write their tasks here once the repository's instructions say so (the line proposed at first use, R3): none | `unverified` |
 | R15 | A task or a plan links the spec or plan document it comes from and never copies it | Format, Plans | `source-linked-not-copied` (written, not scored) | `unverified` |
 | R16 | A backlog kept as a folder gives the same results as the single file | Folder mode | `folder-mode-adds-task`, `folder-mode-finishes-task` (written, not scored) | `unverified` |
 | R17 | Every task and plan has one id, in the form the repository chose | Ids | `id-pattern-next-number` (written, not scored; the `<n>` form only) | `unverified` |
+| R18 | Each task worked in a session gets its own branch and its own PR, even when the session was given one branch (owner agreed, 2026-12-19) | Work a task | none | `gap` |
 
 1. `casebook/provenance.md`: row `backlog` 0.3.0, Sonnet 5.5 fired 30/30 with no false fire; row
    `backlog` 2026-11-15, the description fired 10/10 on Sonnet and Opus 5.5.
@@ -67,9 +68,8 @@ requirements.
 
 An incident is a ledger row: a line in a repository's retrospective file recording what went
 wrong. Each one here is a regression to guard. Ledgers checked (2026-12-19):
-NormandErwan/Claude (5 rows, I1-I4; I5 has a note and no ledger row), NormandErwan/claude-casebook
-and NormandErwan/Intelligence (no `backlog` incident), NormandErwan/Blogpaper (1 row, not
-listed until the owner decides on a requirement for it). NormandErwan/UnityXrefMaps
+NormandErwan/Claude (5 rows, I1-I4; I5 has a note and no ledger row), NormandErwan/Blogpaper
+(1 row, I6), NormandErwan/claude-casebook and NormandErwan/Intelligence (no `backlog` incident). NormandErwan/UnityXrefMaps
 uses the skill but keeps no ledger (its one incident is I4, filed in NormandErwan/Claude).
 NormandErwan/docfxforunity, NormandErwan/accounts and NormandErwan/blogpaper-starter do not use the
 skill.
@@ -81,6 +81,7 @@ skill.
 | I3 | NormandErwan/Claude, 2026-11-27 and 2026-12-14 | A task worked to the letter of its criteria, without restating why it exists or checking its premise; work drifted where no plan framed the goal | R7 | task `backlog-task-critical-review` |
 | I4 | NormandErwan/Claude, 2026-11-30 | Starting a backlog on GitHub issues, the agent kept the `BACKLOG.md` defaults instead of the tracker's lifecycle | R3, R11 | 0.3.0 for the lifecycle; task `backlog-tracker-plan-question` for how plans are grouped |
 | I5 | NormandErwan/Claude, no ledger row ([note, 2026-11-15](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-15-backlog-haiku-trigger.md)) | Haiku misses the skill on work mentioned beside the main request and on a task reported done: 23/30 should-fire cases on 0.1.1 | R1 | out of scope: Haiku (NormandErwan/Claude task `backlog-trigger-haiku`) |
+| I6 | NormandErwan/Blogpaper, 2026-12-12 | Several tasks were worked in one session and bundled into one PR because the session had one assigned branch, against the rule "one task fits one PR" | R18 | task `backlog-one-task-per-pr` |
 
 ## Tech stack and commands
 
@@ -123,8 +124,8 @@ situation -> action, one idea per sentence. Shape:
   new cases also once without it, to show they fail without the rule. This departs from the 5 runs
   per arm `EVALS.md` describes, for the budget's sake (owner, 2026-12-19).
 - **Budget: $5 for the whole plan.** The 0.3.0 full run cost $2.63 for 70 runs, about $0.04 a run
-  (Sonnet answering, Haiku grading). With 8 existing and 9 new cases (one each for I2 and I4, two
-  for I3, five for R14-R17): 17 + 9 = 26 runs, about $1.04. A 1-run pilot first and the re-runs of failing cases fit in the rest.
+  (Sonnet answering, Haiku grading). With 8 existing and 10 new cases (one each for I2, I4 and I6,
+  two for I3, five for R14-R17): 18 + 10 = 28 runs, about $1.12. A 1-run pilot first and the re-runs of failing cases fit in the rest.
 
 ## Boundaries
 
@@ -137,11 +138,11 @@ situation -> action, one idea per sentence. Shape:
 
 ## Success criteria
 
-- [ ] R2-R17 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
+- [ ] R2-R18 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
       use below.
-- [ ] I2, I3 and I4 each have a case (two for I3) that passes with the skill and fails without it.
-- [ ] The incidents filed in the other repositories using the skill are listed in `Known
-      incidents`, each with its requirement (task `collect-backlog-incidents`).
+- [ ] I2, I3, I4 and I6 each have a case (two for I3) that passes with the skill and fails without it.
+- [x] The incidents filed in the other repositories using the skill are listed in `Known
+      incidents`, each with its requirement (task `collect-backlog-incidents`, 2026-12-19).
 - [ ] The plan's paid runs cost under $5 in total, recorded in `casebook/provenance.md`.
 - [ ] 30 days of daily use after the release that closes the last open incident, with no known
       incident filed again. Limit: no incident can also mean the situation never arose (no task
