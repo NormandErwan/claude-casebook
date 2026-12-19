@@ -248,6 +248,9 @@ in the reply, in the format above, for the user to file.
 - Task named with `Status: owner steps pending` -> give the owner its `Owner steps`, ask
   whether they worked.
 - Start -> set `Status: in progress (<branch>)`.
+- Several tasks worked in one session -> one branch and one PR per task, whatever branch the
+  session was given, without asking. The session's branch serves the first task; each later task
+  gets its own branch, cut from the default branch. The reply says so.
 - Session ends unfinished -> rewrite `Next` to where the work stopped, add each approach that
   failed to `Ruled out`, and each owner decision made this session to `Context`. Stuck -> set
   `Status` to `blocked` or `needs owner`.
@@ -278,6 +281,7 @@ in the reply, in the format above, for the user to file.
   command, `Check` or `Undo`.
 - A secret's value written in the backlog.
 - A task worked to the letter of its fields: premise or criteria unchecked, or work started with no framed goal.
+- Two tasks in one branch or one PR because the session was given one branch.
 - A session ends with an approach failed or an owner decision made, and the task does not carry it.
 - Deleting a task whose `Owner steps` the owner has not confirmed.
 - A task with `Owner steps` filed or handed over, and the reply does not list them.
