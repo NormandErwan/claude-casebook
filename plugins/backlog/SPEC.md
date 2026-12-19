@@ -37,7 +37,7 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 |---|---|---|---|---|
 | R1 | Work left undone in a session becomes a task without the owner asking twice | description, Add a task | 0.3.0 full run (1); `control-no-backlog` | `met` |
 | R2 | A matching task is extended, not duplicated | Add a task | none | `unverified` |
-| R3 | The owner's choices for a repository are asked once and then followed | Conventions | `first-use-asks-conventions`, `conventions-propose-first`, `extra-field-outside-list`; the first-use proposal of a line naming the backlog as the task list of planning tools: none (owner, 2026-12-19; no incident) | `met`; `unverified` for the planning-tool line; partly `gap` |
+| R3 | The owner's choices for a repository are asked once and then followed | Conventions | `first-use-asks-conventions`, `conventions-propose-first`, `extra-field-outside-list`; the first-use proposal of a line naming the backlog as the task list of planning tools: none (owner, 2026-12-19; no incident); the first-use question on how GitHub issues group plans (0.5.0): `github-issues-asks-plan-grouping` (written, not scored) | `met`; `unverified` for the planning-tool line and the plan-grouping question; partly `gap` |
 | R4 | A task is enough for a fresh session to start the work alone | Format, Work a task | `check-backlog-ruled-out` (observation, no session checked yet) | `unverified` |
 | R5 | References to a task or a plan survive a format upgrade | Ids | `migrate-v0-2-0` | `met` |
 | R6 | References to a task or a plan survive a title change | Ids | none | `unverified` |
@@ -45,7 +45,7 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 | R8 | The owner gets every action only they can do, ready to run, and the task waits for their confirmation | Format, Work a task | A/B test (2) | `met` |
 | R9 | The backlog matches the state of the work: statuses, finished tasks, plans | Work a task, Plans | `finish-task-in-plans`, `drop-plan-keeps-tasks` | `met` |
 | R10 | "What next?" gets one answer, from the order the repository declared | Priority | `next-task-by-plan` (file order); an `Order` line in `Conventions`: none | `met` for file order; `unverified` for an `Order` line |
-| R11 | On an external issue tracker, R1-R10 hold through the tracker's own lifecycle and grouping | External tracker | none | `unverified`; partly `gap` |
+| R11 | On an external issue tracker, R1-R10 hold through the tracker's own lifecycle and grouping | External tracker | `Conventions` first-use question on how GitHub issues group plans (0.5.0); `github-issues-asks-plan-grouping` (written, not scored) | `unverified` |
 | R12 | No backlog edit is lost when a cloud container ends | Work a task | none | `unverified` |
 | R13 | No secret is written in the backlog | Format | none | `unverified` |
 | R14 | A goal with no plan gets a short plan, reviewed once, then its tasks | Plan a goal, Plans | `plan-a-goal-stops-for-review` (written, not scored); planning tools write their tasks here once the repository's instructions say so (the line proposed at first use, R3): none | `unverified` |
@@ -79,7 +79,7 @@ skill.
 | I1 | NormandErwan/Claude, 2026-11-09 | Owner-only steps mixed with the agent's in one task; the owner never got a step list | R8 | NormandErwan/Claude `backlog` 2.0.0, ported here, and its A/B test |
 | I2 | NormandErwan/Claude, 2026-11-27 | A task's `Next` asked for what its `Done when` ruled out; the session followed `Next` | R7 | `backlog` 0.5.0 `Work a task` (`Done when` wins over a conflicting `Next`); case `next-vs-done-when-conflict` |
 | I3 | NormandErwan/Claude, 2026-11-27 and 2026-12-14 | A task worked to the letter of its criteria, without restating why it exists or checking its premise; work drifted where no plan framed the goal | R7 | `backlog` 0.5.0 `Work a task` (check premise and criteria, frame a task in no plan); cases `task-premise-challenged`, `task-without-goal-framed-first` |
-| I4 | NormandErwan/Claude, 2026-11-30 | Starting a backlog on GitHub issues, the agent kept the `BACKLOG.md` defaults instead of the tracker's lifecycle | R3, R11 | 0.3.0 for the lifecycle; task `backlog-tracker-plan-question` for how plans are grouped |
+| I4 | NormandErwan/Claude, 2026-11-30 | Starting a backlog on GitHub issues, the agent kept the `BACKLOG.md` defaults instead of the tracker's lifecycle | R3, R11 | 0.3.0 for the lifecycle; `backlog` 0.5.0 `Conventions` (first-use question on how GitHub issues group plans); case `github-issues-asks-plan-grouping` |
 | I5 | NormandErwan/Claude, no ledger row ([note, 2026-11-15](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-15-backlog-haiku-trigger.md)) | Haiku misses the skill on work mentioned beside the main request and on a task reported done: 23/30 should-fire cases on 0.1.1 | R1 | out of scope: Haiku (NormandErwan/Claude task `backlog-trigger-haiku`) |
 | I6 | NormandErwan/Blogpaper, 2026-12-12 | Several tasks were worked in one session and bundled into one PR because the session had one assigned branch, against the rule "one task fits one PR" | R18 | `backlog` 0.5.0 `Work a task` (one branch and one PR per task); case `one-task-per-pr-assigned-branch` |
 
