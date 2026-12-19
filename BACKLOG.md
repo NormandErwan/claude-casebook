@@ -12,22 +12,27 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - Extra fields: Cost: low|medium|high (low: no eval run; medium: eval runs of about $3 or less; high: an A/B test, eval runs over $3 or an open-ended investigation), Gain: low|medium|high (high: a situation met often, or a rule or skill that acts in every session; medium: an occasional situation, one repository or one skill; low: a narrow case)
 - Ids: slug
 - Plan fields: none
-- Order: plans, their task lists and the task sections are sorted by Gain/Cost (low 1, medium 2, high 3), highest first; ties by higher Gain, then `ready` before other statuses, then the previous file order. A plan ranks by its best-ranked `ready` task.
+- Order: plans, their task lists and the task sections are sorted by Gain/Cost (low 1, medium 2, high 3), highest first; ties by higher Gain, then `ready` before other statuses, then the previous file order. In a plan's task list, a task comes after the tasks it is blocked by; Gain/Cost orders the rest. A plan ranks by its best-ranked `ready` task.
 
 ## Plans
 
 ### backlog-meets-spec: Make the backlog skill meet its spec
-- **Goal:** the owner's daily sessions on Opus and Sonnet never repeat a known `backlog` incident, so no task is lost or explained twice (`plugins/backlog/SPEC.md`).
+- **Source:** `plugins/backlog/SPEC.md`
+- **Goal:** the owner's daily sessions on Opus and Sonnet never repeat a known `backlog` incident, so no task is lost or explained twice.
 - **Done when:**
-  - [ ] every success criterion of `plugins/backlog/SPEC.md` is ticked
+  - [ ] every success criterion of the `Source` spec is ticked
 - **Tasks:**
   - [ ] collect-backlog-incidents
   - [ ] backlog-task-critical-review
-  - [ ] observe-backlog-30-days
+  - [ ] compare-planning-vs-backlog
+  - [ ] compare-incremental-vs-backlog-slicing
+  - [ ] compare-spec-skill-vs-plugin-specs
   - [ ] check-backlog-ruled-out
-  - [ ] test-backlog-plugin
   - [ ] backlog-next-vs-done-when
   - [ ] backlog-tracker-plan-question
+  - [ ] test-backlog-plugin
+  - [ ] roll-out-backlog-release
+  - [ ] observe-backlog-30-days
 
 ### compare-agent-skills: Know where the installed agent-skills overlap this repository's rules
 - **Goal:** for each skill installed from addyosmani/agent-skills that overlaps a rule, skill or plugin of this repository, the owner knows what they share and where they differ, and the repository keeps one rule per case.
@@ -56,9 +61,9 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Done when:**
   - [ ] every plugin under `plugins/` listed, or its reason recorded in `casebook/provenance.md`
 - **Tasks:**
-  - [ ] compare-casebook-hook
   - [ ] recheck-write-hook-behaviours
   - [ ] run-casebook-evals
+  - [ ] compare-casebook-hook
   - [ ] run-prevent-drift-evals
   - [ ] strengthen-prevent-drift-trigger
   - [ ] run-find-cause-evals
@@ -113,13 +118,25 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] the spec's R7 row names the new rule and cases, status `unverified` until `test-backlog-plugin`
   - [ ] the 2026-11-27 and 2026-12-14 (quality effort) rows in NormandErwan/Claude read `applied - PR#<n>`
 
-### observe-backlog-30-days: Check 30 days of use after the release that closes the last open incident
-- **Status:** blocked: starts when the release that closes the last open incident of `plugins/backlog/SPEC.md` is tagged
+### roll-out-backlog-release: Roll out the scored backlog release to the repositories using it
+- **Status:** ready
 - **Blocked by:** test-backlog-plugin
 - **Cost:** low
 - **Gain:** high
+- **Context:** owner, 2026-12-19: once the plan's rule tasks are merged and scored in one run, the new version is tried in real use in the other repositories using `backlog`; `observe-backlog-30-days` and `check-backlog-ruled-out` rely on it. Updating the plugin in those repositories is the owner's to do. Requirements: all.
+- **Next:** take the version tagged after `test-backlog-plugin` (`git ls-remote --tags origin 'backlog--v*'`); list the repositories using `backlog` (the spec's `Ledgers checked` line, completed by `collect-backlog-incidents`) and how each installs it; check the exact update command in the Claude Code docs, then write the `Owner steps` here, one per repository.
+- **Done when:**
+  - [ ] `Owner steps` written, one per repository, each with its exact command, `Check` and `Undo`; status `owner steps pending`
+  - [ ] the owner confirms each repository runs the release; the roll-out date is written in `observe-backlog-30-days`
+- **Out of scope:** fixing an incident met in use (a new task in this plan).
+
+### observe-backlog-30-days: Check 30 days of use after the release that closes the last open incident
+- **Status:** blocked: starts when the release that closes the last open incident of `plugins/backlog/SPEC.md` is rolled out
+- **Blocked by:** roll-out-backlog-release
+- **Cost:** low
+- **Gain:** high
 - **Context:** spec `plugins/backlog/SPEC.md` success criterion (owner, 2026-12-19): 30 days of daily use with no known incident filed again; a requirement with no incident is `met` at the end of it, with the stated limit (a situation that never arose is untested). Requirements: all.
-- **Next:** on the release's tag date, write the day-30 date here; on that date, grep the ledgers on the spec's `Ledgers checked` line for `backlog` rows dated after the release.
+- **Next:** on the roll-out date, write the day-30 date here; on that date, grep the ledgers on the spec's `Ledgers checked` line for `backlog` rows dated after the release.
 - **Done when:**
   - [ ] each row found is mapped to a requirement in the spec, or none found
   - [ ] the spec's statuses updated: `met` where no incident recurred, a new task where one did
@@ -197,7 +214,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-plugin: Score every backlog case in one grouped run
 - **Status:** ready
-- **Blocked by:** collect-backlog-incidents, backlog-task-critical-review, backlog-next-vs-done-when, backlog-tracker-plan-question
+- **Blocked by:** collect-backlog-incidents, backlog-task-critical-review, backlog-next-vs-done-when, backlog-tracker-plan-question, compare-planning-vs-backlog, compare-incremental-vs-backlog-slicing
 - **Cost:** medium
 - **Gain:** high
 - **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $1.04 estimated for 17 cases with the skill and the 9 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
