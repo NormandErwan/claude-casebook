@@ -144,6 +144,14 @@ situation -> action, one idea per sentence. Shape:
 - Runs that remove one rule at a time, and checks of the graders: casebook-wide work in
   `map-rules-to-cases`.
 - Haiku: out of scope for V1 (owner, 2026-12-19); its trigger gap is I5.
+- Writing a spec, a plan document or a step list for one phase of work: that is the job of
+  `spec-driven-development` and `planning-and-task-breakdown` (addyosmani/agent-skills), which keep
+  `SPEC.md`, `tasks/plan.md` and `tasks/todo.md`. `backlog` keeps the work not done yet across
+  sessions and links such a document as its source; it never copies it, so no second copy can drift
+  (owner, 2026-12-19). A large project uses both; a small one uses `backlog` alone.
+- Sections of those documents that the repository or the other tool already holds: commands,
+  project structure, code style, testing strategy, risks, checkpoints (owner, 2026-12-19:
+  checkpoints are not needed).
 
 ## Open questions
 
