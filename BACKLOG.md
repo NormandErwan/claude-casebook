@@ -144,7 +144,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Out of scope:** Haiku (out of scope for V1).
 
 ### compare-planning-vs-backlog: Compare planning-and-task-breakdown with the backlog skill
-- **Status:** ready
+- **Status:** needs owner: designate BACKLOG.md as planning-and-task-breakdown's task list target in CLAUDE.md?
 - **Cost:** low
 - **Gain:** medium
 - **Context:** Origin: session_01RGXu8aDaQ2B2iSwPPByzmL; owner, 2026-12-19: where an installed skill of addyosmani/agent-skills overlaps an element of this repository, study the likenesses and differences in depth, here, before choosing. `planning-and-task-breakdown` writes `tasks/plan.md` and `tasks/todo.md`; `backlog` already says its planning tool writes its tasks in `BACKLOG.md` ("Plan a goal"). Both slice vertically, order by dependency and give each task criteria.
