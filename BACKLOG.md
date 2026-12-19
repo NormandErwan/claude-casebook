@@ -29,7 +29,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [x] compare-incremental-vs-backlog-slicing
   - [x] compare-spec-skill-vs-plugin-specs
   - [ ] check-backlog-ruled-out
-  - [ ] backlog-next-vs-done-when
+  - [x] backlog-next-vs-done-when
   - [ ] backlog-tracker-plan-question
   - [ ] test-backlog-plugin
   - [ ] roll-out-backlog-release
@@ -158,7 +158,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-plugin: Score every backlog case in one grouped run
 - **Status:** ready
-- **Blocked by:** backlog-next-vs-done-when, backlog-tracker-plan-question
+- **Blocked by:** backlog-tracker-plan-question
 - **Cost:** medium
 - **Gain:** high
 - **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $1.12 estimated for 18 cases with the skill and the 10 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
@@ -282,17 +282,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] `schemas.md` documents `background`, with its source and version, plugin version bumped
   - [ ] every skill in this repository that asks the user questions is checked and carries `background: false` where it needs it
 - **Out of scope:** forking `interview-me` (an owner decision for NormandErwan/Claude).
-
-### backlog-next-vs-done-when: Let Done when win over a conflicting Next
-- **Status:** ready
-- **Cost:** low
-- **Gain:** low
-- **Context:** spec `plugins/backlog/SPEC.md` R7, incident I2. NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (skill-gap): a task's `Next` asked for a two-line summary of a linked note while its `Done when` said "links the design note instead of restating it"; the session followed `Next`. Owner accepted, 2026-12-01.
-- **Next:** in `backlog` "Work a task", add: `Next` conflicts with `Done when` -> `Done when` wins, say so in one line; bump the plugin version; write a case for I2, run only in `test-backlog-plugin`; update R7 in the spec in the same PR.
-- **Done when:**
-  - [ ] the rule is in `backlog`, with a case for I2 under `plugins/backlog/evals/` (scored in `test-backlog-plugin`)
-  - [ ] the spec's R7 row names the new rule and case, status `unverified` until `test-backlog-plugin`
-  - [ ] the 2026-11-27 row on `Next` against `Done when` in NormandErwan/Claude reads `applied - PR#<n>`
 
 ### backlog-tracker-plan-question: Ask how an issue tracker groups plans
 - **Status:** ready
