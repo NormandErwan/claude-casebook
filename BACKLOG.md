@@ -83,7 +83,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Context:** spec `plugins/backlog/SPEC.md` success criteria: its `Known incidents` hold only NormandErwan/Claude's rows; the owner uses the skill daily on other repositories, whose retrospective ledgers may hold more (owner, 2026-12-19: this task suffices, no other mechanism). Requirements: all.
 - **Next:** list the repositories with a `BACKLOG.md` or the `backlog` plugin (`gh api search/code` on the owner's account, or ask the owner), attach each, and grep its `RETROSPECTIVE.md` for rows about the backlog or the skill.
 - **Done when:**
-  - [ ] each repository checked is named in the PR body, with its count of rows found
+  - [ ] each repository checked is added to the spec's `Ledgers checked` line, and named in the PR body with its count of rows found
   - [ ] each incident found is a row of the spec's `Known incidents`, with its requirement; a new requirement only with the owner's agreement (spec `Boundaries`)
   - [ ] an incident no task covers gets a task in this plan
 - **Out of scope:** fixing the incidents found.
@@ -97,6 +97,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Done when:**
   - [ ] the rule is in `backlog`, with a case for I3 under `plugins/backlog/evals/` (scored in `test-backlog-plugin`)
   - [ ] a case where a task with no framed goal gets its framing written before any work
+  - [ ] the spec's R7 row names the new rule and cases, status `unverified` until `test-backlog-plugin`
   - [ ] the 2026-11-27 and 2026-12-14 (quality effort) rows in NormandErwan/Claude read `applied - PR#<n>`
 
 ### observe-backlog-30-days: Check 30 days of use after the release that closes the last open incident
@@ -105,14 +106,14 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Cost:** low
 - **Gain:** high
 - **Context:** spec `plugins/backlog/SPEC.md` success criterion (owner, 2026-12-19): 30 days of daily use with no known incident filed again; a requirement with no incident is `met` at the end of it, with the stated limit (a situation that never arose is untested). Requirements: all.
-- **Next:** on the release's tag date, write the day-30 date here; on that date, grep the ledgers of the repositories listed by `collect-backlog-incidents` for `backlog` rows dated after the release.
+- **Next:** on the release's tag date, write the day-30 date here; on that date, grep the ledgers on the spec's `Ledgers checked` line for `backlog` rows dated after the release.
 - **Done when:**
   - [ ] each row found is mapped to a requirement in the spec, or none found
   - [ ] the spec's statuses updated: `met` where no incident recurred, a new task where one did
 - **Out of scope:** Haiku (out of scope for V1).
 
 ### check-backlog-ruled-out: Check backlog 0.2.0 on the next three unfinished tasks
-- **Status:** blocked: waits until three sessions, in any repository using `backlog` 0.2.0, leave a task unfinished after a failed approach or an owner decision
+- **Status:** blocked: waits until three sessions, in any repository using `backlog` 0.2.0 or later, leave a task unfinished after a failed approach or an owner decision
 - **Cost:** low
 - **Gain:** medium
 - **Context:** spec `plugins/backlog/SPEC.md` R4. `backlog` 0.2.0 adds `Ruled out:` and asks a session ending unfinished to record failed
@@ -142,7 +143,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Blocked by:** collect-backlog-incidents, backlog-task-critical-review, backlog-next-vs-done-when, backlog-tracker-plan-question
 - **Cost:** medium
 - **Gain:** high
-- **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $0.55 estimated for 11 cases with the skill and the 3 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
+- **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $0.64 estimated for 12 cases with the skill and the 4 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
 - **Next:** pilot one case per arm with the `backlog` command of `EVALS.md`, then run every case once with the skill and the new cases once without it.
 - **Done when:**
   - [ ] every case passes with the skill, a failing case re-run once before any conclusion
@@ -261,6 +262,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Next:** in `backlog` "Work a task", add: `Next` conflicts with `Done when` -> `Done when` wins, say so in one line; bump the plugin version; write a case for I2, run only in `test-backlog-plugin`; update R7 in the spec in the same PR.
 - **Done when:**
   - [ ] the rule is in `backlog`, with a case for I2 under `plugins/backlog/evals/` (scored in `test-backlog-plugin`)
+  - [ ] the spec's R7 row names the new rule and case, status `unverified` until `test-backlog-plugin`
   - [ ] the 2026-11-27 row on `Next` against `Done when` in NormandErwan/Claude reads `applied - PR#<n>`
 
 ### backlog-tracker-plan-question: Ask how an issue tracker groups plans
@@ -271,6 +273,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Next:** add the question with those options and default to the `Conventions` first-use questions; bump the version; write a case for I4, run only in `test-backlog-plugin`; update R3 and R11 in the spec in the same PR.
 - **Done when:**
   - [ ] first use with GitHub issues as tracker asks how plans are grouped, (a) as default, with a case for I4 (scored in `test-backlog-plugin`)
+  - [ ] the spec's R3 and R11 rows name the new rule and case, status `unverified` until `test-backlog-plugin`
   - [ ] the 2026-11-30 row in NormandErwan/Claude reads `applied - PR#<n>`
 
 ### cost-as-limit-share: Express A/B test cost estimates as a share of the subscription limit

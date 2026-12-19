@@ -44,14 +44,15 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 | R7 | A session works a task with judgement, not to the letter of its fields | Work a task | none | `gap` |
 | R8 | The owner gets every action only they can do, ready to run, and the task waits for their confirmation | Format, Work a task | A/B test (2) | `met` |
 | R9 | The backlog matches the state of the work: statuses, finished tasks, plans | Work a task, Plans | `finish-task-in-plans`, `drop-plan-keeps-tasks` | `met` |
-| R10 | "What next?" gets one answer, from the order the repository declared | Priority | `next-task-by-plan` (file order) | `met` |
+| R10 | "What next?" gets one answer, from the order the repository declared | Priority | `next-task-by-plan` (file order); an `Order` line in `Conventions`: none | `met` for file order; `unverified` for an `Order` line |
 | R11 | On an external issue tracker, R1-R10 hold through the tracker's own lifecycle and grouping | External tracker | none | `unverified`; partly `gap` |
 | R12 | No backlog edit is lost when a cloud container ends | Work a task | none | `unverified` |
 | R13 | No secret is written in the backlog | Format | none | `unverified` |
 
-1. `casebook/provenance.md`, row `backlog` 0.3.0: Sonnet 5.5 fired 30/30 with no false fire.
-   Opus and Sonnet fire reliably, per I5's note.
-2. A/B test: the same cases run on two skill versions, 1.0.0 against 2.0.0, Opus 5.5. Owner steps
+1. `casebook/provenance.md`: row `backlog` 0.3.0, Sonnet 5.5 fired 30/30 with no false fire; row
+   `backlog` 2026-11-15, the description fired 10/10 on Sonnet and Opus 5.5.
+2. A/B test: the same cases run on two versions of the skill in NormandErwan/Claude, 1.0.0 against
+   2.0.0 (the version ported here), Opus 5.5. Owner steps
    kept apart 0/8 against 8/8; each with its command, check and undo 0/8 against 8/8
    ([note](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-09-backlog-owner-steps-ab.md)).
 
@@ -61,11 +62,12 @@ requirements.
 ## Known incidents
 
 An incident is a ledger row: a line in a repository's retrospective file recording what went
-wrong. Each one here is a regression to guard.
+wrong. Each one here is a regression to guard. Ledgers checked: NormandErwan/Claude,
+NormandErwan/claude-casebook (no `backlog` incident).
 
 | Id | Ledger row | What happened | Req. | Covered by |
 |---|---|---|---|---|
-| I1 | NormandErwan/Claude, 2026-11-09 | Owner-only steps mixed with the agent's in one task; the owner never got a step list | R8 | 2.0.0 and its A/B test |
+| I1 | NormandErwan/Claude, 2026-11-09 | Owner-only steps mixed with the agent's in one task; the owner never got a step list | R8 | NormandErwan/Claude `backlog` 2.0.0, ported here, and its A/B test |
 | I2 | NormandErwan/Claude, 2026-11-27 | A task's `Next` asked for what its `Done when` ruled out; the session followed `Next` | R7 | task `backlog-next-vs-done-when` |
 | I3 | NormandErwan/Claude, 2026-11-27 and 2026-12-14 | A task worked to the letter of its criteria, without restating why it exists or checking its premise; work drifted where no plan framed the goal | R7 | task `backlog-task-critical-review` |
 | I4 | NormandErwan/Claude, 2026-11-30 | Starting a backlog on GitHub issues, the agent kept the `BACKLOG.md` defaults instead of the tracker's lifecycle | R3, R11 | 0.3.0 for the lifecycle; task `backlog-tracker-plan-question` for how plans are grouped |
@@ -109,10 +111,11 @@ situation -> action, one idea per sentence. Shape:
   requirements are observed in use.
 - **One grouped run per release.** Rule changes land one task per PR without a paid run. Once the
   plan's rule changes are merged, a single run scores every case: each case once with the skill,
-  new cases also once without it, to show they fail without the rule.
+  new cases also once without it, to show they fail without the rule. This departs from the 5 runs
+  per arm `EVALS.md` describes, for the budget's sake (owner, 2026-12-19).
 - **Budget: $5 for the whole plan.** The 0.3.0 full run cost $2.63 for 70 runs, about $0.04 a run
-  (Sonnet answering, Haiku grading). With 8 existing and 3 new cases: 11 + 3 = 14 runs, about
-  $0.55. A 1-run pilot first and the re-runs of failing cases fit in the rest.
+  (Sonnet answering, Haiku grading). With 8 existing and 4 new cases (one each for I2 and I4, two for
+  I3): 12 + 4 = 16 runs, about $0.64. A 1-run pilot first and the re-runs of failing cases fit in the rest.
 
 ## Boundaries
 
@@ -127,7 +130,7 @@ situation -> action, one idea per sentence. Shape:
 
 - [ ] R2-R13 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
       use below.
-- [ ] I2, I3 and I4 each have a case that passes with the skill and fails without it.
+- [ ] I2, I3 and I4 each have a case (two for I3) that passes with the skill and fails without it.
 - [ ] The incidents filed in the other repositories using the skill are listed in `Known
       incidents`, each with its requirement (task `collect-backlog-incidents`).
 - [ ] The plan's paid runs cost under $5 in total, recorded in `casebook/provenance.md`.
