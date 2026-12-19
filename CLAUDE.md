@@ -30,6 +30,9 @@ another project.
 
 ## Before pushing
 
+- Branch name: `<type>/<short-description>` as `git-workflow-and-versioning` names it, the
+  description saying what the branch changes. No agent prefix (`claude/`) and no random words,
+  even in a branch the session assigned: rename it before the first push.
 - `claude plugin validate --strict plugins/<name>` passes for every changed plugin.
 - A plugin enters `.claude-plugin/marketplace.json` only once its evals pass.
 
