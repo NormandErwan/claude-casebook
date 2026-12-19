@@ -37,7 +37,7 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 |---|---|---|---|---|
 | R1 | Work left undone in a session becomes a task without the owner asking twice | description, Add a task | 0.3.0 full run (1); `control-no-backlog` | `met` |
 | R2 | A matching task is extended, not duplicated | Add a task | none | `unverified` |
-| R3 | The owner's choices for a repository are asked once and then followed | Conventions | `first-use-asks-conventions`, `conventions-propose-first`, `extra-field-outside-list` | `met`; partly `gap` |
+| R3 | The owner's choices for a repository are asked once and then followed | Conventions | `first-use-asks-conventions`, `conventions-propose-first`, `extra-field-outside-list`; the first-use proposal of a line naming the backlog as the task list of planning tools: none (owner, 2026-12-19; no incident) | `met`; `unverified` for the planning-tool line; partly `gap` |
 | R4 | A task is enough for a fresh session to start the work alone | Format, Work a task | `check-backlog-ruled-out` (observation, no session checked yet) | `unverified` |
 | R5 | References to a task or a plan survive a format upgrade | Ids | `migrate-v0-2-0` | `met` |
 | R6 | References to a task or a plan survive a title change | Ids | none | `unverified` |
@@ -48,7 +48,7 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 | R11 | On an external issue tracker, R1-R10 hold through the tracker's own lifecycle and grouping | External tracker | none | `unverified`; partly `gap` |
 | R12 | No backlog edit is lost when a cloud container ends | Work a task | none | `unverified` |
 | R13 | No secret is written in the backlog | Format | none | `unverified` |
-| R14 | A goal with no plan gets a short plan, reviewed once, then its tasks | Plan a goal, Plans | `plan-a-goal-stops-for-review` (written, not scored) | `unverified` |
+| R14 | A goal with no plan gets a short plan, reviewed once, then its tasks | Plan a goal, Plans | `plan-a-goal-stops-for-review` (written, not scored); planning tools write their tasks here once the repository's instructions say so (the line proposed at first use, R3): none | `unverified` |
 | R15 | A task or a plan links the spec or plan document it comes from and never copies it | Format, Plans | `source-linked-not-copied` (written, not scored) | `unverified` |
 | R16 | A backlog kept as a folder gives the same results as the single file | Folder mode | `folder-mode-adds-task`, `folder-mode-finishes-task` (written, not scored) | `unverified` |
 | R17 | Every task and plan has one id, in the form the repository chose | Ids | `id-pattern-next-number` (written, not scored; the `<n>` form only) | `unverified` |

@@ -1,6 +1,6 @@
 ---
 name: backlog
-version: 0.4.0
+version: 0.5.0
 description: Use when the user defers work or puts it out of scope ("later", "not now", "note it", "remind me", "out of scope"), when work is found mid-session but left undone, or when a plan has steps beyond this session; also when a task in the repo's backlog (BACKLOG.md, or the issue tracker it names) is named, started, finished or dropped.
 ---
 
@@ -49,6 +49,10 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   `dropped: <reason>`.
 - `Owner steps: off` -> no `Owner steps` field or `owner steps pending` status; the rules
   naming them do not apply.
+- First use (no `BACKLOG.md`) and the repo's agent instructions (`CLAUDE.md`, `AGENTS.md`) name no
+  tracker for a planning tool -> propose adding a line that names this backlog as the task list of
+  planning tools such as `planning-and-task-breakdown`, so they do not write `tasks/todo.md`
+  beside it; add it only if the user agrees, the reply says whether it was added.
 - `BACKLOG.md` without the block -> add the default block under its header, say so in one line.
   Block missing some lines -> add them with their defaults, say so in one line.
 
