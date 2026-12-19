@@ -22,6 +22,7 @@ another project.
 
 - Bump `version` per `write-skill` semver. A plugin has one version: its `plugin.json` and every
   `SKILL.md` in it carry the same value (CI checks). The marketplace entry carries no version.
+- Plugin with a `SPEC.md` -> read it before changing the skill, and follow its `Boundaries`.
 - Rule or skill change -> `log-rule-incident` (provenance row) and `test-rule-change` (evidence)
   apply here as anywhere.
 - Third-party content added or changed -> update the skill's `SOURCES.md` and `LICENSES/`.
