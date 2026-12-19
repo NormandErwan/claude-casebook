@@ -1,6 +1,6 @@
 {
   "name": "backlog",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Keeps work not done yet as short handoffs a fresh session can start from: one section per task, grouped into plans, in the repo's BACKLOG.md, or issues in the tracker you name.",
   "author": { "name": "Erwan Normand" },
   "homepage": "https://github.com/NormandErwan/claude-casebook",

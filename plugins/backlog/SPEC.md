@@ -1,6 +1,6 @@
 # Spec: backlog skill - V1
 
-V1 describes `backlog` 0.3.0 and the target of its next release: every requirement below `met`. `SKILL.md` says how the agent does its work; this file says what must hold, why, and
+V1 describes `backlog` 0.4.0 and the target of its next release: every requirement below `met`. `SKILL.md` says how the agent does its work; this file says what must hold, why, and
 how we know. A change to the skill, an eval case, a backlog task or a plan about the skill cites
 the requirement it serves (`R1`...).
 
@@ -48,6 +48,10 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 | R11 | On an external issue tracker, R1-R10 hold through the tracker's own lifecycle and grouping | External tracker | none | `unverified`; partly `gap` |
 | R12 | No backlog edit is lost when a cloud container ends | Work a task | none | `unverified` |
 | R13 | No secret is written in the backlog | Format | none | `unverified` |
+| R14 | A goal with no plan gets a short plan, reviewed once, then its tasks | Plan a goal, Plans | none | `unverified` |
+| R15 | A task or a plan links the spec or plan document it comes from and never copies it | Format, Plans | none | `unverified` |
+| R16 | A backlog kept as a folder gives the same results as the single file | Folder mode | none | `unverified` |
+| R17 | Every task and plan has one id, in the form the repository chose | Ids | none | `unverified` |
 
 1. `casebook/provenance.md`: row `backlog` 0.3.0, Sonnet 5.5 fired 30/30 with no false fire; row
    `backlog` 2026-11-15, the description fired 10/10 on Sonnet and Opus 5.5.
@@ -128,7 +132,7 @@ situation -> action, one idea per sentence. Shape:
 
 ## Success criteria
 
-- [ ] R2-R13 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
+- [ ] R2-R17 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
       use below.
 - [ ] I2, I3 and I4 each have a case (two for I3) that passes with the skill and fails without it.
 - [ ] The incidents filed in the other repositories using the skill are listed in `Known

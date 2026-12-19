@@ -1,22 +1,25 @@
 ---
 name: backlog
-version: 0.3.0
+version: 0.4.0
 description: Use when the user defers work or puts it out of scope ("later", "not now", "note it", "remind me", "out of scope"), when work is found mid-session but left undone, or when a plan has steps beyond this session; also when a task in the repo's backlog (BACKLOG.md, or the issue tracker it names) is named, started, finished or dropped.
 ---
 
 # Backlog
 
 The backlog is work not done yet, one task each, written as a short handoff a fresh session can
-start from alone. Plans group tasks around a goal. It lives in the repo's root `BACKLOG.md`, or
-in an external tracker that `BACKLOG.md` names.
+start from alone. Plans group tasks around a goal. It lives in the repo's root `BACKLOG.md`, in
+a `backlog/` folder (one file per plan or task), or in an external tracker that `BACKLOG.md` names.
 
 ## Conventions
 
-Read the `## Conventions` block of `BACKLOG.md` first. Its values override this skill.
+Read the `## Conventions` block of `BACKLOG.md` (or `backlog/README.md`) first. Its values
+override this skill.
 
-No `BACKLOG.md` -> before writing anything, ask the user each line of the block below, in one
-message, default first; give the `Extra fields` example `Priority: P1|P2|P3, Area: docs|evals`.
-"Defaults" or no preference -> defaults. Write only the chosen values, then the task:
+No `BACKLOG.md` and no `backlog/` -> before writing anything, ask the user the first six lines of
+the block below, in one message, default first; give the `Extra fields` example
+`Priority: P1|P2|P3, Area: docs|evals`. "Defaults" or no preference -> defaults. Write the chosen
+values, `Ids` and `Plan fields` with their defaults, then the task. Say in one line that those two
+lines can be changed in the block:
 
 ```
 # Backlog
@@ -25,16 +28,20 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Conventions
 
-- Tracker: BACKLOG.md                 (or: <external tracker>, <project>, plans as <grouping>)
+- Tracker: BACKLOG.md                 (or: backlog/, or: <external tracker>, <project>, plans as <grouping>)
 - New tasks: add without asking       (or: proposed first)
 - Finished task: delete its section   (or: move to BACKLOG-archive.md)
 - Finished plan: delete its section   (or: move to BACKLOG-archive.md)
 - Owner steps: on                     (or: off)
 - Extra fields: none                  (or: <Name>: <value>|<value>, <Name>: text)
+- Ids: slug                           (or: number, number-slug, or a pattern with <n> and <slug>, like T<n>-<slug>)
+- Plan fields: none                   (or: Boundaries, Out of scope, Open questions, Assumptions, Decisions)
 
 ## Tasks
 ```
 
+- `Tracker: backlog/` -> `Folder mode` below; wherever a line says section or `BACKLOG-archive.md`,
+  read file or `backlog/archive/`.
 - External tracker -> one line saying where the tasks live replaces `## Tasks`; tasks and plans
   follow `External tracker` below; a finished task's issue is closed.
 - `move to BACKLOG-archive.md` -> wherever this skill says delete a task or a plan, move its
@@ -47,10 +54,18 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Ids
 
-- Each task and plan gets an id when it is created: 2-4 lowercase ASCII words from its title,
-  joined by hyphens, like a git branch name (`run-casebook-evals`). Unique among the file's
-  tasks and plans; a collision -> add a word.
+- Each task and plan gets an id when it is created, in the form the `Ids` line gives:
+  - `<slug>`: 2-4 lowercase ASCII words from its title, joined by hyphens, like a git branch name
+    (`run-casebook-evals`).
+  - `<n>`: one more than the highest number used in the backlog, its archive and the default
+    branch's copy, written with 3 digits (`007`).
+  - `slug` is `<slug>`, `number` is `<n>`, `number-slug` is `<n>-<slug>` (`007-run-casebook-evals`).
+    A pattern is any text around them (`T<n>-<slug>`).
+- Unique among the tasks and plans; a slug collision -> add a word. A form change applies to
+  new ids only.
 - An id never changes, even when the title does. `Blocked by` and a plan's `Tasks` cite ids.
+- Two branches can take the same `<n>`. Two tasks or plans with one id -> renumber the one added
+  later, rewrite every reference to it, say so in one line. The only case where an id changes.
 - External tracker: the issue number is the id.
 - `BACKLOG.md` whose tasks have no id (an older version) -> on the first edit, in one commit:
   give every task its id, rewrite every `Blocked by` from title to id, add the `Conventions`
@@ -66,6 +81,8 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - Search the backlog first. A matching task gets extended, not duplicated.
 - One task fits one PR. Larger work -> several tasks linked by `Blocked by`, and a plan when
   they share a goal.
+- Slice by result, not by layer: a task delivers one path through the layers. A title with "and",
+  work over one session or more than three criteria -> split it.
 
 ## Format
 
@@ -73,6 +90,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 ### <id>: <Imperative title>
 - **Status:** ready | in progress (<branch>) | blocked: <reason> | needs owner: <decision> | owner steps pending
 - **Blocked by:** <id>, <id>                   (omit when none)
+- **Source:** <link to the spec or plan document>   (omit when none)
 - **<Extra field>:** <value>                   (only fields declared in Conventions; omit when no value)
 - **Context:** <why, what is settled, links: short>
 - **Next:** <first concrete step>
@@ -100,6 +118,8 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   `<Name>: text` (free). Optional on each task. A value must be in the declared list: a value
   outside it -> ask, don't write it. A value removed from the list while tasks still carry it ->
   name those tasks to the user, don't rewrite them.
+- `Source`: the document the task comes from (a spec, a plan, shared context). Link it, never copy
+  it: a copy drifts. The document wins where the two differ.
 - `Context`: short. Why the task exists and what is already decided. Link artifacts (PR, doc,
   ledger row) instead of copying them; a session is linked by its id, a state by its commit.
 - `Next`: the agent's first concrete step. No implementation plan: the session doing the work
@@ -122,16 +142,25 @@ Optional. `## Plans` goes above `## Tasks`, created with the first plan.
 
 ```
 ### <id>: <Title>
+- **Source:** <link to the spec or plan document>   (omit when none)
 - **Goal:** <the result for the user, one sentence>
 - **Done when:**
   - [ ] <testable criterion>
 - **Tasks:**
   - [x] <id of a finished task>
   - [ ] <id>
+- **<Plan field>:** <text>                     (only fields declared in Conventions; omit when empty)
 ```
 
 - A plan lists task ids; the tasks stay in `## Tasks`. A task may be in several plans. No
-  `Status` and no extra fields on a plan: its ticked list is its progress.
+  `Status` on a plan: its ticked list is its progress. `Extra fields` apply to plans as to tasks.
+- `Source`: as on a task.
+- Plan fields, declared on the `Plan fields` line, optional on each plan:
+  - `Assumptions`: what the plan takes for granted, unchecked.
+  - `Decisions`: what several tasks rely on. One that `Source` already holds is linked, not copied.
+  - `Boundaries`: `Always: ...; Ask first: ...; Never: ...`.
+  - `Out of scope`: what the plan leaves out, and why.
+  - `Open questions`: what needs the owner; removed once settled.
 - Task finished -> tick its line in every plan that lists it. Task dropped -> remove its line
   from every plan; the commit message gives the reason.
 - Every line ticked and `Done when` met -> apply `Finished plan`.
@@ -140,10 +169,44 @@ Optional. `## Plans` goes above `## Tasks`, created with the first plan.
 ## Priority
 
 - Plans rank in file order, a plan's tasks in its list order, then unplanned tasks in file
-  order. A task in several plans takes the rank of its best-ranked plan.
+  order. A plan's list puts a task after those it depends on, risky or uncertain ones first. A task in several plans takes the rank of its best-ranked plan.
 - "What next?" -> walk the plans in order and take the first unticked task that is `ready` and
   whose `Blocked by` tasks are gone; none -> the first such unplanned task. Name it by id and
   title, with its `Next`.
+
+## Plan a goal
+
+The user gives a goal and no plan covers it.
+
+- A spec or plan document exists (`SPEC.md`, `tasks/plan.md`, a planning tool's output) -> link it
+  as `Source`; write the plan and the tasks from it, copy nothing.
+- None -> state the assumptions in the reply, at most five. A goal that does not say for whom and
+  for what use -> ask first, one question at a time.
+- Write the plan (`Goal`, `Done when`, the declared plan fields), then stop for the user's review.
+  Once they agree, write the tasks (slice and order as `Add a task` and `Priority` say) and list
+  them in the plan.
+- The repo's instructions name this backlog as the tracker of a planning tool (like
+  `planning-and-task-breakdown`) -> that tool writes its tasks here, not in its own task file; its
+  plan document stays the `Source`.
+
+## Folder mode
+
+`Tracker: backlog/`:
+
+```
+backlog/
+  README.md              header and ## Conventions
+  plans/<id>.md          one plan
+  tasks/<id>.md          one task
+  archive/plans/, tasks/ finished ones, when Conventions say move to archive
+```
+
+- A file starts with `# <id>: <Title>`, then the fields of `Format` or `Plans`, unchanged. The file
+  name is the id. There is no `## Plans` or `## Tasks` heading.
+- Wherever this skill says section, read file. Delete a task or a plan -> delete its file. Task
+  finished -> tick it in each plan file that lists it.
+- Search the folder before adding a task.
+- Switch between `BACKLOG.md` and `backlog/` only when the user asks, in one commit, ids kept.
 
 ## External tracker
 
@@ -177,8 +240,8 @@ in the reply, in the format above, for the user to file.
 - Dropped -> delete the task. The commit message gives the reason. Tasks it blocked -> re-check
   their `Status`.
 - Task edited in an older format (fields not list items) -> convert it to the format above.
-- Any edit to `BACKLOG.md` -> commit it with the session's work: an uncommitted edit dies with
-  a cloud container.
+- Any edit to `BACKLOG.md` or `backlog/` -> commit it with the session's work: an uncommitted
+  edit dies with a cloud container.
 
 ## Red flags
 
@@ -188,7 +251,9 @@ in the reply, in the format above, for the user to file.
 - Changing an id, or citing a task by its title in `Blocked by` or a plan.
 - A finished task deleted while a plan still lists it unticked.
 - An extra field not declared in `Conventions`, or a value outside its list.
-- `BACKLOG.md` edited but not committed.
+- `BACKLOG.md` or `backlog/` edited but not committed.
+- A spec or plan copied into a task or a plan instead of linked as its `Source`.
+- Two tasks or plans left with one id.
 - An owner action written in `Next` or `Context`, or an `Owner steps` item without its exact
   command, `Check` or `Undo`.
 - A secret's value written in the backlog.
