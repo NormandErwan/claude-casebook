@@ -31,7 +31,8 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] check-backlog-ruled-out
   - [x] backlog-next-vs-done-when
   - [x] backlog-tracker-plan-question
-  - [ ] test-backlog-plugin (scored; two failing cases to classify)
+  - [x] test-backlog-plugin
+  - [ ] check-file-exists-graders
   - [ ] roll-out-backlog-release
   - [ ] observe-backlog-30-days
 
@@ -95,6 +96,17 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Tasks
 
+### check-file-exists-graders: Check the backlog cases that rely on a file_exists grader
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** backlog 0.5.0 scored run (2026-12-19, `docs/evidence/2026-12-19-backlog-0-5-0-scored-run/summary.md`): in `folder-mode-finishes-task`, a `file_exists` grader did not see files the scaffold wrote, and scaffolded files were read-only to `Bash` (`Read-only file system`). Other cases still use `file_exists`: `control-no-backlog`, `first-use-asks-conventions`, `github-issues-asks-plan-grouping`, `folder-mode-adds-task`; one checking `exists: false` may pass trivially. Requirements: R1, R3, R11, R16.
+- **Next:** for each of those cases, check whether its `file_exists` grader targets a file the scaffold wrote or one the agent writes, from one kept trace (`--keep-temp`) if the runner's docs don't settle it; replace an unreliable grader with a `regex` or `tool_used` check.
+- **Done when:**
+  - [ ] each listed case's `file_exists` grader is shown reliable or replaced
+  - [ ] a replaced case is re-run once per arm, results in the `backlog` 0.5.0 row of `casebook/provenance.md`
+- **Out of scope:** graders of other plugins (`map-rules-to-cases`).
+
 ### roll-out-backlog-release: Roll out the scored backlog release to the repositories using it
 - **Status:** ready
 - **Cost:** low
@@ -154,19 +166,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] `write-skill` (evaluating skills): a new or changed LLM grader is judged by hand on one passing and one failing sample, with its deciding sentence, before any scored run; a case failing on two rule versions has its grader checked (recorded basis, owner's intent) before a third, and a threshold with no recorded basis goes to the owner; a grader's escape path names what does not count (facts already in the case's context); plugin version bumped
   - [ ] the two 2026-12-09 grader rows and the 2026-11-23 escape-path row in NormandErwan/Claude read `applied - NormandErwan/claude-casebook PR#<n>`
 - **Out of scope:** writing the missing `backlog` cases (`test-backlog-plugin`).
-
-### test-backlog-plugin: Score every backlog case in one grouped run
-- **Status:** in progress: scored 2026-12-19 (total $3.29, `casebook/provenance.md`); two cases still failing, one weak
-- **Cost:** medium
-- **Gain:** high
-- **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $1.12 estimated for 18 cases with the skill and the 10 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
-- **Next:** classify the two cases failing with the skill after a re-run, from a transcript (`--keep-temp`, one run each, about $0.2): `folder-mode-finishes-task` (`other-task-kept`) and `task-without-goal-framed-first` (`plan-written`); an eval defect is fixed in the case and re-run once, a skill defect goes to the owner with the proposed line (for the second: `Task in no plan` writes the framing into `## Plans` of `BACKLOG.md`, not only in the reply). Then decide `next-vs-done-when-conflict`, which passes without the skill (a weakness, now in the spec's `Evidence`): harden its fixture or accept it.
-- **Done when:**
-  - [ ] every case passes with the skill, a failing case re-run once before any conclusion (16 of 18 pass; the two others are listed in `Next`)
-  - [x] each new case fails without the skill, or its weakness is written in the spec's `Evidence` column
-  - [x] results and cost in the `backlog` row of `casebook/provenance.md`; total paid runs of the plan under $5
-  - [x] the spec's statuses and evidence updated
-- **Out of scope:** Haiku; single-rule ablations (`map-rules-to-cases`); outcome-derived cases for other plugins (`outcome-labelled-cases`).
 
 ### calibrate-claude-md-with-context-engineering: Calibrate CLAUDE.md once with context-engineering
 - **Status:** ready

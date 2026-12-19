@@ -54,3 +54,5 @@ from the kept `out/trace.jsonl`. Same model and judge as above.
 
 Cost: $0.39 (re-run $0.085, fixed case $0.084, fixed case with and without $0.140, framing case
 $0.081); with the $3.29 above, $3.68 in total.
+
+- `task-without-goal-framed-first` after the `Work a task` fix (framing written in the backlog, not only in the reply): 1 with, 0 without, one run each, $0.12. Plan total $3.80.
