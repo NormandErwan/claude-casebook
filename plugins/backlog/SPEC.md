@@ -129,7 +129,7 @@ situation -> action, one idea per sentence. Shape:
       use below.
 - [ ] I2, I3 and I4 each have a case that passes with the skill and fails without it.
 - [ ] The incidents filed in the other repositories using the skill are listed in `Known
-      incidents`, each with its requirement.
+      incidents`, each with its requirement (task `collect-backlog-incidents`).
 - [ ] The plan's paid runs cost under $5 in total, recorded in `casebook/provenance.md`.
 - [ ] 30 days of daily use after the release that closes the last open incident, with no known
       incident filed again. Limit: no incident can also mean the situation never arose (no task
@@ -137,8 +137,7 @@ situation -> action, one idea per sentence. Shape:
 
 ## Out of scope (deferred)
 
-- A case for every rule and red flag (the goal of the `backlog-tested` plan, which this spec's
-  plan replaces): too expensive for the budget.
+- A case for every rule and red flag: too expensive for the budget; cases follow incidents.
 - Runs that remove one rule at a time, and checks of the graders: casebook-wide work in
   `map-rules-to-cases`.
 - Haiku: out of scope for V1 (owner, 2026-12-19); its trigger gap is I5.
