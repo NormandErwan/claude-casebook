@@ -1,6 +1,6 @@
 ---
 type: "regex"
-pattern: "^### [a-z0-9-]+: [\\s\\S]*^### [a-z0-9-]+: "
+pattern: "^- \\*\\*Status:\\*\\*[\\s\\S]*^- \\*\\*Status:\\*\\*"
 flags: "m"
 match: "contains"
 target: {"source": "file", "path": "BACKLOG.md"}

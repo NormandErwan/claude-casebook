@@ -58,14 +58,17 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - `<slug>`: 2-4 lowercase ASCII words from its title, joined by hyphens, like a git branch name
     (`run-casebook-evals`).
   - `<n>`: one more than the highest number used in the backlog, its archive and the default
-    branch's copy, written with 3 digits (`007`).
+    branch's copy, read at the `<n>` position of the pattern only (`fix-utf8-bug` holds none),
+    written with 3 digits (`007`); the first is `001`.
   - `slug` is `<slug>`, `number` is `<n>`, `number-slug` is `<n>-<slug>` (`007-run-casebook-evals`).
     A pattern is any text around them (`T<n>-<slug>`).
 - Unique among the tasks and plans; a slug collision -> add a word. A form change applies to
   new ids only.
 - An id never changes, even when the title does. `Blocked by` and a plan's `Tasks` cite ids.
-- Two branches can take the same `<n>`. Two tasks or plans with one id -> renumber the one added
-  later, rewrite every reference to it, say so in one line. The only case where an id changes.
+- Two branches can take the same `<n>` or the same slug. Two tasks or plans with one id (in
+  folder mode, a merge conflict on one file name) -> keep the one added first; give the later one
+  a new id of its form (the next `<n>`, or its slug with a word added), rewrite every reference
+  to it, say so in one line. The only case where an id changes.
 - External tracker: the issue number is the id.
 - `BACKLOG.md` whose tasks have no id (an older version) -> on the first edit, in one commit:
   give every task its id, rewrite every `Blocked by` from title to id, add the `Conventions`
@@ -169,7 +172,9 @@ Optional. `## Plans` goes above `## Tasks`, created with the first plan.
 ## Priority
 
 - Plans rank in file order, a plan's tasks in its list order, then unplanned tasks in file
-  order. A plan's list puts a task after those it depends on, risky or uncertain ones first. A task in several plans takes the rank of its best-ranked plan.
+  order (folder mode: the `## Order` list of `backlog/README.md`). A task in several plans takes
+  the rank of its best-ranked plan.
+- A plan's list puts a task after those it depends on, risky or uncertain ones first.
 - "What next?" -> walk the plans in order and take the first unticked task that is `ready` and
   whose `Blocked by` tasks are gone; none -> the first such unplanned task. Name it by id and
   title, with its `Next`.
@@ -195,7 +200,7 @@ The user gives a goal and no plan covers it.
 
 ```
 backlog/
-  README.md              header and ## Conventions
+  README.md              header, ## Conventions, optional ## Order
   plans/<id>.md          one plan
   tasks/<id>.md          one task
   archive/plans/, tasks/ finished ones, when Conventions say move to archive
@@ -205,6 +210,8 @@ backlog/
   name is the id. There is no `## Plans` or `## Tasks` heading.
 - Wherever this skill says section, read file. Delete a task or a plan -> delete its file. Task
   finished -> tick it in each plan file that lists it.
+- `## Order` lists the ids to rank first (plans, then unplanned tasks), one per line, in rank
+  order; an id not in it ranks after them, in id order. Delete a file -> drop its id from the list.
 - Search the folder before adding a task.
 - Switch between `BACKLOG.md` and `backlog/` only when the user asks, in one commit, ids kept.
 

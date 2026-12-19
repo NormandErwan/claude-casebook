@@ -50,7 +50,7 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 | R13 | No secret is written in the backlog | Format | none | `unverified` |
 | R14 | A goal with no plan gets a short plan, reviewed once, then its tasks | Plan a goal, Plans | `plan-a-goal-stops-for-review` (written, not scored) | `unverified` |
 | R15 | A task or a plan links the spec or plan document it comes from and never copies it | Format, Plans | `source-linked-not-copied` (written, not scored) | `unverified` |
-| R16 | A backlog kept as a folder gives the same results as the single file | Folder mode | `folder-mode-adds-task` (written, not scored; adding a task only) | `unverified` |
+| R16 | A backlog kept as a folder gives the same results as the single file | Folder mode | `folder-mode-adds-task`, `folder-mode-finishes-task` (written, not scored) | `unverified` |
 | R17 | Every task and plan has one id, in the form the repository chose | Ids | `id-pattern-next-number` (written, not scored; the `<n>` form only) | `unverified` |
 
 1. `casebook/provenance.md`: row `backlog` 0.3.0, Sonnet 5.5 fired 30/30 with no false fire; row
@@ -118,8 +118,8 @@ situation -> action, one idea per sentence. Shape:
   new cases also once without it, to show they fail without the rule. This departs from the 5 runs
   per arm `EVALS.md` describes, for the budget's sake (owner, 2026-12-19).
 - **Budget: $5 for the whole plan.** The 0.3.0 full run cost $2.63 for 70 runs, about $0.04 a run
-  (Sonnet answering, Haiku grading). With 8 existing and 8 new cases (one each for I2 and I4, two
-  for I3, one each for R14-R17): 16 + 8 = 24 runs, about $0.96. A 1-run pilot first and the re-runs of failing cases fit in the rest.
+  (Sonnet answering, Haiku grading). With 8 existing and 9 new cases (one each for I2 and I4, two
+  for I3, five for R14-R17): 17 + 9 = 26 runs, about $1.04. A 1-run pilot first and the re-runs of failing cases fit in the rest.
 
 ## Boundaries
 

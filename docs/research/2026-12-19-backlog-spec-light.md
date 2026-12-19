@@ -31,10 +31,11 @@ a plan light enough for a small project and still able to frame its tasks.
 | Task fields | Unchanged, plus `Source` | `Verify`, `Files`, `Size`: `Done when` carries the check, paths go stale, "one task fits one PR" replaces size. `Plans:` on a task: a link kept in two places |
 | Rules taken | Slice by result; split a task with "and", more than one session or more than three criteria; risky tasks first in a plan's list; `Plan a goal`: assumptions, plan, one review stop, then tasks | Review stops after each phase: the owner found the chain heavy |
 | Defaults | Every new element is off or empty by default | Most elements on by default: heavier than the 0.3.0 default of `none`, which refused to impose the owner's choices |
-| Folder mode | `backlog/` with `README.md` (Conventions), `plans/<id>.md`, `tasks/<id>.md`, `archive/`; the file name is the id; the switch happens only on the user's request | An automatic conversion; YAML front matter instead of the field list |
-| Form of an id | A line `Ids`: `slug` (default), `number`, `number-slug`, or a pattern with `<n>` and `<slug>`; numbers have 3 digits; two branches taking one number are renumbered on sight | Numbers only, as in 0.3.0's research (two branches take the same number): the owner chose to allow them and accept the renumbering |
+| Folder mode | `backlog/` with `README.md` (Conventions), `plans/<id>.md`, `tasks/<id>.md`, `archive/`; the file name is the id; the switch happens only on the user's request; order from an optional `## Order` list in the README (ids not listed rank after, in id order) | An automatic conversion; YAML front matter instead of the field list |
+| Form of an id | A line `Ids`: `slug` (default), `number`, `number-slug`, or a pattern with `<n>` and `<slug>`; numbers have 3 digits, read at the `<n>` position only; two branches taking one number or one slug: the later one gets a new id of its form | Numbers only, as in 0.3.0's research (two branches take the same number): the owner chose to allow them and accept the renumbering |
 | First use | Six questions as in 0.3.0; `Ids` and `Plan fields` written with their defaults and mentioned in one line | Eight questions in one message |
 
 ## Not done here
 
-- No eval case and no paid run: the rules are observed in use, per the spec's testing strategy.
+- No paid run. Five cases (R14-R17) are written and load-checked at no cost; the grouped run of `test-backlog-plugin` scores them.
+- The description is unchanged, so no trigger test was run; `folder-mode-finishes-task` shows whether it loads the skill in a `backlog/` repository.
