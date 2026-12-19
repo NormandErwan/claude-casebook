@@ -66,8 +66,13 @@ requirements.
 ## Known incidents
 
 An incident is a ledger row: a line in a repository's retrospective file recording what went
-wrong. Each one here is a regression to guard. Ledgers checked: NormandErwan/Claude,
-NormandErwan/claude-casebook (no `backlog` incident).
+wrong. Each one here is a regression to guard. Ledgers checked (2026-12-19):
+NormandErwan/Claude (5 rows, I1-I4; I5 has a note and no ledger row), NormandErwan/claude-casebook
+and NormandErwan/Intelligence (no `backlog` incident), NormandErwan/Blogpaper (1 row, not
+listed until the owner decides on a requirement for it). NormandErwan/UnityXrefMaps
+uses the skill but keeps no ledger (its one incident is I4, filed in NormandErwan/Claude).
+NormandErwan/docfxforunity, NormandErwan/accounts and NormandErwan/blogpaper-starter do not use the
+skill.
 
 | Id | Ledger row | What happened | Req. | Covered by |
 |---|---|---|---|---|
@@ -75,7 +80,7 @@ NormandErwan/claude-casebook (no `backlog` incident).
 | I2 | NormandErwan/Claude, 2026-11-27 | A task's `Next` asked for what its `Done when` ruled out; the session followed `Next` | R7 | task `backlog-next-vs-done-when` |
 | I3 | NormandErwan/Claude, 2026-11-27 and 2026-12-14 | A task worked to the letter of its criteria, without restating why it exists or checking its premise; work drifted where no plan framed the goal | R7 | task `backlog-task-critical-review` |
 | I4 | NormandErwan/Claude, 2026-11-30 | Starting a backlog on GitHub issues, the agent kept the `BACKLOG.md` defaults instead of the tracker's lifecycle | R3, R11 | 0.3.0 for the lifecycle; task `backlog-tracker-plan-question` for how plans are grouped |
-| I5 | NormandErwan/Claude, 2026-11-15 ([note](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-15-backlog-haiku-trigger.md)) | Haiku misses the skill on work mentioned beside the main request and on a task reported done: 23/30 should-fire cases on 0.1.1 | R1 | out of scope: Haiku (NormandErwan/Claude task `backlog-trigger-haiku`) |
+| I5 | NormandErwan/Claude, no ledger row ([note, 2026-11-15](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-15-backlog-haiku-trigger.md)) | Haiku misses the skill on work mentioned beside the main request and on a task reported done: 23/30 should-fire cases on 0.1.1 | R1 | out of scope: Haiku (NormandErwan/Claude task `backlog-trigger-haiku`) |
 
 ## Tech stack and commands
 

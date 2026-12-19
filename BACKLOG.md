@@ -95,10 +95,11 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 ## Tasks
 
 ### collect-backlog-incidents: Collect the backlog incidents filed in every repository using the skill
-- **Status:** ready
+- **Status:** needs owner: R18 for the Blogpaper 2026-12-12 incident
 - **Cost:** low
 - **Gain:** high
 - **Context:** spec `plugins/backlog/SPEC.md` success criteria: its `Known incidents` hold only NormandErwan/Claude's rows; the owner uses the skill daily on other repositories, whose retrospective ledgers may hold more (owner, 2026-12-19: this task suffices, no other mechanism). Requirements: all.
+- **Context:** checked 2026-12-19: 8 repositories, 5 use the skill, 4 of them with a ledger (NormandErwan/Claude 5 rows, all I1-I4; NormandErwan/Blogpaper 1 new incident, 2026-12-12; NormandErwan/Intelligence and NormandErwan/claude-casebook 0), NormandErwan/UnityXrefMaps has none, 3 do not use the skill. The Blogpaper incident (several tasks bundled into one PR) fits no requirement R1-R17; it waits for R18 and the task `backlog-one-task-per-pr`.
 - **Next:** list the repositories with a `BACKLOG.md` or the `backlog` plugin (`gh api search/code` on the owner's account, or ask the owner), attach each, and grep its `RETROSPECTIVE.md` for rows about the backlog or the skill.
 - **Done when:**
   - [ ] each repository checked is added to the spec's `Ledgers checked` line, and named in the PR body with its count of rows found
