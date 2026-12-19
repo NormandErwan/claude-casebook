@@ -183,7 +183,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-plugin: Score every backlog case in one grouped run
 - **Status:** ready
-- **Blocked by:** backlog-task-critical-review, backlog-one-task-per-pr, backlog-next-vs-done-when, backlog-tracker-plan-question, compare-incremental-vs-backlog-slicing
+- **Blocked by:** backlog-task-critical-review, backlog-one-task-per-pr, backlog-next-vs-done-when, backlog-tracker-plan-question
 - **Cost:** medium
 - **Gain:** high
 - **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $1.12 estimated for 18 cases with the skill and the 10 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
