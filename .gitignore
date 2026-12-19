@@ -3,7 +3,3 @@ __pycache__/
 
 # claude plugin eval raw output; the measure goes in casebook/provenance.md
 plugins/*/evals/results/
-
-# Skills the SessionStart hook installs (generated, never committed)
-.claude/CLAUDE.md
-.claude/skills/
