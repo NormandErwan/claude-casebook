@@ -238,6 +238,13 @@ in the reply, in the format above, for the user to file.
 
 - Task named -> read its section, start from `Next`, respect `Out of scope`. A `Blocked by`
   task still open -> tell the user, don't start.
+- Task named -> before acting, check its premise and criteria against the files and history as
+  they are now, and that it serves its plan's `Goal`. Open the reply with the task's goal, the
+  goal it serves, its stakes and its history. A false premise or a criterion that no longer holds
+  -> change nothing, say which and why, leave the decision to the user.
+- Task in no plan, or in a plan whose `Goal` does not say for whom and for what use -> before any
+  work, write that framing as `Plan a goal` says (`Goal`, `Done when`, the task listed) and ask
+  the user to confirm it.
 - Task named with `Status: owner steps pending` -> give the owner its `Owner steps`, ask
   whether they worked.
 - Start -> set `Status: in progress (<branch>)`.
@@ -270,6 +277,7 @@ in the reply, in the format above, for the user to file.
 - An owner action written in `Next` or `Context`, or an `Owner steps` item without its exact
   command, `Check` or `Undo`.
 - A secret's value written in the backlog.
+- A task worked to the letter of its fields: premise or criteria unchecked, or work started with no framed goal.
 - A session ends with an approach failed or an owner decision made, and the task does not carry it.
 - Deleting a task whose `Owner steps` the owner has not confirmed.
 - A task with `Owner steps` filed or handed over, and the reply does not list them.
