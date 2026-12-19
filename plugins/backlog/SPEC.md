@@ -1,8 +1,9 @@
 # Spec: backlog skill - V1
 
-What the `backlog` skill must guarantee, and how we know it does. `SKILL.md` says how the agent
-does it; this file says what must hold and why. A change to the skill, an eval case, a backlog task
-or a plan about the skill cites the requirement it serves (`R1`...).
+V1 describes `backlog` 0.3.0 and the target of its next release: every requirement below `met`,
+Haiku aside. `SKILL.md` says how the agent does its work; this file says what must hold, why, and
+how we know. A change to the skill, an eval case, a backlog task or a plan about the skill cites
+the requirement it serves (`R1`...).
 
 ## Objective
 
@@ -10,10 +11,19 @@ The owner never loses work not done yet, and never explains a task twice: any se
 Claude model the owner uses, can pick a task up from the backlog alone and finish it.
 
 - **Users:** the repository owner, working alone on several repositories every day, and the agents
-  that read and write the backlog for them (the Claude models Opus and Sonnet daily, Haiku
-  sometimes).
-- **Success:** no known incident (below) happens again in daily use.
-- **Constraint:** paid eval runs stay under the budget in `Validation`.
+  that read and write the backlog for them.
+- **Why now:** the skill works well in daily use, but six incidents are on record and the tasks
+  meant to fix them piled up with no shared goal.
+
+## Assumptions
+
+1. The owner's sessions run on the Claude models Opus and Sonnet daily, Haiku sometimes.
+2. Each repository using the skill files its incidents in its own retrospective ledger, so use is
+   observable from those ledgers.
+3. A case scored once per arm is enough to catch a regression on a rule that has an incident;
+   variance is accepted for the budget's sake.
+4. `claude plugin eval` (Claude Code's eval runner for a plugin's cases) stays the runner; the
+   casebook tasks that may change it do not block this spec.
 
 ## Requirements
 
@@ -60,7 +70,36 @@ wrong. Each one here is a regression to guard.
 | I5 | NormandErwan/Claude, 2026-11-15 ([note](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-15-backlog-haiku-trigger.md)) | Haiku misses the skill on work mentioned beside the main request and on a task reported done: 23/30 should-fire cases on 0.1.1 | R1 | NormandErwan/Claude task `backlog-trigger-haiku`, outside this plan's budget |
 | I6 | none; owner, 2026-12-17 (casebook PR #33, NormandErwan/Claude PR #191) | Both repositories sort their backlog by Gain over Cost, through extra fields and an `Order` line the skill does not know | R3, R10 | task `backlog-order-convention` |
 
-## Validation
+## Tech stack and commands
+
+- A Claude Code plugin: `SKILL.md` (frontmatter `name`, `version`, `description`, then the body),
+  its `plugin.json` at the same version, and eval cases for `claude plugin eval`.
+- Validate: `claude plugin validate --strict plugins/backlog` (CI runs it on every plugin).
+- Evals: the `backlog` command in `EVALS.md` at the repository root.
+
+## Project structure
+
+```
+plugins/backlog/
+  .claude-plugin/plugin.json   version, shared with SKILL.md
+  SPEC.md                      this file: requirements, incidents, validation
+  skills/backlog/SKILL.md      the rules the agent follows
+  skills/backlog/SOURCES.md    origin and licence of the skill's content
+  evals/<case>/                one eval case: case.yaml, prompt.md, scaffold.sh, graders/
+  evals/fixture-*.sh           repositories the scaffolds build
+casebook/provenance.md         why each version exists, with its test and cost
+```
+
+## Code style
+
+`SKILL.md` follows `write-skill` and `write-prompt` (plugins of this repository): each rule reads
+situation -> action, one idea per sentence. Shape:
+
+```
+- <situation the agent recognises> -> <action>, <what the reply says>.
+```
+
+## Testing strategy
 
 - **Use first.** A new incident about the skill, in any repository, is filed in that repository's
   ledger with the requirement it breaks. A change that fits no requirement adds one here first; a
@@ -68,9 +107,8 @@ wrong. Each one here is a regression to guard.
 - **A case per incident.** A new eval case is written for an incident, not for every rule. Other
   requirements are observed in use.
 - **One grouped run per release.** Rule changes land one task per PR without a paid run. Once the
-  plan's rule changes are merged, a single run of `claude plugin eval` (commands: `EVALS.md` at
-  the repository root) scores every case. Each case runs once with the skill; new cases also run
-  once without it, to show they fail without the rule.
+  plan's rule changes are merged, a single run scores every case: each case once with the skill,
+  new cases also once without it, to show they fail without the rule.
 - **Budget: $5 for the whole plan.** The 0.3.0 full run cost $2.63 for 70 runs, about $0.04 a run
   (Sonnet answering, Haiku grading). With 8 existing and 4 new cases: 12 + 4 = 16 runs, about
   $0.60. A 1-run pilot first and a re-run after a fix fit in the rest.
@@ -84,15 +122,26 @@ wrong. Each one here is a regression to guard.
 - **Never:** restate a `SKILL.md` rule here (name its section); mark a requirement `met` without
   evidence.
 
+## Success criteria
+
+- [ ] R2-R13 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
+      use below.
+- [ ] I2, I3, I4 and I6 each have a case that passes with the skill and fails without it.
+- [ ] The incidents filed in the other repositories using the skill are listed in `Known
+      incidents`, each with its requirement.
+- [ ] The plan's paid runs cost under $5 in total, recorded in `casebook/provenance.md`.
+- [ ] 30 days of daily use after the release that closes the last open incident, with no known
+      incident filed again.
+
 ## Out of scope (deferred)
 
 - A case for every rule and red flag (the goal of the `backlog-tested` plan, which this spec's
   plan replaces): too expensive for the budget.
 - Runs that remove one rule at a time, and checks of the graders: casebook-wide work in
   `map-rules-to-cases`.
+- Haiku trigger reliability (R1, I5): its own task, an A/B test outside this budget.
 
 ## Open questions
 
-1. How long without a recurrence counts as reliable? Proposal: 30 days of daily use after the
-   release that closes the last open incident.
-2. Incidents filed in the other repositories that use the skill are not collected here yet.
+1. A later change to a requirement: edit this file in the PR that changes the rule (current
+   `Boundaries`), or write a separate delta spec, `SPEC-<change>.md`, folded in once shipped?
