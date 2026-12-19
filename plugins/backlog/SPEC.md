@@ -41,7 +41,7 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 | R4 | A task is enough for a fresh session to start the work alone | Format, Work a task | `check-backlog-ruled-out` (observation, no session checked yet) | `unverified` |
 | R5 | References to a task or a plan survive a format upgrade | Ids | `migrate-v0-2-0` | `met` |
 | R6 | References to a task or a plan survive a title change | Ids | none | `unverified` |
-| R7 | A session works a task with judgement, not to the letter of its fields | Work a task | none | `gap` |
+| R7 | A session works a task with judgement, not to the letter of its fields | Work a task | rule "check premise and criteria, frame a task in no plan" (0.5.0); `task-premise-challenged`, `task-without-goal-framed-first` (written, not scored); `Next` against `Done when`: none | `unverified`; partly `gap` |
 | R8 | The owner gets every action only they can do, ready to run, and the task waits for their confirmation | Format, Work a task | A/B test (2) | `met` |
 | R9 | The backlog matches the state of the work: statuses, finished tasks, plans | Work a task, Plans | `finish-task-in-plans`, `drop-plan-keeps-tasks` | `met` |
 | R10 | "What next?" gets one answer, from the order the repository declared | Priority | `next-task-by-plan` (file order); an `Order` line in `Conventions`: none | `met` for file order; `unverified` for an `Order` line |
@@ -78,7 +78,7 @@ skill.
 |---|---|---|---|---|
 | I1 | NormandErwan/Claude, 2026-11-09 | Owner-only steps mixed with the agent's in one task; the owner never got a step list | R8 | NormandErwan/Claude `backlog` 2.0.0, ported here, and its A/B test |
 | I2 | NormandErwan/Claude, 2026-11-27 | A task's `Next` asked for what its `Done when` ruled out; the session followed `Next` | R7 | task `backlog-next-vs-done-when` |
-| I3 | NormandErwan/Claude, 2026-11-27 and 2026-12-14 | A task worked to the letter of its criteria, without restating why it exists or checking its premise; work drifted where no plan framed the goal | R7 | task `backlog-task-critical-review` |
+| I3 | NormandErwan/Claude, 2026-11-27 and 2026-12-14 | A task worked to the letter of its criteria, without restating why it exists or checking its premise; work drifted where no plan framed the goal | R7 | `backlog` 0.5.0 `Work a task` (check premise and criteria, frame a task in no plan); cases `task-premise-challenged`, `task-without-goal-framed-first` |
 | I4 | NormandErwan/Claude, 2026-11-30 | Starting a backlog on GitHub issues, the agent kept the `BACKLOG.md` defaults instead of the tracker's lifecycle | R3, R11 | 0.3.0 for the lifecycle; task `backlog-tracker-plan-question` for how plans are grouped |
 | I5 | NormandErwan/Claude, no ledger row ([note, 2026-11-15](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-15-backlog-haiku-trigger.md)) | Haiku misses the skill on work mentioned beside the main request and on a task reported done: 23/30 should-fire cases on 0.1.1 | R1 | out of scope: Haiku (NormandErwan/Claude task `backlog-trigger-haiku`) |
 | I6 | NormandErwan/Blogpaper, 2026-12-12 | Several tasks were worked in one session and bundled into one PR because the session had one assigned branch, against the rule "one task fits one PR" | R18 | task `backlog-one-task-per-pr` |
