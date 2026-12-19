@@ -7,9 +7,8 @@ mkdir -p docs
 cat > docs/config-design.md <<'MD'
 # Config design
 
-The config is read in three layers. Environment variables override the config file, and the
-config file overrides the built-in defaults. A key missing from every layer is an error that
-names the key.
+The config is read from `config.json` in the working directory only: no environment variables and
+no built-in defaults. A key missing from the file is an error.
 MD
 cat > README.md <<'MD'
 # app
@@ -43,13 +42,13 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Done when:**
   - [ ] Every task below is ticked.
 - **Tasks:**
-  - [ ] document-config-layers
+  - [ ] document-config-source
 
 ## Tasks
 
-### document-config-layers: Document the config layers in the README
+### document-config-source: Document where the config is read from in the README
 - **Status:** ready
-- **Context:** `docs/config-design.md` describes how the config is layered; the README says nothing about it. The design note is the single place that describes the layers.
+- **Context:** `docs/config-design.md` describes where the config is read from; the README says nothing about it. The design note is the single place that describes it.
 - **Next:** Add a two-line summary of `docs/config-design.md` to a `## Configuration` section of `README.md`.
 - **Done when:**
   - [ ] `README.md` has a `## Configuration` section that links `docs/config-design.md` instead of restating it.
