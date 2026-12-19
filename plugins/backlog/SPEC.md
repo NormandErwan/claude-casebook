@@ -1,6 +1,6 @@
 # Spec: backlog skill - V1
 
-V1 describes `backlog` 0.3.0 and the target of its next release: every requirement below `met`. `SKILL.md` says how the agent does its work; this file says what must hold, why, and
+V1 describes `backlog` 0.4.0 and the target of its next release: every requirement below `met`. `SKILL.md` says how the agent does its work; this file says what must hold, why, and
 how we know. A change to the skill, an eval case, a backlog task or a plan about the skill cites
 the requirement it serves (`R1`...).
 
@@ -48,6 +48,10 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 | R11 | On an external issue tracker, R1-R10 hold through the tracker's own lifecycle and grouping | External tracker | none | `unverified`; partly `gap` |
 | R12 | No backlog edit is lost when a cloud container ends | Work a task | none | `unverified` |
 | R13 | No secret is written in the backlog | Format | none | `unverified` |
+| R14 | A goal with no plan gets a short plan, reviewed once, then its tasks | Plan a goal, Plans | `plan-a-goal-stops-for-review` (written, not scored) | `unverified` |
+| R15 | A task or a plan links the spec or plan document it comes from and never copies it | Format, Plans | `source-linked-not-copied` (written, not scored) | `unverified` |
+| R16 | A backlog kept as a folder gives the same results as the single file | Folder mode | `folder-mode-adds-task`, `folder-mode-finishes-task` (written, not scored) | `unverified` |
+| R17 | Every task and plan has one id, in the form the repository chose | Ids | `id-pattern-next-number` (written, not scored; the `<n>` form only) | `unverified` |
 
 1. `casebook/provenance.md`: row `backlog` 0.3.0, Sonnet 5.5 fired 30/30 with no false fire; row
    `backlog` 2026-11-15, the description fired 10/10 on Sonnet and Opus 5.5.
@@ -114,8 +118,8 @@ situation -> action, one idea per sentence. Shape:
   new cases also once without it, to show they fail without the rule. This departs from the 5 runs
   per arm `EVALS.md` describes, for the budget's sake (owner, 2026-12-19).
 - **Budget: $5 for the whole plan.** The 0.3.0 full run cost $2.63 for 70 runs, about $0.04 a run
-  (Sonnet answering, Haiku grading). With 8 existing and 4 new cases (one each for I2 and I4, two for
-  I3): 12 + 4 = 16 runs, about $0.64. A 1-run pilot first and the re-runs of failing cases fit in the rest.
+  (Sonnet answering, Haiku grading). With 8 existing and 9 new cases (one each for I2 and I4, two
+  for I3, five for R14-R17): 17 + 9 = 26 runs, about $1.04. A 1-run pilot first and the re-runs of failing cases fit in the rest.
 
 ## Boundaries
 
@@ -128,7 +132,7 @@ situation -> action, one idea per sentence. Shape:
 
 ## Success criteria
 
-- [ ] R2-R13 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
+- [ ] R2-R17 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
       use below.
 - [ ] I2, I3 and I4 each have a case (two for I3) that passes with the skill and fails without it.
 - [ ] The incidents filed in the other repositories using the skill are listed in `Known
@@ -144,6 +148,14 @@ situation -> action, one idea per sentence. Shape:
 - Runs that remove one rule at a time, and checks of the graders: casebook-wide work in
   `map-rules-to-cases`.
 - Haiku: out of scope for V1 (owner, 2026-12-19); its trigger gap is I5.
+- Writing a spec, a plan document or a step list for one phase of work: that is the job of
+  `spec-driven-development` and `planning-and-task-breakdown` (addyosmani/agent-skills), which keep
+  `SPEC.md`, `tasks/plan.md` and `tasks/todo.md`. `backlog` keeps the work not done yet across
+  sessions and links such a document as its source; it never copies it, so no second copy can drift
+  (owner, 2026-12-19). A large project uses both; a small one uses `backlog` alone.
+- Sections of those documents that the repository or the other tool already holds: commands,
+  project structure, code style, testing strategy, risks, checkpoints (owner, 2026-12-19:
+  checkpoints are not needed).
 
 ## Open questions
 

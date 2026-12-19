@@ -143,7 +143,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Blocked by:** collect-backlog-incidents, backlog-task-critical-review, backlog-next-vs-done-when, backlog-tracker-plan-question
 - **Cost:** medium
 - **Gain:** high
-- **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $0.64 estimated for 12 cases with the skill and the 4 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
+- **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $1.04 estimated for 17 cases with the skill and the 9 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
 - **Next:** pilot one case per arm with the `backlog` command of `EVALS.md`, then run every case once with the skill and the new cases once without it.
 - **Done when:**
   - [ ] every case passes with the skill, a failing case re-run once before any conclusion

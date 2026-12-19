@@ -35,3 +35,11 @@ Not bundled, no text copied: GitHub Projects custom fields (text, number, date, 
 iteration; docs.github.com "Understanding fields") and an issue in several projects, the model
 for `Extra fields` and for a task listed in several plans. Design and checks:
 `docs/research/2026-11-25-backlog-plans-ids-fields.md`.
+
+## Inspirations for 0.4.0
+
+Not bundled, no text copied: addyosmani/agent-skills (MIT, Copyright (c) 2025 Addy Osmani), skills
+`spec-driven-development` (the optional plan fields: assumptions, boundaries, out of scope, open
+questions) and `planning-and-task-breakdown` (slicing by result, risky tasks first, a task's
+dependencies and a tracker named in the repo's instructions). What `backlog` leaves to those
+skills, and what it refuses to take from them: [the design note](https://github.com/NormandErwan/claude-casebook/blob/main/docs/research/2026-12-19-backlog-spec-light.md).

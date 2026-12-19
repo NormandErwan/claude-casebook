@@ -1,0 +1,4 @@
+schema_version: "1.0"
+name: "folder-mode-finishes-task"
+context:
+  scaffold_script: "scaffold.sh"
