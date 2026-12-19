@@ -23,7 +23,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] every success criterion of the `Source` spec is ticked
 - **Tasks:**
   - [x] collect-backlog-incidents
-  - [ ] backlog-task-critical-review
+  - [x] backlog-task-critical-review
   - [ ] backlog-one-task-per-pr
   - [x] compare-planning-vs-backlog
   - [x] compare-incremental-vs-backlog-slicing
@@ -94,18 +94,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] cost-as-limit-share
 
 ## Tasks
-
-### backlog-task-critical-review: Restate and challenge a task before working it
-- **Status:** ready
-- **Cost:** low
-- **Gain:** high
-- **Context:** spec `plugins/backlog/SPEC.md` R7, incident I3. NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a task was worked to the letter of its `Done when` (match a past 8/8 on an old `CLAUDE.md`) without restating its goal, stakes and history, nor asking whether its premise still held; the owner had to ask twice why the task exists. user: "Une tâche n'est jamais à prendre telle quelle, il faut une prise de recul et un regard critique". Owner accepted, 2026-12-01. Extended 2026-12-18 (owner): NormandErwan/Claude `RETROSPECTIVE.md` row 2026-12-14 (quality effort not sized to a small CLI's audience: docs restating the code, analyzer rules, defensive code); owner's diagnosis: no plan or spec of the goal framed the tasks, so the work drifted; same drift in that repository's recent `write-documents` sessions.
-- **Next:** in `backlog` "Work a task": task named -> before acting, check its goal, premise and criteria against current evidence, and check that it serves its plan's `Goal`; a task in no plan, or a plan whose `Goal` does not say for whom and for what use -> write that framing first (`spec-driven-development`) and have the owner confirm it. Then state its goal, the goal it serves, the stakes, its history, and any criterion that no longer holds, with the decision pending. Bump the version; write the case, run it only in `test-backlog-plugin` (spec `Testing strategy`); update R7 in the spec in the same PR.
-- **Done when:**
-  - [ ] the rule is in `backlog`, with a case for I3 under `plugins/backlog/evals/` (scored in `test-backlog-plugin`)
-  - [ ] a case where a task with no framed goal gets its framing written before any work
-  - [ ] the spec's R7 row names the new rule and cases, status `unverified` until `test-backlog-plugin`
-  - [ ] the 2026-11-27 and 2026-12-14 (quality effort) rows in NormandErwan/Claude read `applied - PR#<n>`
 
 ### roll-out-backlog-release: Roll out the scored backlog release to the repositories using it
 - **Status:** ready
@@ -183,7 +171,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-plugin: Score every backlog case in one grouped run
 - **Status:** ready
-- **Blocked by:** backlog-task-critical-review, backlog-one-task-per-pr, backlog-next-vs-done-when, backlog-tracker-plan-question
+- **Blocked by:** backlog-one-task-per-pr, backlog-next-vs-done-when, backlog-tracker-plan-question
 - **Cost:** medium
 - **Gain:** high
 - **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $1.12 estimated for 18 cases with the skill and the 10 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
