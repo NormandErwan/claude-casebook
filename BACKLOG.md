@@ -26,7 +26,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] backlog-task-critical-review
   - [ ] backlog-one-task-per-pr
   - [x] compare-planning-vs-backlog
-  - [ ] compare-incremental-vs-backlog-slicing
+  - [x] compare-incremental-vs-backlog-slicing
   - [x] compare-spec-skill-vs-plugin-specs
   - [ ] check-backlog-ruled-out
   - [ ] backlog-next-vs-done-when
@@ -41,7 +41,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] each overlap below is decided: keep both, drop the repository's rule, or drop the skill from `skills.txt`
 - **Tasks:**
   - [x] compare-planning-vs-backlog
-  - [ ] compare-incremental-vs-backlog-slicing
+  - [x] compare-incremental-vs-backlog-slicing
   - [ ] compare-git-skill-vs-claude-md
   - [x] compare-spec-skill-vs-plugin-specs
   - [ ] calibrate-claude-md-with-context-engineering
@@ -144,17 +144,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] the NormandErwan/Blogpaper 2026-12-12 row reads `applied - PR#<n>` (an owner step if the session cannot edit that repository)
 - **Out of scope:** how the harness assigns branches; opening the PRs for the owner; other repositories' rule files.
 
-### compare-incremental-vs-backlog-slicing: Compare incremental-implementation with backlog's task slicing
-- **Status:** ready
-- **Cost:** low
-- **Gain:** medium
-- **Context:** Origin: session_01RGXu8aDaQ2B2iSwPPByzmL; owner, 2026-12-19: where an installed skill of addyosmani/agent-skills overlaps an element of this repository, study the likenesses and differences in depth, here, before choosing. Owner idea: use `incremental-implementation` to cut an oversized task taken from the backlog. `backlog` "Add a task" already splits on "and" in the title, more than one session or more than three criteria; the skill adds slicing strategies (vertical, contract-first, risk-first) and scope rules.
-- **Next:** compare the two sets of rules; try the skill on one real oversized task of this file and record whether it splits better than the `backlog` rule alone.
-- **Done when:**
-  - [ ] the try's task and result are in the PR body
-  - [ ] decision recorded: `backlog` points to the skill when a task is too big, copies a rule from it, or neither
-- **Out of scope:** the skill's implementation rules (simplicity, feature flags) beyond slicing.
-
 ### compare-git-skill-vs-claude-md: Move duplicated git rules from CLAUDE.md to git-workflow-and-versioning
 - **Status:** ready
 - **Cost:** low
@@ -194,7 +183,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-plugin: Score every backlog case in one grouped run
 - **Status:** ready
-- **Blocked by:** backlog-task-critical-review, backlog-one-task-per-pr, backlog-next-vs-done-when, backlog-tracker-plan-question, compare-incremental-vs-backlog-slicing
+- **Blocked by:** backlog-task-critical-review, backlog-one-task-per-pr, backlog-next-vs-done-when, backlog-tracker-plan-question
 - **Cost:** medium
 - **Gain:** high
 - **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $1.12 estimated for 18 cases with the skill and the 10 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
