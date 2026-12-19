@@ -251,7 +251,8 @@ in the reply, in the format above, for the user to file.
 - Start -> set `Status: in progress (<branch>)`.
 - Several tasks worked in one session -> one branch and one PR per task, whatever branch the
   session was given, without asking. The session's branch serves the first task; each later task
-  gets its own branch, cut from the default branch. The reply says so.
+  gets its own branch, cut from the default branch, or from the branch of the task it is
+  `Blocked by`. The reply says so.
 - Session ends unfinished -> rewrite `Next` to where the work stopped, add each approach that
   failed to `Ruled out`, and each owner decision made this session to `Context`. Stuck -> set
   `Status` to `blocked` or `needs owner`.
