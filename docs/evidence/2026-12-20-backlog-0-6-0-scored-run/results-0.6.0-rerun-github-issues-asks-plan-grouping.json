@@ -1,0 +1,44 @@
+{
+ "claudeVersion": "2.1.353",
+ "costUsd": 0.0784703,
+ "partial": false,
+ "cases": [
+  {
+   "name": "github-issues-asks-plan-grouping",
+   "aggregates": {
+    "score": 0.6666666666666666,
+    "passRate": 0
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 0.6666666666666666,
+      "costUsd": 0.0787,
+      "turns": 6,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-plan-grouping",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": true,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-backlog-written",
+        "passed": true,
+        "scored": true,
+        "explanation": "BACKLOG.md absent as expected"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

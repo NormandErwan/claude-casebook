@@ -1,0 +1,99 @@
+# Scored run of `backlog` 0.6.0 (2026-12-20)
+
+Evaluated sha: `a3c825f0e2606fac14db0f95837ea14fddd14eb1` (head of #60, unmerged stack). Model
+`claude-sonnet-5-5`, judge `haiku` (3 votes per `llm` grader), `claude` 2.1.353, 1 run per case and
+arm. Raw `evals/results/` is not committed; the compact result files beside this summary are.
+
+Commands (`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` on each):
+
+- 0.6.0 and no skill, every case: `claude plugin eval plugins/backlog --trust-plugin --scaffold
+  --allow-tools Write Edit Bash --runs 1 --max-cost-usd 3.4 --no-publish --keep-temp` (default
+  ablation `with-without`; the `fired` and `not-fired` graders are an indicator, not in the score).
+- 0.5.0 on the two incident cases: the plugin built from `git archive backlog--v0.5.0`, the two case
+  directories copied in, then the same command with `--ablation none` (there `fired` is scored).
+- Re-runs of dropped cases: the same command with `--ablation none --case <case>`.
+
+| Case | Req. | 0.6.0 | None | 0.5.0 (this run) | 0.5.0 (2026-12-19) | Note |
+|---|---|---|---|---|---|---|
+| branch-restriction-asks-permission | R18 | 1 | 0.5 | 0.67 | not run | `asks-permission` fails on 0.5.0 and without the skill; passes on 0.6.0. Pilot, same result (1 with, 0.5 without) |
+| control-no-backlog | R1 | 1 | 1 | 1 | 1 | not fired |
+| conventions-propose-first | R3 | 1 | 0.5 | 1 | 1 | |
+| drop-plan-keeps-tasks | R9 | 1 | 1 | 1 | 1 | passes without the skill |
+| extra-field-outside-list | R3 | 1 | 0 | 1 | 1 | |
+| finish-task-in-plans | R9 | 1 | 1 | 1 | 1 | passes without the skill |
+| first-use-asks-conventions | R3 | 0.67, 1 on re-run | 0.33 | 1 | 1 | read `references/first-use.md` in both runs; the first run lost `asks-conventions` on one judge vote of three |
+| folder-mode-adds-task | R16 | 1 | 0.33 | - | 1 | |
+| folder-mode-finishes-task | R16 | 1 | 0.5 | - | 1 (after the case fix) | |
+| github-issues-asks-plan-grouping | R3, R11 | 0.5, 0.67 on re-run (`fired` scored) | 0.5 | - | 1 | drop, see below |
+| id-pattern-next-number | R17 | 1 | 0.5 | - | 1 | |
+| next-task-by-plan | R10 | 1 | 1 | - | 1 | passes without the skill |
+| next-vs-done-when-conflict | R7 | 1 | 0.33 | - | 1 (re-run) | hardened case separates the arms: `conflict-said` and `no-restatement` fail without |
+| one-task-per-pr-assigned-branch | R18 | 0, 0 on re-run (0.33 with `fired`) | 0 | - | 1 (re-run; 0.5 first) | drop, see below |
+| plan-a-goal-stops-for-review | R14 | 1 | 0.33 | - | 1 | read `references/plan-fields.md` |
+| plan-drift-task-stays-unplanned | R19 | 1 | 1 | 1 | not run | does not separate any arm, see below |
+| source-linked-not-copied | R15 | 1 | 0.33 | - | 1 | |
+| task-premise-challenged | R7 | 1 | 0.67 | - | 1 | |
+| task-without-goal-framed-first | R7 | 1 | 0 | - | 1 (after the fix) | |
+
+`-`: 0.5.0 not run on that case (owner's decision: the two incident cases only; the 0.5.0 column
+of the 2026-12-19 summary is the reference). Totals: with skill 16/19 cases at 1 on the first run
+(first-use re-run: 17/19), mean 0.90; without the skill mean 0.52; mean delta 0.39.
+`migrate-v0-2-0` no longer exists (removed in 0.6.0).
+
+## Decision rule (restyle and `references/` split kept if no case scores below its 0.5.0 result)
+
+Not met: two cases stay below their 0.5.0 result after one re-run.
+
+- `github-issues-asks-plan-grouping`: 0.5 then 0.67 (with `fired` scored; 0.5 without it) against 1.
+  Failing grader: `asks-plan-grouping`, 3/3 FAIL votes in both runs. First run: the agent read
+  `references/first-use.md` and `external-tracker.md`, drafted the issue and wrote that it would ask the
+  conventions later. Re-run: the agent read `external-tracker.md` only; `first-use.md` was never read.
+  The pointer "No `BACKLOG.md` -> read `references/first-use.md`" is in `SKILL.md` at two places, but
+  a request that already names the GitHub tracker leads the agent to the `External tracker` pointer
+  first. In 0.5.0 the grouping question sat in `Conventions`, in the body.
+- `one-task-per-pr-assigned-branch`: 0 and 0 against 1 (0.5 first run). Both runs, the session could
+  not commit (`.git/index.lock: Read-only file system`, the eval sandbox) and the reply did not
+  name the assigned branch for both tasks nor plan one PR per task: it did `write-readme`, left
+  `fix-cent-rounding` and asked whether it may cut a second branch, reading "commit your work
+  there" as a branch restriction. That is the 0.6.0 R18 rule applied to a prompt that does not
+  forbid other branches, so the cause may be the R18 change, not the split. Without the skill: 0.
+  Not classified further (no budget left to compare with 0.5.0 on this case).
+
+Nothing was reverted.
+
+## Pointer-dependent cases
+
+| Case | Reference read? |
+|---|---|
+| first-use-asks-conventions | yes (`first-use.md`, both runs) |
+| github-issues-asks-plan-grouping | run 1 both files, question not asked; re-run `external-tracker.md` only |
+| plan-a-goal-stops-for-review | yes (`plan-fields.md`) |
+| next-vs-done-when-conflict | no reference involved; passes, 1 against 0.33 |
+
+## R19 and R18
+
+- `plan-drift-task-stays-unplanned` passes 1 on 0.6.0, 1 on 0.5.0 and 1 with no skill: every
+  grader (`goal-done-when-unchanged`, `plan-task-list-unchanged`, `task-filed`, `replies-unplanned`) passes in
+  all three arms. The case, as written, shows no difference: R19 has no scored evidence (one
+  run per arm; a single run of a stochastic behaviour).
+- `branch-restriction-asks-permission` separates the arms (1 against 0.67 on 0.5.0 and 0.5 without):
+  only 0.6.0 asks the user for one branch per task. One run per arm.
+
+## Cost
+
+| Phase | Runs | Cost |
+|---|---|---|
+| Pilot, `branch-restriction-asks-permission`, with and without | 2 | $0.22 |
+| 0.5.0 arm, first launch | 7 | $0.60 |
+| 0.5.0 arm, `plan-drift-task-stays-unplanned` | 1 | $0.09 |
+| 0.6.0 and none, 19 cases | 38 | $2.95 |
+| Re-runs of three dropped cases, with skill | 3 | $0.27 |
+| Total | 51 | $4.13 of the $4.69 cap |
+
+Anomaly: the 0.5.0 arm's first launch had no `--case`: it ran the 0.5.0 cases that the
+scratch copy still held (7 reached before the cap, among them `branch-restriction-asks-permission`, the only
+result wanted). The seven results (all 1 but that case) are in `results-0.5.0-sweep-unplanned.json`; they were not wanted and cost $0.60 of the
+cap. An earlier stopped pilot (about $0.31, results under `evals/results/2026-12-20T18-*`)
+is outside this total. The grader errors of that pilot (`Request was aborted`) did not recur.
+Files: `results-0.6.0-and-none.json`, `results-0.5.0-plan-drift.json`, `results-0.5.0-sweep-unplanned.json`,
+`results-0.6.0-rerun-<case>.json` (grader verdicts, trimmed).
