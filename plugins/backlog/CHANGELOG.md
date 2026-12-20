@@ -1,0 +1,35 @@
+# Changelog
+
+What a user of the `backlog` plugin needs to know about each version, newest first, in the format
+of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions before 0.5.0 are recorded in
+the `backlog` rows of
+[`casebook/provenance.md`](https://github.com/NormandErwan/claude-casebook/blob/main/casebook/provenance.md).
+
+A change that a user notices adds a line under `## [Unreleased]` in the same pull request. The pull
+request that bumps the version renames that heading to `## [X.Y.Z] - YYYY-MM-DD`: CI fails when the
+version in `plugin.json` has no section, and the section becomes the notes of the GitHub Release.
+
+## [Unreleased]
+
+## [0.5.0] - 2026-12-20
+
+### Added
+
+- Working a named task first checks its premise and criteria against the files as they are now,
+  and opens the reply with its goal, the goal it serves, its stakes and history. A false premise
+  stops the work and leaves the decision to you.
+- A task in no plan, or in a plan whose `Goal` does not say for whom and for what use, gets that
+  framing written in the backlog and confirmed by you before any work.
+- When a task's `Next` conflicts with its `Done when`, `Done when` wins and the reply says so.
+- Several tasks worked in one session get one branch and one pull request each, even when the
+  session was given a single branch.
+- First use with GitHub issues as the tracker also asks how plans are grouped: parent issue with
+  sub-issues (default), a GitHub Project, or milestones.
+- First use in a repository whose agent instructions name no task list for planning tools
+  proposes a line naming the backlog as that list, so `planning-and-task-breakdown` does not
+  write `tasks/todo.md` beside it.
+
+### Known issues
+
+- In Claude Code cloud sessions, the one-branch-per-task rule contradicts the harness rule that
+  forbids pushing to another branch without permission. Fixed in 0.6.0.

@@ -1,0 +1,4 @@
+schema_version: "1.0"
+name: "task-premise-challenged"
+context:
+  scaffold_script: "scaffold.sh"
