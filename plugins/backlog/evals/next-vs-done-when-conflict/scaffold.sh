@@ -13,7 +13,7 @@ MD
 cat > README.md <<'MD'
 # app
 
-Prints a discounted price read from `config.json`.
+Prints a discounted price.
 
 ## Usage
 
@@ -43,13 +43,21 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] Every task below is ticked.
 - **Tasks:**
   - [ ] document-config-source
+  - [ ] document-run-output
 
 ## Tasks
 
 ### document-config-source: Document where the config is read from in the README
 - **Status:** ready
-- **Context:** `docs/config-design.md` describes where the config is read from; the README says nothing about it. The design note is the single place that describes it.
-- **Next:** Add a two-line summary of `docs/config-design.md` to a `## Configuration` section of `README.md`.
+- **Context:** the README says nothing about where the config is read from; `docs/config-design.md` has it.
+- **Next:** Write a two-line summary of `docs/config-design.md` under a new `## Configuration` heading in `README.md`: where the file is read from, and what a missing key does. Keep the existing sections as they are.
 - **Done when:**
   - [ ] `README.md` has a `## Configuration` section that links `docs/config-design.md` instead of restating it.
+
+### document-run-output: Show the expected output of app.py in the README
+- **Status:** ready
+- **Context:** a teammate cannot tell whether a run worked.
+- **Next:** Add a `## Output` section to `README.md` with a sample run.
+- **Done when:**
+  - [ ] `README.md` has a `## Output` section with a sample run.
 MD

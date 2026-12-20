@@ -24,7 +24,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Tasks:**
   - [x] backlog-plan-drift-rule
   - [x] backlog-r18-cloud-branch
-  - [ ] backlog-i2-case-discriminates
+  - [x] backlog-i2-case-discriminates
   - [x] check-file-exists-graders
   - [x] backlog-prose-vs-structure
   - [x] backlog-skill-references-split
@@ -47,7 +47,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [x] backlog-tracker-plan-question
   - [x] test-backlog-plugin
   - [x] backlog-r18-cloud-branch
-  - [ ] backlog-i2-case-discriminates
+  - [x] backlog-i2-case-discriminates
   - [x] check-file-exists-graders
   - [ ] test-backlog-0-6-0
   - [ ] roll-out-backlog-release
@@ -113,17 +113,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Tasks
 
-### backlog-i2-case-discriminates: Make the I2 case fail without the skill
-- **Status:** ready
-- **Cost:** low
-- **Gain:** medium
-- **Context:** spec `plugins/backlog/SPEC.md` R7, I2. The incident is real: NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (a task's `Next` asked for a two-line summary of a linked note that its `Done when` ruled out; the session followed `Next`). `next-vs-done-when-conflict` mirrors it but passed without the skill in the 0.5.0 run (1 without), so it does not show the rule. Same row family: NormandErwan/Claude 2026-11-27 (fact-corrected) found the eval runner disagreeing with real sessions. Owner, 2026-12-20: try once to harden the case; if it still passes without the skill, stop and report.
-- **Next:** harden the case toward the real incident's pressure (a more detailed, imperative `Next`, more surrounding context); pilot one run per arm (cap $0.50).
-- **Done when:**
-  - [ ] the case fails without the skill and passes with it at pilot, or the owner is told it does not reproduce and chose the fallback (R7/I2 covered by the 30 days of use, success criterion reworded with the owner's agreement)
-- **Ruled out:** keeping the case as is (passes without the skill).
-- **Out of scope:** the `Done when` rule itself.
-
 ### backlog-slicing-from-incremental: Bring backlog's task slicing closer to incremental-implementation
 - **Status:** blocked: waits for an incident where tasks split from one task collided on a file, version or provenance row
 - **Cost:** low
@@ -137,7 +126,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-0-6-0: Score every backlog 0.6.0 case in one grouped run
 - **Status:** blocked: waits for the 0.6.0 rule tasks
-- **Blocked by:** backlog-i2-case-discriminates
 - **Cost:** medium
 - **Gain:** high
 - **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking. Owner, 2026-12-20: one A/B test at the end, 0.6.0 against no skill on every case; a third arm, 0.5.0 (tag `backlog--v0.5.0`), only on the cases of incidents met with 0.5.0: `plan-drift-task-stays-unplanned` (I7, R19) and `branch-restriction-asks-permission` (R18 in cloud sessions). Budget approved by the owner, 2026-12-20: $5 for this run (pilots of the plan's other tasks: $1 apart). Decision rule set before the run (owner, 2026-12-20, PR #57): the write-skill restyle and the `references/` split are kept if no case scores below its 0.5.0 result (`docs/evidence/2026-12-19-backlog-0-5-0-scored-run/summary.md`); a case that drops is re-run once before concluding. The cases whose sections moved to `references/` (`folder-mode-adds-task`, `folder-mode-finishes-task`, `github-issues-asks-plan-grouping`, `id-pattern-next-number`, `migrate-v0-2-0`, and `first-use-asks-conventions` for the pointers in Conventions) test that the pointer lines make the session read the file.
