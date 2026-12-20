@@ -25,7 +25,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [x] backlog-plan-drift-rule
   - [x] backlog-r18-cloud-branch
   - [ ] backlog-i2-case-discriminates
-  - [ ] check-file-exists-graders
+  - [x] check-file-exists-graders
   - [ ] backlog-prose-vs-structure
   - [ ] test-backlog-0-6-0
 
@@ -47,7 +47,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [x] test-backlog-plugin
   - [x] backlog-r18-cloud-branch
   - [ ] backlog-i2-case-discriminates
-  - [ ] check-file-exists-graders
+  - [x] check-file-exists-graders
   - [ ] test-backlog-0-6-0
   - [ ] roll-out-backlog-release
   - [ ] observe-backlog-30-days
@@ -123,17 +123,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Ruled out:** keeping the case as is (passes without the skill).
 - **Out of scope:** the `Done when` rule itself.
 
-### check-file-exists-graders: Check the backlog cases that rely on a file_exists grader
-- **Status:** ready
-- **Cost:** low
-- **Gain:** medium
-- **Context:** backlog 0.5.0 scored run (2026-12-19, `docs/evidence/2026-12-19-backlog-0-5-0-scored-run/summary.md`): in `folder-mode-finishes-task`, a `file_exists` grader did not see files the scaffold wrote, and scaffolded files were read-only to `Bash` (`Read-only file system`). Other cases still use `file_exists`: `control-no-backlog`, `first-use-asks-conventions`, `github-issues-asks-plan-grouping`, `folder-mode-adds-task`; one checking `exists: false` may pass trivially. Requirements: R1, R3, R11, R16.
-- **Next:** for each of those cases, check whether its `file_exists` grader targets a file the scaffold wrote or one the agent writes, from one kept trace (`--keep-temp`) if the runner's docs don't settle it; replace an unreliable grader with a `regex` or `tool_used` check.
-- **Done when:**
-  - [ ] each listed case's `file_exists` grader is shown reliable or replaced
-  - [ ] a replaced case is load-checked; it is scored in `test-backlog-0-6-0` (owner, 2026-12-20: one A/B run at the end)
-- **Out of scope:** graders of other plugins (`map-rules-to-cases`).
-
 ### backlog-slicing-from-incremental: Bring backlog's task slicing closer to incremental-implementation
 - **Status:** blocked: waits for an incident where tasks split from one task collided on a file, version or provenance row
 - **Cost:** low
@@ -159,7 +148,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-0-6-0: Score every backlog 0.6.0 case in one grouped run
 - **Status:** blocked: waits for the 0.6.0 rule tasks
-- **Blocked by:** backlog-i2-case-discriminates, check-file-exists-graders, backlog-prose-vs-structure
+- **Blocked by:** backlog-i2-case-discriminates, backlog-prose-vs-structure
 - **Cost:** medium
 - **Gain:** high
 - **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking. Owner, 2026-12-20: one A/B test at the end, 0.6.0 against no skill on every case, no 0.5.0 arm. The spec's $5 budget is spent ($3.29 on 0.5.0): the cap of this run is the owner's to set before it starts.
