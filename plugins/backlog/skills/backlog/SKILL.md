@@ -1,6 +1,6 @@
 ---
 name: backlog
-version: 0.5.0
+version: 0.6.0
 description: Use when the user defers work or puts it out of scope ("later", "not now", "note it", "remind me", "out of scope"), when work is found mid-session but left undone, or when a plan has steps beyond this session; also when a task in the repo's backlog (BACKLOG.md, or the issue tracker it names) is named, started, finished or dropped.
 ---
 
@@ -92,6 +92,9 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   it once the user agrees). Task has `Owner steps` -> the reply also gives them, numbered, as
   written.
 - Search the backlog first. A matching task gets extended, not duplicated.
+- Add the task outside any plan. It joins an existing plan only when the user agrees, and the
+  reply names the plan's `Done when` criterion it serves. A task serving no criterion stays
+  unplanned, or becomes a new plan proposed to the user.
 - One task fits one PR. Larger work -> several tasks linked by `Blocked by`, and a plan when
   they share a goal.
 - Slice by result, not by layer: a task delivers one path through the layers. A title with "and",
@@ -174,6 +177,8 @@ Optional. `## Plans` goes above `## Tasks`, created with the first plan.
   - `Boundaries`: `Always: ...; Ask first: ...; Never: ...`.
   - `Out of scope`: what the plan leaves out, and why.
   - `Open questions`: what needs the owner; removed once settled.
+- Change a plan's `Goal` or `Done when` only on the user's explicit agreement, never as a side
+  effect of adding a task.
 - Task finished -> tick its line in every plan that lists it. Task dropped -> remove its line
   from every plan; the commit message gives the reason.
 - Every line ticked and `Done when` met -> apply `Finished plan`.
@@ -290,6 +295,7 @@ in the reply, in the format above, for the user to file.
 - A secret's value written in the backlog.
 - A task worked to the letter of its fields: premise or criteria unchecked, or work started with no framed goal.
 - Two tasks in one branch or one PR because the session was given one branch.
+- A task added to a plan's list, or a plan's `Goal` or `Done when` edited, without the user's agreement.
 - Following a `Next` that a `Done when` criterion rules out.
 - A session ends with an approach failed or an owner decision made, and the task does not carry it.
 - Deleting a task whose `Owner steps` the owner has not confirmed.

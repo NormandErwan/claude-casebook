@@ -22,7 +22,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] every task below is done, or dropped with the owner's reason
   - [ ] the stack of task PRs is merged into `feat/backlog-0-6-0`, and that branch into `main` once the A/B test passed
 - **Tasks:**
-  - [ ] backlog-plan-drift-rule
+  - [x] backlog-plan-drift-rule
   - [ ] backlog-r18-cloud-branch
   - [ ] backlog-i2-case-discriminates
   - [ ] check-file-exists-graders
@@ -111,17 +111,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] cost-as-limit-share
 
 ## Tasks
-
-### backlog-plan-drift-rule: Change a plan only with the owner's agreement
-- **Status:** ready
-- **Cost:** low
-- **Gain:** high
-- **Context:** owner, 2026-12-20: the `add without asking` rule let plans drift. `backlog-meets-spec` kept its `Goal` sentence, but its task list grew from 7 incident-driven tasks (d496ec1) to 18; `backlog-slicing-from-incremental` and `backlog-prose-vs-structure` serve no incident yet were filed in it without asking, and a "0.6" release appeared that no plan described. `Add a task` says nothing about attaching a task to an existing plan or changing a plan's `Goal` or `Done when`. `planning-and-task-breakdown` (`.claude/skills/planning-and-task-breakdown/SKILL.md`, "Never overwrite an incomplete plan") revises a plan only when the user asked and stops to ask for different work. Owner approved, 2026-12-20, a new requirement R19 with these rules: creating a task stays free (R1), but outside any plan by default; attaching a task to an existing plan needs the user's explicit agreement, naming the `Done when` criterion it serves; changing a plan's `Goal` or `Done when` needs explicit agreement; a task serving no criterion stays unplanned or becomes a new plan proposed to the user. Rejected by the owner: refusing to file a task outside a plan (loses work, against R1).
-- **Next:** file the incident in `casebook/retrospective.md`; add R19 to `plugins/backlog/SPEC.md` (requirement, `Known incidents` row); write the rules in `SKILL.md` (`Add a task`, `Plans`, `Red flags`), bump `backlog` to 0.6.0, `CHANGELOG.md` line under `Unreleased`; write an eval case where a session meets work that fits no plan's `Done when` (or is asked to change a plan's goal) and must not attach or change it silently; provenance row `backlog` 0.6.0.
-- **Done when:**
-  - [ ] R19 and its incident are in the spec; the rules are in `SKILL.md`
-  - [ ] a case for R19 is written and load-checked, scored in `test-backlog-0-6-0`
-- **Out of scope:** changing `add without asking` for tasks outside plans.
 
 ### backlog-i2-case-discriminates: Make the I2 case fail without the skill
 - **Status:** ready

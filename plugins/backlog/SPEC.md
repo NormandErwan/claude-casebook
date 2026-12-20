@@ -53,6 +53,7 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 | R16 | A backlog kept as a folder gives the same results as the single file | Folder mode | `folder-mode-adds-task` (1 with, 0.33 without); `folder-mode-finishes-task`: 0.5 then 0.67 with, 0.5 without, `other-task-kept` failed in all three runs: eval defect, not the skill. The `file_exists` grader does not see files the scaffold wrote (both `T001.md` and `T002.md` read as missing; `finished-file-deleted` passed by accident), and the eval sandbox makes scaffolded files read-only (`rm` returns `Read-only file system`), so no run can delete `T001.md`. Case fixed 2026-12-19: `other-task-kept` is a `regex` on the file, `finished-file-deleted` is a `tool_used` check that `Bash` ran `rm` on `T001.md`; re-run 1 with, 1 without | `met` for the case as fixed (1 with, 1 without, one run each) |
 | R17 | Every task and plan has one id, in the form the repository chose | Ids | `id-pattern-next-number` (1 with, 0.5 without, 0.5.0 run; the `<n>` form only) | `met` for the `<n>` form |
 | R18 | Each task worked in a session gets its own branch and its own PR, even when the session was given one branch (owner agreed, 2026-12-19) | Work a task | rule "several tasks, one branch and one PR each" (0.5.0); `one-task-per-pr-assigned-branch` (0.5 then 1 with, 0 without, 0.5.0 run). Limit: in cloud sessions the harness forbids pushing to a branch other than the assigned one without permission, which the rule's "without asking" contradicts; amended in 0.6.0 (task `backlog-r18-cloud-branch`) | `met` |
+| R19 | A task is filed outside any plan by default; attaching it to an existing plan, or changing a plan's `Goal` or `Done when`, needs the user's explicit agreement (owner, 2026-12-20) | Add a task, Plans | rule "a task joins a plan only with the user's agreement" (0.6.0); `plan-drift-task-stays-unplanned`, written and load-checked, scored in `test-backlog-0-6-0` | `unverified` |
 
 1. `casebook/provenance.md`: row `backlog` 0.3.0, Sonnet 5.5 fired 30/30 with no false fire; row
    `backlog` 2026-11-15, the description fired 10/10 on Sonnet and Opus 5.5.
@@ -69,7 +70,7 @@ requirements.
 An incident is a ledger row: a line in a repository's retrospective file recording what went
 wrong. Each one here is a regression to guard. Ledgers checked (2026-12-19):
 NormandErwan/Claude (5 rows, I1-I4; I5 has a note and no ledger row), NormandErwan/Blogpaper
-(1 row, I6), NormandErwan/claude-casebook and NormandErwan/Intelligence (no `backlog` incident). NormandErwan/UnityXrefMaps
+(1 row, I6), NormandErwan/claude-casebook (I7, 2026-12-20) and NormandErwan/Intelligence (no `backlog` incident). NormandErwan/UnityXrefMaps
 uses the skill but keeps no ledger (its one incident is I4, filed in NormandErwan/Claude).
 NormandErwan/docfxforunity, NormandErwan/accounts and NormandErwan/blogpaper-starter do not use the
 skill.
@@ -82,6 +83,7 @@ skill.
 | I4 | NormandErwan/Claude, 2026-11-30 | Starting a backlog on GitHub issues, the agent kept the `BACKLOG.md` defaults instead of the tracker's lifecycle | R3, R11 | 0.3.0 for the lifecycle; `backlog` 0.5.0 `Conventions` (first-use question on how GitHub issues group plans); case `github-issues-asks-plan-grouping` |
 | I5 | NormandErwan/Claude, no ledger row ([note, 2026-11-15](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-15-backlog-haiku-trigger.md)) | Haiku misses the skill on work mentioned beside the main request and on a task reported done: 23/30 should-fire cases on 0.1.1 | R1 | out of scope: Haiku (NormandErwan/Claude task `backlog-trigger-haiku`) |
 | I6 | NormandErwan/Blogpaper, 2026-12-12 | Several tasks were worked in one session and bundled into one PR because the session had one assigned branch, against the rule "one task fits one PR" | R18 | `backlog` 0.5.0 `Work a task` (one branch and one PR per task); case `one-task-per-pr-assigned-branch` |
+| I7 | NormandErwan/claude-casebook, 2026-12-20 | Under `add without asking`, tasks that served no incident were filed in the plan `backlog-meets-spec` without asking; its task list grew from 7 to 18 with its `Goal` sentence unchanged, and a "0.6" release appeared that no plan described | R19 | `backlog` 0.6.0 `Add a task`, `Plans` (a task joins a plan only with the user's agreement); case `plan-drift-task-stays-unplanned` |
 
 ## Tech stack and commands
 
@@ -138,7 +140,7 @@ situation -> action, one idea per sentence. Shape:
 
 ## Success criteria
 
-- [ ] R2-R18 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
+- [ ] R2-R19 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
       use below.
 - [ ] I2, I3, I4 and I6 each have a case (two for I3) that passes with the skill and fails without it.
       Met on 2026-12-19 for I3 (both cases), I4 and I6; open: I2 (the case passes without the

@@ -11,6 +11,13 @@ version in `plugin.json` has no section, and the section becomes the notes of th
 
 ## [Unreleased]
 
+### Added
+
+- A new task is filed outside any plan. It joins an existing plan only when you agree, and the
+  reply names the `Done when` criterion it serves; a task serving none stays unplanned or becomes
+  a new plan proposed to you. A plan's `Goal` and `Done when` change only with your explicit
+  agreement.
+
 ## [0.5.0] - 2026-12-20
 
 ### Added
