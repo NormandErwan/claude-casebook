@@ -1,8 +1,7 @@
-# Ids: other forms, counting, duplicates, older format
+# Ids: other forms, counting, duplicates
 
-Read when the `Ids` line is not `slug`, when two tasks or plans share an id, or when a `BACKLOG.md`
-holds tasks without ids. The default `slug` form, uniqueness and "an id never changes" are in
-`SKILL.md`.
+Read when the `Ids` line is not `slug`, or when two tasks or plans share an id. The default `slug`
+form, uniqueness and "an id never changes" are in `SKILL.md`.
 
 | Form | Id |
 |---|---|
@@ -18,7 +17,3 @@ holds tasks without ids. The default `slug` form, uniqueness and "an id never ch
   merge conflict on one file name) -> keep the one added first. Give the later one a new id of
   its form (the next `<n>`, or its slug with a word added), rewrite every reference to it, say so
   in one line. The only case where an id changes.
-- `BACKLOG.md` whose tasks have no id (an older version) -> on the first edit, in one commit: give
-  every task its id, rewrite every `Blocked by` from title to id, add the `Conventions` lines the
-  block lacks with their defaults, and change the header to "one `###` section per plan or task".
-  Say so in one line.

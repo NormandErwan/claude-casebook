@@ -16,9 +16,16 @@ version in `plugin.json` has no section, and the section becomes the notes of th
 ### Changed
 
 - The skill loads about 450 fewer words each time it fires: the rules for a `backlog/` folder, an
-  external tracker, and the id forms other than `slug` (also duplicates and the older format) moved
-  to `references/`. When your `Tracker` or `Ids` line needs them, the session reads that file
+  external tracker, the id forms other than `slug` (also duplicates), the questions asked at first
+  use (no `BACKLOG.md`) and the optional plan fields moved to `references/`. When your `Tracker`,
+  `Ids` or `Plan fields` line, or a missing `BACKLOG.md`, needs them, the session reads that file
   first. No rule changed.
+
+### Removed
+
+- Migration of a backlog without ids, or with tasks in the older field format: the skill no longer
+  adds ids to such a file or converts its tasks. A `BACKLOG.md` without the `Conventions` block, or
+  with lines missing, is still completed with the defaults.
 
 ### Added
 

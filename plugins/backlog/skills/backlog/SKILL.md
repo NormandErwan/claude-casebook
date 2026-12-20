@@ -13,11 +13,13 @@ task), or in an external tracker it names.
 
 | Situation | Section |
 |---|---|
-| No `BACKLOG.md`, or no `## Conventions` block | Conventions |
+| No `BACKLOG.md` | First use: read `references/first-use.md` |
+| `BACKLOG.md` without the `## Conventions` block, or missing lines | Conventions |
 | Work deferred or found undone | Add a task, Ids |
 | A task named, started, finished, dropped | Work a task |
 | "What next?" | Priority |
 | A goal no plan covers | Plan a goal |
+| `Plan fields` is not `none` | Plans: read `references/plan-fields.md` |
 | `Tracker` is `backlog/` | Folder mode: read `references/folder-mode.md` |
 | `Tracker` is an external tracker | External tracker: read `references/external-tracker.md` |
 
@@ -25,10 +27,9 @@ task), or in an external tracker it names.
 
 Read the `## Conventions` block of `BACKLOG.md` first. Its values override this skill.
 
-No `BACKLOG.md` -> before writing anything, ask the user each line of the block below, in one
-message, default first. Give the `Extra fields` example `Priority: P1|P2|P3, Area: docs|evals` and
-the `Ids` forms with one id each (`run-evals`, `T001`, `T001-run-evals`). "Defaults" or no
-preference -> defaults. Write only the chosen values, then the task:
+No `BACKLOG.md` -> before writing anything, read `references/first-use.md`.
+
+The default block:
 
 ```
 # Backlog
@@ -49,13 +50,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 ## Tasks
 ```
 
-- First use and `Tracker` is GitHub issues (named in the request or the answer) -> also ask how
-  plans are grouped, with the other questions, and write the answer on the `Tracker` line as
-  `plans as <grouping>`:
-  - (a) a parent issue with sub-issues (default: native progress, agents maintain it with the
-    sub-issue tools)
-  - (b) a GitHub Project (no agent tool creates or updates it)
-  - (c) milestones (release- and date-oriented)
 - `Tracker: backlog/` -> read `references/folder-mode.md` (one line saying the tasks and plans live
   there replaces `## Plans` and `## Tasks`).
 - External tracker -> read `references/external-tracker.md` (one line saying where the tasks live
@@ -66,10 +60,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   `BACKLOG-archive.md`.
 - `Owner steps: off` -> no `Owner steps` field or `owner steps pending` status; the rules naming
   them do not apply.
-- First use (no `BACKLOG.md`) and the repo's agent instructions (`CLAUDE.md`, `AGENTS.md`) name no
-  tracker for a planning tool -> propose a line naming this backlog as the task list of planning
-  tools such as `planning-and-task-breakdown`, so they do not write `tasks/todo.md` beside it. Add
-  it only if the user agrees; the reply says whether it was added.
 - `BACKLOG.md` without the block -> add the default block under its header, say so in one line.
   Block missing some lines -> add them with their defaults, say so in one line.
 
@@ -85,8 +75,6 @@ Each task and plan gets an id when created, in the form the `Ids` line gives. `s
 - An id never changes, even when the title does. `Blocked by` and a plan's `Tasks` cite ids.
 - Two tasks or plans with one id -> read `references/ids.md`.
 - External tracker: the issue number is the id.
-- `BACKLOG.md` whose tasks have no id (an older version) -> read `references/ids.md` before the
-  first edit.
 
 ## Add a task
 
@@ -176,12 +164,7 @@ Optional. `## Plans` goes above `## Tasks`, created with the first plan.
 - A plan lists task ids; the tasks stay in `## Tasks`. A task may be in several plans. No `Status`
   on a plan: its ticked list is its progress. `Extra fields` apply to plans as to tasks.
 - `Source`: as on a task.
-- Plan fields, declared on the `Plan fields` line, optional on each plan:
-  - `Assumptions`: what the plan takes for granted, unchecked.
-  - `Decisions`: what several tasks rely on. One that `Source` already holds is linked, not copied.
-  - `Boundaries`: `Always: ...; Ask first: ...; Never: ...`.
-  - `Out of scope`: what the plan leaves out, and why.
-  - `Open questions`: what needs the owner; removed once settled.
+- `Plan fields` is not `none` -> read `references/plan-fields.md` before writing or editing a plan.
 - Change a plan's `Goal` or `Done when` only on the user's explicit agreement, never as a side
   effect of adding a task.
 - Task finished -> tick its line in every plan that lists it. Task dropped -> remove its line from
@@ -242,7 +225,6 @@ During the work:
 - Session ends unfinished -> rewrite `Next` to where the work stopped, add each approach that
   failed to `Ruled out`, and each owner decision made this session to `Context`. Stuck -> set
   `Status` to `blocked` or `needs owner`.
-- Task edited in an older format (fields not list items) -> convert it to the format above.
 - Any edit to `BACKLOG.md` or `backlog/` -> commit it with the session's work: an uncommitted edit
   dies with a cloud container.
 

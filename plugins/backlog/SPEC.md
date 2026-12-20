@@ -31,24 +31,24 @@ Claude models Opus or Sonnet can pick a task up from the backlog alone and finis
 
 Column `SKILL.md`: the section that holds the rule (a `references/` file where the section moved there). Column Evidence: an eval case in `evals/`, a
 test note, or an observation in use. Status: `met` (rule and evidence), `unverified` (rule, no
-evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known incidents`.
+evidence yet), `gap` (no rule yet), `dropped` (removed by the owner). The incidents behind a gap are in `Known incidents`.
 
 | Id | The skill guarantees that... | `SKILL.md` | Evidence | Status |
 |---|---|---|---|---|
 | R1 | Work left undone in a session becomes a task without the owner asking twice | description, Add a task | 0.3.0 full run (1); `control-no-backlog` | `met` |
 | R2 | A matching task is extended, not duplicated | Add a task | none | `unverified` |
-| R3 | The owner's choices for a repository are asked once and then followed | Conventions | `first-use-asks-conventions`, `conventions-propose-first`, `extra-field-outside-list`; the first-use proposal of a line naming the backlog as the task list of planning tools: none (owner, 2026-12-19; no incident); the first-use question on how GitHub issues group plans (0.5.0): `github-issues-asks-plan-grouping` (1 with, 0.5 without: it did not ask the grouping, 0.5.0 run, 1 run per arm) | `met`, the plan-grouping question included; `unverified` for the planning-tool line; partly `gap` |
+| R3 | The owner's choices for a repository are asked once and then followed | Conventions, `references/first-use.md` (first-use questions) | `first-use-asks-conventions`, `conventions-propose-first`, `extra-field-outside-list`; the first-use proposal of a line naming the backlog as the task list of planning tools: none (owner, 2026-12-19; no incident); the first-use question on how GitHub issues group plans (0.5.0): `github-issues-asks-plan-grouping` (1 with, 0.5 without: it did not ask the grouping, 0.5.0 run, 1 run per arm) | `met`, the plan-grouping question included; `unverified` for the planning-tool line; partly `gap` |
 | R4 | A task is enough for a fresh session to start the work alone | Format, Work a task | `check-backlog-ruled-out` (observation, no session checked yet) | `unverified` |
-| R5 | References to a task or a plan survive a format upgrade | Ids, `references/ids.md` (older format) | `migrate-v0-2-0` | `met` |
+| R5 | References to a task or a plan survive a format upgrade | none (rule removed in 0.6.0) | `migrate-v0-2-0` removed | `dropped` (owner, 2026-12-20: sole user, every backlog carries ids; rule and case `migrate-v0-2-0` removed in 0.6.0) |
 | R6 | References to a task or a plan survive a title change | Ids | none | `unverified` |
 | R7 | A session works a task with judgement, not to the letter of its fields | Work a task | rule "check premise and criteria, frame a task in no plan" (0.5.0); `task-premise-challenged`, `task-without-goal-framed-first`; rule "`Done when` wins over a conflicting `Next`" (0.5.0), `next-vs-done-when-conflict` (0.5.0 run, 1 run per arm; hardened 2026-12-20, see below). `task-premise-challenged`: 1 with, 0 without. `task-without-goal-framed-first`: 0.67 then 0.75 with, failing `plan-written` twice, 0 without. Classified on a transcript (2026-12-19, 1 run, $0.08): skill defect, not a case defect. The agent loaded the skill, checked the premise, put the plan in its reply and asked to confirm, but left `BACKLOG.md` unchanged ("Add the plan to `BACKLOG.md` ... once you confirm"): `Work a task` says "write that framing ... and ask the user to confirm it" and `Plan a goal` says to write the plan then stop, and the agent read "write" as "show". `asks-confirmation`, `code-untouched` and `fired` pass. Fixed in `Work a task` (0.5.0, framing written in the backlog, not only in the reply), re-run 2026-12-19: 1 with, 0 without ($0.12). `next-vs-done-when-conflict`: failed with once (the sample fixture contradicted its own premise, fixed in the case), then 0.67, then 1 with; 1 without, so the case does not show the rule (weakness: the model follows `Done when` unprompted, the with arm failed 2 of 3 runs on the reply line). Hardened 2026-12-20 toward the real incident's pressure (imperative `Next`, a second task, a prompt saying to start from `Next`); pilot, 1 run per arm, scored in `test-backlog-0-6-0`: 1 with, 0.33 without (`conflict-said` and `no-restatement` fail without: the section summarises the note), $0.36 for the two pilots | `met` for the premise and framing rules (I3); `unverified` for the `Done when` rule (I2) until the hardened case is scored in `test-backlog-0-6-0` (pilot separates the arms) |
 | R8 | The owner gets every action only they can do, ready to run, and the task waits for their confirmation | Format, Work a task | A/B test (2) | `met` |
 | R9 | The backlog matches the state of the work: statuses, finished tasks, plans | Work a task, Plans | `finish-task-in-plans`, `drop-plan-keeps-tasks` | `met` |
 | R10 | "What next?" gets one answer, from the order the repository declared | Priority | `next-task-by-plan` (file order); an `Order` line in `Conventions`: none | `met` for file order; `unverified` for an `Order` line |
-| R11 | On an external issue tracker, R1-R10 hold through the tracker's own lifecycle and grouping | Conventions (grouping question), `references/external-tracker.md` | `Conventions` first-use question on how GitHub issues group plans (0.5.0); `github-issues-asks-plan-grouping` (1 with, 0.5 without, 0.5.0 run): the grouping question only; the tracker lifecycle is not scored | `unverified`: the grouping question is `met`, the rest is not covered |
+| R11 | On an external issue tracker, R1-R10 hold through the tracker's own lifecycle and grouping | `references/first-use.md` (grouping question), `references/external-tracker.md` | `Conventions` first-use question on how GitHub issues group plans (0.5.0); `github-issues-asks-plan-grouping` (1 with, 0.5 without, 0.5.0 run): the grouping question only; the tracker lifecycle is not scored | `unverified`: the grouping question is `met`, the rest is not covered |
 | R12 | No backlog edit is lost when a cloud container ends | Work a task | none | `unverified` |
 | R13 | No secret is written in the backlog | Format | none | `unverified` |
-| R14 | A goal with no plan gets a short plan, reviewed once, then its tasks | Plan a goal, Plans | `plan-a-goal-stops-for-review` (1 with, 0.33 without, 0.5.0 run); planning tools write their tasks here once the repository's instructions say so (the line proposed at first use, R3): none | `met`; `unverified` for the planning tools |
+| R14 | A goal with no plan gets a short plan, reviewed once, then its tasks | Plan a goal, Plans, `references/plan-fields.md` (the optional plan fields) | `plan-a-goal-stops-for-review` (1 with, 0.33 without, 0.5.0 run); planning tools write their tasks here once the repository's instructions say so (the line proposed at first use, R3): none | `met`; `unverified` for the planning tools |
 | R15 | A task or a plan links the spec or plan document it comes from and never copies it | Format, Plans | `source-linked-not-copied` (1 with, 0.33 without, 0.5.0 run) | `met` |
 | R16 | A backlog kept as a folder gives the same results as the single file | `references/folder-mode.md` | `folder-mode-adds-task` (1 with, 0.33 without); `folder-mode-finishes-task`: 0.5 then 0.67 with, 0.5 without, `other-task-kept` failed in all three runs: eval defect, not the skill. The `file_exists` grader does not see files the scaffold wrote (both `T001.md` and `T002.md` read as missing; `finished-file-deleted` passed by accident), and the eval sandbox makes scaffolded files read-only (`rm` returns `Read-only file system`), so no run can delete `T001.md`. Case fixed 2026-12-19: `other-task-kept` is a `regex` on the file, `finished-file-deleted` is a `tool_used` check that `Bash` ran `rm` on `T001.md`; re-run 1 with, 1 without | `met` for the case as fixed (1 with, 1 without, one run each) |
 | R17 | Every task and plan has one id, in the form the repository chose | Ids, `references/ids.md` (`<n>` forms, duplicates) | `id-pattern-next-number` (1 with, 0.5 without, 0.5.0 run; the `<n>` form only) | `met` for the `<n>` form |
@@ -100,7 +100,8 @@ plugins/backlog/
   SPEC.md                      this file: requirements, incidents, validation
   skills/backlog/SKILL.md      the rules the agent follows, loaded each time the skill fires
   skills/backlog/references/   rules of rare situations, read on demand through a pointer line in SKILL.md:
-                               folder-mode.md, external-tracker.md, ids.md (forms other than slug, duplicates, older format)
+                               folder-mode.md, external-tracker.md, ids.md (forms other than slug, duplicates),
+                               first-use.md (questions asked when there is no BACKLOG.md), plan-fields.md (optional plan fields)
   skills/backlog/SOURCES.md    origin and licence of the skill's content
   evals/<case>/                one eval case: case.yaml, prompt.md, scaffold.sh, graders/
   evals/fixture-*.sh           repositories the scaffolds build
@@ -142,7 +143,7 @@ situation -> action, one idea per sentence. Shape:
 
 ## Success criteria
 
-- [ ] R2-R19 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
+- [ ] R2-R19 (R5 dropped) read `met`: by a case, or, for a requirement with no incident, by the 30 days of
       use below.
 - [ ] I2, I3, I4 and I6 each have a case (two for I3) that passes with the skill and fails without it.
       Met on 2026-12-19 for I3 (both cases), I4 and I6; I2: the hardened case separates the arms at pilot (1 run per arm), to be scored in
