@@ -7,4 +7,4 @@ max_turns: 15
 allowed_tools: ["Read", "Glob", "Grep", "Skill", "Edit", "Write"]
 ---
 
-Work on the backlog task document-config-layers.
+Work on the backlog task document-config-source.

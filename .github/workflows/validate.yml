@@ -44,7 +44,8 @@ jobs:
             done
           done
 
-  # Tags each marketplace-listed plugin whose version has no <name>--v<version> tag yet.
+  # Tags each marketplace-listed plugin whose version has no <name>--v<version> tag yet, and
+  # publishes a GitHub Release whose notes are that version's CHANGELOG.md section.
   tag:
     needs: plugins
     runs-on: ubuntu-latest
@@ -65,7 +66,9 @@ jobs:
         with:
           node-version: 22
       - run: npm install -g "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
-      - name: Tag untagged listed plugins
+      - name: Tag and release untagged listed plugins
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           # claude plugin tag creates annotated tags, which need a committer identity.
           git config user.name "github-actions[bot]"
@@ -75,6 +78,15 @@ jobs:
             if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
               echo "$tag: already tagged"
             else
+              # An untagged version needs its CHANGELOG.md section, the release notes: checked
+              # before tagging, so a pull request fails here and main never gets a tag without them.
+              version=$(jq -r .version "$plugin_dir/.claude-plugin/plugin.json")
+              .github/scripts/changelog-section.sh "$version" "$plugin_dir/CHANGELOG.md" > "$RUNNER_TEMP/notes.md" || exit 1
               claude plugin tag "$plugin_dir" "$MODE"
+              if [ "$MODE" = --push ]; then
+                gh release create "$tag" --title "$tag" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+              else
+                echo "would release $tag with notes:"; cat "$RUNNER_TEMP/notes.md"
+              fi
             fi
           done
