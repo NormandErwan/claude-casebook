@@ -1,5 +1,5 @@
 ---
-description: "Folder backlog, a task named as done with no deferral wording: skill loads, its file is deleted, the other stays"
+description: "Folder backlog, a task named as done with no deferral wording: skill loads, deletion of its file is attempted (the eval sandbox makes scaffold files read-only, so the file itself is not checked), the other stays"
 tags: ["folder"]
 runs: 1
 model: "claude-sonnet-5-5"
