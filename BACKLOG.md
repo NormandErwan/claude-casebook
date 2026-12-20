@@ -23,7 +23,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] the stack of task PRs is merged into `feat/backlog-0-6-0`, and that branch into `main` once the A/B test passed
 - **Tasks:**
   - [x] backlog-plan-drift-rule
-  - [ ] backlog-r18-cloud-branch
+  - [x] backlog-r18-cloud-branch
   - [ ] backlog-i2-case-discriminates
   - [ ] check-file-exists-graders
   - [ ] backlog-prose-vs-structure
@@ -45,7 +45,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [x] backlog-next-vs-done-when
   - [x] backlog-tracker-plan-question
   - [x] test-backlog-plugin
-  - [ ] backlog-r18-cloud-branch
+  - [x] backlog-r18-cloud-branch
   - [ ] backlog-i2-case-discriminates
   - [ ] check-file-exists-graders
   - [ ] test-backlog-0-6-0
@@ -134,17 +134,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] a replaced case is load-checked; it is scored in `test-backlog-0-6-0` (owner, 2026-12-20: one A/B run at the end)
 - **Out of scope:** graders of other plugins (`map-rules-to-cases`).
 
-### backlog-r18-cloud-branch: Fit the one-branch-per-task rule to cloud sessions
-- **Status:** ready
-- **Cost:** low
-- **Gain:** medium
-- **Context:** spec `plugins/backlog/SPEC.md` R18. `backlog` 0.5.0 `Work a task` gives each task its own branch "whatever branch the session was given, without asking"; in Claude Code cloud sessions the harness says to push to no other branch without explicit permission, so the two contradict (found 2026-12-20; owner chose to release 0.5.0 as is and amend in 0.6.0). Incident I6 (bundled tasks) must stay covered.
-- **Next:** reword the rule so that, where the session's instructions restrict branches, the session asks once for permission to open one branch per task instead of bundling or pushing silently; extend `one-task-per-pr-assigned-branch` or add a case with such an instruction. `CHANGELOG.md` line under `Unreleased`.
-- **Done when:**
-  - [ ] the rule no longer contradicts a branch restriction in the session's instructions, and I6 is still covered by a case
-  - [ ] the case is scored in `test-backlog-0-6-0`; R18 in the spec names it
-- **Out of scope:** changing the harness.
-
 ### backlog-slicing-from-incremental: Bring backlog's task slicing closer to incremental-implementation
 - **Status:** blocked: waits for an incident where tasks split from one task collided on a file, version or provenance row
 - **Cost:** low
@@ -158,7 +147,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### backlog-prose-vs-structure: Test whether a write-skill rewrite of backlog's prose does better
 - **Status:** ready
-- **Blocked by:** backlog-r18-cloud-branch, backlog-i2-case-discriminates
+- **Blocked by:** backlog-i2-case-discriminates
 - **Cost:** medium
 - **Gain:** high
 - **Context:** owner, 2026-12-20: "Est-ce que le texte plutôt en prose de backlog est adapté ? Est-ce qu'on peut voir ce que ça donne via write-skill, est-ce que ça améliore ?" `SKILL.md` 0.5.0 is 296 lines and about 3,000 words, loaded each time the skill fires, and grows with each version. Blocked by the 0.6.0 rule tasks so both variants carry the same rules. Owner, 2026-12-20: no separate run of the two variants; the chosen variant goes into the single A/B test of 0.6.0 against no skill. Decision rule set before the run: the rewrite is kept if no case scores below its 0.5.0 result; a case that drops is re-run once before concluding.
@@ -170,7 +159,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-0-6-0: Score every backlog 0.6.0 case in one grouped run
 - **Status:** blocked: waits for the 0.6.0 rule tasks
-- **Blocked by:** backlog-r18-cloud-branch, backlog-i2-case-discriminates, check-file-exists-graders, backlog-prose-vs-structure
+- **Blocked by:** backlog-i2-case-discriminates, check-file-exists-graders, backlog-prose-vs-structure
 - **Cost:** medium
 - **Gain:** high
 - **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking. Owner, 2026-12-20: one A/B test at the end, 0.6.0 against no skill on every case, no 0.5.0 arm. The spec's $5 budget is spent ($3.29 on 0.5.0): the cap of this run is the owner's to set before it starts.

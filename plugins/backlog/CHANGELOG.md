@@ -20,6 +20,12 @@ version in `plugin.json` has no section, and the section becomes the notes of th
   a new plan proposed to you. A plan's `Goal` and `Done when` change only with your explicit
   agreement.
 
+### Fixed
+
+- Several tasks worked in one session still get one branch and one PR each, but where the session's
+  instructions forbid pushing other branches (Claude Code cloud sessions), the session asks you
+  once to allow one branch per task instead of bundling the tasks or pushing silently.
+
 ## [0.5.0] - 2026-12-20
 
 ### Added

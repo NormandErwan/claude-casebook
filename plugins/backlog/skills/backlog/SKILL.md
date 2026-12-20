@@ -261,9 +261,10 @@ in the reply, in the format above, for the user to file.
   whether they worked.
 - Start -> set `Status: in progress (<branch>)`.
 - Several tasks worked in one session -> one branch and one PR per task, whatever branch the
-  session was given, without asking. The session's branch serves the first task; each later task
-  gets its own branch, cut from the default branch, or from the branch of the task it is
-  `Blocked by`. The reply says so.
+  session was given. The session's branch serves the first task; each later task gets its own
+  branch, cut from the default branch, or from the branch of the task it is `Blocked by`. The
+  reply says so. Session instructions forbid other branches -> ask the user once, before the
+  second task, to allow one branch per task; until they answer, work the first task only.
 - Session ends unfinished -> rewrite `Next` to where the work stopped, add each approach that
   failed to `Ruled out`, and each owner decision made this session to `Context`. Stuck -> set
   `Status` to `blocked` or `needs owner`.
@@ -294,7 +295,8 @@ in the reply, in the format above, for the user to file.
   command, `Check` or `Undo`.
 - A secret's value written in the backlog.
 - A task worked to the letter of its fields: premise or criteria unchecked, or work started with no framed goal.
-- Two tasks in one branch or one PR because the session was given one branch.
+- Two tasks in one branch or one PR because the session was given one branch, or another branch
+  pushed against the session's instructions without asking.
 - A task added to a plan's list, or a plan's `Goal` or `Done when` edited, without the user's agreement.
 - Following a `Next` that a `Done when` criterion rules out.
 - A session ends with an approach failed or an owner decision made, and the task does not carry it.
