@@ -10,6 +10,10 @@ another project.
 - `METHOD.md` explains why; the `casebook` skills say how. A procedure step lives in a skill,
   never restated in `METHOD.md`: link to it.
 - `casebook/` holds this repository's own ledgers, kept with its own `casebook` skills.
+- A plugin's `SPEC.md` follows the `spec-driven-development` template (objective, stack and commands,
+  structure, style, testing, boundaries, success criteria, out of scope, open questions), plus
+  `Assumptions`, `Requirements` (id, evidence, status) and `Known incidents`. No delta specs or
+  capability map: edit the spec in place.
 - Eval cases sit in `plugins/<name>/evals/<case>/`, where `claude plugin eval` looks. Its raw
   output, `evals/results/`, is not committed: the measure and cost go in the rule's
   `casebook/provenance.md` row.
@@ -40,6 +44,9 @@ another project.
 
 - A plugin listed in `.claude-plugin/marketplace.json` gets a `<name>--v<version>` tag for each
   version merged to `main`. Unlisted plugins are not tagged.
-- The `tag` job of `.github/workflows/validate.yml` pushes the missing tags after each push to
-  `main`; on a pull request it prints them as a dry run. Don't tag by hand: rerun the workflow
+- A listed plugin's version bump renames `## [Unreleased]` of its `CHANGELOG.md` to that version;
+  the section becomes the notes of its GitHub Release (format: the plugin's `CHANGELOG.md` header).
+- The `tag` job of `.github/workflows/validate.yml` pushes the missing tags and their releases
+  after each push to `main`, and fails on an untagged version with no `CHANGELOG.md` section; on a
+  pull request it prints them as a dry run. Don't tag by hand: rerun the workflow
   (`workflow_dispatch` on `main`) if its run failed.
