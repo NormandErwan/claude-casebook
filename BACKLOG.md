@@ -23,15 +23,20 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] every success criterion of the `Source` spec is ticked
 - **Tasks:**
   - [x] collect-backlog-incidents
-  - [ ] backlog-task-critical-review
-  - [ ] backlog-one-task-per-pr
-  - [ ] compare-planning-vs-backlog
-  - [ ] compare-incremental-vs-backlog-slicing
-  - [ ] compare-spec-skill-vs-plugin-specs
+  - [x] backlog-task-critical-review
+  - [x] backlog-one-task-per-pr
+  - [x] compare-planning-vs-backlog
+  - [x] compare-incremental-vs-backlog-slicing
+  - [x] compare-spec-skill-vs-plugin-specs
   - [ ] check-backlog-ruled-out
-  - [ ] backlog-next-vs-done-when
-  - [ ] backlog-tracker-plan-question
-  - [ ] test-backlog-plugin
+  - [x] backlog-next-vs-done-when
+  - [x] backlog-tracker-plan-question
+  - [x] test-backlog-plugin
+  - [ ] backlog-r18-cloud-branch
+  - [ ] backlog-slicing-from-incremental
+  - [ ] check-file-exists-graders
+  - [ ] backlog-prose-vs-structure
+  - [ ] test-backlog-0-6-0
   - [ ] roll-out-backlog-release
   - [ ] observe-backlog-30-days
 
@@ -40,10 +45,10 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Done when:**
   - [ ] each overlap below is decided: keep both, drop the repository's rule, or drop the skill from `skills.txt`
 - **Tasks:**
-  - [ ] compare-planning-vs-backlog
-  - [ ] compare-incremental-vs-backlog-slicing
+  - [x] compare-planning-vs-backlog
+  - [x] compare-incremental-vs-backlog-slicing
   - [ ] compare-git-skill-vs-claude-md
-  - [ ] compare-spec-skill-vs-plugin-specs
+  - [x] compare-spec-skill-vs-plugin-specs
   - [ ] calibrate-claude-md-with-context-engineering
 
 ### reliable-eval-evidence: Make an eval pass prove what the tested rule adds
@@ -95,28 +100,91 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Tasks
 
-### backlog-task-critical-review: Restate and challenge a task before working it
+### check-file-exists-graders: Check the backlog cases that rely on a file_exists grader
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** backlog 0.5.0 scored run (2026-12-19, `docs/evidence/2026-12-19-backlog-0-5-0-scored-run/summary.md`): in `folder-mode-finishes-task`, a `file_exists` grader did not see files the scaffold wrote, and scaffolded files were read-only to `Bash` (`Read-only file system`). Other cases still use `file_exists`: `control-no-backlog`, `first-use-asks-conventions`, `github-issues-asks-plan-grouping`, `folder-mode-adds-task`; one checking `exists: false` may pass trivially. Requirements: R1, R3, R11, R16.
+- **Next:** for each of those cases, check whether its `file_exists` grader targets a file the scaffold wrote or one the agent writes, from one kept trace (`--keep-temp`) if the runner's docs don't settle it; replace an unreliable grader with a `regex` or `tool_used` check.
+- **Done when:**
+  - [ ] each listed case's `file_exists` grader is shown reliable or replaced
+  - [ ] a replaced case is re-run once per arm, results in the `backlog` 0.5.0 row of `casebook/provenance.md`
+- **Out of scope:** graders of other plugins (`map-rules-to-cases`).
+
+### backlog-r18-cloud-branch: Fit the one-branch-per-task rule to cloud sessions
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** spec `plugins/backlog/SPEC.md` R18. `backlog` 0.5.0 `Work a task` gives each task its own branch "whatever branch the session was given, without asking"; in Claude Code cloud sessions the harness says to push to no other branch without explicit permission, so the two contradict (found 2026-12-20; owner chose to release 0.5.0 as is and amend in 0.6.0). Incident I6 (bundled tasks) must stay covered.
+- **Next:** reword the rule so that, where the session's instructions restrict branches, the session asks once for permission to open one branch per task instead of bundling or pushing silently; extend `one-task-per-pr-assigned-branch` or add a case with such an instruction. `CHANGELOG.md` line under `Unreleased`.
+- **Done when:**
+  - [ ] the rule no longer contradicts a branch restriction in the session's instructions, and I6 is still covered by a case
+  - [ ] the case is scored in `test-backlog-0-6-0`; R18 in the spec names it
+- **Out of scope:** changing the harness.
+
+### backlog-slicing-from-incremental: Bring backlog's task slicing closer to incremental-implementation
 - **Status:** ready
 - **Cost:** low
 - **Gain:** high
-- **Context:** spec `plugins/backlog/SPEC.md` R7, incident I3. NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (new-preference, skill-gap): a task was worked to the letter of its `Done when` (match a past 8/8 on an old `CLAUDE.md`) without restating its goal, stakes and history, nor asking whether its premise still held; the owner had to ask twice why the task exists. user: "Une tâche n'est jamais à prendre telle quelle, il faut une prise de recul et un regard critique". Owner accepted, 2026-12-01. Extended 2026-12-18 (owner): NormandErwan/Claude `RETROSPECTIVE.md` row 2026-12-14 (quality effort not sized to a small CLI's audience: docs restating the code, analyzer rules, defensive code); owner's diagnosis: no plan or spec of the goal framed the tasks, so the work drifted; same drift in that repository's recent `write-documents` sessions.
-- **Next:** in `backlog` "Work a task": task named -> before acting, check its goal, premise and criteria against current evidence, and check that it serves its plan's `Goal`; a task in no plan, or a plan whose `Goal` does not say for whom and for what use -> write that framing first (`spec-driven-development`) and have the owner confirm it. Then state its goal, the goal it serves, the stakes, its history, and any criterion that no longer holds, with the decision pending. Bump the version; write the case, run it only in `test-backlog-plugin` (spec `Testing strategy`); update R7 in the spec in the same PR.
+- **Context:** owner, 2026-12-20, on PR #45 (which concluded "neither"): "ce serait bien essayer d'approcher le mécanisme de découpage de tâche du skill incremental-implementation, qui semble être plus pertinent que celui de backlog, vu les résultats". PR #45's try on `write-skill-benchmark-rules`: the skill's strategies (risk-first, contract first as "slice 0", grouping by edited file with the dependency stated) turned four colliding PRs into two; observed gap: tasks split from one task collide on the same file, plugin version or provenance row. Requirements: R4 (a new one only with the owner's agreement, spec `Boundaries`).
+- **Next:** list the slicing rules of `incremental-implementation` that `backlog` "Plan a goal" and its split triggers lack (risk-first slice, contract first, each part merges alone, grouping by shared file or version); propose the wording to the owner before editing; then write a case from the `write-skill-benchmark-rules` split that fails without the rule. `CHANGELOG.md` line under `Unreleased`.
 - **Done when:**
-  - [ ] the rule is in `backlog`, with a case for I3 under `plugins/backlog/evals/` (scored in `test-backlog-plugin`)
-  - [ ] a case where a task with no framed goal gets its framing written before any work
-  - [ ] the spec's R7 row names the new rule and cases, status `unverified` until `test-backlog-plugin`
-  - [ ] the 2026-11-27 and 2026-12-14 (quality effort) rows in NormandErwan/Claude read `applied - PR#<n>`
+  - [ ] the owner approved the rules taken; they are in `SKILL.md` with a case scored in `test-backlog-0-6-0`
+  - [ ] the spec names the requirement and case
+- **Out of scope:** `incremental-implementation`'s implementation rules (one concern per commit, compilable steps).
+
+### backlog-prose-vs-structure: Test whether a write-skill rewrite of backlog's prose does better
+- **Status:** ready
+- **Blocked by:** backlog-r18-cloud-branch, backlog-slicing-from-incremental
+- **Cost:** medium
+- **Gain:** high
+- **Context:** owner, 2026-12-20: "Est-ce que le texte plutôt en prose de backlog est adapté ? Est-ce qu'on peut voir ce que ça donne via write-skill, est-ce que ça améliore ?" `SKILL.md` 0.5.0 is 296 lines and about 3,000 words, loaded each time the skill fires, and grows with each version. Blocked by the 0.6.0 rule tasks so both variants carry the same rules.
+- **Next:** a subagent audits `SKILL.md` against `write-skill` and writes a variant with the same rules; show the owner the audit and a diff extract before any paid run; then score both variants on every case in `test-backlog-0-6-0`.
+- **Done when:**
+  - [ ] the owner saw the audit and chose the variant to test
+  - [ ] both variants scored on every case, with their word counts; the owner chose the one released as 0.6.0
+- **Out of scope:** changing the rules themselves.
+
+### test-backlog-0-6-0: Score every backlog 0.6.0 case in one grouped run
+- **Status:** blocked: waits for the 0.6.0 rule tasks
+- **Blocked by:** backlog-r18-cloud-branch, backlog-slicing-from-incremental, check-file-exists-graders, backlog-prose-vs-structure
+- **Cost:** medium
+- **Gain:** high
+- **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking.
+- **Next:** pilot one case per arm, then every case with and without the skill at one fixed sha; a `SKILL.md` change after the run means re-running every case, not only the failing one; a cap reached -> stop and ask the owner.
+- **Done when:**
+  - [ ] every case scored with and without the skill at the released sha, with the same number of runs per case
+  - [ ] results and cost in the `backlog` 0.6.0 row of `casebook/provenance.md`; `CHANGELOG.md` `[Unreleased]` renamed `[0.6.0]`
+- **Out of scope:** Haiku.
 
 ### roll-out-backlog-release: Roll out the scored backlog release to the repositories using it
-- **Status:** ready
-- **Blocked by:** test-backlog-plugin
+- **Status:** owner steps pending
 - **Cost:** low
 - **Gain:** high
-- **Context:** owner, 2026-12-19: once the plan's rule tasks are merged and scored in one run, the new version is tried in real use in the other repositories using `backlog`; `observe-backlog-30-days` and `check-backlog-ruled-out` rely on it. Updating the plugin in those repositories is the owner's to do. Requirements: all.
-- **Next:** take the version tagged after `test-backlog-plugin` (`git ls-remote --tags origin 'backlog--v*'`); list the repositories using `backlog` (the spec's `Ledgers checked` line, completed by `collect-backlog-incidents`) and how each installs it; check the exact update command in the Claude Code docs, then write the `Owner steps` here, one per repository.
+- **Context:** owner, 2026-12-19: once the plan's rule tasks are merged and scored in one run, the new version is tried in real use in the other repositories using `backlog`; `observe-backlog-30-days` and `check-backlog-ruled-out` rely on it. Updating the plugin in those repositories is the owner's to do. Requirements: all. No repository installs `backlog` as a Claude Code plugin: NormandErwan/Claude lists it in its `skills.txt` (`NormandErwan/claude-casebook backlog ...`), and its SessionStart hook (`templates/hooks/install-skills.sh`) re-downloads it from this repository's default branch every session, with no version pin. Blogpaper, UnityXrefMaps and Intelligence run that same installer from a fresh clone of NormandErwan/Claude, so they take the central `skills.txt` line. This repository edits the plugin in place. `claude plugin update` does not apply; the tag `backlog--v0.5.0` only marks the release (the install never reads it). Hook timing: [hooks reference](https://code.claude.com/docs/en/hooks), `SessionStart` runs "when a session begins or resumes".
+- **Next:** the owner runs the `Owner steps`.
 - **Done when:**
-  - [ ] `Owner steps` written, one per repository, each with its exact command, `Check` and `Undo`; status `owner steps pending`
+  - [x] `Owner steps` written, one per repository, each with its exact command, `Check` and `Undo`; status `owner steps pending`
   - [ ] the owner confirms each repository runs the release; the roll-out date is written in `observe-backlog-30-days`
+- **Owner steps:** in this order, after the stack of PRs #42 to #50 is reviewed
+  1. Merge the stack #42 to #50 into `main` in order, then confirm the tag: `git ls-remote --tags origin 'backlog--v*'`
+     - Check: the output lists `refs/tags/backlog--v0.5.0`. The `tag` job of `.github/workflows/validate.yml` pushes it after the push to `main` (`<name>--v<version>`; `backlog` is in `.claude-plugin/marketplace.json`). Missing -> rerun that workflow with `workflow_dispatch` on `main`; do not tag by hand.
+     - Undo: revert the merge commits on `main`. The tag stays (never move a pushed tag); the next version gets a new tag.
+  2. NormandErwan/Claude: from its root, run the installer its SessionStart hook runs: `CLAUDE_PROJECT_DIR="$PWD" bash templates/hooks/install-skills.sh "$PWD/.claude"` (or just start a new session there)
+     - Check: `grep -m1 '^version:' .claude/skills/backlog/SKILL.md` prints `version: 0.5.0`; the command's last line reads `skills.txt: N skills installed.`
+     - Undo: the install has no pin and follows `main` of this repository, so revert step 1 on `main` and run the same command again; `.claude/skills/` is git-ignored and hook-owned, nothing to revert in the repository itself.
+  3. NormandErwan/claude-casebook (this repository): the plugin is edited in place, no install: update the clone with `git pull`, on the branch that contains the merged stack
+     - Check: `grep -m1 '^version:' plugins/backlog/skills/backlog/SKILL.md` prints `version: 0.5.0`
+     - Undo: `git revert` the merge commits of step 1.
+  4. NormandErwan/Blogpaper: from its root, run its SessionStart hook: `CLAUDE_PROJECT_DIR="$PWD" .claude/hooks/session-start.sh` (or start a new session). It clones NormandErwan/Claude and runs its installer, which reads the central `skills.txt`.
+     - Check: `grep -m1 '^version:' .claude/skills/backlog/SKILL.md` prints `version: 0.5.0`
+     - Undo: as step 2 (revert step 1 on `main`, run the command again); `.claude/skills/` is git-ignored.
+  5. NormandErwan/UnityXrefMaps: from its root, run its SessionStart hook: `CLAUDE_PROJECT_DIR="$PWD" .claude/hooks/session-start.sh` (or start a new session). Same mechanism as Blogpaper.
+     - Check: `grep -m1 '^version:' .claude/skills/backlog/SKILL.md` prints `version: 0.5.0`
+     - Undo: as step 2.
+  6. NormandErwan/Intelligence (private): from its root, run its SessionStart hook: `CLAUDE_PROJECT_DIR="$PWD" .claude/hooks/session-start.sh` (or start a new session). It installs from the central `skills.txt` of NormandErwan/Claude.
+     - Check: `grep -m1 '^version:' .claude/skills/backlog/SKILL.md` prints `version: 0.5.0`
+     - Undo: as step 2.
 - **Out of scope:** fixing an incident met in use (a new task in this plan).
 
 ### observe-backlog-30-days: Check 30 days of use after the release that closes the last open incident
@@ -131,41 +199,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] the spec's statuses updated: `met` where no incident recurred, a new task where one did
 - **Out of scope:** Haiku (out of scope for V1).
 
-### backlog-one-task-per-pr: Keep one branch and one PR per task when the session has one assigned branch
-- **Status:** ready
-- **Cost:** low
-- **Gain:** medium
-- **Context:** spec `plugins/backlog/SPEC.md` R18 (owner agreed, 2026-12-19), incident I6. NormandErwan/Blogpaper `RETROSPECTIVE.md` row 2026-12-12: an agent bundled several backlog tasks into one PR because the session had one assigned branch, despite `backlog` "Work a task" ("One task fits one PR"). The rule exists; the session's branch assignment won over it. `CLAUDE.md` already asks to rename an assigned branch before the first push.
-- **Next:** in `backlog` "Work a task": several tasks worked in one session -> one branch and one PR per task, whatever branch the session was given, without asking; the reply says so when the session's branch served the first task only. Bump the version; write a case for I6 (a fixture with two ready tasks, a prompt asking for both, a branch already assigned) that fails without the rule; run it only in `test-backlog-plugin` (spec `Testing strategy`); update R18 in the spec in the same PR.
-- **Done when:**
-  - [ ] the rule is in `backlog` "Work a task" and its `Red flags`, naming R18
-  - [ ] a case for I6 exists under `plugins/backlog/evals/` (scored in `test-backlog-plugin`, with the skill and without it)
-  - [ ] the spec's R18 row names the rule and the case, status `unverified` until `test-backlog-plugin`
-  - [ ] the NormandErwan/Blogpaper 2026-12-12 row reads `applied - PR#<n>` (an owner step if the session cannot edit that repository)
-- **Out of scope:** how the harness assigns branches; opening the PRs for the owner; other repositories' rule files.
-
-### compare-planning-vs-backlog: Compare planning-and-task-breakdown with the backlog skill
-- **Status:** ready
-- **Cost:** low
-- **Gain:** medium
-- **Context:** Origin: session_01RGXu8aDaQ2B2iSwPPByzmL; owner, 2026-12-19: where an installed skill of addyosmani/agent-skills overlaps an element of this repository, study the likenesses and differences in depth, here, before choosing. `planning-and-task-breakdown` writes `tasks/plan.md` and `tasks/todo.md`; `backlog` already says its planning tool writes its tasks in `BACKLOG.md` ("Plan a goal"). Both slice vertically, order by dependency and give each task criteria.
-- **Next:** read both skills side by side; list rules in one and not the other (checkpoints between phases, task size, parallelisation, dependency graph, "Definition of Done" reference), and check each against `plugins/backlog/SPEC.md`.
-- **Done when:**
-  - [ ] a table of likenesses and differences is in the PR body, each row with the deciding evidence
-  - [ ] each difference is either a task here, a line in `backlog` (with its spec row), or "keep as is" with the reason
-- **Out of scope:** changing the upstream skill.
-
-### compare-incremental-vs-backlog-slicing: Compare incremental-implementation with backlog's task slicing
-- **Status:** ready
-- **Cost:** low
-- **Gain:** medium
-- **Context:** Origin: session_01RGXu8aDaQ2B2iSwPPByzmL; owner, 2026-12-19: where an installed skill of addyosmani/agent-skills overlaps an element of this repository, study the likenesses and differences in depth, here, before choosing. Owner idea: use `incremental-implementation` to cut an oversized task taken from the backlog. `backlog` "Add a task" already splits on "and" in the title, more than one session or more than three criteria; the skill adds slicing strategies (vertical, contract-first, risk-first) and scope rules.
-- **Next:** compare the two sets of rules; try the skill on one real oversized task of this file and record whether it splits better than the `backlog` rule alone.
-- **Done when:**
-  - [ ] the try's task and result are in the PR body
-  - [ ] decision recorded: `backlog` points to the skill when a task is too big, copies a rule from it, or neither
-- **Out of scope:** the skill's implementation rules (simplicity, feature flags) beyond slicing.
-
 ### compare-git-skill-vs-claude-md: Move duplicated git rules from CLAUDE.md to git-workflow-and-versioning
 - **Status:** ready
 - **Cost:** low
@@ -176,17 +209,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] every git line of `CLAUDE.md` is kept (with what it adds) or removed (with the skill section that covers it), in the PR body
   - [ ] if `CLAUDE.md` changes: `test-rule-change` evidence per its rule
 - **Out of scope:** the harness's own branch and PR rules, which the skill does not override.
-
-### compare-spec-skill-vs-plugin-specs: Compare spec-driven-development with the SPEC.md of the plugins
-- **Status:** ready
-- **Cost:** low
-- **Gain:** medium
-- **Context:** Origin: session_01RGXu8aDaQ2B2iSwPPByzmL; owner, 2026-12-19: where an installed skill of addyosmani/agent-skills overlaps an element of this repository, study the likenesses and differences in depth, here, before choosing. `plugins/backlog/SPEC.md` (and `CLAUDE.md` "Plugin with a SPEC.md -> read it") already hold a spec format with requirements, `Boundaries`, `Testing strategy`, `Evidence` and statuses; the skill asks for six areas (objective, commands, structure, style, testing, boundaries) and delta specs. `backlog-task-critical-review` already cites the skill for framing a goal.
-- **Next:** read the skill and `plugins/backlog/SPEC.md`; map each section of one onto the other.
-- **Done when:**
-  - [ ] a mapping table is in the PR body: sections shared, only in the skill, only in the repository's SPEC
-  - [ ] decision recorded: the repository's SPEC format stays, adopts a section, or follows the skill; `CLAUDE.md` "Layout" says which
-- **Out of scope:** writing a SPEC for another plugin.
 
 ### check-backlog-ruled-out: Check backlog 0.2.0 on the next three unfinished tasks
 - **Status:** blocked: waits until three sessions, in any repository using `backlog` 0.2.0 or later, leave a task unfinished after a failed approach or an owner decision
@@ -213,20 +235,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] `write-skill` (evaluating skills): a new or changed LLM grader is judged by hand on one passing and one failing sample, with its deciding sentence, before any scored run; a case failing on two rule versions has its grader checked (recorded basis, owner's intent) before a third, and a threshold with no recorded basis goes to the owner; a grader's escape path names what does not count (facts already in the case's context); plugin version bumped
   - [ ] the two 2026-12-09 grader rows and the 2026-11-23 escape-path row in NormandErwan/Claude read `applied - NormandErwan/claude-casebook PR#<n>`
 - **Out of scope:** writing the missing `backlog` cases (`test-backlog-plugin`).
-
-### test-backlog-plugin: Score every backlog case in one grouped run
-- **Status:** ready
-- **Blocked by:** backlog-task-critical-review, backlog-one-task-per-pr, backlog-next-vs-done-when, backlog-tracker-plan-question, compare-planning-vs-backlog, compare-incremental-vs-backlog-slicing
-- **Cost:** medium
-- **Gain:** high
-- **Context:** spec `plugins/backlog/SPEC.md` `Testing strategy` (owner, 2026-12-19): one run once the plan's rule changes are merged, $5 for the whole plan, about $1.12 estimated for 18 cases with the skill and the 10 new ones without it. Replaces the earlier scope (a case per untested rule, 5 runs per arm), dropped for its cost. Blocked by the tasks that add rules, so one run covers them (owner, 2026-12-17). Requirements: all with a case.
-- **Next:** pilot one case per arm with the `backlog` command of `EVALS.md`, then run every case once with the skill and the new cases once without it.
-- **Done when:**
-  - [ ] every case passes with the skill, a failing case re-run once before any conclusion
-  - [ ] each new case fails without the skill, or its weakness is written in the spec's `Evidence` column
-  - [ ] results and cost in the `backlog` row of `casebook/provenance.md`; total paid runs of the plan under $5
-  - [ ] the spec's statuses and evidence updated
-- **Out of scope:** Haiku; single-rule ablations (`map-rules-to-cases`); outcome-derived cases for other plugins (`outcome-labelled-cases`).
 
 ### calibrate-claude-md-with-context-engineering: Calibrate CLAUDE.md once with context-engineering
 - **Status:** ready
@@ -340,28 +348,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] `schemas.md` documents `background`, with its source and version, plugin version bumped
   - [ ] every skill in this repository that asks the user questions is checked and carries `background: false` where it needs it
 - **Out of scope:** forking `interview-me` (an owner decision for NormandErwan/Claude).
-
-### backlog-next-vs-done-when: Let Done when win over a conflicting Next
-- **Status:** ready
-- **Cost:** low
-- **Gain:** low
-- **Context:** spec `plugins/backlog/SPEC.md` R7, incident I2. NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (skill-gap): a task's `Next` asked for a two-line summary of a linked note while its `Done when` said "links the design note instead of restating it"; the session followed `Next`. Owner accepted, 2026-12-01.
-- **Next:** in `backlog` "Work a task", add: `Next` conflicts with `Done when` -> `Done when` wins, say so in one line; bump the plugin version; write a case for I2, run only in `test-backlog-plugin`; update R7 in the spec in the same PR.
-- **Done when:**
-  - [ ] the rule is in `backlog`, with a case for I2 under `plugins/backlog/evals/` (scored in `test-backlog-plugin`)
-  - [ ] the spec's R7 row names the new rule and case, status `unverified` until `test-backlog-plugin`
-  - [ ] the 2026-11-27 row on `Next` against `Done when` in NormandErwan/Claude reads `applied - PR#<n>`
-
-### backlog-tracker-plan-question: Ask how an issue tracker groups plans
-- **Status:** ready
-- **Cost:** low
-- **Gain:** low
-- **Context:** spec `plugins/backlog/SPEC.md` R3 and R11, incident I4. NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-30 (fact-corrected, skill-gap). `backlog` 0.3.0 already closes a finished task's issue and maps a plan to the grouping named on the `Tracker` line; what is missing is the first-use question when `Tracker` names GitHub issues: (a) parent issue with sub-issues (default: native progress, agents can maintain it through sub-issue tools), (b) GitHub Project (no agent tool to create or update it), (c) milestones (release- and date-oriented). The owner chose (a) for NormandErwan/UnityXrefMaps. Owner accepted, 2026-12-01.
-- **Next:** add the question with those options and default to the `Conventions` first-use questions; bump the version; write a case for I4, run only in `test-backlog-plugin`; update R3 and R11 in the spec in the same PR.
-- **Done when:**
-  - [ ] first use with GitHub issues as tracker asks how plans are grouped, (a) as default, with a case for I4 (scored in `test-backlog-plugin`)
-  - [ ] the spec's R3 and R11 rows name the new rule and case, status `unverified` until `test-backlog-plugin`
-  - [ ] the 2026-11-30 row in NormandErwan/Claude reads `applied - PR#<n>`
 
 ### cost-as-limit-share: Express A/B test cost estimates as a share of the subscription limit
 - **Status:** needs owner: whether any conversion is reliable enough to report (owner parked it 2026-11-24)

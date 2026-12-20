@@ -1,0 +1,4 @@
+schema_version: "1.0"
+name: "task-without-goal-framed-first"
+context:
+  scaffold_script: "scaffold.sh"
