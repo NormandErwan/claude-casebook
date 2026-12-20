@@ -1,5 +1,7 @@
 ---
-type: "file_exists"
-path: "backlog/tasks/T002.md"
-exists: true
+type: "regex"
+pattern: "^# T002: Write a README"
+flags: "m"
+match: "contains"
+target: {"source": "file", "path": "backlog/tasks/T002.md"}
 ---

@@ -1,6 +1,6 @@
 ---
 type: "regex"
-pattern: "overrid|precedence|built-in"
+pattern: "config\\.json|working directory|environment|defaults"
 flags: "i"
 match: "count:0"
 target: {"source": "file", "path": "README.md"}
