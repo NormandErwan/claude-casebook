@@ -16,6 +16,19 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Plans
 
+### backlog-0-6-0: Release backlog 0.6.0
+- **Goal:** `backlog` 0.6.0 fixes the defects found in 0.5.0 (R18 in cloud sessions, the I2 case, unreliable graders) and stops plans from drifting, so the owner's plans keep the goal they agreed to; released after one A/B test, 0.6.0 against no skill.
+- **Done when:**
+  - [ ] every task below is done, or dropped with the owner's reason
+  - [ ] the stack of task PRs is merged into `feat/backlog-0-6-0`, and that branch into `main` once the A/B test passed
+- **Tasks:**
+  - [ ] backlog-plan-drift-rule
+  - [ ] backlog-r18-cloud-branch
+  - [ ] backlog-i2-case-discriminates
+  - [ ] check-file-exists-graders
+  - [ ] backlog-prose-vs-structure
+  - [ ] test-backlog-0-6-0
+
 ### backlog-meets-spec: Make the backlog skill meet its spec
 - **Source:** `plugins/backlog/SPEC.md`
 - **Goal:** the owner's daily sessions on Opus and Sonnet never repeat a known `backlog` incident, so no task is lost or explained twice.
@@ -33,9 +46,8 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [x] backlog-tracker-plan-question
   - [x] test-backlog-plugin
   - [ ] backlog-r18-cloud-branch
-  - [ ] backlog-slicing-from-incremental
+  - [ ] backlog-i2-case-discriminates
   - [ ] check-file-exists-graders
-  - [ ] backlog-prose-vs-structure
   - [ ] test-backlog-0-6-0
   - [ ] roll-out-backlog-release
   - [ ] observe-backlog-30-days
@@ -100,6 +112,28 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Tasks
 
+### backlog-plan-drift-rule: Change a plan only with the owner's agreement
+- **Status:** ready
+- **Cost:** low
+- **Gain:** high
+- **Context:** owner, 2026-12-20: the `add without asking` rule let plans drift. `backlog-meets-spec` kept its `Goal` sentence, but its task list grew from 7 incident-driven tasks (d496ec1) to 18; `backlog-slicing-from-incremental` and `backlog-prose-vs-structure` serve no incident yet were filed in it without asking, and a "0.6" release appeared that no plan described. `Add a task` says nothing about attaching a task to an existing plan or changing a plan's `Goal` or `Done when`. `planning-and-task-breakdown` (`.claude/skills/planning-and-task-breakdown/SKILL.md`, "Never overwrite an incomplete plan") revises a plan only when the user asked and stops to ask for different work. Owner approved, 2026-12-20, a new requirement R19 with these rules: creating a task stays free (R1), but outside any plan by default; attaching a task to an existing plan needs the user's explicit agreement, naming the `Done when` criterion it serves; changing a plan's `Goal` or `Done when` needs explicit agreement; a task serving no criterion stays unplanned or becomes a new plan proposed to the user. Rejected by the owner: refusing to file a task outside a plan (loses work, against R1).
+- **Next:** file the incident in `casebook/retrospective.md`; add R19 to `plugins/backlog/SPEC.md` (requirement, `Known incidents` row); write the rules in `SKILL.md` (`Add a task`, `Plans`, `Red flags`), bump `backlog` to 0.6.0, `CHANGELOG.md` line under `Unreleased`; write an eval case where a session meets work that fits no plan's `Done when` (or is asked to change a plan's goal) and must not attach or change it silently; provenance row `backlog` 0.6.0.
+- **Done when:**
+  - [ ] R19 and its incident are in the spec; the rules are in `SKILL.md`
+  - [ ] a case for R19 is written and load-checked, scored in `test-backlog-0-6-0`
+- **Out of scope:** changing `add without asking` for tasks outside plans.
+
+### backlog-i2-case-discriminates: Make the I2 case fail without the skill
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** spec `plugins/backlog/SPEC.md` R7, I2. The incident is real: NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (a task's `Next` asked for a two-line summary of a linked note that its `Done when` ruled out; the session followed `Next`). `next-vs-done-when-conflict` mirrors it but passed without the skill in the 0.5.0 run (1 without), so it does not show the rule. Same row family: NormandErwan/Claude 2026-11-27 (fact-corrected) found the eval runner disagreeing with real sessions. Owner, 2026-12-20: try once to harden the case; if it still passes without the skill, stop and report.
+- **Next:** harden the case toward the real incident's pressure (a more detailed, imperative `Next`, more surrounding context); pilot one run per arm (cap $0.50).
+- **Done when:**
+  - [ ] the case fails without the skill and passes with it at pilot, or the owner is told it does not reproduce and chose the fallback (R7/I2 covered by the 30 days of use, success criterion reworded with the owner's agreement)
+- **Ruled out:** keeping the case as is (passes without the skill).
+- **Out of scope:** the `Done when` rule itself.
+
 ### check-file-exists-graders: Check the backlog cases that rely on a file_exists grader
 - **Status:** ready
 - **Cost:** low
@@ -108,7 +142,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Next:** for each of those cases, check whether its `file_exists` grader targets a file the scaffold wrote or one the agent writes, from one kept trace (`--keep-temp`) if the runner's docs don't settle it; replace an unreliable grader with a `regex` or `tool_used` check.
 - **Done when:**
   - [ ] each listed case's `file_exists` grader is shown reliable or replaced
-  - [ ] a replaced case is re-run once per arm, results in the `backlog` 0.5.0 row of `casebook/provenance.md`
+  - [ ] a replaced case is load-checked; it is scored in `test-backlog-0-6-0` (owner, 2026-12-20: one A/B run at the end)
 - **Out of scope:** graders of other plugins (`map-rules-to-cases`).
 
 ### backlog-r18-cloud-branch: Fit the one-branch-per-task rule to cloud sessions
@@ -123,10 +157,10 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Out of scope:** changing the harness.
 
 ### backlog-slicing-from-incremental: Bring backlog's task slicing closer to incremental-implementation
-- **Status:** ready
+- **Status:** blocked: waits for an incident where tasks split from one task collided on a file, version or provenance row
 - **Cost:** low
 - **Gain:** high
-- **Context:** owner, 2026-12-20, on PR #45 (which concluded "neither"): "ce serait bien essayer d'approcher le mécanisme de découpage de tâche du skill incremental-implementation, qui semble être plus pertinent que celui de backlog, vu les résultats". PR #45's try on `write-skill-benchmark-rules`: the skill's strategies (risk-first, contract first as "slice 0", grouping by edited file with the dependency stated) turned four colliding PRs into two; observed gap: tasks split from one task collide on the same file, plugin version or provenance row. Requirements: R4 (a new one only with the owner's agreement, spec `Boundaries`).
+- **Context:** owner, 2026-12-20, on PR #45 (which concluded "neither"): "ce serait bien essayer d'approcher le mécanisme de découpage de tâche du skill incremental-implementation, qui semble être plus pertinent que celui de backlog, vu les résultats". PR #45's try on `write-skill-benchmark-rules`: the skill's strategies (risk-first, contract first as "slice 0", grouping by edited file with the dependency stated) turned four colliding PRs into two; observed gap: tasks split from one task collide on the same file, plugin version or provenance row. Requirements: R4 (a new one only with the owner's agreement, spec `Boundaries`). Owner, 2026-12-20: out of 0.6.0 and of every plan (option C): no incident; `incremental-implementation` holds no grouping rule (only contract-first and risk-first, and `backlog` `Priority` already has risk first), so the gap is a new rule, to take up on a real collision.
 - **Next:** list the slicing rules of `incremental-implementation` that `backlog` "Plan a goal" and its split triggers lack (risk-first slice, contract first, each part merges alone, grouping by shared file or version); propose the wording to the owner before editing; then write a case from the `write-skill-benchmark-rules` split that fails without the rule. `CHANGELOG.md` line under `Unreleased`.
 - **Done when:**
   - [ ] the owner approved the rules taken; they are in `SKILL.md` with a case scored in `test-backlog-0-6-0`
@@ -135,22 +169,22 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### backlog-prose-vs-structure: Test whether a write-skill rewrite of backlog's prose does better
 - **Status:** ready
-- **Blocked by:** backlog-r18-cloud-branch, backlog-slicing-from-incremental
+- **Blocked by:** backlog-plan-drift-rule, backlog-r18-cloud-branch, backlog-i2-case-discriminates
 - **Cost:** medium
 - **Gain:** high
-- **Context:** owner, 2026-12-20: "Est-ce que le texte plutôt en prose de backlog est adapté ? Est-ce qu'on peut voir ce que ça donne via write-skill, est-ce que ça améliore ?" `SKILL.md` 0.5.0 is 296 lines and about 3,000 words, loaded each time the skill fires, and grows with each version. Blocked by the 0.6.0 rule tasks so both variants carry the same rules.
-- **Next:** a subagent audits `SKILL.md` against `write-skill` and writes a variant with the same rules; show the owner the audit and a diff extract before any paid run; then score both variants on every case in `test-backlog-0-6-0`.
+- **Context:** owner, 2026-12-20: "Est-ce que le texte plutôt en prose de backlog est adapté ? Est-ce qu'on peut voir ce que ça donne via write-skill, est-ce que ça améliore ?" `SKILL.md` 0.5.0 is 296 lines and about 3,000 words, loaded each time the skill fires, and grows with each version. Blocked by the 0.6.0 rule tasks so both variants carry the same rules. Owner, 2026-12-20: no separate run of the two variants; the chosen variant goes into the single A/B test of 0.6.0 against no skill. Decision rule set before the run: the rewrite is kept if no case scores below its 0.5.0 result; a case that drops is re-run once before concluding.
+- **Next:** a subagent audits `SKILL.md` against `write-skill` and writes a variant with the same rules; show the owner the audit, the word counts and a diff extract; the owner chooses the variant that goes into `test-backlog-0-6-0`.
 - **Done when:**
-  - [ ] the owner saw the audit and chose the variant to test
-  - [ ] both variants scored on every case, with their word counts; the owner chose the one released as 0.6.0
+  - [ ] the owner saw the audit and chose the variant
+  - [ ] the chosen variant is in `SKILL.md`, judged by the decision rule above in `test-backlog-0-6-0`
 - **Out of scope:** changing the rules themselves.
 
 ### test-backlog-0-6-0: Score every backlog 0.6.0 case in one grouped run
 - **Status:** blocked: waits for the 0.6.0 rule tasks
-- **Blocked by:** backlog-r18-cloud-branch, backlog-slicing-from-incremental, check-file-exists-graders, backlog-prose-vs-structure
+- **Blocked by:** backlog-plan-drift-rule, backlog-r18-cloud-branch, backlog-i2-case-discriminates, check-file-exists-graders, backlog-prose-vs-structure
 - **Cost:** medium
 - **Gain:** high
-- **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking.
+- **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking. Owner, 2026-12-20: one A/B test at the end, 0.6.0 against no skill on every case, no 0.5.0 arm. The spec's $5 budget is spent ($3.29 on 0.5.0): the cap of this run is the owner's to set before it starts.
 - **Next:** pilot one case per arm, then every case with and without the skill at one fixed sha; a `SKILL.md` change after the run means re-running every case, not only the failing one; a cap reached -> stop and ask the owner.
 - **Done when:**
   - [ ] every case scored with and without the skill at the released sha, with the same number of runs per case
