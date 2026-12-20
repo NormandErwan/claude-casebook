@@ -18,7 +18,8 @@ task), or in an external tracker it names.
 | A task named, started, finished, dropped | Work a task |
 | "What next?" | Priority |
 | A goal no plan covers | Plan a goal |
-| `Tracker` is `backlog/` or external | Folder mode, External tracker |
+| `Tracker` is `backlog/` | Folder mode: read `references/folder-mode.md` |
+| `Tracker` is an external tracker | External tracker: read `references/external-tracker.md` |
 
 ## Conventions
 
@@ -55,10 +56,10 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
     sub-issue tools)
   - (b) a GitHub Project (no agent tool creates or updates it)
   - (c) milestones (release- and date-oriented)
-- `Tracker: backlog/` -> `Folder mode`: one line saying the tasks and plans live there replaces
-  `## Plans` and `## Tasks`.
-- External tracker -> `External tracker`: one line saying where the tasks live replaces
-  `## Tasks`.
+- `Tracker: backlog/` -> read `references/folder-mode.md` (one line saying the tasks and plans live
+  there replaces `## Plans` and `## Tasks`).
+- External tracker -> read `references/external-tracker.md` (one line saying where the tasks live
+  replaces `## Tasks`).
 - `move to BACKLOG-archive.md` -> wherever this skill says delete a task or a plan, move its
   section to the end of that file, and set a task's `Status` to `done (<PR>)` or
   `dropped: <reason>`. In folder mode, read file or `backlog/archive/` for section or
@@ -74,30 +75,18 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Ids
 
-Each task and plan gets an id when created, in the form the `Ids` line gives:
+Each task and plan gets an id when created, in the form the `Ids` line gives. `slug`, the default:
+`<slug>`, 2-4 lowercase ASCII words from the title, joined by hyphens, like a git branch name
+(`run-casebook-evals`).
 
-| Form | Id |
-|---|---|
-| `slug` | `<slug>`: 2-4 lowercase ASCII words from the title, joined by hyphens, like a git branch name (`run-casebook-evals`) |
-| `number` | `<n>`: `T` and a number for a task, `P` and a number for a plan (`T007`, `P002`) |
-| `number-slug` | `<n>-<slug>` (`T007-run-casebook-evals`) |
-| pattern | text around `<slug>` and `<n>` (`<slug>-<n>`) |
-
-- `<n>`: each kind counts apart. Take one more than the highest number that kind uses in the
-  backlog, its archive and the default branch's copy, read at the `<n>` position of the pattern
-  only (`fix-utf8-bug` holds none). Write 3 digits; the first is `001`.
+- `Ids` is `number`, `number-slug` or a pattern -> read `references/ids.md` before writing an id.
 - Unique among the tasks and plans. A slug collision -> add a word.
 - A form change applies to new ids only.
 - An id never changes, even when the title does. `Blocked by` and a plan's `Tasks` cite ids.
-- Two tasks or plans with one id (two branches took the same `<n>` or slug; in folder mode, a
-  merge conflict on one file name) -> keep the one added first. Give the later one a new id of
-  its form (the next `<n>`, or its slug with a word added), rewrite every reference to it, say so
-  in one line. The only case where an id changes.
+- Two tasks or plans with one id -> read `references/ids.md`.
 - External tracker: the issue number is the id.
-- `BACKLOG.md` whose tasks have no id (an older version) -> on the first edit, in one commit: give
-  every task its id, rewrite every `Blocked by` from title to id, add the `Conventions` lines the
-  block lacks with their defaults, and change the header to "one `###` section per plan or task".
-  Say so in one line.
+- `BACKLOG.md` whose tasks have no id (an older version) -> read `references/ids.md` before the
+  first edit.
 
 ## Add a task
 
@@ -224,40 +213,6 @@ The user gives a goal and no plan covers it.
 - The repo's instructions name this backlog as the tracker of a planning tool (like
   `planning-and-task-breakdown`) -> that tool writes its tasks here, not in its own task file; its
   plan document stays the `Source`.
-
-## Folder mode
-
-`Tracker: backlog/`:
-
-```
-BACKLOG.md               header, ## Conventions, optional ## Order
-backlog/
-  plans/<id>.md          one plan
-  tasks/<id>.md          one task
-  archive/plans/, tasks/ finished ones, when Conventions say move to archive
-```
-
-- A file starts with `# <id>: <Title>`, then the fields of `Format` or `Plans`, unchanged. The file
-  name is the id. There is no `## Plans` or `## Tasks` heading.
-- Wherever this skill says section, read file. Delete a task or a plan -> delete its file. Task
-  finished -> tick it in each plan file that lists it.
-- `## Order` lists the ids to rank first (plans, then unplanned tasks), one per line, in rank
-  order; an id not in it ranks after them, in id order. Delete a file -> drop its id from the list.
-- Move the tasks and plans between `BACKLOG.md` and `backlog/` only when the user asks, in one
-  commit, ids kept, `Tracker` changed.
-
-## External tracker
-
-Use the tracker's tool or connector available in the session. None -> say so and give the task in
-the reply, in the format above, for the user to file.
-
-- One issue per task: the title is the issue title, the other fields go in its body.
-- `Status`: the tracker's state, or a label where it has no matching state.
-- `Blocked by`: the tracker's link between issues, or the blocking issue's reference.
-- Delete -> close the issue: done with the PR's link, dropped with the reason.
-- A plan is the grouping named on the `Tracker` line (milestone, project, parent issue); `Goal` and
-  `Done when` go in its description. Priority follows the order the tracker allows, else an extra
-  field. A task in several plans only where the tracker allows it.
 
 ## Work a task
 

@@ -13,6 +13,13 @@ version in `plugin.json` has no section, and the section becomes the notes of th
 
 ## [0.6.0] - 2026-12-20
 
+### Changed
+
+- The skill loads about 450 fewer words each time it fires: the rules for a `backlog/` folder, an
+  external tracker, and the id forms other than `slug` (also duplicates and the older format) moved
+  to `references/`. When your `Tracker` or `Ids` line needs them, the session reads that file
+  first. No rule changed.
+
 ### Added
 
 - A new task is filed outside any plan. It joins an existing plan only when you agree, and the

@@ -27,7 +27,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] backlog-i2-case-discriminates
   - [x] check-file-exists-graders
   - [x] backlog-prose-vs-structure
-  - [ ] backlog-skill-references-split
+  - [x] backlog-skill-references-split
   - [ ] test-backlog-0-6-0
 
 ### backlog-meets-spec: Make the backlog skill meet its spec
@@ -113,17 +113,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Tasks
 
-### backlog-skill-references-split: Load only the rules a session needs from backlog's SKILL.md
-- **Status:** ready
-- **Cost:** medium
-- **Gain:** high
-- **Context:** owner, 2026-12-20, on PR #57 (option C, added to plan `backlog-0-6-0` with the owner's agreement): the write-skill restyle kept `SKILL.md` at about 3,080 words, all loaded each time the skill fires; its audit (`docs/research/2026-12-20-backlog-skill-prose-audit.md`) names the lever for size: move sections a session rarely needs to `references/`, read on demand. Candidates from the audit: `Folder mode`, `External tracker`, `Ids` (the parts beyond the default form). Trade-off: a session that needs them reads one more file; a rule it does not read is a rule it can miss.
-- **Next:** pick the sections whose situation is rare and recognisable from `SKILL.md` alone; move them to `plugins/backlog/skills/backlog/references/`, leaving in `SKILL.md` one line per section saying when to read it; same rules, rule map kept; word counts loaded per firing before and after.
-- **Done when:**
-  - [ ] `SKILL.md` words loaded per firing reduced, every rule still in the skill (rule map in the PR body)
-  - [ ] the cases of the moved sections (`folder-mode-*`, `github-issues-asks-plan-grouping`, `id-pattern-next-number`, `migrate-v0-2-0`) are scored in `test-backlog-0-6-0`
-- **Out of scope:** cutting or changing rules; the `description`.
-
 ### backlog-i2-case-discriminates: Make the I2 case fail without the skill
 - **Status:** ready
 - **Cost:** low
@@ -148,10 +137,10 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-0-6-0: Score every backlog 0.6.0 case in one grouped run
 - **Status:** blocked: waits for the 0.6.0 rule tasks
-- **Blocked by:** backlog-i2-case-discriminates, backlog-skill-references-split
+- **Blocked by:** backlog-i2-case-discriminates
 - **Cost:** medium
 - **Gain:** high
-- **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking. Owner, 2026-12-20: one A/B test at the end, 0.6.0 against no skill on every case; a third arm, 0.5.0 (tag `backlog--v0.5.0`), only on the cases of incidents met with 0.5.0: `plan-drift-task-stays-unplanned` (I7, R19) and `branch-restriction-asks-permission` (R18 in cloud sessions). Budget approved by the owner, 2026-12-20: $5 for this run (pilots of the plan's other tasks: $1 apart). Decision rule set before the run (owner, 2026-12-20, PR #57): the write-skill restyle and the `references/` split are kept if no case scores below its 0.5.0 result (`docs/evidence/2026-12-19-backlog-0-5-0-scored-run/summary.md`); a case that drops is re-run once before concluding.
+- **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking. Owner, 2026-12-20: one A/B test at the end, 0.6.0 against no skill on every case; a third arm, 0.5.0 (tag `backlog--v0.5.0`), only on the cases of incidents met with 0.5.0: `plan-drift-task-stays-unplanned` (I7, R19) and `branch-restriction-asks-permission` (R18 in cloud sessions). Budget approved by the owner, 2026-12-20: $5 for this run (pilots of the plan's other tasks: $1 apart). Decision rule set before the run (owner, 2026-12-20, PR #57): the write-skill restyle and the `references/` split are kept if no case scores below its 0.5.0 result (`docs/evidence/2026-12-19-backlog-0-5-0-scored-run/summary.md`); a case that drops is re-run once before concluding. The cases whose sections moved to `references/` (`folder-mode-adds-task`, `folder-mode-finishes-task`, `github-issues-asks-plan-grouping`, `id-pattern-next-number`, `migrate-v0-2-0`, and `first-use-asks-conventions` for the pointers in Conventions) test that the pointer lines make the session read the file.
 - **Next:** pilot one case per arm, then every case with and without the skill at one fixed sha, and the two incident cases on 0.5.0; a `SKILL.md` change after the run means re-running every case, not only the failing one; a cap reached -> stop and ask the owner.
 - **Done when:**
   - [ ] every case scored with and without the skill at the released sha, with the same number of runs per case; the two incident cases also on 0.5.0
