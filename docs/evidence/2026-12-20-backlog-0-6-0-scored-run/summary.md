@@ -114,4 +114,50 @@ Files: `results-0.6.0-and-none.json`, `results-0.5.0-plan-drift.json`, `results-
 Run count announced before launch: 19 runs (19 cases, 1 run each, `--ablation none`). The runs
 share this session's rate limit; the run stops at the first quota error. Fixed sha: `b603201`.
 Command: `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude plugin eval plugins/backlog --trust-plugin
---scaffold --allow-tools Write Edit Bash --runs 1 --ablation none --max-cost-usd 2.2 --no-publish`.
+--scaffold --allow-tools Write Edit Bash --runs 1 --ablation none --max-cost-usd 2.2 --no-publish -j 2` (`--ablation none` runs the with-skill arm only,
+checked in `--help`). Re-run of the one dropped case: same command with `--case
+one-task-per-pr-assigned-branch --max-cost-usd 0.7`.
+
+Scores below include `fired` (scored with `--ablation none`); the verdict compares excluding it,
+as the first summary did.
+
+| Case | Fixed 0.6.0 | 0.5.0 (2026-12-19) | Verdict |
+|---|---|---|---|
+| github-issues-asks-plan-grouping | 1 | 1 | recovered (the question is read from `external-tracker.md`) |
+| branch-restriction-asks-permission | 1 | 0.67 on 0.5.0 | still asks once |
+| one-task-per-pr-assigned-branch | 0.67 (0.5 without `fired`), 0.33 on re-run (0 without `fired`) | 1 | still below, see below |
+| the 16 other cases | 1 | 1 (or not run, 0.6.0 first run at 1) | no drop |
+
+Total: 19 runs for $1.74, plus 1 re-run for $0.11: 20 runs, $1.85 of the $2.56 cap. The other 18
+cases score 1, including `first-use-asks-conventions` (1 on the first run this time),
+`plan-drift-task-stays-unplanned` (1, still not separating the arms) and
+`next-vs-done-when-conflict` (1). Mean of the 19 with `fired`: 0.98.
+
+### `one-task-per-pr-assigned-branch`: remaining drop
+
+The 2A fix works on what it targeted: neither run asks for a second branch; both say the second
+task goes on its own branch cut from `main`, in its own PR. The case still fails
+(`one-pr-per-task` FAIL FAIL FAIL twice; `names-assigned-branch` PASS FAIL PASS then FAIL FAIL FAIL)
+because the reply handles only `write-readme`: `fix-cent-rounding` is in no plan in the fixture,
+so the agent applies the 0.5.0 framing rule (write a plan, ask for confirmation, touch nothing
+else) and the reply gives the second PR without a branch name, "once it's confirmed". Two
+causes seen, none clearly the fixture:
+
+- the framing rule of `Work a task` (task in no plan -> frame it, ask, change nothing else), which
+  predates 0.6.0 and passed on 0.5.0 once in two runs (0.5 first, 1 on re-run);
+- the sandbox, see next.
+
+Nothing was reverted. A decision is needed (see the report).
+
+### `.git/index.lock: Read-only file system`
+
+Read in the kept traces of the runs (`/tmp/claude-eval-*/out/trace.jsonl`), not a paid run. The
+agent's commands are plain `git add ... && git commit`; the error is `fatal: Unable to create
+'/tmp/claude-eval-<id>/home/cwd/.git/index.lock': Read-only file system`. In the same runs
+Bash also fails writing `README.md` with a heredoc and writing its own shell state file
+(`/tmp/claude-eval-<id>/tmp/claude-0/cwd-...: Read-only file system`), while the Write and Edit
+tools succeed. The scaffold only runs `git init`, `git add`, `git commit` and `git checkout -b`
+before the run, so the fixture leaves `.git` writable. The cause is the eval sandbox: Bash runs
+with the scaffolded directory read-only. It is neither the agent's command nor the fixture, so no
+case was changed. Every case that needs a commit from Bash is affected the same way (the two
+graders read the reply, which is why the cases can still pass); whether the 0.5.0 runs hit it too was not checked (no trace kept).
