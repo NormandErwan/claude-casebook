@@ -97,3 +97,21 @@ cap. An earlier stopped pilot (about $0.31, results under `evals/results/2026-12
 is outside this total. The grader errors of that pilot (`Request was aborted`) did not recur.
 Files: `results-0.6.0-and-none.json`, `results-0.5.0-plan-drift.json`, `results-0.5.0-sweep-unplanned.json`,
 `results-0.6.0-rerun-<case>.json` (grader verdicts, trimmed).
+
+## Owner decisions after the run (2026-12-20)
+
+- 1A: the GitHub plan-grouping question moves to `references/external-tracker.md` (it only
+  concerns GitHub); `references/first-use.md` keeps a one-line pointer.
+- 2A: the R18 question fires only on an explicit prohibition ("no other branch", "push to no other
+  branch", "only this branch"); a branch the session was given or assigned is not one.
+- 3B: `plan-drift-task-stays-unplanned` is kept as it is, no hardening; R19 stays `unverified`
+  ("on verra si d'autres incidents").
+- Re-run: only the with-skill arm of the fixed sha on all 19 cases, no without arm, no 0.5.0 arm,
+  hard cap $2.56 for the task.
+
+## Re-run on the fixed skill
+
+Run count announced before launch: 19 runs (19 cases, 1 run each, `--ablation none`). The runs
+share this session's rate limit; the run stops at the first quota error. Fixed sha: `b603201`.
+Command: `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude plugin eval plugins/backlog --trust-plugin
+--scaffold --allow-tools Write Edit Bash --runs 1 --ablation none --max-cost-usd 2.2 --no-publish`.
