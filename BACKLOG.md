@@ -158,7 +158,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### backlog-prose-vs-structure: Test whether a write-skill rewrite of backlog's prose does better
 - **Status:** ready
-- **Blocked by:** backlog-plan-drift-rule, backlog-r18-cloud-branch, backlog-i2-case-discriminates
+- **Blocked by:** backlog-r18-cloud-branch, backlog-i2-case-discriminates
 - **Cost:** medium
 - **Gain:** high
 - **Context:** owner, 2026-12-20: "Est-ce que le texte plutôt en prose de backlog est adapté ? Est-ce qu'on peut voir ce que ça donne via write-skill, est-ce que ça améliore ?" `SKILL.md` 0.5.0 is 296 lines and about 3,000 words, loaded each time the skill fires, and grows with each version. Blocked by the 0.6.0 rule tasks so both variants carry the same rules. Owner, 2026-12-20: no separate run of the two variants; the chosen variant goes into the single A/B test of 0.6.0 against no skill. Decision rule set before the run: the rewrite is kept if no case scores below its 0.5.0 result; a case that drops is re-run once before concluding.
@@ -170,7 +170,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ### test-backlog-0-6-0: Score every backlog 0.6.0 case in one grouped run
 - **Status:** blocked: waits for the 0.6.0 rule tasks
-- **Blocked by:** backlog-plan-drift-rule, backlog-r18-cloud-branch, backlog-i2-case-discriminates, check-file-exists-graders, backlog-prose-vs-structure
+- **Blocked by:** backlog-r18-cloud-branch, backlog-i2-case-discriminates, check-file-exists-graders, backlog-prose-vs-structure
 - **Cost:** medium
 - **Gain:** high
 - **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking. Owner, 2026-12-20: one A/B test at the end, 0.6.0 against no skill on every case, no 0.5.0 arm. The spec's $5 budget is spent ($3.29 on 0.5.0): the cap of this run is the owner's to set before it starts.
