@@ -177,7 +177,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Next:** pilot one case per arm, then every case with and without the skill at one fixed sha; a `SKILL.md` change after the run means re-running every case, not only the failing one; a cap reached -> stop and ask the owner.
 - **Done when:**
   - [ ] every case scored with and without the skill at the released sha, with the same number of runs per case
-  - [ ] results and cost in the `backlog` 0.6.0 row of `casebook/provenance.md`; `CHANGELOG.md` `[Unreleased]` renamed `[0.6.0]`
+  - [ ] results and cost in the `backlog` 0.6.0 row of `casebook/provenance.md`; `CHANGELOG.md` `[0.6.0]` dated with the day the stack merges to `main`
 - **Out of scope:** Haiku.
 
 ### roll-out-backlog-release: Roll out the scored backlog release to the repositories using it

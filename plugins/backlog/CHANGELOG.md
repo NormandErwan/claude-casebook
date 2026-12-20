@@ -11,6 +11,8 @@ version in `plugin.json` has no section, and the section becomes the notes of th
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-20
+
 ### Added
 
 - A new task is filed outside any plan. It joins an existing plan only when you agree, and the
