@@ -39,6 +39,11 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 ## Tasks
 ```
 
+- First use and `Tracker` is GitHub issues (named in the request or in the answer) -> also ask how
+  plans are grouped, with the other questions: (a) a parent issue with sub-issues (default: native
+  progress, agents maintain it with the sub-issue tools), (b) a GitHub Project (no agent tool creates
+  or updates it), (c) milestones (release- and date-oriented). Write the answer on the `Tracker`
+  line as `plans as <grouping>`.
 - `Tracker: backlog/` -> `Folder mode` below: one line saying the tasks and plans live there
   replaces `## Plans` and `## Tasks`; wherever a line says section or `BACKLOG-archive.md`, read
   file or `backlog/archive/`.
@@ -238,9 +243,22 @@ in the reply, in the format above, for the user to file.
 
 - Task named -> read its section, start from `Next`, respect `Out of scope`. A `Blocked by`
   task still open -> tell the user, don't start.
+- Task named -> before acting, check its premise and criteria against the files and history as
+  they are now, and that it serves its plan's `Goal`. Open the reply with the task's goal, the
+  goal it serves, its stakes and its history. A false premise or a criterion that no longer holds
+  -> change nothing, say which and why, leave the decision to the user.
+- `Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line.
+- Task in no plan, or in a plan whose `Goal` does not say for whom and for what use -> before any
+  work, write that framing in the backlog as a plan (`Goal`, `Done when`, the task listed), as
+  `Plan a goal` says, not only in the reply; then ask the user to confirm it, and change nothing
+  else until they do.
 - Task named with `Status: owner steps pending` -> give the owner its `Owner steps`, ask
   whether they worked.
 - Start -> set `Status: in progress (<branch>)`.
+- Several tasks worked in one session -> one branch and one PR per task, whatever branch the
+  session was given, without asking. The session's branch serves the first task; each later task
+  gets its own branch, cut from the default branch, or from the branch of the task it is
+  `Blocked by`. The reply says so.
 - Session ends unfinished -> rewrite `Next` to where the work stopped, add each approach that
   failed to `Ruled out`, and each owner decision made this session to `Context`. Stuck -> set
   `Status` to `blocked` or `needs owner`.
@@ -270,6 +288,9 @@ in the reply, in the format above, for the user to file.
 - An owner action written in `Next` or `Context`, or an `Owner steps` item without its exact
   command, `Check` or `Undo`.
 - A secret's value written in the backlog.
+- A task worked to the letter of its fields: premise or criteria unchecked, or work started with no framed goal.
+- Two tasks in one branch or one PR because the session was given one branch.
+- Following a `Next` that a `Done when` criterion rules out.
 - A session ends with an approach failed or an owner decision made, and the task does not carry it.
 - Deleting a task whose `Owner steps` the owner has not confirmed.
 - A task with `Owner steps` filed or handed over, and the reply does not list them.
