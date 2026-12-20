@@ -135,7 +135,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Out of scope:** `incremental-implementation`'s implementation rules (one concern per commit, compilable steps).
 
 ### backlog-prose-vs-structure: Test whether a write-skill rewrite of backlog's prose does better
-- **Status:** ready
+- **Status:** needs owner: choose the variant for test-backlog-0-6-0 (PR #57)
 - **Blocked by:** backlog-i2-case-discriminates
 - **Cost:** medium
 - **Gain:** high
