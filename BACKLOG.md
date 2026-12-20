@@ -136,6 +136,18 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] results and cost in the `backlog` 0.6.0 row of `casebook/provenance.md`; `CHANGELOG.md` `[0.6.0]` dated with the day the stack merges to `main`
 - **Out of scope:** Haiku.
 
+### check-release-plan-scope: Check each release plan's requirements, rules and cases before its scored run
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** owner, 2026-12-20, on the retrospective row of that day (class "A release plan carries requirements, rules and eval cases for situations no current user has"): "contrôle dans chaque plan de version de n'importe quel skill, plugin, etc". Origin: the `backlog` 0.6.0 review dropped R5, the case `migrate-v0-2-0` and three migration rules after the owner said he is the only user (PR #60). Proposal: land the check in the casebook `test-rule-change` skill as a step before a scored run, so it applies to every plugin: list the plan's requirements, rules and cases; each must serve a current user or a logged incident; one serving neither is dropped with the owner's agreement. Filed outside any plan (R19).
+- **Next:** read `plugins/casebook/skills/test-rule-change/SKILL.md`, add the step before the scored run (and a red flag if the skill has that section), bump the plugin version per `write-skill` semver, then write the `casebook/provenance.md` row. Mark the retrospective row `applied`.
+- **Done when:**
+  - [ ] the check is a step of `test-rule-change`, before the scored run
+  - [ ] the plugin version is bumped, `claude plugin validate --strict plugins/casebook` passes
+  - [ ] a `casebook/provenance.md` row records the change and its test or waiver
+- **Out of scope:** applying the check to `backlog` 0.6.0 (done in PR #60); a new skill.
+
 ### roll-out-backlog-release: Roll out the scored backlog release to the repositories using it
 - **Status:** owner steps pending
 - **Cost:** low
