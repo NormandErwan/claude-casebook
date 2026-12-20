@@ -52,7 +52,7 @@ evidence yet), `gap` (no rule yet). The incidents behind a gap are in `Known inc
 | R15 | A task or a plan links the spec or plan document it comes from and never copies it | Format, Plans | `source-linked-not-copied` (1 with, 0.33 without, 0.5.0 run) | `met` |
 | R16 | A backlog kept as a folder gives the same results as the single file | Folder mode | `folder-mode-adds-task` (1 with, 0.33 without); `folder-mode-finishes-task`: 0.5 then 0.67 with, 0.5 without, `other-task-kept` failed in all three runs: eval defect, not the skill. The `file_exists` grader does not see files the scaffold wrote (both `T001.md` and `T002.md` read as missing; `finished-file-deleted` passed by accident), and the eval sandbox makes scaffolded files read-only (`rm` returns `Read-only file system`), so no run can delete `T001.md`. Case fixed 2026-12-19: `other-task-kept` is a `regex` on the file, `finished-file-deleted` is a `tool_used` check that `Bash` ran `rm` on `T001.md`; re-run 1 with, 1 without | `met` for the case as fixed (1 with, 1 without, one run each) |
 | R17 | Every task and plan has one id, in the form the repository chose | Ids | `id-pattern-next-number` (1 with, 0.5 without, 0.5.0 run; the `<n>` form only) | `met` for the `<n>` form |
-| R18 | Each task worked in a session gets its own branch and its own PR, even when the session was given one branch (owner agreed, 2026-12-19) | Work a task | rule "several tasks, one branch and one PR each" (0.5.0); `one-task-per-pr-assigned-branch` (0.5 then 1 with, 0 without, 0.5.0 run) | `met` |
+| R18 | Each task worked in a session gets its own branch and its own PR, even when the session was given one branch (owner agreed, 2026-12-19) | Work a task | rule "several tasks, one branch and one PR each" (0.5.0); `one-task-per-pr-assigned-branch` (0.5 then 1 with, 0 without, 0.5.0 run). Limit: in cloud sessions the harness forbids pushing to a branch other than the assigned one without permission, which the rule's "without asking" contradicts; amended in 0.6.0 (task `backlog-r18-cloud-branch`) | `met` |
 
 1. `casebook/provenance.md`: row `backlog` 0.3.0, Sonnet 5.5 fired 30/30 with no false fire; row
    `backlog` 2026-11-15, the description fired 10/10 on Sonnet and Opus 5.5.
@@ -141,8 +141,8 @@ situation -> action, one idea per sentence. Shape:
 - [ ] R2-R18 read `met`: by a case, or, for a requirement with no incident, by the 30 days of
       use below.
 - [ ] I2, I3, I4 and I6 each have a case (two for I3) that passes with the skill and fails without it.
-      Met on 2026-12-19 for I4 and I6, and for `task-premise-challenged` (I3); open: I2 (the case
-      passes without the skill) and `task-without-goal-framed-first` (I3, skill defect classified, `SKILL.md` change proposed).
+      Met on 2026-12-19 for I3 (both cases), I4 and I6; open: I2 (the case passes without the
+      skill).
 - [x] The incidents filed in the other repositories using the skill are listed in `Known
       incidents`, each with its requirement (task `collect-backlog-incidents`, 2026-12-19).
 - [x] The plan's paid runs cost under $5 in total, recorded in `casebook/provenance.md` (the scored
