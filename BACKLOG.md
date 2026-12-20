@@ -32,7 +32,11 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [x] backlog-next-vs-done-when
   - [x] backlog-tracker-plan-question
   - [x] test-backlog-plugin
+  - [ ] backlog-r18-cloud-branch
+  - [ ] backlog-slicing-from-incremental
   - [ ] check-file-exists-graders
+  - [ ] backlog-prose-vs-structure
+  - [ ] test-backlog-0-6-0
   - [ ] roll-out-backlog-release
   - [ ] observe-backlog-30-days
 
@@ -107,15 +111,80 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [ ] a replaced case is re-run once per arm, results in the `backlog` 0.5.0 row of `casebook/provenance.md`
 - **Out of scope:** graders of other plugins (`map-rules-to-cases`).
 
-### roll-out-backlog-release: Roll out the scored backlog release to the repositories using it
+### backlog-r18-cloud-branch: Fit the one-branch-per-task rule to cloud sessions
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** spec `plugins/backlog/SPEC.md` R18. `backlog` 0.5.0 `Work a task` gives each task its own branch "whatever branch the session was given, without asking"; in Claude Code cloud sessions the harness says to push to no other branch without explicit permission, so the two contradict (found 2026-12-20; owner chose to release 0.5.0 as is and amend in 0.6.0). Incident I6 (bundled tasks) must stay covered.
+- **Next:** reword the rule so that, where the session's instructions restrict branches, the session asks once for permission to open one branch per task instead of bundling or pushing silently; extend `one-task-per-pr-assigned-branch` or add a case with such an instruction. `CHANGELOG.md` line under `Unreleased`.
+- **Done when:**
+  - [ ] the rule no longer contradicts a branch restriction in the session's instructions, and I6 is still covered by a case
+  - [ ] the case is scored in `test-backlog-0-6-0`; R18 in the spec names it
+- **Out of scope:** changing the harness.
+
+### backlog-slicing-from-incremental: Bring backlog's task slicing closer to incremental-implementation
 - **Status:** ready
 - **Cost:** low
 - **Gain:** high
-- **Context:** owner, 2026-12-19: once the plan's rule tasks are merged and scored in one run, the new version is tried in real use in the other repositories using `backlog`; `observe-backlog-30-days` and `check-backlog-ruled-out` rely on it. Updating the plugin in those repositories is the owner's to do. Requirements: all.
-- **Next:** take the version tagged after `test-backlog-plugin` (`git ls-remote --tags origin 'backlog--v*'`); list the repositories using `backlog` (the spec's `Ledgers checked` line, completed by `collect-backlog-incidents`) and how each installs it; check the exact update command in the Claude Code docs, then write the `Owner steps` here, one per repository.
+- **Context:** owner, 2026-12-20, on PR #45 (which concluded "neither"): "ce serait bien essayer d'approcher le mécanisme de découpage de tâche du skill incremental-implementation, qui semble être plus pertinent que celui de backlog, vu les résultats". PR #45's try on `write-skill-benchmark-rules`: the skill's strategies (risk-first, contract first as "slice 0", grouping by edited file with the dependency stated) turned four colliding PRs into two; observed gap: tasks split from one task collide on the same file, plugin version or provenance row. Requirements: R4 (a new one only with the owner's agreement, spec `Boundaries`).
+- **Next:** list the slicing rules of `incremental-implementation` that `backlog` "Plan a goal" and its split triggers lack (risk-first slice, contract first, each part merges alone, grouping by shared file or version); propose the wording to the owner before editing; then write a case from the `write-skill-benchmark-rules` split that fails without the rule. `CHANGELOG.md` line under `Unreleased`.
 - **Done when:**
-  - [ ] `Owner steps` written, one per repository, each with its exact command, `Check` and `Undo`; status `owner steps pending`
+  - [ ] the owner approved the rules taken; they are in `SKILL.md` with a case scored in `test-backlog-0-6-0`
+  - [ ] the spec names the requirement and case
+- **Out of scope:** `incremental-implementation`'s implementation rules (one concern per commit, compilable steps).
+
+### backlog-prose-vs-structure: Test whether a write-skill rewrite of backlog's prose does better
+- **Status:** ready
+- **Blocked by:** backlog-r18-cloud-branch, backlog-slicing-from-incremental
+- **Cost:** medium
+- **Gain:** high
+- **Context:** owner, 2026-12-20: "Est-ce que le texte plutôt en prose de backlog est adapté ? Est-ce qu'on peut voir ce que ça donne via write-skill, est-ce que ça améliore ?" `SKILL.md` 0.5.0 is 296 lines and about 3,000 words, loaded each time the skill fires, and grows with each version. Blocked by the 0.6.0 rule tasks so both variants carry the same rules.
+- **Next:** a subagent audits `SKILL.md` against `write-skill` and writes a variant with the same rules; show the owner the audit and a diff extract before any paid run; then score both variants on every case in `test-backlog-0-6-0`.
+- **Done when:**
+  - [ ] the owner saw the audit and chose the variant to test
+  - [ ] both variants scored on every case, with their word counts; the owner chose the one released as 0.6.0
+- **Out of scope:** changing the rules themselves.
+
+### test-backlog-0-6-0: Score every backlog 0.6.0 case in one grouped run
+- **Status:** blocked: waits for the 0.6.0 rule tasks
+- **Blocked by:** backlog-r18-cloud-branch, backlog-slicing-from-incremental, check-file-exists-graders, backlog-prose-vs-structure
+- **Cost:** medium
+- **Gain:** high
+- **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking.
+- **Next:** pilot one case per arm, then every case with and without the skill at one fixed sha; a `SKILL.md` change after the run means re-running every case, not only the failing one; a cap reached -> stop and ask the owner.
+- **Done when:**
+  - [ ] every case scored with and without the skill at the released sha, with the same number of runs per case
+  - [ ] results and cost in the `backlog` 0.6.0 row of `casebook/provenance.md`; `CHANGELOG.md` `[Unreleased]` renamed `[0.6.0]`
+- **Out of scope:** Haiku.
+
+### roll-out-backlog-release: Roll out the scored backlog release to the repositories using it
+- **Status:** owner steps pending
+- **Cost:** low
+- **Gain:** high
+- **Context:** owner, 2026-12-19: once the plan's rule tasks are merged and scored in one run, the new version is tried in real use in the other repositories using `backlog`; `observe-backlog-30-days` and `check-backlog-ruled-out` rely on it. Updating the plugin in those repositories is the owner's to do. Requirements: all. No repository installs `backlog` as a Claude Code plugin: NormandErwan/Claude lists it in its `skills.txt` (`NormandErwan/claude-casebook backlog ...`), and its SessionStart hook (`templates/hooks/install-skills.sh`) re-downloads it from this repository's default branch every session, with no version pin. Blogpaper, UnityXrefMaps and Intelligence run that same installer from a fresh clone of NormandErwan/Claude, so they take the central `skills.txt` line. This repository edits the plugin in place. `claude plugin update` does not apply; the tag `backlog--v0.5.0` only marks the release (the install never reads it). Hook timing: [hooks reference](https://code.claude.com/docs/en/hooks), `SessionStart` runs "when a session begins or resumes".
+- **Next:** the owner runs the `Owner steps`.
+- **Done when:**
+  - [x] `Owner steps` written, one per repository, each with its exact command, `Check` and `Undo`; status `owner steps pending`
   - [ ] the owner confirms each repository runs the release; the roll-out date is written in `observe-backlog-30-days`
+- **Owner steps:** in this order, after the stack of PRs #42 to #50 is reviewed
+  1. Merge the stack #42 to #50 into `main` in order, then confirm the tag: `git ls-remote --tags origin 'backlog--v*'`
+     - Check: the output lists `refs/tags/backlog--v0.5.0`. The `tag` job of `.github/workflows/validate.yml` pushes it after the push to `main` (`<name>--v<version>`; `backlog` is in `.claude-plugin/marketplace.json`). Missing -> rerun that workflow with `workflow_dispatch` on `main`; do not tag by hand.
+     - Undo: revert the merge commits on `main`. The tag stays (never move a pushed tag); the next version gets a new tag.
+  2. NormandErwan/Claude: from its root, run the installer its SessionStart hook runs: `CLAUDE_PROJECT_DIR="$PWD" bash templates/hooks/install-skills.sh "$PWD/.claude"` (or just start a new session there)
+     - Check: `grep -m1 '^version:' .claude/skills/backlog/SKILL.md` prints `version: 0.5.0`; the command's last line reads `skills.txt: N skills installed.`
+     - Undo: the install has no pin and follows `main` of this repository, so revert step 1 on `main` and run the same command again; `.claude/skills/` is git-ignored and hook-owned, nothing to revert in the repository itself.
+  3. NormandErwan/claude-casebook (this repository): the plugin is edited in place, no install: update the clone with `git pull`, on the branch that contains the merged stack
+     - Check: `grep -m1 '^version:' plugins/backlog/skills/backlog/SKILL.md` prints `version: 0.5.0`
+     - Undo: `git revert` the merge commits of step 1.
+  4. NormandErwan/Blogpaper: from its root, run its SessionStart hook: `CLAUDE_PROJECT_DIR="$PWD" .claude/hooks/session-start.sh` (or start a new session). It clones NormandErwan/Claude and runs its installer, which reads the central `skills.txt`.
+     - Check: `grep -m1 '^version:' .claude/skills/backlog/SKILL.md` prints `version: 0.5.0`
+     - Undo: as step 2 (revert step 1 on `main`, run the command again); `.claude/skills/` is git-ignored.
+  5. NormandErwan/UnityXrefMaps: from its root, run its SessionStart hook: `CLAUDE_PROJECT_DIR="$PWD" .claude/hooks/session-start.sh` (or start a new session). Same mechanism as Blogpaper.
+     - Check: `grep -m1 '^version:' .claude/skills/backlog/SKILL.md` prints `version: 0.5.0`
+     - Undo: as step 2.
+  6. NormandErwan/Intelligence (private): from its root, run its SessionStart hook: `CLAUDE_PROJECT_DIR="$PWD" .claude/hooks/session-start.sh` (or start a new session). It installs from the central `skills.txt` of NormandErwan/Claude.
+     - Check: `grep -m1 '^version:' .claude/skills/backlog/SKILL.md` prints `version: 0.5.0`
+     - Undo: as step 2.
 - **Out of scope:** fixing an incident met in use (a new task in this plan).
 
 ### observe-backlog-30-days: Check 30 days of use after the release that closes the last open incident
