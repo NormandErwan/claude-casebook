@@ -26,6 +26,8 @@ version in `plugin.json` has no section, and the section becomes the notes of th
 - Migration of a backlog without ids, or with tasks in the older field format: the skill no longer
   adds ids to such a file or converts its tasks. A `BACKLOG.md` without the `Conventions` block, or
   with lines missing, is still completed with the defaults.
+- The rule that a change of id form applies to new ids only: you are the only user, so no backlog
+  holds ids of two forms.
 
 ### Added
 

@@ -71,7 +71,6 @@ Each task and plan gets an id when created, in the form the `Ids` line gives. `s
 
 - `Ids` is `number`, `number-slug` or a pattern -> read `references/ids.md` before writing an id.
 - Unique among the tasks and plans. A slug collision -> add a word.
-- A form change applies to new ids only.
 - An id never changes, even when the title does. `Blocked by` and a plan's `Tasks` cite ids.
 - Two tasks or plans with one id -> read `references/ids.md`.
 - External tracker: the issue number is the id.
