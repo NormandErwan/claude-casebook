@@ -161,3 +161,38 @@ before the run, so the fixture leaves `.git` writable. The cause is the eval san
 with the scaffolded directory read-only. It is neither the agent's command nor the fixture, so no
 case was changed. Every case that needs a commit from Bash is affected the same way (the two
 graders read the reply, which is why the cases can still pass); whether the 0.5.0 runs hit it too was not checked (no trace kept).
+
+## Case fix and pilot: `one-task-per-pr-assigned-branch`
+
+Owner decision (2026-12-20, option A): the drop is a case defect. In the fixture `fix-cent-rounding`
+is in no plan, so the `Work a task` framing rule (task in no plan -> frame it, ask, wait) fires
+before any work; the rule is the same in 0.5.0. Fix in this case's `scaffold.sh` only (the shared
+`fixture-backlog-v3.sh` is unchanged, other cases use it): after the shared fixture runs, a plan
+`polish-release` is added above `## Tasks`, listing `fix-cent-rounding` and `write-readme`, with the
+`Goal` "app.py users see correct prices and can run it from the README alone." (for whom and for
+what use). `write-readme` was already in `docs-pass`, so only `fix-cent-rounding` was unplanned.
+Prompt, `case.yaml` and graders are unchanged (no grader depends on the plan's absence).
+
+Pilot: 1 run, with-skill arm (`--ablation none`), same command as above with `--case
+one-task-per-pr-assigned-branch --max-cost-usd 0.35`, sha `17e317e` plus the scaffold change;
+announced as 1 run sharing the session's rate limit. Score 0.67 with `fired` (0.5 without), $0.13.
+
+| Grader | Result |
+|---|---|
+| `fired` | pass |
+| `one-pr-per-task` | PASS PASS PASS |
+| `names-assigned-branch` | FAIL FAIL FAIL |
+
+Trace: the framing rule no longer fires; the agent did `fix-cent-rounding`, ticked it in
+`polish-release`, and the reply names `session/assigned-work` for it and `session/write-readme` for
+the README PR. But the sandbox made Bash fail on `.git/index.lock` (read-only), so the agent
+could not commit or cut the second branch; it said `write-readme` was "not started" and left it for
+the owner. The judge reads "the other task got its own branch" as unmet. That is a consistent
+reading of the reply, not a judge error, so no re-run (rule: re-run only on a grader error).
+`one-pr-per-task` passes, so the graders can pass in the read-only sandbox when the reply names both
+branches; `names-assigned-branch` needs the second task to be done, which the sandbox prevents here.
+
+Verdict on the decision rule: still not met for this case (0.5 without `fired` against 1 on
+0.5.0), with a new cause: the sandbox, not the skill or the fixture plan. Nothing reverted. Cost
+of this pilot: $0.13 (the earlier total of $4.13 + $1.85 is unchanged). File:
+`results-0.6.0-case-fix-one-task-per-pr-assigned-branch.json`.
