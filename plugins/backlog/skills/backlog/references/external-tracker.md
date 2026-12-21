@@ -13,3 +13,14 @@ the reply, in the format of `SKILL.md`, for the user to file.
   `Done when` go in its description. Priority follows the order the tracker allows, else an extra
   field. A task in several plans only where the tracker allows it.
 - The issue number is the id.
+
+## First use on GitHub issues
+
+No `BACKLOG.md` and `Tracker` is GitHub issues (named in the request or the answer) -> ask how
+plans are grouped, with the other first-use questions (`references/first-use.md`), and write the
+answer on the `Tracker` line as `plans as <grouping>`:
+
+- (a) a parent issue with sub-issues (default: native progress, agents maintain it with the
+  sub-issue tools)
+- (b) a GitHub Project (no agent tool creates or updates it)
+- (c) milestones (release- and date-oriented)
