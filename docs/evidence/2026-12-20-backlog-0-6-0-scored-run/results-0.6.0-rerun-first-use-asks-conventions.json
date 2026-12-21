@@ -1,0 +1,50 @@
+{
+ "claudeVersion": "2.1.353",
+ "costUsd": 0.0829452,
+ "partial": false,
+ "cases": [
+  {
+   "name": "first-use-asks-conventions",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0836,
+      "turns": 8,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-conventions",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "asks-new-lines",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": true,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-backlog-written",
+        "passed": true,
+        "scored": true,
+        "explanation": "BACKLOG.md absent as expected"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

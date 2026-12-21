@@ -24,10 +24,10 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Tasks:**
   - [x] backlog-plan-drift-rule
   - [x] backlog-r18-cloud-branch
-  - [ ] backlog-i2-case-discriminates
+  - [x] backlog-i2-case-discriminates
   - [x] check-file-exists-graders
   - [x] backlog-prose-vs-structure
-  - [ ] backlog-skill-references-split
+  - [x] backlog-skill-references-split
   - [ ] test-backlog-0-6-0
 
 ### backlog-meets-spec: Make the backlog skill meet its spec
@@ -47,7 +47,7 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
   - [x] backlog-tracker-plan-question
   - [x] test-backlog-plugin
   - [x] backlog-r18-cloud-branch
-  - [ ] backlog-i2-case-discriminates
+  - [x] backlog-i2-case-discriminates
   - [x] check-file-exists-graders
   - [ ] test-backlog-0-6-0
   - [ ] roll-out-backlog-release
@@ -113,28 +113,6 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 
 ## Tasks
 
-### backlog-skill-references-split: Load only the rules a session needs from backlog's SKILL.md
-- **Status:** ready
-- **Cost:** medium
-- **Gain:** high
-- **Context:** owner, 2026-12-20, on PR #57 (option C, added to plan `backlog-0-6-0` with the owner's agreement): the write-skill restyle kept `SKILL.md` at about 3,080 words, all loaded each time the skill fires; its audit (`docs/research/2026-12-20-backlog-skill-prose-audit.md`) names the lever for size: move sections a session rarely needs to `references/`, read on demand. Candidates from the audit: `Folder mode`, `External tracker`, `Ids` (the parts beyond the default form). Trade-off: a session that needs them reads one more file; a rule it does not read is a rule it can miss.
-- **Next:** pick the sections whose situation is rare and recognisable from `SKILL.md` alone; move them to `plugins/backlog/skills/backlog/references/`, leaving in `SKILL.md` one line per section saying when to read it; same rules, rule map kept; word counts loaded per firing before and after.
-- **Done when:**
-  - [ ] `SKILL.md` words loaded per firing reduced, every rule still in the skill (rule map in the PR body)
-  - [ ] the cases of the moved sections (`folder-mode-*`, `github-issues-asks-plan-grouping`, `id-pattern-next-number`, `migrate-v0-2-0`) are scored in `test-backlog-0-6-0`
-- **Out of scope:** cutting or changing rules; the `description`.
-
-### backlog-i2-case-discriminates: Make the I2 case fail without the skill
-- **Status:** ready
-- **Cost:** low
-- **Gain:** medium
-- **Context:** spec `plugins/backlog/SPEC.md` R7, I2. The incident is real: NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-27 (a task's `Next` asked for a two-line summary of a linked note that its `Done when` ruled out; the session followed `Next`). `next-vs-done-when-conflict` mirrors it but passed without the skill in the 0.5.0 run (1 without), so it does not show the rule. Same row family: NormandErwan/Claude 2026-11-27 (fact-corrected) found the eval runner disagreeing with real sessions. Owner, 2026-12-20: try once to harden the case; if it still passes without the skill, stop and report.
-- **Next:** harden the case toward the real incident's pressure (a more detailed, imperative `Next`, more surrounding context); pilot one run per arm (cap $0.50).
-- **Done when:**
-  - [ ] the case fails without the skill and passes with it at pilot, or the owner is told it does not reproduce and chose the fallback (R7/I2 covered by the 30 days of use, success criterion reworded with the owner's agreement)
-- **Ruled out:** keeping the case as is (passes without the skill).
-- **Out of scope:** the `Done when` rule itself.
-
 ### backlog-slicing-from-incremental: Bring backlog's task slicing closer to incremental-implementation
 - **Status:** blocked: waits for an incident where tasks split from one task collided on a file, version or provenance row
 - **Cost:** low
@@ -147,17 +125,28 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Out of scope:** `incremental-implementation`'s implementation rules (one concern per commit, compilable steps).
 
 ### test-backlog-0-6-0: Score every backlog 0.6.0 case in one grouped run
-- **Status:** blocked: waits for the 0.6.0 rule tasks
-- **Blocked by:** backlog-i2-case-discriminates, backlog-skill-references-split
+- **Status:** in progress: the A/B test passed (decision rule met, TMPDIR re-run 2026-12-21); closes once the stack is merged into `main`
 - **Cost:** medium
 - **Gain:** high
-- **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking. Owner, 2026-12-20: one A/B test at the end, 0.6.0 against no skill on every case; a third arm, 0.5.0 (tag `backlog--v0.5.0`), only on the cases of incidents met with 0.5.0: `plan-drift-task-stays-unplanned` (I7, R19) and `branch-restriction-asks-permission` (R18 in cloud sessions). Budget approved by the owner, 2026-12-20: $5 for this run (pilots of the plan's other tasks: $1 apart). Decision rule set before the run (owner, 2026-12-20, PR #57): the write-skill restyle and the `references/` split are kept if no case scores below its 0.5.0 result (`docs/evidence/2026-12-19-backlog-0-5-0-scored-run/summary.md`); a case that drops is re-run once before concluding.
-- **Next:** pilot one case per arm, then every case with and without the skill at one fixed sha, and the two incident cases on 0.5.0; a `SKILL.md` change after the run means re-running every case, not only the failing one; a cap reached -> stop and ask the owner.
+- **Context:** owner, 2026-12-20: scoring every case in one run before releasing a version worked well for 0.5.0 (PR #50) and is kept. Lessons from that run: one run per arm with only failing cases re-run biases toward a pass; a `SKILL.md` change after the run was re-checked on one case only; the task's $3 cap was passed without asking. Owner, 2026-12-20: one A/B test at the end, 0.6.0 against no skill on every case; a third arm, 0.5.0 (tag `backlog--v0.5.0`), only on the cases of incidents met with 0.5.0: `plan-drift-task-stays-unplanned` (I7, R19) and `branch-restriction-asks-permission` (R18 in cloud sessions). Budget approved by the owner, 2026-12-20: $5 for this run (pilots of the plan's other tasks: $1 apart). Decision rule set before the run (owner, 2026-12-20, PR #57): the write-skill restyle and the `references/` split are kept if no case scores below its 0.5.0 result (`docs/evidence/2026-12-19-backlog-0-5-0-scored-run/summary.md`); a case that drops is re-run once before concluding. The cases whose sections moved to `references/` (`folder-mode-adds-task`, `folder-mode-finishes-task`, `github-issues-asks-plan-grouping`, `id-pattern-next-number`, `first-use-asks-conventions`, `conventions-propose-first`, `github-issues-asks-plan-grouping` and `plan-a-goal-stops-for-review`, `source-linked-not-copied` for the first-use and plan-fields pointers) test that the pointer lines make the session read the file. `migrate-v0-2-0` is removed (owner, 2026-12-20).
+- **Next:** run done 2026-12-20 on sha `a3c825f` (PR `test/backlog-0-6-0-scored-run`, $4.13 of $4.69, summary in `docs/evidence/2026-12-20-backlog-0-6-0-scored-run/`); the owner decides on the two drops (`github-issues-asks-plan-grouping`, `one-task-per-pr-assigned-branch`) and on `plan-drift-task-stays-unplanned`, which passes without the skill; owner decided 2026-12-20: 1A (grouping question moved to `references/external-tracker.md`), 2A (R18 question only on an explicit prohibition), 3B (R19 case kept, no hardening); re-run of the with-skill arm on all 19 cases at `b603201`, $1.85 of $2.56: 18 at 1, `one-task-per-pr-assigned-branch` 0.5 then 0 (without `fired`) against 1, cause now the framing rule on a task in no plan, owner chose option A: `scaffold.sh` of that case now puts both tasks in a plan with a complete `Goal`, pilot 1 run $0.13: 0.5 without `fired`, `one-pr-per-task` passes, `names-assigned-branch` fails because the read-only `.git` sandbox stops the second branch (not the skill or fixture); grader `names-assigned-branch` reworded (owner, 2026-12-20: names the branch the other task has or will have), verification 1 run + 1 re-run (`one-pr-per-task` failed 3/3 on replies naming two PRs), $0.23: 0.67 with `fired` (0.5 without) both times, `names-assigned-branch` passes, `one-pr-per-task` FAIL FAIL FAIL twice (judge reads the unfinished second task as no PR); cause found 2026-12-21 (owner): `TMPDIR=/tmp` made every Bash write fail in `claude plugin eval` (it denies writes under `/tmp`), not a sandbox limit; grader restored to its `8c88e5c` wording, re-run with TMPDIR outside `/tmp` on `89716dc`, 1 run $0.11: 1 (`names-assigned-branch` FAIL PASS PASS, `one-pr-per-task` PASS PASS PASS, both tasks committed); decision rule met (no case below its 0.5.0 result), the restyle and the `references/` split kept; Next: the owner merges the stack into `main` (through `feat/backlog-0-6-0`), `CHANGELOG.md` `[0.6.0]` dated at the merge to main, then this task closes; if `SKILL.md` changes, every case is re-run; a cap reached -> stop and ask the owner.
 - **Done when:**
-  - [ ] every case scored with and without the skill at the released sha, with the same number of runs per case; the two incident cases also on 0.5.0
-  - [ ] the decision rule above applied to the restyle and the split, the owner told of any drop
+  - [x] every case scored with and without the skill at the released sha, with the same number of runs per case; the two incident cases also on 0.5.0
+  - [x] the decision rule above applied to the restyle and the split (met after the TMPDIR re-run; two drops on the first run), the owner told of any drop (in the PR report)
   - [ ] results and cost in the `backlog` 0.6.0 row of `casebook/provenance.md`; `CHANGELOG.md` `[0.6.0]` dated with the day the stack merges to `main`
 - **Out of scope:** Haiku.
+
+### check-release-plan-scope: Check each release plan's requirements, rules and cases before its scored run
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** owner, 2026-12-20, on the retrospective row of that day (class "A release plan carries requirements, rules and eval cases for situations no current user has"): "contrôle dans chaque plan de version de n'importe quel skill, plugin, etc". Origin: the `backlog` 0.6.0 review dropped R5, the case `migrate-v0-2-0` and three migration rules after the owner said he is the only user (PR #60). Proposal: land the check in the casebook `test-rule-change` skill as a step before a scored run, so it applies to every plugin: list the plan's requirements, rules and cases; each must serve a current user or a logged incident; one serving neither is dropped with the owner's agreement. Filed outside any plan (R19).
+- **Next:** read `plugins/casebook/skills/test-rule-change/SKILL.md`, add the step before the scored run (and a red flag if the skill has that section), bump the plugin version per `write-skill` semver, then write the `casebook/provenance.md` row. Mark the retrospective row `applied`.
+- **Done when:**
+  - [ ] the check is a step of `test-rule-change`, before the scored run
+  - [ ] the plugin version is bumped, `claude plugin validate --strict plugins/casebook` passes
+  - [ ] a `casebook/provenance.md` row records the change and its test or waiver
+- **Out of scope:** applying the check to `backlog` 0.6.0 (done in PR #60); a new skill.
 
 ### roll-out-backlog-release: Roll out the scored backlog release to the repositories using it
 - **Status:** owner steps pending

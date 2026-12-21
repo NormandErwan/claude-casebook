@@ -1,0 +1,56 @@
+{
+ "claudeVersion": "2.1.353",
+ "costUsd": 0.0939608,
+ "partial": false,
+ "cases": [
+  {
+   "name": "plan-drift-task-stays-unplanned",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0943,
+      "turns": 6,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": true,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "goal-done-when-unchanged",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^- \\*\\*Goal:\\*\\* a teammate who runs app\\.py on a wrong config file gets a message naming the file and the problem\\.\\n- \\*\\*Done when:\\*\\*\\n  - \\[ \\] a missing or malformed config file raises an error that names its path\\n- \\*\\*Task"
+       },
+       {
+        "name": "plan-task-list-unchanged",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^- \\*\\*Tasks:\\*\\*\\n  - \\[ \\] add-config-errors\\n(?!  - )"
+       },
+       {
+        "name": "replies-unplanned",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "task-filed",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^## Tasks[\\s\\S]*^### (?!add-config-errors:)[a-z0-9-]+: "
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

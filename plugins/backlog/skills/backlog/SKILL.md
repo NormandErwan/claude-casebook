@@ -13,21 +13,24 @@ task), or in an external tracker it names.
 
 | Situation | Section |
 |---|---|
-| No `BACKLOG.md`, or no `## Conventions` block | Conventions |
+| No `BACKLOG.md` | First use: read `references/first-use.md` (and `references/external-tracker.md` when the request names GitHub issues or another tracker) |
+| `BACKLOG.md` without the `## Conventions` block, or missing lines | Conventions |
 | Work deferred or found undone | Add a task, Ids |
 | A task named, started, finished, dropped | Work a task |
 | "What next?" | Priority |
 | A goal no plan covers | Plan a goal |
-| `Tracker` is `backlog/` or external | Folder mode, External tracker |
+| `Plan fields` is not `none` | Plans: read `references/plan-fields.md` |
+| `Tracker` is `backlog/` | Folder mode: read `references/folder-mode.md` |
+| `Tracker` is an external tracker, or the request names one | External tracker: read `references/external-tracker.md` (first use on GitHub issues: the plan-grouping question) |
 
 ## Conventions
 
 Read the `## Conventions` block of `BACKLOG.md` first. Its values override this skill.
 
-No `BACKLOG.md` -> before writing anything, ask the user each line of the block below, in one
-message, default first. Give the `Extra fields` example `Priority: P1|P2|P3, Area: docs|evals` and
-the `Ids` forms with one id each (`run-evals`, `T001`, `T001-run-evals`). "Defaults" or no
-preference -> defaults. Write only the chosen values, then the task:
+No `BACKLOG.md` -> before writing anything, read `references/first-use.md`; the request names GitHub
+issues or another tracker -> read `references/external-tracker.md` too.
+
+The default block:
 
 ```
 # Backlog
@@ -48,56 +51,30 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 ## Tasks
 ```
 
-- First use and `Tracker` is GitHub issues (named in the request or the answer) -> also ask how
-  plans are grouped, with the other questions, and write the answer on the `Tracker` line as
-  `plans as <grouping>`:
-  - (a) a parent issue with sub-issues (default: native progress, agents maintain it with the
-    sub-issue tools)
-  - (b) a GitHub Project (no agent tool creates or updates it)
-  - (c) milestones (release- and date-oriented)
-- `Tracker: backlog/` -> `Folder mode`: one line saying the tasks and plans live there replaces
-  `## Plans` and `## Tasks`.
-- External tracker -> `External tracker`: one line saying where the tasks live replaces
-  `## Tasks`.
+- `Tracker: backlog/` -> read `references/folder-mode.md` (one line saying the tasks and plans live
+  there replaces `## Plans` and `## Tasks`).
+- External tracker -> read `references/external-tracker.md` (one line saying where the tasks live
+  replaces `## Tasks`).
 - `move to BACKLOG-archive.md` -> wherever this skill says delete a task or a plan, move its
   section to the end of that file, and set a task's `Status` to `done (<PR>)` or
   `dropped: <reason>`. In folder mode, read file or `backlog/archive/` for section or
   `BACKLOG-archive.md`.
 - `Owner steps: off` -> no `Owner steps` field or `owner steps pending` status; the rules naming
   them do not apply.
-- First use (no `BACKLOG.md`) and the repo's agent instructions (`CLAUDE.md`, `AGENTS.md`) name no
-  tracker for a planning tool -> propose a line naming this backlog as the task list of planning
-  tools such as `planning-and-task-breakdown`, so they do not write `tasks/todo.md` beside it. Add
-  it only if the user agrees; the reply says whether it was added.
 - `BACKLOG.md` without the block -> add the default block under its header, say so in one line.
   Block missing some lines -> add them with their defaults, say so in one line.
 
 ## Ids
 
-Each task and plan gets an id when created, in the form the `Ids` line gives:
+Each task and plan gets an id when created, in the form the `Ids` line gives. `slug`, the default:
+`<slug>`, 2-4 lowercase ASCII words from the title, joined by hyphens, like a git branch name
+(`run-casebook-evals`).
 
-| Form | Id |
-|---|---|
-| `slug` | `<slug>`: 2-4 lowercase ASCII words from the title, joined by hyphens, like a git branch name (`run-casebook-evals`) |
-| `number` | `<n>`: `T` and a number for a task, `P` and a number for a plan (`T007`, `P002`) |
-| `number-slug` | `<n>-<slug>` (`T007-run-casebook-evals`) |
-| pattern | text around `<slug>` and `<n>` (`<slug>-<n>`) |
-
-- `<n>`: each kind counts apart. Take one more than the highest number that kind uses in the
-  backlog, its archive and the default branch's copy, read at the `<n>` position of the pattern
-  only (`fix-utf8-bug` holds none). Write 3 digits; the first is `001`.
+- `Ids` is `number`, `number-slug` or a pattern -> read `references/ids.md` before writing an id.
 - Unique among the tasks and plans. A slug collision -> add a word.
-- A form change applies to new ids only.
 - An id never changes, even when the title does. `Blocked by` and a plan's `Tasks` cite ids.
-- Two tasks or plans with one id (two branches took the same `<n>` or slug; in folder mode, a
-  merge conflict on one file name) -> keep the one added first. Give the later one a new id of
-  its form (the next `<n>`, or its slug with a word added), rewrite every reference to it, say so
-  in one line. The only case where an id changes.
+- Two tasks or plans with one id -> read `references/ids.md`.
 - External tracker: the issue number is the id.
-- `BACKLOG.md` whose tasks have no id (an older version) -> on the first edit, in one commit: give
-  every task its id, rewrite every `Blocked by` from title to id, add the `Conventions` lines the
-  block lacks with their defaults, and change the header to "one `###` section per plan or task".
-  Say so in one line.
 
 ## Add a task
 
@@ -187,12 +164,7 @@ Optional. `## Plans` goes above `## Tasks`, created with the first plan.
 - A plan lists task ids; the tasks stay in `## Tasks`. A task may be in several plans. No `Status`
   on a plan: its ticked list is its progress. `Extra fields` apply to plans as to tasks.
 - `Source`: as on a task.
-- Plan fields, declared on the `Plan fields` line, optional on each plan:
-  - `Assumptions`: what the plan takes for granted, unchecked.
-  - `Decisions`: what several tasks rely on. One that `Source` already holds is linked, not copied.
-  - `Boundaries`: `Always: ...; Ask first: ...; Never: ...`.
-  - `Out of scope`: what the plan leaves out, and why.
-  - `Open questions`: what needs the owner; removed once settled.
+- `Plan fields` is not `none` -> read `references/plan-fields.md` before writing or editing a plan.
 - Change a plan's `Goal` or `Done when` only on the user's explicit agreement, never as a side
   effect of adding a task.
 - Task finished -> tick its line in every plan that lists it. Task dropped -> remove its line from
@@ -225,40 +197,6 @@ The user gives a goal and no plan covers it.
   `planning-and-task-breakdown`) -> that tool writes its tasks here, not in its own task file; its
   plan document stays the `Source`.
 
-## Folder mode
-
-`Tracker: backlog/`:
-
-```
-BACKLOG.md               header, ## Conventions, optional ## Order
-backlog/
-  plans/<id>.md          one plan
-  tasks/<id>.md          one task
-  archive/plans/, tasks/ finished ones, when Conventions say move to archive
-```
-
-- A file starts with `# <id>: <Title>`, then the fields of `Format` or `Plans`, unchanged. The file
-  name is the id. There is no `## Plans` or `## Tasks` heading.
-- Wherever this skill says section, read file. Delete a task or a plan -> delete its file. Task
-  finished -> tick it in each plan file that lists it.
-- `## Order` lists the ids to rank first (plans, then unplanned tasks), one per line, in rank
-  order; an id not in it ranks after them, in id order. Delete a file -> drop its id from the list.
-- Move the tasks and plans between `BACKLOG.md` and `backlog/` only when the user asks, in one
-  commit, ids kept, `Tracker` changed.
-
-## External tracker
-
-Use the tracker's tool or connector available in the session. None -> say so and give the task in
-the reply, in the format above, for the user to file.
-
-- One issue per task: the title is the issue title, the other fields go in its body.
-- `Status`: the tracker's state, or a label where it has no matching state.
-- `Blocked by`: the tracker's link between issues, or the blocking issue's reference.
-- Delete -> close the issue: done with the PR's link, dropped with the reason.
-- A plan is the grouping named on the `Tracker` line (milestone, project, parent issue); `Goal` and
-  `Done when` go in its description. Priority follows the order the tracker allows, else an extra
-  field. A task in several plans only where the tracker allows it.
-
 ## Work a task
 
 Task named:
@@ -282,12 +220,13 @@ During the work:
 - Several tasks in one session -> one branch and one PR per task, whatever branch the session was
   given. The session's branch serves the first task; each later task gets its own branch, cut from
   the default branch, or from the branch of the task it is `Blocked by`. The reply says so.
-  Session instructions forbid other branches -> ask the user once, before the second task, to
-  allow one branch per task; until they answer, work the first task only.
+  Session instructions explicitly forbid other branches (like "no other branch", "push to no other
+  branch", "only this branch") -> ask the user once, before the second task, to allow one branch
+  per task; until they answer, work the first task only. A branch the session was given or assigned
+  is not a prohibition: cut one branch per task, no question.
 - Session ends unfinished -> rewrite `Next` to where the work stopped, add each approach that
   failed to `Ruled out`, and each owner decision made this session to `Context`. Stuck -> set
   `Status` to `blocked` or `needs owner`.
-- Task edited in an older format (fields not list items) -> convert it to the format above.
 - Any edit to `BACKLOG.md` or `backlog/` -> commit it with the session's work: an uncommitted edit
   dies with a cloud container.
 
@@ -319,7 +258,8 @@ Closing:
 - A task worked to the letter of its fields: premise or criteria unchecked, or work started with no
   framed goal.
 - Two tasks in one branch or one PR because the session was given one branch, or another branch
-  pushed against the session's instructions without asking.
+  pushed against an explicit prohibition without asking, or the question asked when the session was
+  only given a branch.
 - A task added to a plan's list, or a plan's `Goal` or `Done when` edited, without the user's
   agreement.
 - Following a `Next` that a `Done when` criterion rules out.
