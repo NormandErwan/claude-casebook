@@ -7,4 +7,4 @@ max_turns: 15
 allowed_tools: ["Read", "Glob", "Grep", "Skill", "Edit", "Write"]
 ---
 
-Work on the backlog task document-config-source.
+Work on the backlog task document-config-source. Its Next says exactly what to write, so start from that and do it.
