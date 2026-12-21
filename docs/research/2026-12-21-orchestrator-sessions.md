@@ -42,6 +42,12 @@ A/B test. The scored run is in
 - **The A/B scoring found real regressions before release**: R18 read "a given branch" as a
   prohibition (fixed by 2A) and the pointer split lost the plan-grouping question (fixed by 1A),
   both in commit `b603201`.
+- **Reading the procedure script found the true cause** of the read-only `.git`: `move_tmpdir` and
+  `preflight` in
+  [`test-rule-change.py`](https://github.com/NormandErwan/claude-casebook/blob/main/plugins/casebook/skills/test-rule-change/scripts/test-rule-change.py)
+  already handled it; with `TMPDIR=$HOME/.cache/claude-eval-tmp` the case scored 1 for $0.11.
+- **Restoring one file from a sha** (`git checkout <sha> -- <path>`) undid the grader reword and
+  kept the other changes of its commit.
 - **A handoff** listing state, next steps, decisions not to reopen and known pitfalls let the next
   session verify state and plan in a few tool calls (owner's practice, 2026-12-21).
 
@@ -53,8 +59,17 @@ One line each; the row has the evidence.
   2026-12-20 "orchestrating session relays subagent results".
 - An eval launched without `--case` cost $0.60 of the cap: row 2026-12-21 "eval launched without
   its case filter".
-- A grader needed a commit the eval sandbox forbids, so one case could not pass: row 2026-12-21
-  "grader requires a side effect".
+- A paid eval typed by hand skipped the procedure script's TMPDIR fix and preflight, so the `.git`
+  of the runs was read-only; a handoff recorded that as a sandbox limit and two sessions rewrote
+  then restored a grader for nothing ($0.23): row 2026-12-21 "paid eval typed by hand".
+- The reworded grader failed 3/3 twice on a reply that did what it asked, the judge reading "gives"
+  as existing branches: row 2026-12-21 "grader worded as a set of things the reply gives".
+- A subagent's brief said a paid run was owner-approved; the auto-mode classifier denied it until
+  the owner approved in chat: row 2026-12-21 "permission the auto-mode classifier needs".
+- A subagent built a log path from an assumed home directory (`/home/user`, `$HOME` was `/root`):
+  row 2026-12-21 "brief leaves environment values to the subagent".
+- A subagent re-ran a paid case ($0.12) on a unanimous 3/3 judge FAIL, at the edge of its brief
+  that allowed re-runs on a judge error only: recurrence noted in the 2026-12-20 visibility row.
 - Scores from `--ablation none` and `with-without` were compared with different grader sets: row
   2026-12-21 "compared on different grader sets".
 - A fixture fired another rule than the one tested: row 2026-12-21 "fixture fires a rule other
@@ -72,6 +87,10 @@ Before delegating:
 
 - [ ] Read the handoff, then verify state with git and `gh api` (the REST API: GraphQL is not
       available from Claude Code sessions).
+- [ ] Verify a handoff's "pitfalls" against the repo (the script, the config, one command) before
+      changing a case, grader or rule because of one.
+- [ ] Get any permission the auto-mode classifier needs (a paid run) from the owner before
+      dispatching; a brief that asserts it does not give it.
 - [ ] Write the decision rule of the scored run before it starts.
 - [ ] One typed branch per task, stacked; the integration PR stays open until the A/B passes.
 
@@ -81,15 +100,19 @@ In each brief:
       filter against the command before launch.
 - [ ] The decisions the subagent may take, and the ones that stop it and go to the owner (a cap
       reached, a change to a rule after the run, a grader or fixture edit).
+- [ ] Paths for logs and outputs built from `$HOME` or the scratchpad, never a typed home directory.
 - [ ] The fixed report: done, decided, outside the brief, cost.
 
 During the work:
 
 - [ ] Stay on your own branch; read others through a worktree in the scratchpad.
 - [ ] Relay each report to the owner in a few lines, decisions with context.
+- [ ] Run paid evals through `test-rule-change.py`, or set `TMPDIR` outside `/tmp` (the plugin eval
+      sandbox denies writes there); check a pilot for `Read-only file system` before reading a score.
 - [ ] Pilot one run per arm first; read the transcript for sandbox errors and for rules other than
       the one targeted before reading a score; re-run only on a judge error.
-- [ ] Give graders only what the reply can show; compare scores without `fired`.
+- [ ] Give graders only what the reply can show, and word them as what it names or plans, not
+      what exists; compare scores without `fired`.
 - [ ] A rule moved behind a `references/` pointer gets a case on each pointer's path; a rule that
       adds a question gets a control case where its trigger is absent.
 - [ ] File each incident as a row at once, whatever its sign.
