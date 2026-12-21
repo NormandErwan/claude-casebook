@@ -1,0 +1,12 @@
+# recheck-write-hook-behaviours: Re-check write-hook's observed hook behaviours on current Claude Code
+- **Status:** ready
+- **Cost:** medium
+- **Gain:** medium
+- **Context:** `plugins/write-hook/skills/write-hook/SKILL.md` states hook behaviours "observed in Claude Code web sessions, 2026-08-22 and 2026-08-23" with no Claude Code version; `transcripts/red-s2.md` disagrees on `additionalContext` for `Stop`. Retrospective row 2026-11-03 "A skill's central claim about harness behaviour carries an observation date but no harness version". Also NormandErwan/Claude `RETROSPECTIVE.md` row 2026-11-25 (tool-blocked): a hook added to `.claude/settings.json` mid-session did not run in that session, so its live test needed a fresh process; "Before shipping a hook" only feeds stdin by hand (folded here, 2026-12-05).
+- **Next:** in a web session, run one minimal hook per event in the skill's table and record what reaches the model; also add a hook mid-session and record whether it runs before a restart.
+- **Done when:**
+  - [ ] each table row confirmed or corrected, with the Claude Code version next to the date
+  - [ ] the `Stop` row notes that `last_assistant_message` was an earlier turn's on a turn ended without text, fixed in Claude Code 2.1.339 ([changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21339), ticked in NormandErwan/Claude#172, 2026-12-10)
+  - [ ] `red-s2.md` disagreement resolved, plugin version bumped
+  - [ ] mid-session hook behaviour recorded; if it does not run, "Before shipping a hook" adds a live run in a fresh process (headless `claude -p` from the repo root, subagent case included)
+  - [ ] the retrospective rows read `applied` with this PR (NormandErwan/Claude's in a PR on that repo)

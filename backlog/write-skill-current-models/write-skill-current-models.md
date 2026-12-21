@@ -1,0 +1,12 @@
+# write-skill-current-models: Fit write-skill and write-prompt to current models
+- **Goal:** `write-skill`'s and `write-prompt`'s wording, test and benchmark rules are measured on current models and agree with `test-rule-change`.
+- **Done when:**
+  - [ ] `pressure-a1`..`a3` re-run against the baseline, results in the `write-skill` provenance row
+  - [ ] `write-skill` carries the benchmark rules and documents the `background` key
+  - [ ] `write-prompt`'s persuasion advice agrees with harness unhobbling, or states why it differs
+- **Tasks:**
+  - [ ] reconcile-persuasion-unhobbling
+  - [ ] skill-background-false
+  - [ ] write-skill-benchmark-rules
+  - [ ] run-write-skill-evals
+  - [ ] reword-write-skill-musts

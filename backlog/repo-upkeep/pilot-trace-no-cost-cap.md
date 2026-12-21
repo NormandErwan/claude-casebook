@@ -1,0 +1,11 @@
+# pilot-trace-no-cost-cap: Keep the pilot's trace and bound paid runs by a hidden time limit
+- **Status:** ready
+- **Cost:** medium
+- **Gain:** medium
+- **Context:** two NormandErwan/Claude `RETROSPECTIVE.md` rows of 2026-11-23, accepted at that ledger's processing on 2026-12-18. New-preference: the owner wants no cost cap on paid runs, since a cap the agent can read changed its replies (all 5 runs of the drift probe's T6 cited the budget); bound each run by a time limit the agent does not see instead. Skill-gap: `test-rule-change.py preflight` writes the pilot's result JSON in a `TemporaryDirectory` (`check_pilot`), so its reply and trace are gone and the pilot cannot show the setup works (a 26 s pilot at $0.28 could not be read; NormandErwan/Claude task `verify-sources-not-firing`, Ruled out). Today `run` refuses a paid run without `--max-cost-usd`, and `preflight` caps its pilot at $1.
+- **Next:** check in `claude plugin eval --help` and its case format whether a per-run time limit exists that the agent does not see; then make `preflight` keep the pilot's result JSON at a named path, print that path, the trace path and the reply's last lines.
+- **Done when:**
+  - [ ] `preflight` leaves the pilot's result JSON and trace on disk and prints their paths and the reply's last lines
+  - [ ] `run` no longer requires `--max-cost-usd`; each run is bounded by a time limit the agent does not see, or the owner's decision if `claude plugin eval` offers none
+  - [ ] `test-rule-change` `SKILL.md` steps 4-5 and its table match the script; `scripts/test_cli.py` passes; plugin version bumped
+  - [ ] the two 2026-11-23 rows in NormandErwan/Claude read `applied - NormandErwan/claude-casebook PR#<n>`

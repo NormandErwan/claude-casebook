@@ -1,0 +1,11 @@
+# compare-casebook-hook: Compare casebook with and without its SessionStart hook
+- **Status:** ready
+- **Blocked by:** run-casebook-evals
+- **Cost:** high
+- **Gain:** high
+- **Context:** `EVALS.md` section "D1" describes the run: the `d1` cases against a copy of `plugins/casebook` without `hooks/`. It answers whether the hook earns its context cost in every session (`METHOD.md` principles).
+- **Next:** build the no-hook copy and run the `d1` tag with the `EVALS.md` commands, pilot first.
+- **Done when:**
+  - [ ] Both arms scored at 5 runs per arm, results and cost in the `casebook` hook's provenance row
+  - [ ] Hook kept, changed or removed according to the result, through `test-rule-change`
+- **Out of scope:** multi-turn corrections via `context.history_file`.

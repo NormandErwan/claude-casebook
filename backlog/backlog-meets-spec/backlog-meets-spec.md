@@ -1,0 +1,22 @@
+# backlog-meets-spec: Make the backlog skill meet its spec
+- **Source:** `plugins/backlog/SPEC.md`
+- **Goal:** the owner's daily sessions on Opus and Sonnet never repeat a known `backlog` incident, so no task is lost or explained twice.
+- **Done when:**
+  - [ ] every success criterion of the `Source` spec is ticked
+- **Tasks:**
+  - [x] collect-backlog-incidents
+  - [x] backlog-task-critical-review
+  - [x] backlog-one-task-per-pr
+  - [x] compare-planning-vs-backlog
+  - [x] compare-incremental-vs-backlog-slicing
+  - [x] compare-spec-skill-vs-plugin-specs
+  - [ ] check-backlog-ruled-out
+  - [x] backlog-next-vs-done-when
+  - [x] backlog-tracker-plan-question
+  - [x] test-backlog-plugin
+  - [x] backlog-r18-cloud-branch
+  - [x] backlog-i2-case-discriminates
+  - [x] check-file-exists-graders
+  - [x] test-backlog-0-6-0
+  - [ ] roll-out-backlog-release
+  - [ ] observe-backlog-30-days
