@@ -11,7 +11,7 @@ version in `plugin.json` has no section, and the section becomes the notes of th
 
 ## [Unreleased]
 
-## [0.6.0] - 2026-12-20
+## [0.6.0] - 2026-12-21
 
 ### Changed
 
