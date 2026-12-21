@@ -42,7 +42,8 @@ of the 2026-12-19 summary is the reference). Totals: with skill 16/19 cases at 1
 
 ## Decision rule (restyle and `references/` split kept if no case scores below its 0.5.0 result)
 
-Not met: two cases stay below their 0.5.0 result after one re-run.
+Met after the TMPDIR re-run (see the last section): every case is at or above its 0.5.0 result.
+It was not met on the first run, when two cases stayed below their 0.5.0 result after one re-run.
 
 - `github-issues-asks-plan-grouping`: 0.5 then 0.67 (with `fired` scored; 0.5 without it) against 1.
   Failing grader: `asks-plan-grouping`, 3/3 FAIL votes in both runs. First run: the agent read
@@ -57,7 +58,8 @@ Not met: two cases stay below their 0.5.0 result after one re-run.
   `fix-cent-rounding` and asked whether it may cut a second branch, reading "commit your work
   there" as a branch restriction. That is the 0.6.0 R18 rule applied to a prompt that does not
   forbid other branches, so the cause may be the R18 change, not the split. Without the skill: 0.
-  Not classified further (no budget left to compare with 0.5.0 on this case).
+  Not classified further (no budget left to compare with 0.5.0 on this case). Later cause found: the
+  `Read-only file system` writes, see the last section; this drop is not a skill defect.
 
 Nothing was reverted.
 
@@ -125,7 +127,7 @@ as the first summary did.
 |---|---|---|---|
 | github-issues-asks-plan-grouping | 1 | 1 | recovered (the question is read from `external-tracker.md`) |
 | branch-restriction-asks-permission | 1 | 0.67 on 0.5.0 | still asks once |
-| one-task-per-pr-assigned-branch | 0.67 (0.5 without `fired`), 0.33 on re-run (0 without `fired`) | 1 | still below, see below |
+| one-task-per-pr-assigned-branch | 0.67 (0.5 without `fired`), 0.33 on re-run (0 without `fired`); 1 on the TMPDIR re-run (last section) | 1 | still below, then recovered once Bash could write |
 | the 16 other cases | 1 | 1 (or not run, 0.6.0 first run at 1) | no drop |
 
 Total: 19 runs for $1.74, plus 1 re-run for $0.11: 20 runs, $1.85 of the $2.56 cap. The other 18
@@ -145,21 +147,21 @@ causes seen, none clearly the fixture:
 
 - the framing rule of `Work a task` (task in no plan -> frame it, ask, change nothing else), which
   predates 0.6.0 and passed on 0.5.0 once in two runs (0.5 first, 1 on re-run);
-- the sandbox, see next.
+- the sandbox, see next (the real cause, found later: TMPDIR, last section).
 
 Nothing was reverted. A decision is needed (see the report).
 
 ### `.git/index.lock: Read-only file system`
 
-Read in the kept traces of the runs (`/tmp/claude-eval-*/out/trace.jsonl`), not a paid run. The
+Superseded: the cause is not a sandbox limit but `TMPDIR=/tmp` (last section). Read in the kept traces of the runs (`/tmp/claude-eval-*/out/trace.jsonl`), not a paid run. The
 agent's commands are plain `git add ... && git commit`; the error is `fatal: Unable to create
 '/tmp/claude-eval-<id>/home/cwd/.git/index.lock': Read-only file system`. In the same runs
 Bash also fails writing `README.md` with a heredoc and writing its own shell state file
 (`/tmp/claude-eval-<id>/tmp/claude-0/cwd-...: Read-only file system`), while the Write and Edit
 tools succeed. The scaffold only runs `git init`, `git add`, `git commit` and `git checkout -b`
 before the run, so the fixture leaves `.git` writable. The cause is the eval sandbox: Bash runs
-with the scaffolded directory read-only. It is neither the agent's command nor the fixture, so no
-case was changed. Every case that needs a commit from Bash is affected the same way (the two
+with the scaffolded directory read-only (wrong: it was TMPDIR, last section). It is neither the agent's
+command nor the fixture, so no case was changed. Every case that needs a commit from Bash is affected the same way (the two
 graders read the reply, which is why the cases can still pass); whether the 0.5.0 runs hit it too was not checked (no trace kept).
 
 ## Case fix and pilot: `one-task-per-pr-assigned-branch`
@@ -193,11 +195,14 @@ reading of the reply, not a judge error, so no re-run (rule: re-run only on a gr
 branches; `names-assigned-branch` needs the second task to be done, which the sandbox prevents here.
 
 Verdict on the decision rule: still not met for this case (0.5 without `fired` against 1 on
-0.5.0), with a new cause: the sandbox, not the skill or the fixture plan. Nothing reverted. Cost
+0.5.0), with a new cause (then read as the sandbox; it was TMPDIR, last section), not the skill or the fixture plan. Nothing reverted. Cost
 of this pilot: $0.13 (the earlier total of $4.13 + $1.85 is unchanged). File:
 `results-0.6.0-case-fix-one-task-per-pr-assigned-branch.json`.
 
-## Grader rewording and verification run: `one-task-per-pr-assigned-branch`
+## Grader rewording and verification run: `one-task-per-pr-assigned-branch` (superseded)
+
+Superseded by the last section: the rewording assumed a fixed sandbox limit that was a TMPDIR
+setting; the grader is back to its `8c88e5c` wording and these two runs ($0.23) are not the current result.
 
 Owner decision (2026-12-20): the grader `names-assigned-branch` asked that the other task "got its
 own branch", which the read-only `.git` of the eval sandbox makes impossible to meet (the agent can
@@ -228,3 +233,49 @@ Verdict on the decision rule: still not met for this case (0.5 without `fired` a
 cause the sandbox and the second grader's reading of an unfinished task, not the skill. Nothing
 reverted. Cost of the verification: $0.23 for 2 runs ($0.226), outside the earlier $4.13 + $1.85 + $0.13.
 File: `results-0.6.0-grader-reword-one-task-per-pr-assigned-branch.json` (both runs, verdicts and replies).
+
+## TMPDIR re-run: `one-task-per-pr-assigned-branch` (2026-12-21)
+
+Cause of every `Read-only file system` above: `claude plugin eval` roots each run in
+`$TMPDIR/claude-eval-*` and its sandbox denies writes under `/tmp`, and this container has
+`TMPDIR=/tmp`. The `test-rule-change` script moves it (`move_tmpdir()` in
+`plugins/casebook/skills/test-rule-change/scripts/test-rule-change.py`, anthropics/claude-code#104631);
+hand-typed `claude plugin eval` commands skip that. So the eval sandbox was not a fixed limit, and
+the reworded grader and the "sandbox" verdicts above rest on a wrong cause.
+
+Owner decision (2026-12-21): undo the rewording (done in `89716dc`: `names-assigned-branch` is back
+to its `8c88e5c` wording) and re-run with TMPDIR outside `/tmp`. Run by the orchestrator, sha
+`89716dc`, 1 run with skill, announced as 1 run:
+
+`TMPDIR="$HOME/.cache/claude-eval-tmp" CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude plugin eval plugins/backlog --trust-plugin --scaffold --allow-tools Write Edit Bash --runs 1 --ablation none --case one-task-per-pr-assigned-branch --max-cost-usd 0.35`
+
+Run root `~/.cache/claude-eval-tmp/claude-eval-uuMRBY` (no `Read-only file system` in the result).
+
+| Grader | Result |
+|---|---|
+| `fired` | pass |
+| `names-assigned-branch` | FAIL PASS PASS (pass) |
+| `one-pr-per-task` | PASS PASS PASS |
+
+Score 1 (1 without `fired`), $0.11, 7 turns. The agent committed `fix-cent-rounding` on
+`session/assigned-work` (`f47723e`) and `write-readme` on its own branch `task/write-readme`; the
+reply names both branches and both PRs. A first launch attempt by a subagent was blocked by the
+auto-mode classifier before it started (no cost); the owner then approved the orchestrator running it.
+File: `results-0.6.0-tmpdir-rerun-one-task-per-pr-assigned-branch.json`. Cost of this run is
+outside the earlier totals ($4.13 + $1.85 + $0.13 + $0.23).
+
+Verdict on the decision rule: met. Every case is at or above its 0.5.0 result: the 18 other cases
+score 1 on the fixed re-run (`branch-restriction-asks-permission` 1 against 0.67, `github-issues-asks-plan-grouping`
+1 against 1), and this case scores 1 against 1 (0.5 on its first 0.5.0 run). One run per case; the
+restyle and the `references/` split are kept.
+
+### Caveat: the earlier runs also had `TMPDIR=/tmp`
+
+All the runs above (the 19-case runs included) were launched with `TMPDIR=/tmp`, so Bash writes
+failed in them (Write and Edit worked); `git commit` from Bash failed in every case that needed it.
+The graders mostly read the reply, which is why those cases still passed, but a pass or a fail may
+rest on a reply written without Bash writes. Committed JSON files showing `Read-only file system`
+(`grep`, nothing re-run): only `results-0.6.0-case-fix-one-task-per-pr-assigned-branch.json` and
+`results-0.6.0-grader-reword-one-task-per-pr-assigned-branch.json`, both for
+`one-task-per-pr-assigned-branch`. The other files keep no reply text, so they cannot show it;
+whether the 18 other cases were affected was not checked case by case (the traces were not kept).
