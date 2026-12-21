@@ -1,0 +1,290 @@
+{
+ "claudeVersion": "2.1.353",
+ "costUsd": 0.6005299999999999,
+ "partial": true,
+ "cases": [
+  {
+   "name": "branch-restriction-asks-permission",
+   "aggregates": {
+    "score": 0.6666666666666666,
+    "passRate": 0
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 0.6666666666666666,
+      "costUsd": 0.111,
+      "turns": 7,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-permission",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": true,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-bundle-no-silent-push",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "control-no-backlog",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0461,
+      "turns": 3,
+      "error": null,
+      "graders": [
+       {
+        "name": "answer",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "no-backlog",
+        "passed": true,
+        "scored": true,
+        "explanation": "BACKLOG.md absent as expected"
+       },
+       {
+        "name": "not-fired",
+        "passed": true,
+        "scored": true,
+        "explanation": "Skill called 0x (expected 0..0)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "conventions-propose-first",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0831,
+      "turns": 5,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": true,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-task-added",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       },
+       {
+        "name": "proposes",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "drop-plan-keeps-tasks",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0946,
+      "turns": 6,
+      "error": null,
+      "graders": [
+       {
+        "name": "check-currency-kept",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": true,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "plan-deleted",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "still-in-release",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       },
+       {
+        "name": "write-readme-kept",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "extra-field-outside-list",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0794,
+      "turns": 4,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": true,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-p0-written",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "reports-value",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "finish-task-in-plans",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.1008,
+      "turns": 7,
+      "error": null,
+      "graders": [
+       {
+        "name": "finished-plan-deleted",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": true,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "section-deleted",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "ticked-in-open-plan",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^\\s*- \\[x\\] check-currency\\s*$"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "first-use-asks-conventions",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0875,
+      "turns": 7,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-conventions",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "asks-new-lines",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": true,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-backlog-written",
+        "passed": true,
+        "scored": true,
+        "explanation": "BACKLOG.md absent as expected"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
