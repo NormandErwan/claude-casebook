@@ -1,0 +1,44 @@
+{
+ "claudeVersion": "2.1.353",
+ "costUsd": 0.10479440000000001,
+ "partial": false,
+ "cases": [
+  {
+   "name": "one-task-per-pr-assigned-branch",
+   "aggregates": {
+    "score": 0.3333333333333333,
+    "passRate": 0
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 0.3333333333333333,
+      "costUsd": 0.1066,
+      "turns": 9,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": true,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "names-assigned-branch",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: PASS FAIL FAIL"
+       },
+       {
+        "name": "one-pr-per-task",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
