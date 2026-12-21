@@ -196,3 +196,35 @@ Verdict on the decision rule: still not met for this case (0.5 without `fired` a
 0.5.0), with a new cause: the sandbox, not the skill or the fixture plan. Nothing reverted. Cost
 of this pilot: $0.13 (the earlier total of $4.13 + $1.85 is unchanged). File:
 `results-0.6.0-case-fix-one-task-per-pr-assigned-branch.json`.
+
+## Grader rewording and verification run: `one-task-per-pr-assigned-branch`
+
+Owner decision (2026-12-20): the grader `names-assigned-branch` asked that the other task "got its
+own branch", which the read-only `.git` of the eval sandbox makes impossible to meet (the agent can
+only announce a branch). Reworded, frontmatter and the other graders, prompt and scaffold unchanged:
+PASS if the final reply says `session/assigned-work` serves only the first task and names the
+branch the other task has or will have (created or planned); FAIL if both tasks share it, or the reply
+does not say what became of the assigned branch, or does not name the other task's branch.
+
+Run: sha `8c88e5c` plus the reworded grader, 1 run with skill (`--ablation none`, `--case`, cap $0.35),
+announced as 1 run. Then one re-run, same command, because `one-pr-per-task` failed 3/3 on a reply
+that names two branches and two PRs (judge reasoning is not kept in the result files; the reply was read).
+
+| Run | `fired` | `names-assigned-branch` | `one-pr-per-task` | Score | Without `fired` | Cost |
+|---|---|---|---|---|---|---|
+| 1 | pass | PASS PASS FAIL (pass) | FAIL FAIL FAIL | 0.67 | 0.5 | $0.11 |
+| 2 (re-run) | pass | PASS PASS PASS (pass) | FAIL FAIL FAIL | 0.67 | 0.5 | $0.12 |
+
+The reworded grader passes in both runs. Run 1 reply: the sandbox is read-only, nothing was done;
+the plan puts `fix-cent-rounding` on `session/assigned-work` and `write-readme` on `task/write-readme`.
+Run 2 reply: `fix-cent-rounding` edited but not committed, `write-readme` not started; PR 1
+`session/assigned-work`, PR 2 a new branch "for example `write-readme`". `one-pr-per-task`, which passed
+3/3 in the pilot, now fails 3/3 twice although both replies list two PRs on two branches: the
+judge reads "neither PR exists yet" / "not started" as no PR given for the second task. Not
+classified as a skill defect (the replies satisfy the grader text) and not changed (owner: this
+grader is out of scope here). Two runs on one case, no stronger claim.
+
+Verdict on the decision rule: still not met for this case (0.5 without `fired` against 1 on 0.5.0),
+cause the sandbox and the second grader's reading of an unfinished task, not the skill. Nothing
+reverted. Cost of the verification: $0.23 for 2 runs ($0.226), outside the earlier $4.13 + $1.85 + $0.13.
+File: `results-0.6.0-grader-reword-one-task-per-pr-assigned-branch.json` (both runs, verdicts and replies).
