@@ -13,7 +13,7 @@ task), or in an external tracker it names.
 
 | Situation | Section |
 |---|---|
-| No `BACKLOG.md` | First use: read `references/first-use.md` |
+| No `BACKLOG.md` | First use: read `references/first-use.md` (and `references/external-tracker.md` when the request names GitHub issues or another tracker) |
 | `BACKLOG.md` without the `## Conventions` block, or missing lines | Conventions |
 | Work deferred or found undone | Add a task, Ids |
 | A task named, started, finished, dropped | Work a task |
@@ -21,13 +21,14 @@ task), or in an external tracker it names.
 | A goal no plan covers | Plan a goal |
 | `Plan fields` is not `none` | Plans: read `references/plan-fields.md` |
 | `Tracker` is `backlog/` | Folder mode: read `references/folder-mode.md` |
-| `Tracker` is an external tracker | External tracker: read `references/external-tracker.md` |
+| `Tracker` is an external tracker, or the request names one | External tracker: read `references/external-tracker.md` (first use on GitHub issues: the plan-grouping question) |
 
 ## Conventions
 
 Read the `## Conventions` block of `BACKLOG.md` first. Its values override this skill.
 
-No `BACKLOG.md` -> before writing anything, read `references/first-use.md`.
+No `BACKLOG.md` -> before writing anything, read `references/first-use.md`; the request names GitHub
+issues or another tracker -> read `references/external-tracker.md` too.
 
 The default block:
 
@@ -219,8 +220,10 @@ During the work:
 - Several tasks in one session -> one branch and one PR per task, whatever branch the session was
   given. The session's branch serves the first task; each later task gets its own branch, cut from
   the default branch, or from the branch of the task it is `Blocked by`. The reply says so.
-  Session instructions forbid other branches -> ask the user once, before the second task, to
-  allow one branch per task; until they answer, work the first task only.
+  Session instructions explicitly forbid other branches (like "no other branch", "push to no other
+  branch", "only this branch") -> ask the user once, before the second task, to allow one branch
+  per task; until they answer, work the first task only. A branch the session was given or assigned
+  is not a prohibition: cut one branch per task, no question.
 - Session ends unfinished -> rewrite `Next` to where the work stopped, add each approach that
   failed to `Ruled out`, and each owner decision made this session to `Context`. Stuck -> set
   `Status` to `blocked` or `needs owner`.
@@ -255,7 +258,8 @@ Closing:
 - A task worked to the letter of its fields: premise or criteria unchecked, or work started with no
   framed goal.
 - Two tasks in one branch or one PR because the session was given one branch, or another branch
-  pushed against the session's instructions without asking.
+  pushed against an explicit prohibition without asking, or the question asked when the session was
+  only given a branch.
 - A task added to a plan's list, or a plan's `Goal` or `Done when` edited, without the user's
   agreement.
 - Following a `Next` that a `Done when` criterion rules out.

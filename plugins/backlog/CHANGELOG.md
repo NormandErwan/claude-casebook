@@ -41,6 +41,12 @@ version in `plugin.json` has no section, and the section becomes the notes of th
 - Several tasks worked in one session still get one branch and one PR each, but where the session's
   instructions forbid pushing other branches (Claude Code cloud sessions), the session asks you
   once to allow one branch per task instead of bundling the tasks or pushing silently.
+- The question about allowing one branch per task is asked only when the session's instructions
+  explicitly forbid other branches ("no other branch", "only this branch"). A branch the session was
+  given or assigned is not a prohibition: the session cuts one branch per task and does not ask.
+- At first use, the question on how GitHub issues group plans is asked again when the request
+  already names GitHub: it now lives in the tracker rules the session reads then, not in the
+  first-use file it skipped.
 
 ## [0.5.0] - 2026-12-20
 
