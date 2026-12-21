@@ -1,4 +1,5 @@
 # backlog-meets-spec: Make the backlog skill meet its spec
+- **Objective:** 1-ship-skills
 - **Source:** `plugins/backlog/SPEC.md`
 - **Goal:** the owner's daily sessions on Opus and Sonnet never repeat a known `backlog` incident, so no task is lost or explained twice.
 - **Done when:**
@@ -20,3 +21,4 @@
   - [x] test-backlog-0-6-0
   - [ ] roll-out-backlog-release
   - [ ] observe-backlog-30-days
+  - [ ] backlog-plan-folders

@@ -1,0 +1,13 @@
+# ship-casebook: Publish the casebook plugin at a version whose evals pass
+- **Objective:** 1-ship-skills
+- **Goal:** anyone can install `casebook` from this repository's marketplace, at a version whose evals pass, so its ledgers and rule tests work outside this repository.
+- **Done when:**
+  - [ ] `plugins/casebook/SPEC.md` written, each open requirement covered by a task below
+  - [ ] the tasks below are done or dropped with the owner's reason, then a review and simplification pass is applied
+  - [ ] its evals pass, results in its `casebook/provenance.md` row
+  - [ ] `casebook` is in `.claude-plugin/marketplace.json` and tagged
+- **Tasks:**
+  - [ ] casebook-spec
+  - [ ] run-casebook-evals
+  - [ ] compare-casebook-hook
+- **Decisions:** owner, 2026-12-21: one plan per skill, worked in the sequence used for `backlog` 0.5 and 0.6: spec, planning (which completes this list), the tasks, review and simplification, tests, fixes, release.

@@ -1,13 +1,13 @@
 # list-evaluated-plugins: List every evaluated plugin in the marketplace
+- **Objective:** 1-ship-skills
 - **Goal:** each plugin under `plugins/` is in `.claude-plugin/marketplace.json`, or the reason it is not is in its `casebook/provenance.md` row.
 - **Done when:**
   - [ ] every plugin under `plugins/` listed, or its reason recorded in `casebook/provenance.md`
 - **Tasks:**
   - [ ] recheck-write-hook-behaviours
-  - [ ] run-casebook-evals
-  - [ ] compare-casebook-hook
   - [ ] run-prevent-drift-evals
   - [ ] strengthen-prevent-drift-trigger
   - [ ] run-find-cause-evals
   - [ ] run-write-hook-evals
   - [ ] run-write-skill-evals
+- **Decisions:** owner, 2026-12-21: `casebook`'s tasks moved to plan `ship-casebook`, which lists it; `run-write-skill-evals` lives in `write-skill-current-models`, cited here.

@@ -1,4 +1,5 @@
 # compare-agent-skills: Know where the installed agent-skills overlap this repository's rules
+- **Objective:** 3-rules-in-casebook
 - **Goal:** for each skill installed from addyosmani/agent-skills that overlaps a rule, skill or plugin of this repository, the owner knows what they share and where they differ, and the repository keeps one rule per case.
 - **Done when:**
   - [ ] each overlap below is decided: keep both, drop the repository's rule, or drop the skill from `skills.txt`
