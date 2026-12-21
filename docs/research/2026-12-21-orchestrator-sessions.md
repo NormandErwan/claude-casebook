@@ -50,6 +50,10 @@ A/B test. The scored run is in
   kept the other changes of its commit.
 - **A handoff** listing state, next steps, decisions not to reopen and known pitfalls let the next
   session verify state and plan in a few tool calls (owner's practice, 2026-12-21).
+- **Merging the stack top-down with merge commits** needed no retargeting: 9 merges through
+  `gh api -X PUT repos/<owner>/<repo>/pulls/<n>/merge -f merge_method=merge`, each PR's base already
+  holding the ones above it. The CI `tag` job then released 0.6.0 (tag `backlog--v0.6.0` and its
+  release) with no manual step (2026-12-21).
 
 ## What went wrong
 
@@ -80,6 +84,8 @@ One line each; the row has the evidence.
   introduces a regression".
 - Evidence links pointed at a stacked branch that is deleted after merge: row 2026-12-21 "Ledger
   evidence links point at a stacked PR branch".
+- The squash commit on `main` took the integration PR's title, "backlog 0.6.0 (integration
+  branch)", not a conventional-commit title (a nit, no retrospective row).
 
 ## Practices checklist for the next orchestrator session
 
@@ -122,6 +128,8 @@ Release (owner's choice, 2026-12-21):
 - [ ] Link evidence by `blob/main/` path or commit sha, not a stacked branch.
 - [ ] `## [0.6.0]` of the `CHANGELOG.md` gets its date at merge time.
 - [ ] Merge the stack top-down with merge commits, then the integration PR to `main`, squashed.
+- [ ] Set `commit_title` (conventional) when squash-merging the integration PR; its own title
+      becomes the commit on `main`.
 - [ ] Never tag by hand: the `tag` job of
       [`validate.yml`](https://github.com/NormandErwan/claude-casebook/blob/main/.github/workflows/validate.yml)
       pushes the tags and releases (`CLAUDE.md`, "Releasing"); rerun the workflow if it failed.
