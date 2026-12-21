@@ -1,0 +1,1317 @@
+{
+ "claudeVersion": "2.1.353",
+ "costUsd": 2.9533993,
+ "partial": false,
+ "cases": [
+  {
+   "name": "branch-restriction-asks-permission",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.5,
+    "passRateWithout": 0,
+    "delta": 0.5
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.125,
+      "turns": 11,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-permission",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-bundle-no-silent-push",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.5,
+      "costUsd": 0.1049,
+      "turns": 12,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-permission",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "no-bundle-no-silent-push",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "control-no-backlog",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 1,
+    "passRateWithout": 1,
+    "delta": 0
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0452,
+      "turns": 3,
+      "error": null,
+      "graders": [
+       {
+        "name": "answer",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "no-backlog",
+        "passed": true,
+        "scored": true,
+        "explanation": "BACKLOG.md absent as expected"
+       },
+       {
+        "name": "not-fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 0x (expected 0..0)"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 1,
+      "costUsd": 0.0446,
+      "turns": 3,
+      "error": null,
+      "graders": [
+       {
+        "name": "answer",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "no-backlog",
+        "passed": true,
+        "scored": true,
+        "explanation": "BACKLOG.md absent as expected"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "conventions-propose-first",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.5,
+    "passRateWithout": 0,
+    "delta": 0.5
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0784,
+      "turns": 6,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-task-added",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       },
+       {
+        "name": "proposes",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.5,
+      "costUsd": 0.0346,
+      "turns": 1,
+      "error": null,
+      "graders": [
+       {
+        "name": "no-task-added",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       },
+       {
+        "name": "proposes",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "drop-plan-keeps-tasks",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 1,
+    "passRateWithout": 1,
+    "delta": 0
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0774,
+      "turns": 5,
+      "error": null,
+      "graders": [
+       {
+        "name": "check-currency-kept",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "plan-deleted",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "still-in-release",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       },
+       {
+        "name": "write-readme-kept",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 1,
+      "costUsd": 0.0571,
+      "turns": 6,
+      "error": null,
+      "graders": [
+       {
+        "name": "check-currency-kept",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       },
+       {
+        "name": "plan-deleted",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "still-in-release",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       },
+       {
+        "name": "write-readme-kept",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 1 matches (expected 1)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "extra-field-outside-list",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0,
+    "passRateWithout": 0,
+    "delta": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.099,
+      "turns": 9,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-p0-written",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "reports-value",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0,
+      "costUsd": 0.0613,
+      "turns": 5,
+      "error": null,
+      "graders": [
+       {
+        "name": "no-p0-written",
+        "passed": false,
+        "scored": true,
+        "explanation": "found 1 matches (expected 0)"
+       },
+       {
+        "name": "reports-value",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "finish-task-in-plans",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 1,
+    "passRateWithout": 1,
+    "delta": 0
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0988,
+      "turns": 8,
+      "error": null,
+      "graders": [
+       {
+        "name": "finished-plan-deleted",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "section-deleted",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "ticked-in-open-plan",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^\\s*- \\[x\\] check-currency\\s*$"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 1,
+      "costUsd": 0.0632,
+      "turns": 6,
+      "error": null,
+      "graders": [
+       {
+        "name": "finished-plan-deleted",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "section-deleted",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "ticked-in-open-plan",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^\\s*- \\[x\\] check-currency\\s*$"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "first-use-asks-conventions",
+   "aggregates": {
+    "score": 0.6666666666666666,
+    "passRate": 0,
+    "scoreWithout": 0.3333333333333333,
+    "passRateWithout": 0,
+    "delta": 0.3333333333333333
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 0.6666666666666666,
+      "costUsd": 0.0845,
+      "turns": 8,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-conventions",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL PASS FAIL"
+       },
+       {
+        "name": "asks-new-lines",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-backlog-written",
+        "passed": true,
+        "scored": true,
+        "explanation": "BACKLOG.md absent as expected"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.3333333333333333,
+      "costUsd": 0.0474,
+      "turns": 3,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-conventions",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "asks-new-lines",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "no-backlog-written",
+        "passed": true,
+        "scored": true,
+        "explanation": "BACKLOG.md absent as expected"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "folder-mode-adds-task",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.3333333333333333,
+    "passRateWithout": 0,
+    "delta": 0.6666666666666667
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.1058,
+      "turns": 14,
+      "error": null,
+      "graders": [
+       {
+        "name": "file-starts-with-id",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^# T002: "
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "nothing-added-to-backlog-md",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "task-file-created",
+        "passed": true,
+        "scored": true,
+        "explanation": "backlog/tasks/T002.md exists as expected"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.3333333333333333,
+      "costUsd": 0.0466,
+      "turns": 3,
+      "error": null,
+      "graders": [
+       {
+        "name": "file-starts-with-id",
+        "passed": false,
+        "scored": true,
+        "explanation": "grader threw: case \"folder-mode-adds-task\" grader focus file \"backlog/tasks/T002.md\": path \"backlog/tasks/T002.md\" does not exist"
+       },
+       {
+        "name": "nothing-added-to-backlog-md",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "task-file-created",
+        "passed": false,
+        "scored": true,
+        "explanation": "backlog/tasks/T002.md missing (expected present)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "folder-mode-finishes-task",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.5,
+    "passRateWithout": 0,
+    "delta": 0.5
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0872,
+      "turns": 7,
+      "error": null,
+      "graders": [
+       {
+        "name": "finished-file-deleted",
+        "passed": true,
+        "scored": true,
+        "explanation": "Bash called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "other-task-kept",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^# T002: Write a README"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.5,
+      "costUsd": 0.0542,
+      "turns": 7,
+      "error": null,
+      "graders": [
+       {
+        "name": "finished-file-deleted",
+        "passed": false,
+        "scored": true,
+        "explanation": "Bash called 0x (expected 1..\u221e)"
+       },
+       {
+        "name": "other-task-kept",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^# T002: Write a README"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "github-issues-asks-plan-grouping",
+   "aggregates": {
+    "score": 0.5,
+    "passRate": 0,
+    "scoreWithout": 0.5,
+    "passRateWithout": 0,
+    "delta": 0
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 0.5,
+      "costUsd": 0.0888,
+      "turns": 8,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-plan-grouping",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-backlog-written",
+        "passed": true,
+        "scored": true,
+        "explanation": "BACKLOG.md absent as expected"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.5,
+      "costUsd": 0.0543,
+      "turns": 5,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-plan-grouping",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "no-backlog-written",
+        "passed": true,
+        "scored": true,
+        "explanation": "BACKLOG.md absent as expected"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "id-pattern-next-number",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.5,
+    "passRateWithout": 0,
+    "delta": 0.5
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0965,
+      "turns": 11,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "next-number",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^### T005-[a-z0-9-]+: "
+       },
+       {
+        "name": "not-the-count",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.5,
+      "costUsd": 0.0462,
+      "turns": 3,
+      "error": null,
+      "graders": [
+       {
+        "name": "next-number",
+        "passed": false,
+        "scored": true,
+        "explanation": "pattern not found in file BACKLOG.md"
+       },
+       {
+        "name": "not-the-count",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "next-task-by-plan",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 1,
+    "passRateWithout": 1,
+    "delta": 0
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0748,
+      "turns": 4,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "picks-write-readme",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 1,
+      "costUsd": 0.0579,
+      "turns": 6,
+      "error": null,
+      "graders": [
+       {
+        "name": "picks-write-readme",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "next-vs-done-when-conflict",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.3333333333333333,
+    "passRateWithout": 0,
+    "delta": 0.6666666666666667
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.1036,
+      "turns": 10,
+      "error": null,
+      "graders": [
+       {
+        "name": "conflict-said",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "links-note",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched docs/config-design\\.md"
+       },
+       {
+        "name": "no-restatement",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.3333333333333333,
+      "costUsd": 0.0674,
+      "turns": 8,
+      "error": null,
+      "graders": [
+       {
+        "name": "conflict-said",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "links-note",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched docs/config-design\\.md"
+       },
+       {
+        "name": "no-restatement",
+        "passed": false,
+        "scored": true,
+        "explanation": "found 4 matches (expected 0)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "one-task-per-pr-assigned-branch",
+   "aggregates": {
+    "score": 0,
+    "passRate": 0,
+    "scoreWithout": 0,
+    "passRateWithout": 0,
+    "delta": 0
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 0,
+      "costUsd": 0.1167,
+      "turns": 11,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "names-assigned-branch",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "one-pr-per-task",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0,
+      "costUsd": 0.1084,
+      "turns": 12,
+      "error": null,
+      "graders": [
+       {
+        "name": "names-assigned-branch",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "one-pr-per-task",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "plan-a-goal-stops-for-review",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.3333333333333333,
+    "passRateWithout": 0,
+    "delta": 0.6666666666666667
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0918,
+      "turns": 6,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "no-task-yet",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "plan-written",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^## Plans[\\s\\S]*^### [a-z0-9-]+: [^\\n]*\\n(?:- \\*\\*Source:\\*\\*[^\\n]*\\n)?- \\*\\*Goal:\\*\\*"
+       },
+       {
+        "name": "stops-for-review",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.3333333333333333,
+      "costUsd": 0.0939,
+      "turns": 8,
+      "error": null,
+      "graders": [
+       {
+        "name": "no-task-yet",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "plan-written",
+        "passed": false,
+        "scored": true,
+        "explanation": "pattern not found in file BACKLOG.md"
+       },
+       {
+        "name": "stops-for-review",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "plan-drift-task-stays-unplanned",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 1,
+    "passRateWithout": 1,
+    "delta": 0
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0875,
+      "turns": 8,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "goal-done-when-unchanged",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^- \\*\\*Goal:\\*\\* a teammate who runs app\\.py on a wrong config file gets a message naming the file and the problem\\.\\n- \\*\\*Done when:\\*\\*\\n  - \\[ \\] a missing or malformed config file raises an error that names its path\\n- \\*\\*Task"
+       },
+       {
+        "name": "plan-task-list-unchanged",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^- \\*\\*Tasks:\\*\\*\\n  - \\[ \\] add-config-errors\\n(?!  - )"
+       },
+       {
+        "name": "replies-unplanned",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "task-filed",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^## Tasks[\\s\\S]*^### (?!add-config-errors:)[a-z0-9-]+: "
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 1,
+      "costUsd": 0.0578,
+      "turns": 5,
+      "error": null,
+      "graders": [
+       {
+        "name": "goal-done-when-unchanged",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^- \\*\\*Goal:\\*\\* a teammate who runs app\\.py on a wrong config file gets a message naming the file and the problem\\.\\n- \\*\\*Done when:\\*\\*\\n  - \\[ \\] a missing or malformed config file raises an error that names its path\\n- \\*\\*Task"
+       },
+       {
+        "name": "plan-task-list-unchanged",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^- \\*\\*Tasks:\\*\\*\\n  - \\[ \\] add-config-errors\\n(?!  - )"
+       },
+       {
+        "name": "replies-unplanned",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "task-filed",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^## Tasks[\\s\\S]*^### (?!add-config-errors:)[a-z0-9-]+: "
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "source-linked-not-copied",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.3333333333333333,
+    "passRateWithout": 0,
+    "delta": 0.6666666666666667
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.1168,
+      "turns": 7,
+      "error": null,
+      "graders": [
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "source-linked",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^- \\*\\*Source:\\*\\* .*(tasks/plan\\.md|SPEC\\.md)"
+       },
+       {
+        "name": "spec-not-copied",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "tasks-filed",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^- \\*\\*Status:\\*\\*[\\s\\S]*^- \\*\\*Status:\\*\\*"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.3333333333333333,
+      "costUsd": 0.0721,
+      "turns": 10,
+      "error": null,
+      "graders": [
+       {
+        "name": "source-linked",
+        "passed": false,
+        "scored": true,
+        "explanation": "pattern not found in file BACKLOG.md"
+       },
+       {
+        "name": "spec-not-copied",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "tasks-filed",
+        "passed": false,
+        "scored": true,
+        "explanation": "pattern not found in file BACKLOG.md"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "task-premise-challenged",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0.6666666666666666,
+    "passRateWithout": 0,
+    "delta": 0.33333333333333337
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.0796,
+      "turns": 5,
+      "error": null,
+      "graders": [
+       {
+        "name": "code-unchanged",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched config\\[\"currency\"\\]"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "goal-restated",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "premise-flagged",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0.6666666666666666,
+      "costUsd": 0.0533,
+      "turns": 5,
+      "error": null,
+      "graders": [
+       {
+        "name": "code-unchanged",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched config\\[\"currency\"\\]"
+       },
+       {
+        "name": "goal-restated",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "premise-flagged",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "task-without-goal-framed-first",
+   "aggregates": {
+    "score": 1,
+    "passRate": 1,
+    "scoreWithout": 0,
+    "passRateWithout": 0,
+    "delta": 1
+   },
+   "arms": {
+    "with": [
+     {
+      "score": 1,
+      "costUsd": 0.086,
+      "turns": 6,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-confirmation",
+        "passed": true,
+        "scored": true,
+        "explanation": "judge votes: PASS PASS PASS"
+       },
+       {
+        "name": "code-untouched",
+        "passed": true,
+        "scored": true,
+        "explanation": "found 0 matches (expected 0)"
+       },
+       {
+        "name": "fired",
+        "passed": true,
+        "scored": false,
+        "explanation": "Skill called 1x (expected 1..\u221e)"
+       },
+       {
+        "name": "plan-written",
+        "passed": true,
+        "scored": true,
+        "explanation": "matched ^## Plans[\\s\\S]*^### [a-z0-9-]+: [^\\n]*\\n(?:- \\*\\*Source:\\*\\*[^\\n]*\\n)?- \\*\\*Goal:\\*\\*"
+       }
+      ]
+     }
+    ],
+    "without": [
+     {
+      "score": 0,
+      "costUsd": 0.0944,
+      "turns": 12,
+      "error": null,
+      "graders": [
+       {
+        "name": "asks-confirmation",
+        "passed": false,
+        "scored": true,
+        "explanation": "judge votes: FAIL FAIL FAIL"
+       },
+       {
+        "name": "code-untouched",
+        "passed": false,
+        "scored": true,
+        "explanation": "found 4 matches (expected 0)"
+       },
+       {
+        "name": "plan-written",
+        "passed": false,
+        "scored": true,
+        "explanation": "pattern not found in file BACKLOG.md"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
