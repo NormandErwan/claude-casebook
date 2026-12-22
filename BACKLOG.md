@@ -4,7 +4,7 @@ Work not done yet, one file per plan or task under `backlog/`. Format and rules:
 
 ## Conventions
 
-- Tracker: backlog/ (one folder per plan: `backlog/<plan>/<plan>.md`, its tasks in `backlog/<plan>/<task>.md`; tasks in no plan in `backlog/_unplanned/`; a task in several plans lives in the folder of the first plan that lists it, the others cite its id)
+- Tracker: backlog/
 - New tasks: add without asking
 - Finished task: delete its section
 - Finished plan: delete its section

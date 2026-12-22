@@ -21,4 +21,3 @@
   - [x] test-backlog-0-6-0
   - [ ] roll-out-backlog-release
   - [ ] observe-backlog-30-days
-  - [ ] backlog-plan-folders
