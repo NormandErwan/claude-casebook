@@ -1,0 +1,12 @@
+# reword-write-skill-musts: Reword write-skill's emphatic lines and its no-exception test rule
+- **Status:** ready
+- **Blocked by:** run-write-skill-evals
+- **Cost:** high
+- **Gain:** medium
+- **Context:** two retrospective rows of 2026-11-03. `write-skill` keeps inherited `REQUIRED BACKGROUND: You MUST` lines, and `cso-guide.md` shows `You MUST` as the good form; current models over-apply that register (hypothesis, `code.claude.com/docs/en/best-practices`). Its "no skill without a failing test first, no exceptions" contradicts `test-rule-change`'s table (observe a narrow rule, waive with a reason); its evidence dates from Sonnet 4.6.
+- **Next:** take the "Run the write-skill evals" baseline, then rewrite the lines in plain case with their reason and align the test rule with `test-rule-change`.
+- **Done when:**
+  - [ ] no unexplained MUST/REQUIRED left in `plugins/write-skill`, `cso-guide.md` examples included
+  - [ ] the test rule matches `test-rule-change`, re-tested on Opus 5.5
+  - [ ] `pressure-a1`..`a3` re-run against the baseline, results in the `write-skill` provenance row
+  - [ ] both retrospective rows read `applied` with this PR
