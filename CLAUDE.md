@@ -3,6 +3,17 @@
 Rules for changing this repository. They govern this repository only: don't copy this file into
 another project.
 
+## Session bootstrap
+
+`.claude/hooks/session-start.sh` regenerates `.claude/CLAUDE.md` (the owner's rules, from
+NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or commit them.
+
+- Before any response, plan or action: read and follow `.claude/CLAUDE.md`. File missing -> stop
+  and report it.
+- Where it conflicts with this file, this file wins.
+- Its `Retrospective` section -> file and process rows with `log-rule-incident`, in
+  `casebook/retrospective.md`. Never create a root `RETROSPECTIVE.md`.
+
 ## Layout
 
 - One plugin per directory: `plugins/<name>/.claude-plugin/plugin.json`, skills in
@@ -30,13 +41,9 @@ another project.
 - Rule or skill change -> `log-rule-incident` (provenance row) and `test-rule-change` (evidence)
   apply here as anywhere.
 - Third-party content added or changed -> update the skill's `SOURCES.md` and `LICENSES/`.
-- Code, docs, commits and PRs -> English.
 
 ## Before pushing
 
-- Branch name: `<type>/<short-description>` as `git-workflow-and-versioning` names it, the
-  description saying what the branch changes. No agent prefix (`claude/`) and no random words,
-  even in a branch the session assigned: rename it before the first push.
 - `claude plugin validate --strict plugins/<name>` passes for every changed plugin.
 - A plugin enters `.claude-plugin/marketplace.json` only once its evals pass.
 
