@@ -16,7 +16,6 @@ git clone --depth 1 --quiet "$REPO_URL" "$TMP_DIR"
 mkdir -p "$TARGET_DIR"
 cp "$TMP_DIR/CLAUDE.md" "$TARGET_DIR/CLAUDE.md.new"
 mv "$TARGET_DIR/CLAUDE.md.new" "$TARGET_DIR/CLAUDE.md"
-rm -rf "$TARGET_DIR/skills"
 
 bash "$TMP_DIR/templates/hooks/install-skills.sh" "$TARGET_DIR"
 
