@@ -6,6 +6,6 @@
 - **Tasks:**
   - [x] compare-planning-vs-backlog
   - [x] compare-incremental-vs-backlog-slicing
-  - [ ] compare-git-skill-vs-claude-md
+  - [x] compare-git-skill-vs-claude-md
   - [x] compare-spec-skill-vs-plugin-specs
   - [ ] calibrate-claude-md-with-context-engineering
