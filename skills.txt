@@ -1,4 +1,5 @@
 # Installed every session by .claude/hooks/session-start.sh: <upstream repo> <skill>...
-# NormandErwan/Claude's central skills.txt is not used here: it lists this repository's own
-# plugins, which are edited in place. Add a line only for what this repository needs.
-addyosmani/agent-skills interview-me spec-driven-development planning-and-task-breakdown idea-refine incremental-implementation git-workflow-and-versioning
+# The hook also installs the skills in NormandErwan/Claude's skills/ and links this repository's own
+# plugins. That repository's central skills.txt is not used here: it lists these same
+# plugins, edited in place here. Add a line only for what this repository needs.
+addyosmani/agent-skills interview-me code-review-and-quality spec-driven-development planning-and-task-breakdown idea-refine incremental-implementation git-workflow-and-versioning
