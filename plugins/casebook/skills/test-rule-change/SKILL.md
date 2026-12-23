@@ -72,7 +72,8 @@ Run the steps in this order:
    tool denial, a later result) is a leak from the setup: fix the eval before the full run.
    A rule or skill other than the tested one that fired, or shaped the reply, is a fixture fault:
    change the fixture, then pilot again.
-5. **Run** with `claude plugin eval <plugin>` (cases in the plugin's `evals/`; see
+5. **Run** with `test-rule-change.py run`, never `claude plugin eval` typed by hand: that skips
+   every check below (cases in the plugin's `evals/`; see
    `claude plugin eval --help` for the case format). Set `--max-cost-usd` for a paid run.
    Before launching, state the number of agent runs and that they share the session's rate
    limit (each runs on your own credential): the owner decides whether to launch from a fresh
