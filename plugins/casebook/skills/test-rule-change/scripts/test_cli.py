@@ -2,7 +2,10 @@
 
 Run: python3 -m unittest discover -s plugins/casebook/skills/test-rule-change/scripts
 """
+import contextlib
+import glob
 import importlib.util
+import io
 import json
 import os
 import shutil
@@ -10,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLI = os.path.join(HERE, "test-rule-change.py")
@@ -20,8 +24,10 @@ _spec.loader.exec_module(cli)
 
 # Stub `claude`: logs its args. With `--json OUT` it writes a result whose one
 # run points at a trace in a new $TMPDIR/<STUB_PREFIX>* dir; the trace is
-# STUB_EVENTS (a file, "@ROOT@" -> that dir) or one Skill call. Otherwise it
-# prints STUB_LOAD (the load check). Exits STUB_RC.
+# STUB_EVENTS (a file, "@ROOT@" -> that dir) or an init event and one Skill
+# call. The dir also holds a workspace (home/cwd) and a session config, both
+# with a credentials file. STUB_ERROR is the run's error. Otherwise it prints
+# STUB_LOAD (the load check). Exits STUB_RC.
 STUB = r'''#!PYTHON
 import json, os, sys, tempfile
 e = os.environ
@@ -30,18 +36,28 @@ with open(e["STUB_LOG"], "a") as f:
 a = sys.argv[1:]
 if "--json" in a:
     root = tempfile.mkdtemp(prefix=e.get("STUB_PREFIX", "claude-eval-"))
-    os.makedirs(os.path.join(root, "t"))
-    trace = os.path.join(root, "t", "trace.jsonl")
+    os.makedirs(os.path.join(root, "out"))
+    trace = os.path.join(root, "out", "trace.jsonl")
+    ws = os.path.join(root, "home", "cwd")
+    for rel, text in {"report.md": "made by the run", ".git/HEAD": "ref", ".credentials.json": "KEY",
+                      "../.claude/.credentials.json": "KEY", "../.claude/settings.json": "{}"}.items():
+        path = os.path.normpath(os.path.join(ws, rel))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(text)
+    os.symlink(e["STUB_LOG"], os.path.join(ws, "outside"))
     if e.get("STUB_EVENTS"):
         events = open(e["STUB_EVENTS"]).read().replace("@ROOT@", root)
     else:
-        events = json.dumps({"type": "assistant", "message": {"content": [
+        events = json.dumps({"type": "system", "subtype": "init", "cwd": ws}) + "\n"
+        events += json.dumps({"type": "assistant", "message": {"content": [
             {"type": "tool_use", "id": "1", "name": "Skill", "input": {"skill": "a:alpha"}}]}}) + "\n"
     with open(trace, "w") as f:
         f.write(events)
     with open(a[a.index("--json") + 1], "w") as f:
         json.dump({"claudeVersion": "x", "costUsd": 0.01, "cases": [{"name": "c1", "arms": {
-            "with": [{"score": 1.0, "costUsd": 0.01, "error": None, "tracePath": trace}]}}]}, f)
+            "with": [{"score": 1.0, "costUsd": 0.01, "error": e.get("STUB_ERROR"),
+                      "tracePath": trace}]}}]}, f)
 else:
     print(e.get("STUB_LOAD", "1 case loaded"))
 sys.exit(int(e.get("STUB_RC", "0")))
@@ -81,7 +97,8 @@ class Base(unittest.TestCase):
         os.makedirs(self.tmp)
         # self.tmp may sit under /tmp: CASEBOOK_EVAL_TMPDIR keeps move_tmpdir on it.
         self.env = dict(os.environ, PATH=self.bin + os.pathsep + os.environ.get("PATH", ""),
-                        STUB_LOG=self.log, TMPDIR=self.tmp, CASEBOOK_EVAL_TMPDIR=self.tmp)
+                        STUB_LOG=self.log, TMPDIR=self.tmp, CASEBOOK_EVAL_TMPDIR=self.tmp,
+                        CASEBOOK_EVAL_TRACES=self.p("traces"))
         write(self.p("skills/alpha/SKILL.md"), "---\nname: alpha\n---\nA\n")
         write(self.p("skills/beta/SKILL.md"), "---\nname: beta\n---\nB\n")
         write(self.p("base.md"), "# Rules\n\n- Reply in French.\n- Reply in French.\n- Be brief.\n")
@@ -107,6 +124,11 @@ class Base(unittest.TestCase):
     def build(self, name, md="base.md"):
         return self.ok("build", "--out", self.p(name), "--claude-md", self.p(md),
                        "--skills", self.p("skills"), "--evals", self.p("evals"))
+
+    def kept(self, kind, traces="traces", case="c1"):
+        """The one run dir kept under <traces>/a-base/<timestamp>-<kind>/."""
+        (d,) = glob.glob(os.path.join(self.p(traces), "a-base", f"*-{kind}", case, "with-0"))
+        return d
 
     def claude_calls(self):
         if not os.path.exists(self.log):
@@ -227,7 +249,102 @@ class AbTest(Base):
         (row,) = [json.loads(l) for l in read(self.p("batch/a-base.runs.jsonl")).splitlines()]
         self.assertEqual((row["case"], row["arm"], row["run"], row["skills"]),
                          ("c1", "with", 0, ["a:alpha"]))
+        self.assertEqual(row["trace"], os.path.join(self.kept("run"), "trace.jsonl"))
+        self.assertIn('"a:alpha"', read(row["trace"]))
         self.assertEqual(os.listdir(self.tmp), [], "kept temp dir not removed")
+
+    # traces
+
+    def test_run_keeps_workspace_without_credentials(self):
+        self.build("a-base")
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1")
+        d = self.kept("run")
+        self.assertEqual(sorted(os.listdir(d)), ["files", "trace.jsonl"])
+        # A nested .git would make a traces repository commit none of the files.
+        self.assertEqual(sorted(os.listdir(os.path.join(d, "files"))),
+                         ["dot-git", "outside", "report.md"])
+        self.assertEqual(read(os.path.join(d, "files", "report.md")), "made by the run")
+        self.assertTrue(os.path.islink(os.path.join(d, "files", "outside")), "link followed")
+        self.assertNotIn("credentials", (r.stdout + r.stderr).lower())
+
+    def test_run_traces_flag(self):
+        self.build("a-base")
+        for i, flag in enumerate((["--traces", self.p("t0")], [f"--traces={self.p('t1')}"])):
+            self.ok("run", self.p("a-base"), self.p(f"o{i}.json"), "--max-cost-usd", "1", *flag)
+            self.assertTrue(os.path.isfile(os.path.join(self.kept("run", f"t{i}"), "trace.jsonl")))
+        self.assertNotIn("--traces", str(self.claude_calls()))
+        self.assertFalse(os.path.exists(self.p("traces")))
+        self.refused("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1", "--traces")
+
+    def test_run_never_overwrites_traces(self):
+        self.build("a-base")
+        for i in range(3):
+            self.ok("run", self.p("a-base"), self.p(f"o{i}.json"), "--max-cost-usd", "1")
+        self.assertEqual(len(glob.glob(self.p("traces/a-base/*/c1/with-0/trace.jsonl"))), 3)
+
+    def test_traces_refused_in_tested_repository(self):
+        self.build("a-base")
+        os.makedirs(self.p(".git/worktrees/w"))
+        write(self.p(".git/worktrees/w/commondir"), "../..\n")
+        write(self.p("w/.git"), f"gitdir: {self.p('.git/worktrees/w')}\n")
+        for inside in ("evals/t", "w/t"):  # its tree, another worktree of it
+            for cmd in (("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1"),
+                        ("preflight", self.p("a-base"), "c1")):
+                r = self.refused(*cmd, "--traces", self.p(inside))
+                self.assertIn("inside the repository under test", r.stderr)
+        self.assertEqual(self.claude_calls(), [])
+        os.makedirs(self.p("claude-traces/.git"))  # clone of another repository
+        self.ok("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1",
+                "--traces", self.p("claude-traces"))
+        self.kept("run", "claude-traces")
+
+    def test_traces_refused_in_arm(self):
+        self.build("a-base")
+        self.refused("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1",
+                     "--traces", self.p("a-base/traces"))
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_unwritable_traces_refused_before_paying(self):
+        self.build("a-base")
+        r = self.refused("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1",
+                         "--traces", self.p("base.md"))
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_run_without_workspace_keeps_trace(self):
+        self.build("a-base")
+        # No init; cwd outside the run; cwd holding the whole run dir.
+        for i, cwd in enumerate((None, self.t, "@ROOT@")):
+            write(self.p("ev.jsonl"), json.dumps({"subtype": "init", "cwd": cwd} if cwd else {}) + "\n")
+            r = self.ok("run", self.p("a-base"), self.p(f"o{i}.json"), "--max-cost-usd", "1",
+                        "--traces", self.p(f"t{i}"), STUB_EVENTS=self.p("ev.jsonl"))
+            self.assertIn("no workspace found", r.stderr)
+            self.assertEqual(os.listdir(self.kept("run", f"t{i}")), ["trace.jsonl"])
+            self.assertEqual(os.listdir(self.tmp), [])
+
+    def test_run_truncated_trace(self):
+        self.build("a-base")
+        write(self.p("ev.jsonl"), '{"subtype": "init", "cwd": "@ROOT@/home/cwd"}\n{"type": "assis')
+        self.ok("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1",
+                STUB_EVENTS=self.p("ev.jsonl"))
+        self.assertIn('{"type": "assis', read(os.path.join(self.kept("run"), "trace.jsonl")))
+
+    def test_failed_copy_leaves_temp_dir(self):
+        src = tempfile.mkdtemp(prefix="claude-eval-")
+        self.addCleanup(shutil.rmtree, src, True)
+        trace = os.path.join(src, "out", "trace.jsonl")
+        write(trace, "{}\n")
+        res = self.p("o.json")
+        write(res, json.dumps({"cases": [{"name": "c1", "arms": {"with": [
+            {"score": 1.0, "tracePath": trace}]}}]}))
+        write(self.p("blocked"), "a file where the run dir would go")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            cli.write_summaries(res, self.p("blocked"))
+        (row,) = [json.loads(l) for l in read(self.p("o.runs.jsonl")).splitlines()]
+        self.assertEqual((row["score"], row["trace"]), (1.0, trace))
+        self.assertTrue(os.path.isfile(trace), "only copy deleted")
+        self.assertIn(src, err.getvalue())
 
     def test_run_equals_flags(self):
         self.build("a-base")
@@ -317,6 +434,7 @@ class PreflightTest(Base):
         self.build("a-base")
         self.arm = self.p("a-base")
         self.rules = read(self.p("a-base/hooks/claude-md.txt"))
+        self.reply = "\n".join(f"line {i}." for i in range(1, 21))
 
     def events(self, hook=None, skills=("alpha", "beta"), memory="@ROOT@/memory",
                denials=(), ungranted=False, readonly=False):
@@ -324,7 +442,7 @@ class PreflightTest(Base):
                "output": self.rules if hook is None else hook},
               {"type": "system", "subtype": "init",
                "skills": [f"a-base:{s}" for s in skills] + ["other:x"],
-               "memory_paths": {"auto": memory}}]
+               "memory_paths": {"auto": memory}, "cwd": "@ROOT@/home/cwd"}]
         if ungranted:
             ev += [{"type": "assistant", "message": {"content": [
                        {"type": "tool_use", "id": "w", "name": "WebFetch", "input": {}}]}},
@@ -335,7 +453,7 @@ class PreflightTest(Base):
             ev.append({"type": "user", "message": {"content": [
                 {"type": "tool_result", "tool_use_id": "b", "is_error": True,
                  "content": "Exit code 1\n/bin/bash: @ROOT@/tmp/cwd-1: Read-only file system"}]}})
-        ev.append({"type": "result", "permission_denials": [{"tool_name": d} for d in denials]})
+        ev.append({"type": "result", "result": self.reply, "permission_denials": [{"tool_name": d} for d in denials]})
         path = self.p("events.jsonl")
         write(path, "".join(json.dumps(e) + "\n" for e in ev))
         return path
@@ -360,7 +478,39 @@ class PreflightTest(Base):
         self.assertIn("--max-cost-usd", load)
         self.assertEqual(pilot[pilot.index("--case") + 1], "c1")
         self.assertIn("--keep-temp", pilot)
+        self.assert_pilot_kept(r)
+
+    def assert_pilot_kept(self, r):
+        d = self.kept("pilot")
+        result_json = os.path.join(os.path.dirname(os.path.dirname(d)), "pilot.json")
+        self.assertEqual(json.loads(read(result_json))["claudeVersion"], "x")
+        self.assertTrue(os.path.isfile(os.path.join(d, "files", "report.md")))
+        self.assertIn(result_json, r.stdout)
+        self.assertIn(os.path.join(d, "trace.jsonl"), r.stdout)
         self.assertEqual(os.listdir(self.tmp), [], "kept temp dir not removed")
+
+    def test_failed_pilot_kept(self):
+        r = self.preflight(events=self.events(denials=["Edit"]))
+        self.assert_fails(r, "permission denials")
+        self.assert_pilot_kept(r)
+        self.assertIn("line 6.", r.stdout)
+        self.assertNotIn("line 5.", r.stdout)
+
+    def test_errored_pilot_kept(self):
+        r = self.preflight(STUB_ERROR="timeout")
+        self.assert_fails(r, "pilot run error: timeout")
+        self.assert_pilot_kept(r)
+
+    def test_pilot_reply_without_result_event(self):
+        write(self.p("ev.jsonl"), json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "text", "text": "cut short"}]}}) + "\n")
+        r = self.preflight(events=self.p("ev.jsonl"))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("cut short", r.stdout)
+
+    def test_no_pilot_leaves_no_trace_dir(self):
+        self.refused("preflight", self.arm, "c1", STUB_LOAD="⚠ c1: x")
+        self.assertFalse(os.path.exists(self.p("traces")))
 
     def test_refuses_set_flags(self):
         for bad in ("--runs", "--case", "--max-cost-usd", "--runs=3"):
@@ -472,6 +622,25 @@ class SummarizeTest(unittest.TestCase):
                          ["Write", "Bash"])
         self.assertEqual(cli.granted(["--allow-tools=Read,Bash(git:*)"]), ["Read", "Bash(git:*)"])
         self.assertEqual(cli.granted(["--model", "Bash"]), [])
+
+    def test_take_traces(self):
+        with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": "/c"}):
+            os.environ.pop("CASEBOOK_EVAL_TRACES", None)
+            self.assertEqual(cli.take_traces(["--model", "m"]),
+                             ("/c/claude-eval-traces", ["--model", "m"]))
+            os.environ["CASEBOOK_EVAL_TRACES"] = "/e"
+            self.assertEqual(cli.take_traces([]), ("/e", []))
+            for flags in (["--traces", "/d", "--runs", "3"], ["--runs", "3", "--traces=/d"]):
+                self.assertEqual(cli.take_traces(flags), ("/d", ["--runs", "3"]))
+        for bad in (["--traces"], ["--traces="], ["--traces", "--runs", "3"]):
+            self.assertRaises(SystemExit, cli.take_traces, bad)
+
+    def test_credential_names(self):
+        for n in (".credentials.json", "credentials", ".git-credentials", ".env", ".env.local",
+                  "id_rsa", "server.pem", ".netrc", ".claude.json", "client_secret.json"):
+            self.assertTrue(cli.CREDENTIALS.search(n), n)
+        for n in ("report.md", "token-file-ops", "environment.md", "secretary.md", "keys.md"):
+            self.assertFalse(cli.CREDENTIALS.search(n), n)
 
     def move_tmpdir(self, tmpdir, **env):
         """move_tmpdir() in-process from TMPDIR=tmpdir; returns the TMPDIR it leaves."""
