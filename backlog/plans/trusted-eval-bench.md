@@ -1,0 +1,14 @@
+# trusted-eval-bench: Make eval results trustworthy before testing more skills
+- **Objective:** 1-ship-skills
+- **Source:** [plan for the extra usage window](../../docs/research/2026-12-23-quota-window-plan.md)
+- **Goal:** the owner decides to publish or change a skill from eval results whose noise, judge errors and match with real sessions are known.
+- **Done when:**
+  - [ ] the owner has chosen the number of runs per case from the measured noise
+  - [ ] the owner has kept or changed the bench from its match with real sessions
+- **Tasks:**
+  - [ ] pilot-trace-no-cost-cap
+  - [ ] measure-eval-noise
+  - [ ] check-eval-judges
+  - [ ] compare-eval-real-sessions
+- **Decisions:** owner, 2026-12-23: this lot runs before the other lots of the `Source`.
+- **Out of scope:** `pilot-trace-no-cost-cap` also serves `reliable-eval-evidence`, which cites it. Why `claude -p` differs from real sessions: NormandErwan/Claude `plugin-eval-fidelity-gap`.

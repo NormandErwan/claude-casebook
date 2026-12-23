@@ -1,0 +1,11 @@
+# check-eval-judges: Compare the automatic judge with an independent reader
+- **Status:** blocked: needs the 60 replies that `measure-eval-noise` collects
+- **Source:** [Lot 1](../../docs/research/2026-12-23-quota-window-plan.md#lot-1-in-detail) (decision rule)
+- **Cost:** low
+- **Gain:** high
+- **Context:** the default judge is Haiku with three votes. Graders have been wrong before: `retrospective.md` rows 2026-12-21, NormandErwan/Claude `RETROSPECTIVE.md` rows 2026-12-09. The rule asking for a hand check is `write-skill-grader-checks`; this task measures the judge.
+- **Next:** give the 60 replies and the grader texts, without the judge's votes, to a fresh Opus subagent, then compare its labels with the votes.
+- **Done when:**
+  - [ ] a table gives, per grader, the false passes and the false fails, used to correct the noise results
+  - [ ] the owner has settled a sample of the disagreements
+  - [ ] each grader wrong on 2 replies of 10 or more is reworded, or has a task
