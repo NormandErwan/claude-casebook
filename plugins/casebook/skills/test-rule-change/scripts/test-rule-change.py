@@ -533,7 +533,7 @@ def check_load(arm, flags):
     r = subprocess.run(eval_cmd(arm, flags, ["--max-cost-usd", "0"]),
                        capture_output=True, text=True, stdin=subprocess.DEVNULL)
     warns = [l for l in (r.stdout + r.stderr).splitlines()
-             if (l.startswith("⚠") or "not granted" in l) and "cost ceiling $0" not in l]
+             if (l.startswith(("⚠", "✗")) or "not granted" in l) and "cost ceiling $0" not in l]
     if warns:
         fail("load check:\n  " + "\n  ".join(warns[:10]))
     ok("load check: no case warning")
@@ -632,6 +632,160 @@ def preflight(args):
     print("test-rule-change preflight: all checks passed")
 
 
+# count: the agent runs a launch would make. A load at $0 lists no case, so the
+# script counts them, as seen with free loads on Claude Code 2.1.357.
+
+SKIPPED_DIRS = {".git", "node_modules", "results", "mocks"}
+SINGLE_FLAGS = ("--case", "--runs", "--expect-runs", "--ablation", "--max-cost-usd", "--model")
+
+
+def parse_flags(flags):
+    """{name: [values]}, for `--x a b`, `--x=a` and a repeated `--x`."""
+    out, cur = {}, None
+    for f in flags:
+        if f.startswith("-"):
+            name, eq, v = f.partition("=")
+            cur = out.setdefault(name, [])
+            if eq:
+                cur.append(v)
+        elif cur is not None:
+            cur.append(f)
+    return out
+
+
+def frontmatter(text):
+    m = re.match(r"---[ \t]*\n(.*?)^---[ \t]*$", text, re.S | re.M)
+    return m.group(1) if m else ""
+
+
+def yaml_name(text, path):
+    """Top-level one-line `name:` value, None if absent; refuses any other form."""
+    m = re.search(r"""^(["']?)name\1[ \t]*:[ \t]*(.*)\n?(.*)""", text, re.M)
+    if not m:
+        return None
+    v = re.fullmatch(r"""(?:"([^"\\]+)"|'([^']+)'|([^\s"'|>&*!{\[#%@`].*?))(?:\s+#.*)?\s*""", m.group(2))
+    if not v or re.match(r"[ \t]+[^\s#]", m.group(3)):
+        die("run", f"cannot read the case name in {path}: write it on one line, `name: my-case`")
+    return v.group(1) or v.group(2) or v.group(3)
+
+
+def case_name(d):
+    """prompt.md frontmatter, else case.yaml, else the dir name of a lone prompt.md."""
+    texts = {}
+    for n in ("prompt.md", "case.yaml"):
+        if os.path.isfile(os.path.join(d, n)):
+            with open(os.path.join(d, n), encoding="utf-8-sig") as f:
+                texts[n] = f.read()
+    name = yaml_name(frontmatter(texts.get("prompt.md", "")), os.path.join(d, "prompt.md"))
+    if name is None and "case.yaml" in texts:
+        path = os.path.join(d, "case.yaml")
+        name = yaml_name(texts["case.yaml"], path)
+        if name is None:
+            die("run", f"no case name in {path}")
+    return name or os.path.basename(d)
+
+
+def case_names(arm):
+    """Names of the cases plugin eval loads: every evals/ dir at any depth, a
+    skill's included. A case dir's own subdirs are not searched."""
+    names, seen = [], set()
+
+    def walk(d, in_evals):
+        key = (os.path.realpath(d), in_evals)
+        if key in seen:
+            return
+        seen.add(key)
+        entries = sorted(os.listdir(d))
+        if in_evals and any(os.path.isfile(os.path.join(d, n)) for n in ("case.yaml", "prompt.md")):
+            names.append(case_name(d))
+            return
+        for n in entries:
+            if n not in SKIPPED_DIRS and os.path.isdir(os.path.join(d, n)):
+                walk(os.path.join(d, n), in_evals or n == "evals")
+
+    walk(arm, False)
+    return names
+
+
+def case_matches(pattern, name):
+    """--case: whole name, case-sensitive; only * and ? are wildcards; "" is all."""
+    regex = re.escape(pattern).replace(r"\*", ".*").replace(r"\?", ".")
+    return not pattern or bool(re.fullmatch(regex, name, re.S))
+
+
+def positive_int(opts, name, why):
+    v = opts.get(name)
+    if not v:
+        die("run", f"set {name} N: {why}")
+    if not re.fullmatch(r"[1-9][0-9]*", v[0]):
+        die("run", f"{name} {v[0]!r}: a whole number above 0")
+    return int(v[0])
+
+
+def check_count(arm, flags):
+    """Refuse unless --expect-runs is what the launch would make; returns
+    (that count, flags without --expect-runs)."""
+    opts = parse_flags(flags)
+    for name in ("--tag", "--eval-dir"):
+        if name in opts:
+            die("run", f"{name}: this script cannot count its cases; filter with --case")
+    with open(os.path.join(arm, ".claude-plugin", "plugin.json")) as f:
+        manifest = json.load(f)
+    if "evals" in manifest or "evals" in (manifest.get("experimental") or {}):
+        die("run", "plugin.json sets its own evals dir: this script cannot count its cases")
+    for name in SINGLE_FLAGS:
+        n = sum(f.split("=")[0] == name for f in flags)
+        if n > 1:
+            hint = "; select several cases with one glob, e.g. --case 'top-*'" if name == "--case" else ""
+            die("run", f"{name} given {n} times: plugin eval keeps only the last{hint}")
+        if n and len(opts[name]) != 1:
+            die("run", f"{name} takes one value, got {opts[name]}")
+    runs = positive_int(opts, "--runs", "each case's own `runs` may differ from what you announced")
+    if "--expect-runs" not in opts:
+        die("run", "set --expect-runs N: the agent runs you announced (cases x runs x arms)")
+    ablation = opts.get("--ablation", ["none"])[0]
+    if ablation not in ("none", "with-without"):
+        die("run", f"--ablation {ablation!r}: none or with-without")
+    arms = 2 if ablation == "with-without" else 1
+    names, pattern = case_names(arm), opts.get("--case", [""])[0]
+    picked = [n for n in names if case_matches(pattern, n)]
+    if not picked:
+        die("run", f"--case {pattern!r} matches no case (wildcards: * and ? only); "
+                   f"cases: {', '.join(names) or 'none'}")
+    total = len(picked) * runs * arms
+    s = lambda n, word: f"{n} {word}{'' if n == 1 else 's'}"
+    plan = (f"{s(len(picked), 'case')} x {s(runs, 'run')} x {s(arms, 'arm')} = {total}: "
+            f"{', '.join(picked)}")
+    if opts["--expect-runs"][0] != str(total):
+        die("run", f"--expect-runs {opts['--expect-runs'][0]}, but this would launch {plan}")
+    print(f"test-rule-change run: {plan}", flush=True)
+    rest, skip = [], False
+    for f in flags:
+        if skip:
+            skip = False
+        elif f == "--expect-runs":
+            skip = True
+        elif not f.startswith("--expect-runs="):
+            rest.append(f)
+    return total, rest
+
+
+def check_gap(expected, out):
+    """After the run: say it loudly when the result holds another count."""
+    got, partial = 0, False
+    if os.path.exists(out):
+        with open(out) as f:
+            res = json.load(f)
+        partial = res.get("partial")
+        got = sum(len(runs) for c in res["cases"] for runs in c["arms"].values())
+    if got == expected:
+        return False
+    print(f"test-rule-change run: WARNING expected {expected} runs, {got} in {out}"
+          f"{' (marked partial)' if partial else ''}. Usual cause: the cost cap stopped the run. "
+          "The result is kept, but its scores do not cover the announced runs.", file=sys.stderr)
+    return True
+
+
 # run: fixed flags so every arm of a batch runs alike.
 
 def run(args):
@@ -646,6 +800,7 @@ def run(args):
             die("run", f"{taken} exists: use a new batch dir")
     if not has_flag(flags, "--max-cost-usd"):
         die("run", "set --max-cost-usd for a paid run")
+    expected, flags = check_count(arm, flags)
     if not has_flag(flags, "--ablation"):
         flags += ["--ablation", "none"]  # arm vs arm, compared by `compare`
     check_traces("run", traces, arm)
@@ -658,7 +813,7 @@ def run(args):
         write_summaries(out, batch)
     if not os.listdir(batch):
         os.rmdir(batch)
-    sys.exit(rc)
+    sys.exit((rc or 1) if check_gap(expected, out) else rc)
 
 
 # compare
