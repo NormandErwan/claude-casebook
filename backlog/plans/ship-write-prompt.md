@@ -1,0 +1,13 @@
+# ship-write-prompt: Publish write-prompt at a version its spec and evals support
+- **Objective:** 1-ship-skills
+- **Goal:** anyone who installs `write-prompt` alone, in any project, gets rules and prompts in the style the owner wants (short, one `situation -> action` item per condition, no copy of another file), at a published version whose evals pass.
+- **Done when:**
+  - [ ] `plugins/write-prompt/SPEC.md` written, each open requirement covered by a task below
+  - [ ] the tasks below are done or dropped with the owner's reason, then a review and simplification pass is applied
+  - [ ] its evals pass on the models the spec names, each passing case labelled per `test-rule-change` "Rule-to-case list", results in its `casebook/provenance.md` row
+  - [ ] the new version is merged with its `CHANGELOG.md` section, and tagged
+- **Tasks:** none yet: written once the owner has reviewed this plan
+- **Decisions:** owner, 2026-12-21: one plan per skill, in the sequence used for `backlog` 0.5 and 0.6 (see `ship-casebook`). `write-prompt` 2.2.0 is already in the marketplace and tagged: this plan ships the next version.
+- **Open questions:**
+  - Which models must the evals pass on? 2.1.0, behaviour cases without and with the skill: Opus 5.5 13/21 and 19/21, Sonnet 5.5 13/21 and 13/21, Haiku 5.5 12/21 and 17/21 (`casebook/provenance.md`, row 2026-11-02). The rule added in 2.2.0 has no eval.
+  - Does `reconcile-persuasion-unhobbling` move here from `write-skill-current-models`, with that plan's `write-prompt` criterion?
