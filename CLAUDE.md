@@ -42,6 +42,19 @@ NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or
   apply here as anywhere.
 - Third-party content added or changed -> update the skill's `SOURCES.md` and `LICENSES/`.
 
+## Reporting a backlog task
+
+- Before the work -> the reply says what the task seeks to find out or change, why, and how. This
+  extends the opening the `backlog` skill asks for: one opening, not two.
+- After the work -> the reply gives, in this order:
+  - Results: what was changed or measured, with its numbers.
+  - Interpretation: what the results mean, and what they do not prove.
+  - Implications for the rest of the repository: each skill, rule, plan or backlog task affected and
+    what changes for it, or "none".
+- Both parts are critical: question the task's premise, the method and your own recommendation. Name
+  the weakest point, another explanation of the result, and the fact that would change the
+  conclusion.
+
 ## Before pushing
 
 - `claude plugin validate --strict plugins/<name>` passes for every changed plugin.
