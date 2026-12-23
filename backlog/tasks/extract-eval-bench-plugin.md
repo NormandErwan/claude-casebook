@@ -1,6 +1,5 @@
 # extract-eval-bench-plugin: Move the eval bench to its own plugin
 - **Status:** ready
-- **Blocked by:** guard-eval-runs
 - **Cost:** low
 - **Gain:** medium
 - **Context:** owner, 2026-12-23: these guards become a dedicated plugin, since they can serve independently of the rest of this repository. The owner chose the whole bench: the `test-rule-change` skill, its script (traces and launch guards) and the hook of `guard-eval-compare-hook`. The hook alone would send to a script that may not be installed.

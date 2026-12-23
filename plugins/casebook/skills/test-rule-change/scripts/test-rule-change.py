@@ -16,23 +16,29 @@ usage:
       (ignores .claude-plugin/plugin.json and evals/results/)
   test-rule-change.py preflight ARM CASE [--traces DIR] [plugin eval flags...]
       free checks, then a 1-run pilot of CASE; not --runs/--case/--max-cost-usd;
-      prints the end of the pilot's reply
-  test-rule-change.py run ARM OUT.json [--traces DIR] [plugin eval flags...]
-      scored run with fixed flags; also writes OUT.runs.jsonl
+      prints the end of the pilot's reply; a success writes the receipt `run` needs
+  test-rule-change.py run ARM OUT.json --runs N --expect-runs TOTAL --max-cost-usd X
+                          [--traces DIR] [plugin eval flags...]
+      scored run with fixed flags; also writes OUT.runs.jsonl. TOTAL: the agent
+      runs announced, cases x runs x arms. Refuses another count, a repeated
+      --case, and an arm not piloted as it is now with the same model and tools
   test-rule-change.py compare OUT.md A.json B.json [C.json...]
       passes/runs per case, grader and arm, then per-arm totals
 
 preflight and run keep each run's trace.jsonl and workspace (files/) in
 DIR/<arm>/<UTC time>-<pilot|run>/<case>/<with|without>-<run>/, the pilot's result
 in pilot.json beside its cases. DIR: --traces, else $CASEBOOK_EVAL_TRACES, else
-~/.cache/claude-eval-traces; not inside the repository under test.
+~/.cache/claude-eval-traces; not inside the repository under test. Receipts are in
+DIR/<arm>/receipts/.
 """
 import filecmp
 import glob
+import hashlib
 import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -124,7 +130,9 @@ def build(args):
             src = os.path.dirname(s)
             dst = os.path.join(out, "skills", os.path.basename(src))
             shutil.rmtree(dst, ignore_errors=True)  # later --skills wins
-            shutil.copytree(src, dst, symlinks=True)
+            # plugin eval would load a skill's own evals/ as cases of the arm.
+            shutil.copytree(src, dst, symlinks=True, ignore=lambda d, names, top=src:
+                            {"__pycache__", *(["evals"] if d == top else [])} & set(names))
 
     if claude_md:
         os.makedirs(os.path.join(out, "hooks"))
@@ -187,7 +195,8 @@ def diff(args):
 # traces: what a run leaves for reading it afterwards.
 
 CREDENTIALS = re.compile(r"(^|[._-])(credentials?|secrets?)([._-]|$)|^\.env(\.|$)|^\.?netrc$"
-                         r"|^id_(rsa|dsa|ecdsa|ed25519)|\.(pem|key|p12)$|^\.claude\.json", re.I)
+                         r"|^id_(rsa|dsa|ecdsa|ed25519)|\.(pem|key|p12|env)$|^\.claude\.json|^\.envrc$"
+                         r"|^\.(npmrc|pypirc)$|(^|[._-])tokens?(\.(txt|json))?$|^\.pgpass$|^service-account|^hosts\.yml$", re.I)
 
 
 def take_traces(flags):
@@ -230,7 +239,7 @@ def git_dir(path):
 def check_traces(cmd, root, arm):
     tested = {git_dir(arm), git_dir(os.getcwd())} - {None}
     if git_dir(root) in tested or under(os.path.realpath(root), os.path.realpath(arm)):
-        die(cmd, f"traces dir {root} is inside the repository under test: pass --traces DIR outside it")
+        die(cmd, f"traces dir {root} is inside the repository of the arm or of the current directory: pass --traces DIR outside it")
 
 
 def new_dir(path):
@@ -269,6 +278,13 @@ def read_events(trace):
     return events
 
 
+def blocks(event):
+    """Content blocks of a message event; [] for any other shape."""
+    msg = event.get("message")
+    content = msg.get("content") if isinstance(msg, dict) else None
+    return [c for c in content if isinstance(c, dict)] if isinstance(content, list) else []
+
+
 def run_root(trace):
     """<root>/out/trace.jsonl -> <root>, the run's kept temp dir."""
     return os.path.dirname(os.path.dirname(trace))
@@ -294,7 +310,7 @@ def keep_run(trace, batch, case, arm, i):
         out = [n for n in names if CREDENTIALS.search(n) or not (
             os.path.islink(os.path.join(d, n)) or os.path.isfile(os.path.join(d, n))
             or os.path.isdir(os.path.join(d, n)))]
-        omitted.extend(out)
+        omitted.extend(os.path.relpath(os.path.join(d, n), ws) for n in out)
         return out
 
     label = f"{case} {arm}-{i}"
@@ -316,13 +332,13 @@ def keep_run(trace, batch, case, arm, i):
         else:
             print(f"test-rule-change: {label}: no workspace found in the trace, kept the trace only",
                   file=sys.stderr)
-    except OSError as e:
+    except Exception as e:  # any failure: the paid run's only copy must stay
         print(f"test-rule-change: {label}: traces not kept ({str(e)[:300]}); left in {run_root(trace)}",
               file=sys.stderr)
         return None
     if omitted:
         print(f"test-rule-change: {label}: {len(omitted)} workspace entries not kept "
-              "(name of a secret, or special file)", file=sys.stderr)
+              f"(name of a secret, or special file): {', '.join(omitted[:10])}", file=sys.stderr)
     return kept
 
 
@@ -331,9 +347,9 @@ def last_reply(events, n=15):
     texts = [e["result"] for e in events if e.get("type") == "result" and isinstance(e.get("result"), str)]
     if not texts:
         texts = [c["text"] for e in events if e.get("type") == "assistant"
-                 for c in (e.get("message", {}).get("content") or [])
-                 if isinstance(c, dict) and c.get("type") == "text"]
-    return "\n".join(texts[-1].strip().splitlines()[-n:]) if texts else "(no reply in the trace)"
+                 for c in blocks(e) if c.get("type") == "text" and isinstance(c.get("text"), str)]
+    reply = "\n".join(texts[-1].strip().splitlines()[-n:]) if texts else "(no reply in the trace)"
+    return reply.encode("utf-8", "replace").decode()  # half an emoji cannot be printed
 
 
 # summarize: per-run audit line from a kept trace.
@@ -347,26 +363,27 @@ def summarize(trace):
     names = {}
     for e in read_events(trace):
         if e.get("type") == "result":
-            s["denials"] = [d.get("tool_name") for d in e.get("permission_denials", [])]
-        content = e.get("message", {}).get("content")
-        if e.get("type") == "user" and isinstance(content, list):
-            for c in content:
+            s["denials"] = [d.get("tool_name") for d in e.get("permission_denials") or []
+                            if isinstance(d, dict)]
+        if e.get("type") == "user":
+            for c in blocks(e):
                 if c.get("type") == "tool_result" and "No such tool available" in str(c.get("content")):
                     s["ungranted"].append(names.get(c.get("tool_use_id"), "?"))
-        if e.get("type") != "assistant" or not isinstance(content, list):
+        if e.get("type") != "assistant":
             continue
-        for c in content:
+        for c in blocks(e):
             if c.get("type") != "tool_use":
                 continue
-            name, inp = c.get("name"), c.get("input", {})
+            name, inp = c.get("name"), c.get("input")
+            inp = inp if isinstance(inp, dict) else {}
             names[c.get("id")] = name
             s["tools"].append(name)
             if name == "Skill":
                 s["skills"].append(inp.get("skill"))
             elif name in ("Write", "Edit", "NotebookEdit") and inp.get("file_path"):
                 s["files"].append(inp["file_path"])
-            elif name == "Bash" and BASH_WRITE.search(inp.get("command", "")):
-                s["bash_writes"].append(inp["command"][:200])
+            elif name == "Bash" and BASH_WRITE.search(str(inp.get("command", ""))):
+                s["bash_writes"].append(str(inp["command"])[:200])
     return s
 
 
@@ -428,29 +445,210 @@ def summary_path(src):
 
 def write_summaries(src, batch):
     """OUT.json -> OUT.runs.jsonl and the traces under `batch`, then delete the
-    eval temp dirs copied there."""
+    eval temp dirs copied there. True when each run has its trace."""
     out = summary_path(src)
     if os.path.exists(out):
         die("run", f"{out} exists")
     with open(src) as f:
         res = json.load(f)
-    kept, n = set(), 0
-    with open(out, "w") as f:
-        for c in res["cases"]:
-            for arm, runs in c["arms"].items():
-                for i, r in enumerate(runs):
-                    row = {"case": c["name"], "arm": arm, "run": i, "score": r.get("score"),
-                           "cost_usd": r.get("costUsd"), "error": r.get("error"), "trace": None}
-                    t = r.get("tracePath")
-                    if t and os.path.exists(t):
-                        copy = keep_run(t, batch, c["name"], arm, i)
-                        row.update(summarize(t), trace=copy or t)
-                        if copy:
-                            kept.add(run_root(t))
-                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
-                    n += 1
+    kept, rows = set(), []
+    for c in res["cases"]:
+        for arm, runs in c["arms"].items():
+            for i, r in enumerate(runs):
+                row = {"case": c["name"], "arm": arm, "run": i, "score": r.get("score"),
+                       "cost_usd": r.get("costUsd"), "error": r.get("error"), "trace": None}
+                rows.append(row)
+                t = r.get("tracePath")
+                if t and os.path.exists(t):
+                    copy = keep_run(t, batch, c["name"], arm, i)
+                    row["trace"] = copy or t
+                    if copy:
+                        kept.add(run_root(t))
+    # Every trace is safe before any is read: one odd event must not lose the rest.
+    with open(out, "w", errors="backslashreplace") as f:
+        for row in rows:
+            if row["trace"]:
+                try:
+                    row.update(summarize(row["trace"]))
+                except Exception as e:
+                    row["summary_error"] = repr(e)[:300]
+                    print(f"test-rule-change run: {row['trace']} not summarised: {e!r}", file=sys.stderr)
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
     removed = sum(remove_kept(d) for d in kept)
-    print(f"test-rule-change run: {n} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
+    print(f"test-rule-change run: {len(rows)} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
+    return all(row["trace"] for row in rows)
+
+
+def eval_dirs():
+    return set(glob.glob(os.path.join(glob.escape(tempfile.gettempdir()), "claude-eval-*")))
+
+
+def keep_unscored(dirs, batch, why, label):
+    """Traces that no readable result lists, under `batch`/`label`. The temp dirs
+    stay: another launch may be writing in one of them."""
+    copies = [keep_run(t, batch, label, os.path.basename(d), 0) for d in sorted(dirs)
+              for t in [os.path.join(d, "out", "trace.jsonl")] if os.path.isfile(t)]
+    print(f"test-rule-change: WARNING {why}. {sum(map(bool, copies))} of "
+          f"{len(copies)} traces kept in {batch}; temp dirs left in {tempfile.gettempdir()}", file=sys.stderr)
+
+
+def read_result(path):
+    """Result JSON of a launch, None when missing or cut short."""
+    try:
+        with open(path) as f:
+            res = json.load(f)
+    except (FileNotFoundError, ValueError):
+        return None
+    return res if isinstance(res, dict) and isinstance(res.get("cases"), list) else None
+
+
+# launch: the paid command.
+
+GRACE_S = 10  # for claude to write its partial result once told to stop
+
+
+def launch(cmd, argv, output=None):
+    """Exit code of the paid `argv`, 130 when interrupted; its output goes to the
+    file `output` if given. A tool's time limit sends SIGTERM: claude gets it too,
+    then GRACE_S to finish, and its process group ends with it. The caller then
+    keeps the traces: later signals no longer interrupt this script."""
+    stopped = []
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(sig, lambda *_: stopped.append(True))
+    p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=output, stderr=output,
+                         start_new_session=True)
+    while not stopped:
+        try:
+            return p.wait(0.2)
+        except subprocess.TimeoutExpired:
+            pass
+    print(f"test-rule-change {cmd}: interrupted, keeping the traces", file=sys.stderr)
+    p.terminate()
+    try:
+        p.wait(GRACE_S)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except ProcessLookupError:  # nothing left in the group
+        pass
+    p.wait()
+    return 130
+
+
+# receipt: proof that this very arm had its pilot, under the same model and tools.
+
+# Flags that change neither the arm nor how a run behaves.
+LAUNCH_FLAGS = {"--case", "--runs", "--expect-runs", "--max-cost-usd", "--ablation", "--concurrency", "-j",
+                "--output-dir", "--json", "--report", "--no-publish", "--publish-report", "--threshold",
+                "--keep-temp", "--trust-plugin", "--verbose", "--traces"}
+
+
+def pilot_state(arm, flags):
+    """What a pilot vouches for: {part: value}, the arm's files and the run's setup."""
+    files = {}
+    for d, dirs, names in os.walk(arm):
+        rel = os.path.relpath(d, arm)
+        dirs[:] = [n for n in dirs if n not in ("__pycache__", ".git")
+                   and os.path.normpath(os.path.join(rel, n)) != "evals/results"]
+        for n in names + [n for n in dirs if os.path.islink(os.path.join(d, n))]:
+            path = os.path.join(d, n)
+            h = hashlib.sha256()
+            if os.path.islink(path):
+                h.update(b"link " + os.fsencode(os.readlink(path)) + b"\n")
+            if os.path.isfile(path):
+                with open(path, "rb") as f:
+                    h.update(f.read())
+            files[os.path.normpath(os.path.join(rel, n))] = h.hexdigest()
+    opts = parse_flags(flags)
+    tools = lambda name: sorted({t.strip() for v in opts.pop(name, []) for t in v.split(",")})
+    return {"arm files": files, "model": (opts.pop("--model", None) or [None])[-1],
+            "granted tools": tools("--allow-tools"), "disallowed tools": tools("--disallow-tools"),
+            "scaffold": opts.pop("--scaffold", None) is not None and opts.pop("--no-scaffold", None) is None,
+            "other flags": {k: v for k, v in sorted(opts.items())
+                            if k not in LAUNCH_FLAGS and not re.fullmatch(r"-j\d+", k)}}
+
+
+def receipts_dir(root, arm):
+    return os.path.join(root, os.path.basename(os.path.abspath(arm)), "receipts")
+
+
+def state_key(state):
+    return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def write_receipt(root, arm, state, pilot):
+    """One receipt per arm state and case: the case's last pilot, failed or not."""
+    d = receipts_dir(root, arm)
+    os.makedirs(d, exist_ok=True)
+    # Relative, so that a traces dir cloned elsewhere still resolves.
+    if pilot["trace"] and under(pilot["trace"], root):
+        pilot = {**pilot, "trace": os.path.relpath(pilot["trace"], root)}
+    key = state_key({"state": state, "case": pilot["case"]})
+    with open(os.path.join(d, key + ".json"), "w") as f:
+        json.dump({**pilot, "state": state}, f, indent=1, sort_keys=True)
+
+
+def differences(old, new):
+    out = []
+    for part in new:
+        a, b = old.get(part), new[part]
+        if a == b:
+            continue
+        if part == "arm files":
+            names = sorted(n for n in {*(a or {}), *b} if (a or {}).get(n) != b.get(n))
+            out.append(f"{part}: {', '.join(names[:5])}{f' and {len(names) - 5} more' if names[5:] else ''}")
+        else:
+            out.append(f"{part}: pilot {a!r}, this run {b!r}")
+    return out
+
+
+def check_receipt(arm, flags, traces, picked):
+    """Refuse an arm whose current state had no successful pilot, or a picked case
+    whose last pilot failed; else print the pilots' traces. Looks in `traces` and
+    in the default traces dir."""
+    name, state = os.path.basename(os.path.abspath(arm)), pilot_state(arm, flags)
+    roots = list(dict.fromkeys([traces, take_traces([])[0]]))
+    last, others = {}, []
+    for root in roots:
+        for path in glob.glob(os.path.join(glob.escape(receipts_dir(root, arm)), "*.json")):
+            try:
+                with open(path) as f:
+                    r = json.load(f)
+                diffs = differences(r["state"], state)
+                case, date, failed = r["case"], r["date"], r["failed"]
+                pilot = f"{case}, {date}, ${r['cost_usd'] or 0:.4f}"
+                trace = os.path.join(root, r["trace"] or "")
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                continue  # unreadable receipt: no proof
+            if diffs:
+                others += [] if failed else [(len(diffs), pilot, diffs)]
+            elif case not in last or date > last[case][0]:
+                last[case] = (date, failed, pilot, trace)
+    again = "run `preflight` on this arm with these case flags, and read its trace"
+    for case in picked:
+        if case in last and last[case][1]:
+            die("run", f"the last pilot of {case} failed: {last[case][1]}\n{again}")
+    good = {c: v for c, v in last.items() if not v[1]}
+    if not good and others:
+        _, pilot, diffs = min(others)
+        die("run", f"the pilot of {name} ({pilot}) differs from this run:\n  " + "\n  ".join(diffs) + f"\n{again}")
+    if not good:
+        die("run", f"no successful pilot of {name} in {' or '.join(roots)}: {again}")
+    for case in [c for c in good if c in picked] or good:
+        _, _, pilot, trace = good[case]
+        print(f"test-rule-change run: pilot of {name} ({pilot}): {trace}", flush=True)
+        if not os.path.exists(trace):
+            print("test-rule-change run: WARNING that trace is gone from disk", file=sys.stderr)
+    print("test-rule-change run: launch only if you have read these traces: a rule other than the "
+          "tested one firing there is a fixture fault to fix first", flush=True)
+    bare = [c for c in picked if c not in good]
+    if bare:
+        print(f"test-rule-change run: WARNING no pilot of its own: {', '.join(bare)}", file=sys.stderr)
 
 
 # preflight
@@ -531,7 +729,7 @@ def check_load(arm, flags):
     r = subprocess.run(eval_cmd(arm, flags, ["--max-cost-usd", "0"]),
                        capture_output=True, text=True, stdin=subprocess.DEVNULL)
     warns = [l for l in (r.stdout + r.stderr).splitlines()
-             if (l.startswith("⚠") or "not granted" in l) and "cost ceiling $0" not in l]
+             if (l.startswith(("⚠", "✗")) or "not granted" in l) and "cost ceiling $0" not in l]
     if warns:
         fail("load check:\n  " + "\n  ".join(warns[:10]))
     ok("load check: no case warning")
@@ -541,19 +739,21 @@ def check_pilot(arm, case, flags, traces):
     name = os.path.basename(os.path.normpath(arm))
     batch = new_batch("preflight", traces, arm, "pilot")
     out = os.path.join(batch, "pilot.json")
-    subprocess.run(eval_cmd(arm, flags, ["--case", case, "--runs", "1", "--keep-temp",
-                                         "--max-cost-usd", "1", "--json", out]),
-                   capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    if not os.path.exists(out):
-        os.rmdir(batch)
-        fail(f"pilot produced no result (case {case!r} exists?)")
+    before = eval_dirs()
+    with tempfile.TemporaryFile("w+", errors="replace") as output:
+        rc = launch("preflight", eval_cmd(arm, flags, ["--case", case, "--runs", "1", "--keep-temp",
+                                                       "--max-cost-usd", "1", "--json", out]), output)
+        output.seek(0)
+        said = "\n  ".join(output.read().strip().splitlines()[-10:])
+    res = read_result(out)
+    if res is None:
+        keep_unscored(eval_dirs() - before, batch, "no readable result", "no-result")
+        if not os.listdir(batch):
+            os.rmdir(batch)
+        fail(f"pilot produced no result (exit {rc}; case {case!r} exists?). claude's last lines:\n  {said}")
     print(f"test-rule-change preflight: pilot result: {out}")
-    with open(out) as f:
-        res = json.load(f)
     runs = [(c["name"], r) for c in res["cases"] for r in c["arms"].get("with", [])]
-    if not runs:
-        fail(f"pilot ran no case named {case!r}")
-    case_name, run = runs[0]
+    case_name, run = runs[0] if runs else (case, {})
     trace, events = run.get("tracePath"), []
     if trace and os.path.exists(trace):
         root = run_root(trace)
@@ -564,6 +764,14 @@ def check_pilot(arm, case, flags, traces):
         events = read_events(trace)
         print(f"test-rule-change preflight: pilot trace: {trace}\n"
               f"--- end of the pilot's reply ---\n{last_reply(events)}\n---")
+    else:
+        keep_unscored(eval_dirs() - before, batch, "the pilot's result names no trace", "not-in-result")
+    if rc == 130:
+        fail("pilot interrupted")
+    if res.get("partial"):
+        fail(f"pilot left a partial result (exit {rc}): usual cause, the $1 cap")
+    if not runs:
+        fail(f"pilot ran no case named {case!r}")
     if run.get("error"):
         fail(f"pilot run error: {run['error']}")
     if not events:
@@ -599,8 +807,7 @@ def check_pilot(arm, case, flags, traces):
 
     # plugin eval scores an unwritable workspace as low scores, not as an error.
     if any(c.get("type") == "tool_result" and "Read-only file system" in str(c.get("content"))
-           for e in events if e.get("type") == "user"
-           for c in (e.get("message", {}).get("content") or []) if isinstance(c, dict)):
+           for e in events if e.get("type") == "user" for c in blocks(e)):
         fail("pilot hit 'Read-only file system': the run's workspace is not writable "
              f"(eval root {root}; see move_tmpdir)")
     ok("workspace writable")
@@ -611,6 +818,8 @@ def check_pilot(arm, case, flags, traces):
         print(f"test-rule-change preflight: WARN pilot called ungranted tools {sorted(set(use['ungranted']))}: "
               "grant them, or confirm the case does not need them")
     print(f"test-rule-change preflight: pilot cost ${run['costUsd']:.4f}; skills called: {use['skills']}")
+    return {"case": case_name, "trace": trace, "cost_usd": run["costUsd"],
+            "date": now(), "failed": None}
 
 
 def preflight(args):
@@ -622,12 +831,174 @@ def preflight(args):
             fail(f"{bad} is set by preflight; pass case flags only")
     traces, flags = take_traces(flags)
     check_traces("preflight", traces, arm)
+    names = [n for n in case_names(arm) if case_matches(case, n)]
+    if len(names) != 1:
+        fail(f"a pilot takes exactly one case, {case!r} matches {len(names)}: {', '.join(names)}")
+    state = pilot_state(arm, flags)
     move_tmpdir()
     check_sandbox(flags)
     check_scaffolds(arm)
     check_load(arm, flags)
-    check_pilot(arm, case, flags, traces)
+    try:
+        pilot = check_pilot(arm, case, flags, traces)
+    except (SystemExit, Exception) as e:
+        write_receipt(traces, arm, state, {"case": names[0], "trace": None, "cost_usd": None,
+                                           "date": now(), "failed": (str(e) or repr(e))[:500]})
+        raise
+    write_receipt(traces, arm, state, pilot)
     print("test-rule-change preflight: all checks passed")
+
+
+# count: the agent runs a launch would make. A load at $0 lists no case, so the
+# script counts them, as seen with free loads on Claude Code 2.1.357.
+
+SKIPPED_DIRS = {".git", "node_modules", "results", "mocks"}
+SINGLE_FLAGS = ("--case", "--runs", "--expect-runs", "--ablation", "--max-cost-usd", "--model")
+
+
+def parse_flags(flags):
+    """{name: [values]}, for `--x a b`, `--x=a` and a repeated `--x`."""
+    out, cur = {}, None
+    for f in flags:
+        if f.startswith("-"):
+            name, eq, v = f.partition("=")
+            cur = out.setdefault(name, [])
+            if eq:
+                cur.append(v)
+        elif cur is not None:
+            cur.append(f)
+    return out
+
+
+def frontmatter(text):
+    m = re.match(r"---[ \t]*\n(.*?)^---[ \t]*$", text, re.S | re.M)
+    return m.group(1) if m else ""
+
+
+def yaml_name(text, path):
+    """Top-level one-line `name:` value, None if absent; refuses any other form."""
+    m = re.search(r"""^(["']?)name\1[ \t]*:[ \t]*(.*)\n?(.*)""", text, re.M)
+    if not m:
+        return None
+    v = re.fullmatch(r"""(?:"([^"\\]+)"|'([^']+)'|([^\s"'|>&*!{\[#%@`].*?))(?:\s+#.*)?\s*""", m.group(2))
+    if not v or re.match(r"[ \t]+[^\s#]", m.group(3)):
+        die("run", f"cannot read the case name in {path}: write it on one line, `name: my-case`")
+    return v.group(1) or v.group(2) or v.group(3)
+
+
+def case_name(d):
+    """prompt.md frontmatter, else case.yaml, else the dir name of a lone prompt.md."""
+    texts = {}
+    for n in ("prompt.md", "case.yaml"):
+        if os.path.isfile(os.path.join(d, n)):
+            with open(os.path.join(d, n), encoding="utf-8-sig") as f:
+                texts[n] = f.read()
+    name = yaml_name(frontmatter(texts.get("prompt.md", "")), os.path.join(d, "prompt.md"))
+    if name is None and "case.yaml" in texts:
+        path = os.path.join(d, "case.yaml")
+        name = yaml_name(texts["case.yaml"], path)
+        if name is None:
+            die("run", f"no case name in {path}")
+    return name or os.path.basename(d)
+
+
+def case_names(arm):
+    """Names of the cases plugin eval loads: every evals/ dir at any depth, a
+    skill's included. A case dir's own subdirs are not searched."""
+    names, seen = [], set()
+
+    def walk(d, in_evals):
+        key = (os.path.realpath(d), in_evals)
+        if key in seen:
+            return
+        seen.add(key)
+        entries = sorted(os.listdir(d))
+        if in_evals and any(os.path.isfile(os.path.join(d, n)) for n in ("case.yaml", "prompt.md")):
+            names.append(case_name(d))
+            return
+        for n in entries:
+            if n not in SKIPPED_DIRS and os.path.isdir(os.path.join(d, n)):
+                walk(os.path.join(d, n), in_evals or n == "evals")
+
+    walk(arm, False)
+    return names
+
+
+def case_matches(pattern, name):
+    """--case: whole name, case-sensitive; only * and ? are wildcards; "" is all."""
+    regex = re.escape(pattern).replace(r"\*", ".*").replace(r"\?", ".")
+    return not pattern or bool(re.fullmatch(regex, name, re.S))
+
+
+def positive_int(opts, name, why):
+    v = opts.get(name)
+    if not v:
+        die("run", f"set {name} N: {why}")
+    if not re.fullmatch(r"[1-9][0-9]*", v[0]):
+        die("run", f"{name} {v[0]!r}: a whole number above 0")
+    return int(v[0])
+
+
+def check_count(arm, flags):
+    """Refuse unless --expect-runs is what the launch would make; returns
+    (that count, the case names, flags without --expect-runs)."""
+    opts = parse_flags(flags)
+    for name in ("--tag", "--eval-dir"):
+        if name in opts:
+            die("run", f"{name}: this script cannot count its cases; filter with --case")
+    with open(os.path.join(arm, ".claude-plugin", "plugin.json")) as f:
+        manifest = json.load(f)
+    if "evals" in manifest or "evals" in (manifest.get("experimental") or {}):
+        die("run", "plugin.json sets its own evals dir: this script cannot count its cases")
+    for name in SINGLE_FLAGS:
+        n = sum(f.split("=")[0] == name for f in flags)
+        if n > 1:
+            hint = "; select several cases with one glob, e.g. --case 'top-*'" if name == "--case" else ""
+            die("run", f"{name} given {n} times: plugin eval keeps only the last{hint}")
+        if n and len(opts[name]) != 1:
+            die("run", f"{name} takes one value, got {opts[name]}")
+    runs = positive_int(opts, "--runs", "each case's own `runs` may differ from what you announced")
+    if "--expect-runs" not in opts:
+        die("run", "set --expect-runs N: the agent runs you announced (cases x runs x arms)")
+    ablation = opts.get("--ablation", ["none"])[0]
+    if ablation not in ("none", "with-without"):
+        die("run", f"--ablation {ablation!r}: none or with-without")
+    arms = 2 if ablation == "with-without" else 1
+    names, pattern = case_names(arm), opts.get("--case", [""])[0]
+    picked = [n for n in names if case_matches(pattern, n)]
+    if not picked:
+        die("run", f"--case {pattern!r} matches no case (wildcards: * and ? only); "
+                   f"cases: {', '.join(names) or 'none'}")
+    total = len(picked) * runs * arms
+    s = lambda n, word: f"{n} {word}{'' if n == 1 else 's'}"
+    plan = (f"{s(len(picked), 'case')} x {s(runs, 'run')} x {s(arms, 'arm')} = {total}: "
+            f"{', '.join(picked)}")
+    if opts["--expect-runs"][0] != str(total):
+        die("run", f"--expect-runs {opts['--expect-runs'][0]}, but this would launch {plan}")
+    print(f"test-rule-change run: {plan}", flush=True)
+    rest, skip = [], False
+    for f in flags:
+        if skip:
+            skip = False
+        elif f == "--expect-runs":
+            skip = True
+        elif not f.startswith("--expect-runs="):
+            rest.append(f)
+    return total, picked, rest
+
+
+def check_gap(expected, out):
+    """After the run: say it loudly when the result holds another count."""
+    with open(out) as f:
+        res = json.load(f)
+    partial = res.get("partial")
+    got = sum(len(runs) for c in res["cases"] for runs in c["arms"].values())
+    if got == expected:
+        return False
+    print(f"test-rule-change run: WARNING expected {expected} runs, {got} in {out}"
+          f"{' (marked partial)' if partial else ''}. Usual cause: the cost cap stopped the run. "
+          "The result is kept, but its scores do not cover the announced runs.", file=sys.stderr)
+    return True
 
 
 # run: fixed flags so every arm of a batch runs alike.
@@ -644,19 +1015,31 @@ def run(args):
             die("run", f"{taken} exists: use a new batch dir")
     if not has_flag(flags, "--max-cost-usd"):
         die("run", "set --max-cost-usd for a paid run")
+    expected, picked, flags = check_count(arm, flags)
     if not has_flag(flags, "--ablation"):
         flags += ["--ablation", "none"]  # arm vs arm, compared by `compare`
     check_traces("run", traces, arm)
+    check_receipt(arm, flags, traces, picked)
     batch = new_batch("run", traces, arm, "run")
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     move_tmpdir()
-    rc = subprocess.run(["claude", "plugin", "eval", arm, *flags, "--keep-temp", "--trust-plugin",
-                         "--no-publish", "--json", out], stdin=subprocess.DEVNULL).returncode
-    if os.path.exists(out):
-        write_summaries(out, batch)
+    before = eval_dirs()
+
+    rc = launch("run", ["claude", "plugin", "eval", arm, *flags, "--keep-temp", "--trust-plugin",
+                        "--no-publish", "--json", out])
+    scored = read_result(out) is not None
+    gap, traced = False, True
+    if scored:
+        traced = write_summaries(out, batch)
+        gap = check_gap(expected, out)
+    else:
+        keep_unscored(eval_dirs() - before, batch, "no result file, or an unreadable one: no score", "no-result")
+    left = eval_dirs() - before
+    if left and (gap or not traced):
+        keep_unscored(left, batch, "runs the result leaves out", "not-in-result")
     if not os.listdir(batch):
         os.rmdir(batch)
-    sys.exit(rc)
+    sys.exit(rc if scored and not gap else rc or 1)
 
 
 # compare
