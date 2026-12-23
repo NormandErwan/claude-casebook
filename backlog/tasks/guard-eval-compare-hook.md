@@ -1,6 +1,5 @@
 # guard-eval-compare-hook: Refuse unlike comparisons and hand-typed paid evals
 - **Status:** ready
-- **Blocked by:** guard-eval-runs
 - **Source:** [Choices approved by the owner](../../docs/research/2026-12-23-quota-window-plan.md#choices-approved-by-the-owner-2026-12-23)
 - **Cost:** low
 - **Gain:** medium

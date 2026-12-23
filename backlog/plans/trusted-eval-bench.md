@@ -7,7 +7,7 @@
   - [ ] the owner has kept or changed the bench from its match with real sessions
 - **Tasks:**
   - [x] pilot-trace-no-cost-cap
-  - [ ] guard-eval-runs
+  - [x] guard-eval-runs
   - [ ] store-eval-traces
   - [ ] measure-eval-noise
   - [ ] check-eval-judges
