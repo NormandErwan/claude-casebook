@@ -33,7 +33,7 @@ _spec.loader.exec_module(cli)
 # credentials file. STUB_ERROR is the run's error. STUB_DIE: no result file, or
 # "wait" to hang; "graceful" hangs, then takes 1 s after SIGTERM to write its
 # result. STUB_CUT: a truncated result file. STUB_EXTRA: a second trace that the
-# result does not list. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
+# result does not list. STUB_NO_PATH: the run lists no trace. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
 STUB = r'''#!PYTHON
 import json, os, signal, sys, tempfile, time
 e = os.environ
@@ -88,7 +88,7 @@ if "--json" in a:
         sys.exit(137)
     case = val("--case", "c1")
     with open(a[a.index("--json") + 1], "w") as f:
-        run = {"score": 1.0, "costUsd": 0.01, "error": e.get("STUB_ERROR"), "tracePath": trace}
+        run = {"score": 1.0, "costUsd": 0.01, "error": e.get("STUB_ERROR"), "tracePath": None if e.get("STUB_NO_PATH") else trace}
         runs = [run] * int(e.get("STUB_RUNS") or val("--runs", 1))
         arms = ("with", "without") if val("--ablation", "") == "with-without" else ("with",)
         json.dump({"claudeVersion": "x", "costUsd": 0.01, "partial": "STUB_RUNS" in e,
@@ -668,6 +668,12 @@ class AbTest(Base):
         self.assertNotIn("Traceback", r.stderr)
         self.assertEqual(len(glob.glob(self.p("traces/a-base/*-run/no-result/*/trace.jsonl"))), 1, r.stderr)
 
+    def test_run_keeps_a_trace_its_result_does_not_name(self):
+        self.build("a-base")
+        self.pilot()
+        self.run_arm("--runs", "1", "--expect-runs", "1", STUB_NO_PATH="1")
+        self.assertEqual(len(glob.glob(self.p("traces/a-base/*-run/not-in-result/*/trace.jsonl"))), 1)
+
     def test_partial_result_keeps_the_traces_it_leaves_out(self):
         self.build("a-base")
         self.pilot()
@@ -874,6 +880,33 @@ class PreflightTest(Base):
         self.assertNotEqual(rc, 0)
         self.assertIn("interrupted", err)
         self.assert_unscored_pilot_kept(err)
+
+    def assert_failed_receipt(self):
+        (receipt,) = glob.glob(self.p("traces/a-base/receipts/*.json"))
+        self.assertTrue(json.loads(read(receipt))["failed"])
+
+    def test_capped_pilot_is_no_success(self):
+        r = self.preflight(STUB_RUNS="1", STUB_RC="2")
+        self.assert_fails(r, "partial result")
+        self.assertTrue(os.path.isfile(os.path.join(self.kept("pilot"), "trace.jsonl")))
+        self.assert_failed_receipt()
+
+    def test_pilot_trace_the_result_leaves_out_is_kept(self):
+        for env in ({"STUB_RUNS": "0"}, {"STUB_NO_PATH": "1"}):
+            with self.subTest(env):
+                shutil.rmtree(self.p("traces"), True)
+                self.assertNotEqual(self.preflight(**env).returncode, 0)
+                self.assertEqual(len(glob.glob(self.p("traces/a-base/*-pilot/not-in-result/*/trace.jsonl"))), 1)
+                self.assert_failed_receipt()
+                for d in os.listdir(self.tmp):
+                    shutil.rmtree(os.path.join(self.tmp, d))
+
+    def test_terminated_pilot_with_result_is_no_success(self):
+        rc, err = AbTest.terminate(self, "preflight", self.arm, "c1", STUB_EVENTS=self.events(),
+                                   STUB_DIE="graceful")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("pilot interrupted", err)
+        self.assert_failed_receipt()
 
     def test_crashed_check_writes_failed_receipt(self):
         self.assertEqual(self.preflight().returncode, 0)

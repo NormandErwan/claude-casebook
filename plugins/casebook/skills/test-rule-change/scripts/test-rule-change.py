@@ -445,7 +445,7 @@ def summary_path(src):
 
 def write_summaries(src, batch):
     """OUT.json -> OUT.runs.jsonl and the traces under `batch`, then delete the
-    eval temp dirs copied there."""
+    eval temp dirs copied there. True when each run has its trace."""
     out = summary_path(src)
     if os.path.exists(out):
         die("run", f"{out} exists")
@@ -476,6 +476,7 @@ def write_summaries(src, batch):
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     removed = sum(remove_kept(d) for d in kept)
     print(f"test-rule-change run: {len(rows)} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
+    return all(row["trace"] for row in rows)
 
 
 def eval_dirs():
@@ -495,9 +496,10 @@ def read_result(path):
     """Result JSON of a launch, None when missing or cut short."""
     try:
         with open(path) as f:
-            return json.load(f)
+            res = json.load(f)
     except (FileNotFoundError, ValueError):
         return None
+    return res if isinstance(res, dict) and isinstance(res.get("cases"), list) else None
 
 
 # launch: the paid command.
@@ -508,7 +510,7 @@ GRACE_S = 10  # for claude to write its partial result once told to stop
 def launch(cmd, argv, output=None):
     """Exit code of the paid `argv`, 130 when interrupted; its output goes to the
     file `output` if given. A tool's time limit sends SIGTERM: claude gets it too,
-    then GRACE_S to finish, and no process it started outlives it. The caller then
+    then GRACE_S to finish, and its process group ends with it. The caller then
     keeps the traces: later signals no longer interrupt this script."""
     stopped = []
     for sig in (signal.SIGTERM, signal.SIGINT):
@@ -751,9 +753,7 @@ def check_pilot(arm, case, flags, traces):
         fail(f"pilot produced no result (exit {rc}; case {case!r} exists?). claude's last lines:\n  {said}")
     print(f"test-rule-change preflight: pilot result: {out}")
     runs = [(c["name"], r) for c in res["cases"] for r in c["arms"].get("with", [])]
-    if not runs:
-        fail(f"pilot ran no case named {case!r}")
-    case_name, run = runs[0]
+    case_name, run = runs[0] if runs else (case, {})
     trace, events = run.get("tracePath"), []
     if trace and os.path.exists(trace):
         root = run_root(trace)
@@ -764,8 +764,14 @@ def check_pilot(arm, case, flags, traces):
         events = read_events(trace)
         print(f"test-rule-change preflight: pilot trace: {trace}\n"
               f"--- end of the pilot's reply ---\n{last_reply(events)}\n---")
+    else:
+        keep_unscored(eval_dirs() - before, batch, "the pilot's result names no trace", "not-in-result")
     if rc == 130:
         fail("pilot interrupted")
+    if res.get("partial"):
+        fail(f"pilot left a partial result (exit {rc}): usual cause, the $1 cap")
+    if not runs:
+        fail(f"pilot ran no case named {case!r}")
     if run.get("error"):
         fail(f"pilot run error: {run['error']}")
     if not events:
@@ -1022,14 +1028,14 @@ def run(args):
     rc = launch("run", ["claude", "plugin", "eval", arm, *flags, "--keep-temp", "--trust-plugin",
                         "--no-publish", "--json", out])
     scored = read_result(out) is not None
-    gap = False
+    gap, traced = False, True
     if scored:
-        write_summaries(out, batch)
+        traced = write_summaries(out, batch)
         gap = check_gap(expected, out)
     else:
         keep_unscored(eval_dirs() - before, batch, "no result file, or an unreadable one: no score", "no-result")
     left = eval_dirs() - before
-    if gap and left:
+    if left and (gap or not traced):
         keep_unscored(left, batch, "runs the result leaves out", "not-in-result")
     if not os.listdir(batch):
         os.rmdir(batch)
