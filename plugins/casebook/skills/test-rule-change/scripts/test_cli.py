@@ -9,9 +9,11 @@ import io
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from unittest import mock
@@ -29,9 +31,11 @@ _spec.loader.exec_module(cli)
 # call. The case has --runs runs per arm, or STUB_RUNS (a partial result). The
 # dir also holds a workspace (home/cwd) and a session config, both with a
 # credentials file. STUB_ERROR is the run's error. STUB_DIE: no result file, or
-# "wait" to hang. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
+# "wait" to hang; "graceful" hangs, then takes 1 s after SIGTERM to write its
+# result. STUB_CUT: a truncated result file. STUB_EXTRA: a second trace that the
+# result does not list. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
 STUB = r'''#!PYTHON
-import json, os, sys, tempfile, time
+import json, os, signal, sys, tempfile, time
 e = os.environ
 with open(e["STUB_LOG"], "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\n")
@@ -61,7 +65,25 @@ if "--json" in a:
             {"type": "tool_use", "id": "1", "name": "Skill", "input": {"skill": "a:alpha"}}]}}) + "\n"
     with open(trace, "w") as f:
         f.write(events)
-    if e.get("STUB_DIE"):
+    if e.get("STUB_EXTRA"):
+        extra = tempfile.mkdtemp(prefix="claude-eval-extra-")
+        os.makedirs(os.path.join(extra, "out"))
+        with open(os.path.join(extra, "out", "trace.jsonl"), "w") as f:
+            f.write("{}\n")
+    if e.get("STUB_CUT"):
+        with open(a[a.index("--json") + 1], "w") as f:
+            f.write('{"cases": [')
+        sys.exit(0)
+    if e.get("STUB_DIE") == "graceful":
+        got = []
+        signal.signal(signal.SIGTERM, lambda *_: got.append(1))
+        for _ in range(300):
+            if got:
+                break
+            time.sleep(0.1)
+        time.sleep(1)
+    elif e.get("STUB_DIE"):
+        print("stub: died", file=sys.stderr)
         time.sleep(30 if e["STUB_DIE"] == "wait" else 0)
         sys.exit(137)
     case = val("--case", "c1")
@@ -609,21 +631,50 @@ class AbTest(Base):
         (trace,) = glob.glob(self.p("traces/a-base/*-run/no-result/*/trace.jsonl"))
         self.assertEqual(read(os.path.join(os.path.dirname(trace), "files/report.md")), "made by the run")
 
-    def test_terminated_run_keeps_traces(self):
-        self.build("a-base")
-        self.pilot()
-        p = subprocess.Popen([sys.executable, CLI, "run", self.p("a-base"), self.p("o.json"), *ONE_RUN],
-                             env=dict(self.env, STUB_DIE="wait"), stdout=subprocess.PIPE,
+    def terminate(self, *args, **env):
+        """SIGTERM the CLI once its stub has written a trace: (exit code, stderr)."""
+        p = subprocess.Popen([sys.executable, CLI, *args], env=dict(self.env, **env), stdout=subprocess.PIPE,
                              stderr=subprocess.PIPE, text=True, stdin=subprocess.DEVNULL)
         for _ in range(200):
             if any(os.path.getsize(t) for t in glob.glob(os.path.join(self.tmp, "*/out/trace.jsonl"))):
                 break
             time.sleep(0.05)
+        time.sleep(0.3)  # the stub sets its handler after the trace
         p.terminate()
         _, err = p.communicate(timeout=20)
-        self.assertNotEqual(p.returncode, 0)
+        return p.returncode, err
+
+    def test_terminated_run_keeps_traces(self):
+        self.build("a-base")
+        self.pilot()
+        rc, err = self.terminate("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_DIE="wait")
+        self.assertNotEqual(rc, 0)
         self.assertIn("interrupted", err)
         self.assertEqual(len(glob.glob(self.p("traces/a-base/*-run/no-result/*/trace.jsonl"))), 1, err)
+
+    def test_terminated_run_lets_claude_write_its_result(self):
+        self.build("a-base")
+        self.pilot()
+        rc, err = self.terminate("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_DIE="graceful")
+        self.assertEqual(rc, 130, err)
+        self.assertEqual(json.loads(read(self.p("o.json")))["claudeVersion"], "x")
+        self.assertTrue(os.path.isfile(os.path.join(self.kept("run"), "trace.jsonl")))
+
+    def test_unreadable_result_keeps_traces(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.run_arm("--runs", "1", "--expect-runs", "1", STUB_CUT="1")
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(len(glob.glob(self.p("traces/a-base/*-run/no-result/*/trace.jsonl"))), 1, r.stderr)
+
+    def test_partial_result_keeps_the_traces_it_leaves_out(self):
+        self.build("a-base")
+        self.pilot()
+        write(os.path.join(self.tmp, "claude-eval-older/out/trace.jsonl"), "{}\n")
+        self.run_arm("--runs", "2", "--expect-runs", "2", STUB_RUNS="1", STUB_EXTRA="1")
+        (d,) = os.listdir(glob.glob(self.p("traces/a-base/*-run/not-in-result"))[0])
+        self.assertTrue(d.startswith("claude-eval-extra-"), d)
 
     def test_odd_trace_events_do_not_lose_the_run(self):
         self.build("a-base")
@@ -801,6 +852,35 @@ class PreflightTest(Base):
         r = self.preflight(events=self.p("ev.jsonl"))
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("cut short", r.stdout)
+
+    def assert_unscored_pilot_kept(self, err):
+        (trace,) = glob.glob(self.p("traces/a-base/*-pilot/no-result/*/trace.jsonl"))
+        (receipt,) = glob.glob(self.p("traces/a-base/receipts/*.json"))
+        self.assertTrue(json.loads(read(receipt))["failed"], err)
+
+    def test_pilot_without_result_keeps_trace(self):
+        r = self.preflight(STUB_DIE="1")
+        self.assert_fails(r, "no result")
+        self.assertIn("stub: died", r.stderr)
+        self.assert_unscored_pilot_kept(r.stderr)
+
+    def test_pilot_with_unreadable_result_keeps_trace(self):
+        r = self.preflight(STUB_CUT="1")
+        self.assert_fails(r, "no result")
+        self.assert_unscored_pilot_kept(r.stderr)
+
+    def test_terminated_pilot_keeps_trace(self):
+        rc, err = AbTest.terminate(self, "preflight", self.arm, "c1", STUB_EVENTS=self.events(), STUB_DIE="wait")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("interrupted", err)
+        self.assert_unscored_pilot_kept(err)
+
+    def test_crashed_check_writes_failed_receipt(self):
+        self.assertEqual(self.preflight().returncode, 0)
+        write(self.p("odd.jsonl"), read(self.events()).replace('"skills": [', '"skills": null, "x": ['))
+        self.assertNotEqual(self.preflight(events=self.p("odd.jsonl")).returncode, 0)
+        r = self.refused("run", self.arm, self.p("o.json"), *ONE_RUN)
+        self.assertIn("last pilot of c1 failed", r.stderr)
 
     def test_no_pilot_leaves_no_trace_dir(self):
         self.refused("preflight", self.arm, "c1", STUB_LOAD="⚠ c1: x")
@@ -1002,10 +1082,37 @@ class SummarizeTest(unittest.TestCase):
 
     def test_credential_names(self):
         for n in (".credentials.json", "credentials", ".git-credentials", ".env", ".env.local",
-                  "id_rsa", "server.pem", ".netrc", ".claude.json", "client_secret.json"):
+                  "id_rsa", "server.pem", ".netrc", ".claude.json", "client_secret.json",
+                  "api_token", "github-token.txt", ".vault-token", ".pgpass"):
             self.assertTrue(cli.CREDENTIALS.search(n), n)
-        for n in ("report.md", "token-file-ops", "environment.md", "secretary.md", "keys.md"):
+        for n in ("report.md", "token-file-ops", "environment.md", "secretary.md", "keys.md", "tokens.css"):
             self.assertFalse(cli.CREDENTIALS.search(n), n)
+
+    def test_launch_kills_what_ignores_sigterm(self):
+        """claude and the agents it started are gone when `launch` returns."""
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            self.addCleanup(signal.signal, sig, signal.getsignal(sig))
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        pids = os.path.join(d, "pids")
+        script = f"trap '' TERM; sleep 30 & echo $$ $! > {pids}.new; mv {pids}.new {pids}; wait; sleep 30"
+
+        def stop():
+            while not os.path.exists(pids):
+                time.sleep(0.02)
+            os.kill(os.getpid(), signal.SIGTERM)
+
+        threading.Thread(target=stop, daemon=True).start()
+        with mock.patch.object(cli, "GRACE_S", 0.3), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.launch("run", ["bash", "-c", script]), 130)
+        for pid in read(pids).split():
+            for _ in range(100):  # a killed orphan may wait to be reaped
+                state = subprocess.run(["ps", "-o", "stat=", "-p", pid], capture_output=True, text=True).stdout
+                if not state.strip() or state.startswith("Z"):
+                    break
+                time.sleep(0.02)
+            else:
+                self.fail(f"{pid} still runs")
 
     def move_tmpdir(self, tmpdir, **env):
         """move_tmpdir() in-process from TMPDIR=tmpdir; returns the TMPDIR it leaves."""
