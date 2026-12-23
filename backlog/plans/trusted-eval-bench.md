@@ -8,7 +8,7 @@
 - **Tasks:**
   - [x] pilot-trace-no-cost-cap
   - [x] guard-eval-runs
-  - [ ] store-eval-traces
+  - [x] store-eval-traces
   - [ ] measure-eval-noise
   - [ ] check-eval-judges
   - [ ] compare-eval-real-sessions
