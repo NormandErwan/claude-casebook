@@ -1,0 +1,11 @@
+# check-eval-judges: Compare the automatic judge with an independent reader
+- **Status:** blocked: needs the 60 replies that `measure-eval-noise` collects
+- **Source:** [Lot 1](../../docs/research/2026-12-23-quota-window-plan.md#lot-1-in-detail) (decision rule)
+- **Cost:** low
+- **Gain:** high
+- **Context:** the default judge is Haiku with three votes. Graders have been wrong before: `retrospective.md` rows 2026-12-21, NormandErwan/Claude `RETROSPECTIVE.md` rows 2026-12-09. The rule asking for a hand check is `write-skill-grader-checks`; this task measures the judge. `claude plugin eval` documents no way to judge a stored reply. Untried idea: a small case whose scaffold writes the stored reply to a file and whose grader reads that file, so the bench's own judge (Haiku, three votes) grades it again.
+- **Next:** try that idea on one stored reply; if it fails, use a fresh Haiku subagent with the grader's text, a close but not identical judge. Then give the 60 replies, the file each grader reads (`outputs/audit.md` for `t13-audit-doc`, in the kept `files/`) and the texts of the `llm` graders, without the judge's votes, to a fresh Opus subagent, then compare its labels with the votes.
+- **Done when:**
+  - [ ] a table gives, per grader, the false passes and the false fails, used to correct the noise results
+  - [ ] the owner has settled a sample of the disagreements
+  - [ ] each grader wrong on 2 replies of 10 or more is reworded, or has a task

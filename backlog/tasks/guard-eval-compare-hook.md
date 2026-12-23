@@ -1,0 +1,12 @@
+# guard-eval-compare-hook: Refuse unlike comparisons and hand-typed paid evals
+- **Status:** ready
+- **Blocked by:** guard-eval-runs
+- **Source:** [Choices approved by the owner](../../docs/research/2026-12-23-quota-window-plan.md#choices-approved-by-the-owner-2026-12-23)
+- **Cost:** low
+- **Gain:** medium
+- **Context:** split from `guard-eval-runs` on 2026-12-23: neither guard has to precede the paid runs of lot 1. Incidents: `casebook/retrospective.md` rows 2026-12-21 (different grader sets, command typed by hand). A permission rule cannot do the hook's job: [an allow rule makes no exception to a deny rule](https://code.claude.com/docs/en/permissions), so the free load at `--max-cost-usd 0` would be blocked too. Model to adapt: NormandErwan/Claude `.claude/hooks/check-github-search.sh` and its test.
+- **Next:** write the failing tests of both guards, then write the guards. The hook ships in the plugin of `extract-eval-bench-plugin`; NormandErwan/Claude, which installs skills without plugins, needs its own entry.
+- **Done when:**
+  - [ ] `compare` refuses results whose graders or `--ablation` mode differ, with a test
+  - [ ] a `PreToolUse` hook blocks a hand-typed paid `claude plugin eval`, behind a leading variable or `timeout` too, and names the script; `--help`, `validate`, `init` and `--max-cost-usd 0` still pass; its test covers each
+  - [ ] the hook's comment names what it misses (`bash -c`, scripts); plugin version bumped, `casebook/provenance.md` row written
