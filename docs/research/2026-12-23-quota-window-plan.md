@@ -3,7 +3,8 @@
 The owner can reset the weekly usage gauge once before its usual reset on Thursday evening. **Use the
 window to make eval results trustworthy first (lot 1), then to test the skills that serve all the
 others (lot 2), then the riskiest ones (lot 3).** An eval runs a skill on a test case, then a judge
-model or a script grades the reply.
+model or a script grades the reply. Each pass or fail check is a grader. A pilot is one trial run before a
+series.
 
 This plan covers both repositories, this one and NormandErwan/Claude. It covers no release, README or
 installer work.
@@ -21,7 +22,8 @@ installer work.
 
 Costs are API-price equivalents, not a bill. They are extrapolated from past runs: about $0.09 per
 Sonnet run with the skill (19 runs of `backlog` 0.6.0) and $0.27 per Opus run (46 runs of
-`write-documents` 1.2.0). They leave out the sessions that write the cases and read the results, whose
+`write-documents` 1.2.0). Both come from 5.5 models with one skill loaded. The owner's full setup is larger, so
+it will cost more; the first pilots reset these figures. They leave out the sessions that write the cases and read the results, whose
 share of the weekly gauge is not known yet.
 
 | Lot | Content | Runs | Cost |
@@ -43,13 +45,15 @@ Why this order:
 This puts rule testing ahead of shipping, for this window only. It departs from the order of
 `BACKLOG.md` `Objectives` (owner, 2026-12-21).
 
-**What waits for lot 1:** only the scored runs of lots 2 to 4. Unscored work starts at once, in parallel:
+**What waits for lot 1:** only the scored runs of lots 2 to 4, trigger tests included. Unscored work starts at once, in parallel:
 
 - `casebook-spec`: the requirements of `test-rule-change` and `log-rule-incident`.
 - `write-skill`: the list of its rules, each with its case or `uncovered`.
 - `verify-sources`: repair the existing cases of
   [`verify-sources-not-firing`](https://github.com/NormandErwan/Claude/blob/main/backlog/tasks/verify-sources-not-firing.md),
-  which was waiting for budget. `S2` needs a stricter grader and `S5` is contaminated.
+  which was waiting for budget. The check of its case `S2` is too lax, and its case `S5` is distorted by its
+  own setup. That task is also blocked by `plugin-eval-fidelity-gap` in the same repository, so the repair
+  first needs its own task there.
 
 ## Choices approved by the owner (2026-12-23)
 
@@ -63,8 +67,7 @@ This puts rule testing ahead of shipping, for this window only. It departs from 
   (`guard-eval-compare-hook`).
 - **What is kept.** Compact results and one passing and one failing reply per grader stay in this
   repository. Full traces go to [claude-traces](https://github.com/NormandErwan/claude-traces), which the
-  owner opened for them (`store-eval-traces`). It was public when checked on 2026-12-23: nothing is pushed
-  there until the owner makes it private or accepts public traces.
+  owner opened for them and made private (`store-eval-traces`).
 
 ## Changes to lot 1, proposed and not yet confirmed by the owner
 
@@ -104,14 +107,15 @@ These reasons come from runs on 5.5 models. No 5.6 run is recorded in either rep
 
 Runs use Sonnet 5.6 and load what the owner's sessions load: his `CLAUDE.md` and the 29 installed skills.
 A case passes when all its graders pass, except the one that checks whether the skill loaded. That one is
-reported apart.
+reported apart, with two exceptions. In `control-no-backlog`, a skill that loads fails the case. In
+`restate-config`, how often the skill loads is a result of its own.
 
 1. **Keep the traces** (`pilot-trace-no-cost-cap`, no run), **then block the launch mistakes**
    (`guard-eval-runs`, no run), **then store the traces for good** (`store-eval-traces`, 1 trial run). The script deletes the transcript of every
    run, scored runs included, so a failure cannot be read afterwards.
 2. **Collect the replies** (`measure-eval-noise`, 6 trial runs, then 6 cases x 10 runs).
 3. **Check the automatic judge** (`check-eval-judges`, no run). An Opus agent that does not see the
-   judge's votes labels the 60 replies. A grader wrong on 2 replies of 10 or more is reworded, and the
+   judge's votes labels the 60 replies, and the file each judge read when it graded a file. A grader wrong on 2 replies of 10 or more is reworded, and the
    same replies are judged again. `claude plugin eval` documents no way to judge a stored reply, so how to
    do it is settled in the task.
 4. **Read the noise** (`measure-eval-noise`). The owner picks the publication rule from the table below,
@@ -132,6 +136,8 @@ Chance that a case is accepted, by its true pass rate (computed, binomial):
 
 **What lot 1 will not prove**
 
+- Ten runs leave a wide margin: a case that passes 10 of 10 may still fail one time in four (computed: a case
+  with a true rate of 75 % does it 6 % of the time).
 - The noise is measured on Sonnet, while Opus runs decide a release.
 - Six chosen cases show examples, not the rate of all cases.
 - The comparison is a smoke check. A case that always passes in the bench and half the time in real
@@ -179,4 +185,4 @@ The review of the two bench tasks (2026-12-23) added four weaknesses. Each one c
 | The script's free tests replace `claude` with a stand-in | They cannot show that a real run leaves the right files | `store-eval-traces` opens with one real pilot, about $0.10, once the owner approves it |
 | `run` must count the cases itself, because a load at $0 lists none | A Claude Code update can make the count wrong | `guard-eval-runs`: `run` also compares its count with the runs in the result, and reports a gap |
 | The pilot receipt shows that the pilot ran, not that someone read it | A leak from the setup can still reach the full run | `guard-eval-runs`: the receipt holds the pilot's trace path, and `run` prints it before launching |
-| A hook in this repository's settings acts only in sessions opened here, and misses `bash -c` and scripts | A paid run typed by hand in NormandErwan/Claude is not blocked | `guard-eval-compare-hook`: ship the hook with the `casebook` plugin, and add it to NormandErwan/Claude, which installs skills without the plugin |
+| A hook in this repository's settings acts only in sessions opened here, and misses `bash -c` and scripts | A paid run typed by hand in NormandErwan/Claude is not blocked | `guard-eval-compare-hook`: ship the hook in a plugin of its own with the bench (`extract-eval-bench-plugin`), and add it to NormandErwan/Claude, which installs skills without the plugin |
