@@ -1,13 +1,14 @@
 # guard-eval-runs: Refuse the eval launch mistakes already met
-- **Status:** needs owner: confirm this step before the paid runs of lot 1
+- **Status:** ready
 - **Blocked by:** pilot-trace-no-cost-cap
-- **Source:** [Proposed changes to lot 1](../../docs/research/2026-12-23-quota-window-plan.md#changes-to-lot-1-proposed-and-not-yet-confirmed-by-the-owner)
+- **Source:** [Choices approved by the owner](../../docs/research/2026-12-23-quota-window-plan.md#choices-approved-by-the-owner-2026-12-23)
 - **Cost:** low
 - **Gain:** high
-- **Context:** the owner asked on 2026-12-23 whether the traps and distorted runs met in each session can be reduced. Incidents: `casebook/retrospective.md` rows 2026-11-02 (arm without its pilot) and 2026-12-21 (no case filter, command typed by hand, different grader sets, fixture that fires another rule, grader wording); NormandErwan/Claude `RETROSPECTIVE.md` rows 2026-12-07 (`--case` repeated keeps only its last value) and 2026-12-09 (unchecked grader). Found on 2026-12-23: `build` copies each skill's own `evals/`, and the run would launch those cases too.
-- **Next:** write the failing tests in `scripts/test_cli.py`, one per guard, then the guards. Find out first whether `claude plugin eval` can grade a stored reply: the script has no check of graders today.
+- **Context:** the owner asked on 2026-12-23 whether the traps and distorted runs met in each session can be reduced, then approved these guards before any paid run. They live in `test-rule-change`, the skill for tests. Incidents: `casebook/retrospective.md` rows 2026-11-02 (arm without its pilot) and 2026-12-21 (no case filter, fixture that fires another rule, grader wording); NormandErwan/Claude `RETROSPECTIVE.md` rows 2026-12-07 (`--case` repeated keeps only its last value) and 2026-12-09 (unchecked grader). Checked at no cost on 2026-12-23, Claude Code 2.1.357: `claude plugin eval` loads the cases of `skills/*/evals/`, which `build` copies; a repeated `--case` keeps the last value; a load at $0 lists no case, so the script counts them itself.
+- **Next:** write the failing tests in `scripts/test_cli.py`, one per guard, then the guards.
 - **Done when:**
-  - [ ] `build` leaves out the skills' own `evals/`; `run` refuses a run count that differs from the announced one, a repeated `--case`, and an arm with no successful pilot; `compare` refuses results graded with different graders; each refusal has a test
-  - [ ] a hook in `.claude/settings.json` blocks a hand-typed paid `claude plugin eval` and names the script; `--help`, `validate` and `--max-cost-usd 0` still pass
-  - [ ] `test-rule-change` asks to try each grader on one passing and one failing stored reply, and to read the pilot's trace for a rule other than the one targeted; plugin version bumped, `casebook/provenance.md` row written
-- **Out of scope:** which skill owns the hand check of a grader (`write-skill-grader-checks`).
+  - [ ] `build` leaves out the skills' own `evals/`
+  - [ ] `run` refuses a run count that differs from the announced one, a repeated `--case`, and an arm with no successful pilot under the same model and tool grants; after the run, it reports a gap between its count and the result; each has a test
+  - [ ] the pilot receipt holds the pilot's trace path, and `run` prints it before launching
+  - [ ] `test-rule-change` asks to try each grader on one passing and one failing reply, and to read the pilot's trace for a rule other than the one targeted; plugin version bumped, `casebook/provenance.md` row written
+- **Out of scope:** `compare` and the hook (`guard-eval-compare-hook`); which skill owns the hand check of a grader (`write-skill-grader-checks`).

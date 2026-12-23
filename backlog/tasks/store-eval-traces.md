@@ -1,0 +1,12 @@
+# store-eval-traces: Store eval traces in claude-traces
+- **Status:** needs owner: make NormandErwan/claude-traces private, or accept public traces; approve one pilot, about $0.10
+- **Blocked by:** guard-eval-runs
+- **Source:** [Choices approved by the owner](../../docs/research/2026-12-23-quota-window-plan.md#choices-approved-by-the-owner-2026-12-23)
+- **Cost:** low
+- **Gain:** high
+- **Context:** a cloud container is deleted after its session, and the traces kept on its disk go with it, while `check-eval-judges` may run in another session. The owner opened [claude-traces](https://github.com/NormandErwan/claude-traces) for them. The free tests replace `claude` with a stand-in, so this pilot is also the first proof that a real run keeps the right files.
+- **Next:** once the owner has answered, `preflight` `next-vs-done-when-conflict`, which grades a file, then read everything it kept for credentials, account data and private text.
+- **Done when:**
+  - [ ] the pilot's trace, result and produced files are readable from a fresh clone of claude-traces
+  - [ ] what a trace holds about the account or the session is written in the claude-traces `README.md`, with its directory layout
+  - [ ] `test-rule-change` says to push the traces before the session ends, after a check for credentials; plugin version bumped

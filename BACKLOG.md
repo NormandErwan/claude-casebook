@@ -37,6 +37,7 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 Unplanned tasks:
 
 1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)
+1. [list-write-skill-rules](backlog/tasks/list-write-skill-rules.md)
 1. [check-release-plan-scope](backlog/tasks/check-release-plan-scope.md)
 1. [backlog-slicing-from-incremental](backlog/tasks/backlog-slicing-from-incremental.md)
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
