@@ -7,4 +7,4 @@
 - **Done when:**
   - [ ] `EVALS.md` says how a case is drawn from an outcome (the row or commit it came from, linked in the case)
   - [ ] at least one case derived that way, for an outcome no current case covers
-- **Out of scope:** tying cases to rules (`map-rules-to-cases`).
+- **Out of scope:** tying cases to rules (`test-rule-change`, "Rule-to-case list").
