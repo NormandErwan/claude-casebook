@@ -6,7 +6,7 @@
   - [ ] the owner has chosen the number of runs per case from the measured noise
   - [ ] the owner has kept or changed the bench from its match with real sessions
 - **Tasks:**
-  - [ ] pilot-trace-no-cost-cap
+  - [x] pilot-trace-no-cost-cap
   - [ ] guard-eval-runs
   - [ ] store-eval-traces
   - [ ] measure-eval-noise

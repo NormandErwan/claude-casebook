@@ -6,7 +6,7 @@
   - [x] where research and eval results live is written in `CLAUDE.md` "Layout"
 - **Tasks:**
   - [x] map-rules-to-cases
-  - [ ] pilot-trace-no-cost-cap
+  - [x] pilot-trace-no-cost-cap
   - [ ] move-write-skill-evals
   - [ ] hidden-run-time-limit
   - [ ] outcome-labelled-cases

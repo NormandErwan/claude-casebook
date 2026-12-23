@@ -1,6 +1,5 @@
 # guard-eval-runs: Refuse the eval launch mistakes already met
 - **Status:** ready
-- **Blocked by:** pilot-trace-no-cost-cap
 - **Source:** [Choices approved by the owner](../../docs/research/2026-12-23-quota-window-plan.md#choices-approved-by-the-owner-2026-12-23)
 - **Cost:** low
 - **Gain:** high
