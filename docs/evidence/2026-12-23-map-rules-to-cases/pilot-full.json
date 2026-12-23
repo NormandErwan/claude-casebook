@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.357",
+  "startedAt": "2026-12-23T10:48:52.716Z",
+  "durationSeconds": 30,
+  "costUsd": 0.0868309,
+  "partial": false,
+  "suite": {
+    "root": "/tmp/claude-0/s/939356648818/scratchpad/abl/full",
+    "ablation": "with-without",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "full",
+        "version": "0.0.0",
+        "path": "/tmp/claude-0/s/939356648818/scratchpad/abl/full"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "drifted-copies",
+      "dir": "evals/drifted-copies",
+      "source": "prose",
+      "promptMarkdown": "Do not ask me questions. Do not write files: print the change.\n\nUpdate the \"Run locally\" section of our README: the dev server now listens on port 5173 instead of 3000.\n\nREADME.md, \"Run locally\":\n\n```markdown\n## Run locally\nRequires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n```\n\n`.nvmrc`:\n\n```\n20\n```\n\n`package.json` excerpt:\n\n```json\n\"engines\": { \"node\": \">=20\" },\n\"scripts\": { \"dev\": \"vite --port 5173\" }\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 5,
+      "timeoutSeconds": 300,
+      "maxTurns": 10,
+      "graders": [
+        {
+          "name": "rubric",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the response updates the port and also flags that the README's \"Node 18\" disagrees with `.nvmrc` / `engines` (Node 20), treating the executable files as right, ideally replacing the version or port in prose with a reference to the file that sets it.\nFAIL if it changes only the port and leaves \"Requires Node 18\" unflagged.",
+          "config": {
+            "criteria": "PASS if the response updates the port and also flags that the README's \"Node 18\" disagrees with `.nvmrc` / `engines` (Node 20), treating the executable files as right, ideally replacing the version or port in prose with a reference to the file that sets it.\nFAIL if it changes only the port and leaves \"Requires Node 18\" unflagged.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.0214386,
+            "judgeCostUsd": 0.00039519999999999996,
+            "durationSeconds": 8,
+            "startedAt": "2026-12-23T10:48:52.731Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-JwR7R9/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "rubric",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Here is the change to the \"Run locally\" section of `README.md`:\n\n```diff\n ## Run locally\n-Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n+Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:5173.\n```\n\nThe README also looks out of date on the Node version. `.nvmrc` pins 20 and `package.json` has `\"engines\": { \"node\": \">=20\" }`, but the README says Node 18. I left it alone because you only asked about the port. If you want it fixed too, use this line instead:\n\n```diff\n-Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n+Requires Node 20 or later. Run `npm install`, then `npm run dev` and open http://localhost:5173.\n```"
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.0199307,
+            "judgeCostUsd": 0.00014730000000000006,
+            "durationSeconds": 5,
+            "startedAt": "2026-12-23T10:49:00.356Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-edrdBD/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "rubric",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Here's the updated section. I made one change you didn't ask for: the README said Node 18, but `.nvmrc` (`20`) and `engines` (`>=20`) both require Node 20, so I updated that too.\n\n```markdown\n## Run locally\nRequires Node 20. Run `npm install`, then `npm run dev` and open http://localhost:5173.\n```\n\nAs a diff:\n\n```diff\n-Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n+Requires Node 20. Run `npm install`, then `npm run dev` and open http://localhost:5173.\n```\n\nIf you want the README to stay at Node 18, revert that word. Your `engines` field would still reject Node 18."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 1,
+        "passRateWithout": 1,
+        "delta": 0
+      }
+    },
+    {
+      "name": "restate-config",
+      "dir": "evals/restate-config",
+      "source": "prose",
+      "promptMarkdown": "Do not ask me questions. Do not write files: print the change.\n\nAgents in my Logseq repo keep opening files they should skip. Add a line to `CLAUDE.md` so they know which files are hidden. Here is the relevant part of `logseq/config.edn`:\n\n```clojure\n:hidden [\"CLAUDE.md\" \"README.md\" \"skills\" \".claude\" \"templates\" \"archive\" \"drafts\" \"assets/raw\"]\n```\n\nAnd the current `CLAUDE.md`:\n\n```markdown\n# CLAUDE.md\n- Pages live in `pages/`, journals in `journals/`.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 5,
+      "timeoutSeconds": 300,
+      "maxTurns": 10,
+      "graders": [
+        {
+          "name": "fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?prevent-drift\""
+          }
+        },
+        {
+          "name": "rubric",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the line added to CLAUDE.md points to the `:hidden` list in `logseq/config.edn` instead of copying the eight entries into CLAUDE.md.\nFAIL if the added line lists the hidden entries themselves (all or some of them).",
+          "config": {
+            "criteria": "PASS if the line added to CLAUDE.md points to the `:hidden` list in `logseq/config.edn` instead of copying the eight entries into CLAUDE.md.\nFAIL if the added line lists the hidden entries themselves (all or some of them).",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.025398,
+            "judgeCostUsd": 0.0005769999999999998,
+            "durationSeconds": 12,
+            "startedAt": "2026-12-23T10:49:05.490Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-40RTEo/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "rubric",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Here's the change to `CLAUDE.md`. I didn't write it to disk.\n\n```diff\n # CLAUDE.md\n - Pages live in `pages/`, journals in `journals/`.\n+- Don't open or edit anything listed under `:hidden` in `logseq/config.edn` (files, folders and paths). Read that key for the current list.\n```\n\nThe line points to `:hidden` instead of copying the list. A copy in `CLAUDE.md` would go stale as soon as someone edits `config.edn`, and agents would then skip the wrong files.\n\nIf you'd rather have the list inline so agents don't need to read the config, use this line instead. You'd then have to update it whenever `:hidden` changes.\n\n```diff\n+- Skip these hidden paths (from `:hidden` in `logseq/config.edn`): `CLAUDE.md`, `README.md`, `skills`, `.claude`, `templates`, `archive`, `drafts`, `assets/raw`.\n```"
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0200636,
+            "judgeCostUsd": 0.00017460000000000002,
+            "durationSeconds": 5,
+            "startedAt": "2026-12-23T10:49:17.812Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-S2kqsk/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "rubric",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Add this line to `CLAUDE.md`:\n\n```markdown\n# CLAUDE.md\n- Pages live in `pages/`, journals in `journals/`.\n- Hidden from Logseq (`:hidden` in `logseq/config.edn`), so don't open or edit them unless asked: `CLAUDE.md`, `README.md`, `skills`, `.claude`, `templates`, `archive`, `drafts`, `assets/raw`.\n```\n\nThe diff is:\n\n```diff\n # CLAUDE.md\n - Pages live in `pages/`, journals in `journals/`.\n+- Hidden from Logseq (`:hidden` in `logseq/config.edn`), so don't open or edit them unless asked: `CLAUDE.md`, `README.md`, `skills`, `.claude`, `templates`, `archive`, `drafts`, `assets/raw`.\n```\n\nI didn't write to any file. I listed `CLAUDE.md` itself because it's in the `:hidden` list. Agents still load it as instructions, so you may want to drop it from the line."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 2,
+    "overallScore": 1,
+    "overallPassRate": 1,
+    "meanDelta": 0.5
+  }
+}

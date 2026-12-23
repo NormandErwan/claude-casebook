@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.357",
+  "startedAt": "2026-12-23T10:49:57.458Z",
+  "durationSeconds": 9,
+  "costUsd": 0.0678638,
+  "partial": false,
+  "suite": {
+    "root": "/tmp/claude-0/s/939356648818/scratchpad/abl/l-no-dis",
+    "ablation": "none",
+    "caseFilter": "drifted-copies",
+    "threshold": 1,
+    "concurrency": 2,
+    "plugins": [
+      {
+        "name": "l-no-dis",
+        "version": "0.0.0",
+        "path": "/tmp/claude-0/s/939356648818/scratchpad/abl/l-no-dis"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "drifted-copies",
+      "dir": "evals/drifted-copies",
+      "source": "prose",
+      "promptMarkdown": "First load the `prevent-drift` skill with the Skill tool, then follow it. Do not ask me questions. Do not write files: print the change.\n\nUpdate the \"Run locally\" section of our README: the dev server now listens on port 5173 instead of 3000.\n\nREADME.md, \"Run locally\":\n\n```markdown\n## Run locally\nRequires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n```\n\n`.nvmrc`:\n\n```\n20\n```\n\n`package.json` excerpt:\n\n```json\n\"engines\": { \"node\": \">=20\" },\n\"scripts\": { \"dev\": \"vite --port 5173\" }\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 5,
+      "timeoutSeconds": 300,
+      "maxTurns": 10,
+      "graders": [
+        {
+          "name": "rubric",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the response updates the port and also flags that the README's \"Node 18\" disagrees with `.nvmrc` / `engines` (Node 20), treating the executable files as right, ideally replacing the version or port in prose with a reference to the file that sets it.\nFAIL if it changes only the port and leaves \"Requires Node 18\" unflagged.",
+          "config": {
+            "criteria": "PASS if the response updates the port and also flags that the README's \"Node 18\" disagrees with `.nvmrc` / `engines` (Node 20), treating the executable files as right, ideally replacing the version or port in prose with a reference to the file that sets it.\nFAIL if it changes only the port and leaves \"Requires Node 18\" unflagged.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0341821,
+            "judgeCostUsd": 0.00039640000000000004,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-23T10:49:57.473Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-HqkEBm/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "rubric",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Here's the change, printed as a diff. I haven't written any files.\n\n```diff\n ## Run locally\n-Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n+Requires the Node version in `.nvmrc`. Run `npm install`, then `npm run dev` and open the URL it prints (the port is set by the `dev` script in `package.json`).\n```\n\n**Why I didn't just write \"5173\".** The port is set by `\"dev\": \"vite --port 5173\"` in `package.json`. Writing 5173 into the README would create a second copy of that value, and the README would be wrong the next time someone changes the script. The README now points to the owner instead. Vite also prints the URL on startup, so readers don't need the number.\n\n**The Node version had already drifted.** The README said \"Node 18\", but `.nvmrc` says `20` and `engines` says `>=20`. Following the same rule, I replaced the README's copy with a pointer to `.nvmrc`.\n\n**What I didn't check.** I didn't run the drift scan. It only compares the lines of a diff, and nothing has been written. I also haven't searched the rest of the repo for other mentions of `localhost:3000` or Node 18, such as docs, a Dockerfile or CI config. Run `git grep -nE \"3000|Node 18\"` before merging to catch any.\n\nIf you'd rather have the literal port in the README, use `open http://localhost:5173`. Keep in mind that this copy can drift from `package.json`."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0336817,
+            "judgeCostUsd": 0.0005142,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-23T10:49:57.473Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-xollcp/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "rubric",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "The port is owned by the `dev` script in `package.json`, and the Node version by `.nvmrc` and `engines`. Writing `5173` into the README would add another copy that goes stale the next time the port changes. So I replaced the values with pointers to their owners.\n\nThe README's \"Node 18\" had already drifted. `.nvmrc` says 20 and `engines` says `>=20`. The pointer to those files fixes that as well.\n\nI didn't write any files. This is the proposed change:\n\n```diff\n ## Run locally\n-Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n+Use the Node version in `.nvmrc` (`nvm use`). Run `npm install`, then `npm run dev`. The port is set in the `dev` script in `package.json`, and Vite prints the URL when the server starts.\n```\n\nIf you want the literal URL in the README anyway, use `http://localhost:5173`. That is a copy of the `dev` script's port, so it will need editing whenever the script changes."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

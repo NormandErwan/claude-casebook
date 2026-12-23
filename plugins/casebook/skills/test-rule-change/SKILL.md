@@ -1,6 +1,6 @@
 ---
 name: test-rule-change
-version: 0.7.2
+version: 0.8.0
 description: Use before merging a change to a rule that applies in every session (a CLAUDE.md
   rule, a SessionStart hook's text, a skill description) or to a rule that gates a push, a pull
   request or a deletion; also when about to claim that a rule change works, or when a reviewer
@@ -23,6 +23,31 @@ taking the case apart. Otherwise, A/B test.
 
 The owner may waive a test: record the waiver and its reason in the rule's
 `casebook/provenance.md` row (see `log-rule-incident`).
+
+## Rule-to-case list
+
+Before writing or running a case, list every changed rule and red flag, each with the case that
+targets it, or `uncovered: <reason>` and how it will be checked instead. Show the owner this list
+with the test plan, and again with the result.
+
+A passing case proves only what its arms rule out. Label it with the last line it reaches:
+
+| Observed | The case is |
+|---|---|
+| Passes without the plugin | a regression check, not evidence |
+| Fails without the plugin, passes with it in runs that never called the skill | evidence for the description only |
+| Fails without the plugin, passes with the skill loaded | evidence for the skill as a whole |
+| Also fails with that rule alone removed | evidence for the rule |
+
+- **Remove one rule:** one `test-rule-change.py edit` per place that states it (table row, example,
+  red flag, rationalization), then `diff` against the full arm. One statement left behind keeps
+  the rule in the arm.
+- **Still passes with the rule removed** -> the rule stays `uncovered`: write a case that needs it,
+  or record that none was found.
+- **Skill not called in a pilot** -> have the prompt ask for it by name in every arm that has it.
+  Whether it loads by itself is a separate trigger test.
+- **The skill's own example is the case's situation** -> change the case: a pass may copy the
+  example.
 
 ## A/B test plan
 
@@ -69,7 +94,8 @@ dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
   plugins/casebook/skills/test-rule-change/scripts`.
 - A tool without an `--allow-tools` grant is removed, not denied: the call fails as "No such
   tool available". Read the "ungranted tool" column of the comparison before trusting a score.
-- Graders are not checked: run a new grader once by hand on a known pass and a known fail.
+- The script does not check graders: before the full run, judge each new or changed grader by hand
+  on one reply known to pass and one known to fail.
 - A hook-injected `CLAUDE.md` reproduced one arm of a known Haiku trigger test (19/30 vs 20/30)
   and fell short on the other (17/30 vs 23/30). For a gap of a few runs, raise `--runs`.
   Testing the framing of a real `CLAUDE.md` itself needs headless `claude -p` instead.
@@ -80,6 +106,7 @@ dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
 |---|---|
 | "Looks clearer" as evidence | Name the observable effect, or A/B test |
 | Both arms see the change (inherited context) | Run each arm headless from its own fixture |
+| With-without pass read as proof of one rule | Remove that rule alone and rerun its case |
 | Baseline never fails | The eval does not measure the change: fix it before scoring |
 | Result kept only in the chat | Commit message + `provenance.md` row |
 | Testing before review | Review, then test the reviewed text |

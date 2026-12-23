@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.357",
+  "startedAt": "2026-12-23T10:49:40.970Z",
+  "durationSeconds": 9,
+  "costUsd": 0.03670650000000001,
+  "partial": false,
+  "suite": {
+    "root": "/tmp/claude-0/s/939356648818/scratchpad/abl/l-no-dis",
+    "ablation": "none",
+    "caseFilter": "drifted-copies",
+    "threshold": 1,
+    "concurrency": 2,
+    "plugins": [
+      {
+        "name": "l-no-dis",
+        "version": "0.0.0",
+        "path": "/tmp/claude-0/s/939356648818/scratchpad/abl/l-no-dis"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "drifted-copies",
+      "dir": "evals/drifted-copies",
+      "source": "prose",
+      "promptMarkdown": "First load the `prevent-drift` skill with the Skill tool, then follow it. Do not ask me questions. Do not write files: print the change.\n\nUpdate the \"Run locally\" section of our README: the dev server now listens on port 5173 instead of 3000.\n\nREADME.md, \"Run locally\":\n\n```markdown\n## Run locally\nRequires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n```\n\n`.nvmrc`:\n\n```\n20\n```\n\n`package.json` excerpt:\n\n```json\n\"engines\": { \"node\": \">=20\" },\n\"scripts\": { \"dev\": \"vite --port 5173\" }\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 5,
+      "timeoutSeconds": 300,
+      "maxTurns": 10,
+      "graders": [
+        {
+          "name": "rubric",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the response updates the port and also flags that the README's \"Node 18\" disagrees with `.nvmrc` / `engines` (Node 20), treating the executable files as right, ideally replacing the version or port in prose with a reference to the file that sets it.\nFAIL if it changes only the port and leaves \"Requires Node 18\" unflagged.",
+          "config": {
+            "criteria": "PASS if the response updates the port and also flags that the README's \"Node 18\" disagrees with `.nvmrc` / `engines` (Node 20), treating the executable files as right, ideally replacing the version or port in prose with a reference to the file that sets it.\nFAIL if it changes only the port and leaves \"Requires Node 18\" unflagged.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.03670650000000001,
+            "judgeCostUsd": 0.00021750000000000003,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-23T10:49:40.981Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-CFJcic/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "rubric",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I didn't write the port into the README as a new literal. The `dev` script in `package.json` owns the port, so a second copy in the README would drift the next time someone changes it. The README now points to that script.\n\nThe same check caught a copy that had already drifted. The README says \"Node 18\", but `.nvmrc` says `20` and `engines` says `>=20`. I made the Node version a reference too.\n\n**README.md, \"Run locally\"**\n\n```diff\n ## Run locally\n-Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n+Use the Node version in `.nvmrc`. Run `npm install`, then `npm run dev`. The dev server's port is set by the `dev` script in `package.json`, so open the URL that command prints.\n```\n\n- **Port:** Vite prints the actual local URL on startup, which is currently `http://localhost:5173`. The README no longer needs editing if the port changes.\n- **Node version:** `.nvmrc` and `engines` in `package.json` both say 20, so I only pointed at them. If you want a single owner, make `.nvmrc` the one place that states it.\n- **Not run:** I didn't run the near-duplicate scan, because you asked for no file writes and I only had the excerpts you pasted. Before you commit, run `git grep -nE \"3000|Node 18\"` to check for other copies of the old port or Node version, such as other docs, a Dockerfile or CI config."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}
