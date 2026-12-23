@@ -124,7 +124,9 @@ def build(args):
             src = os.path.dirname(s)
             dst = os.path.join(out, "skills", os.path.basename(src))
             shutil.rmtree(dst, ignore_errors=True)  # later --skills wins
-            shutil.copytree(src, dst, symlinks=True)
+            # plugin eval would load a skill's own evals/ as cases of the arm.
+            shutil.copytree(src, dst, symlinks=True,
+                            ignore=lambda d, names, top=src: {"evals"} & set(names) if d == top else ())
 
     if claude_md:
         os.makedirs(os.path.join(out, "hooks"))

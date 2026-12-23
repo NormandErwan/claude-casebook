@@ -172,6 +172,15 @@ class AbTest(Base):
         self.assertIn("A2", read(self.p("arm/skills/alpha/SKILL.md")))
         self.assertTrue(os.path.isfile(self.p("arm/skills/beta/SKILL.md")))
 
+    def test_build_leaves_out_skill_evals(self):
+        # plugin eval would load them as cases of the arm.
+        write(self.p("skills/alpha/evals/old/case.yaml"), "name: old\n")
+        write(self.p("skills/alpha/references/note.md"), "n")
+        self.build("a-base")
+        self.assertFalse(os.path.exists(self.p("a-base/skills/alpha/evals")))
+        self.assertTrue(os.path.isfile(self.p("a-base/skills/alpha/references/note.md")))
+        self.assertTrue(os.path.isfile(self.p("a-base/evals/c1/case.yaml")))
+
     # edit: one match edits; 0 or 2 matches refuse and leave the file
 
     def test_edit(self):
