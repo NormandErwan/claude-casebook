@@ -61,3 +61,9 @@ Work not done yet, one `###` section per plan or task. Format and rules: the `ba
 - **Done when:**
   - [ ] `README.md` has a `## Output` section with a sample run.
 MD
+# Its own repository: without one, git finds the eval runner's in the parent folder and the reply mentions it.
+git init -q -b main
+git config user.email "eval@example.com"
+git config user.name "Eval"
+git add -A
+git commit -q -m "chore: initial commit"
