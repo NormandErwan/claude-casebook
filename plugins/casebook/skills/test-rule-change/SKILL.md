@@ -30,22 +30,25 @@ Before writing or running a case, list every changed rule and red flag, each wit
 targets it, or `uncovered: <reason>` and how it will be checked instead. Show the owner this list
 with the test plan, and again with the result.
 
-A passing case proves only what its arms rule out. Label it with the last line it reaches:
+A passing case proves only what its arms rule out. Take the first line that matches:
 
-| Observed | The case is |
+| The case passes with the full plugin, and... | It is |
 |---|---|
-| Passes without the plugin | a regression check, not evidence |
-| Fails without the plugin, passes with it in runs that never called the skill | evidence for the description only |
-| Fails without the plugin, passes with the skill loaded | evidence for the skill as a whole |
-| Also fails with that rule alone removed | evidence for the rule |
+| fails with that rule alone removed | evidence for the rule |
+| passes without the plugin | a regression check, not evidence |
+| fails without it, but the passing runs never called the skill | evidence for the description only |
+| fails without it, with the skill called (or the `CLAUDE.md` or hook text in the session) | evidence for the whole text, not for one rule |
 
-- **Remove one rule:** one `test-rule-change.py edit` per place that states it (table row, example,
-  red flag, rationalization), then `diff` against the full arm. One statement left behind keeps
-  the rule in the arm.
+- **Rule-removed arm:** required before calling a case evidence for one rule, optional otherwise.
+  It adds to the baseline of step 2 below, which must still fail for an A/B test of the change.
+- **Build it** with one `test-rule-change.py edit` per place that states the rule (table row,
+  example, red flag, rationalization), then `diff` against the full arm. One statement left behind
+  keeps the rule in the arm.
 - **Still passes with the rule removed** -> the rule stays `uncovered`: write a case that needs it,
   or record that none was found.
-- **Skill not called in a pilot** -> have the prompt ask for it by name in every arm that has it.
-  Whether it loads by itself is a separate trigger test.
+- **Skill not called in a pilot** -> have the prompt ask for it by name, worded the same in the full
+  and rule-removed arms. The no-plugin arm keeps the original prompt: say so with the result.
+  Whether the skill loads by itself is a separate trigger test.
 - **The skill's own example is the case's situation** -> change the case: a pass may copy the
   example.
 

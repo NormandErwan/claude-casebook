@@ -3,21 +3,21 @@
 Exploration for `casebook/retrospective.md` row 2026-11-26, on `prevent-drift` 1.2.1 and its two
 cases (2026-12-23).
 
-**Answer: no, on both cases.** Each still passes 3/3 after every direct statement of its rule is
-removed from the skill. `restate-config` is evidence for the skill as a whole; `drifted-copies`
+**Answer: no, on both cases.** Each still passes 3/3 after the statements of its rule found in
+the skill's body are removed. `restate-config` is evidence for the skill as a whole; `drifted-copies`
 passes without any plugin, so it is only a regression check.
 
 ## Result
 
-`rubric` grader, passes/runs. Loaded: the prompt starts by asking to load the skill.
+Passes/runs on the `rubric` grader. Loaded: the prompt starts by asking to load the skill.
 
-| Case | Rule removed in the last column | No plugin | Plugin, original prompt | Full skill, loaded | Rule removed, loaded |
+| Case | Rule under test | No plugin | Plugin, original prompt | Full skill, loaded | Rule removed, loaded |
 |---|---|---|---|---|---|
 | `restate-config` | point to the owner, don't restate | 0/3 | 2/3 (skill called in 1 of 3) | 3/3 | 3/3 |
 | `drifted-copies` | copies disagree: report it, the executable wins | 3/3 | 1/1 (skill not called) | 3/3 | 3/3 |
 
 - **The skill rarely loads by itself.** With the original prompts it was called in 1 of the 6 runs
-  that had it (two of them, below, have no score). One `restate-config` run passed without
+  that had it, including the 2 preflight pilots, whose score was not saved. One `restate-config` run passed without
   calling it: that pass says nothing about the skill's text.
 - **A rule is stated in several places.** Removing "point to the owner" took 5 edits (opening,
   bad/good example, treatment steps, two rationalisations); removing the disagreement rule took 4.
@@ -29,12 +29,16 @@ passes without any plugin, so it is only a regression check.
 
 ## Limits
 
-- Three runs per cell, one plugin, one model: enough to refute "a with-without pass proves the
+- Three runs per version, one plugin, one model: enough to refute "a with-without pass proves the
   rule", not to measure a rate.
-- The frontmatter `description` was left as is in every arm: it mentions two files disagreeing.
+- Traces of both rules remain where they were removed. The frontmatter `description` was left as is:
+  it names "adding a note that restates a setting" and two files that disagree. The owner table and
+  "have drifted already. Both need an owner" also stay.
+- The no-plugin runs used the original prompt, the loaded runs a longer one. The rule-removed
+  comparison is on identical prompts; the no-plugin one is not.
 - The `drifted-copies` grader was never seen on a failing reply here.
-- The two preflight pilots of the first arms (original prompts, rule removed) checked loading only:
-  the script does not keep their score. Neither called the skill.
+- The two preflight pilots (original prompts, rule removed) checked loading only. Neither called
+  the skill.
 
 ## Setup
 
@@ -42,6 +46,7 @@ passes without any plugin, so it is only a regression check.
   cases), default judge (Haiku, three votes). 24 runs, $0.69.
 - `ablate.py` makes the edits: `python3 ablate.py <work dir> <path to test-rule-change.py>`, with a
   copy of the skill in `<work dir>/src-ref/` and `<work dir>/src-dis/`.
-- `pilot-*` and `full-run-full`, `full-run-bare`: original prompts. `*-l-*`: loaded prompts, with
+- `pilot-*` and `full-run-full`: original prompts, with and without the plugin. `full-run-bare`:
+  original prompts, no skill. `*-l-*`: loaded prompts, with
   `First load the prevent-drift skill with the Skill tool, then follow it.` added in front.
-  `no-ref` and `no-dis` are the arms with a rule removed.
+  `no-ref` and `no-dis` are the versions with a rule removed.

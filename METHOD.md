@@ -76,7 +76,7 @@ lands in the following commit of the same change, so the rule and its reason mer
 - **Review first, pilot first.** A run on a draft measures text that will not ship. A baseline
   that never fails cannot show the change helped, and a pilot finds that out for one run's cost.
 - **A pass is credited to a rule only when removing that rule breaks it.** On `prevent-drift`, both
-  cases still passed with their rule removed ([evidence](docs/evidence/2026-12-23-map-rules-to-cases/README.md)).
+  cases still passed with their rule removed from the skill's body ([evidence](docs/evidence/2026-12-23-map-rules-to-cases/README.md)).
 
 ## Three real rows
 
