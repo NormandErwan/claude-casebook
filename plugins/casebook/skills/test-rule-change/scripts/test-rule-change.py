@@ -14,12 +14,18 @@ usage:
   test-rule-change.py diff ARM_A ARM_B PATH...
       arms must differ, and only under the named arm-relative paths
       (ignores .claude-plugin/plugin.json and evals/results/)
-  test-rule-change.py preflight ARM CASE [plugin eval flags...]
-      free checks, then a 1-run pilot of CASE; not --runs/--case/--max-cost-usd
-  test-rule-change.py run ARM OUT.json [plugin eval flags...]
+  test-rule-change.py preflight ARM CASE [--traces DIR] [plugin eval flags...]
+      free checks, then a 1-run pilot of CASE; not --runs/--case/--max-cost-usd;
+      prints the end of the pilot's reply
+  test-rule-change.py run ARM OUT.json [--traces DIR] [plugin eval flags...]
       scored run with fixed flags; also writes OUT.runs.jsonl
   test-rule-change.py compare OUT.md A.json B.json [C.json...]
       passes/runs per case, grader and arm, then per-arm totals
+
+preflight and run keep each run's trace.jsonl and workspace (files/) in
+DIR/<arm>/<UTC time>-<pilot|run>/<case>/<with|without>-<run>/, the pilot's result
+in pilot.json beside its cases. DIR: --traces, else $CASEBOOK_EVAL_TRACES, else
+~/.cache/claude-eval-traces; not inside the repository under test.
 """
 import filecmp
 import glob
@@ -30,6 +36,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HEADER = "Contents of CLAUDE.md (project instructions, checked into the codebase):\n\n"
 HOOKS_JSON = """{
@@ -177,6 +184,158 @@ def diff(args):
     print(f"test-rule-change diff: differ only in: {' '.join(allowed)}")
 
 
+# traces: what a run leaves for reading it afterwards.
+
+CREDENTIALS = re.compile(r"(^|[._-])(credentials?|secrets?)([._-]|$)|^\.env(\.|$)|^\.?netrc$"
+                         r"|^id_(rsa|dsa|ecdsa|ed25519)|\.(pem|key|p12)$|^\.claude\.json", re.I)
+
+
+def take_traces(flags):
+    """(traces root, flags without --traces): --traces, else $CASEBOOK_EVAL_TRACES,
+    else the user cache."""
+    cache = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
+    root = os.environ.get("CASEBOOK_EVAL_TRACES") or os.path.join(cache, "claude-eval-traces")
+    rest, flags = [], list(flags)
+    while flags:
+        f = flags.pop(0)
+        if f.split("=")[0] != "--traces":
+            rest.append(f)
+            continue
+        root = f.partition("=")[2] if "=" in f else flags.pop(0) if flags else ""
+        if not root or root.startswith("-"):
+            sys.exit("test-rule-change: --traces needs a directory")
+    return os.path.abspath(os.path.expanduser(root)), rest
+
+
+def git_dir(path):
+    """Git dir of the repository holding `path`, shared by its worktrees; None outside one."""
+    d = os.path.realpath(path)
+    while True:
+        g = os.path.join(d, ".git")
+        if os.path.isdir(g):
+            return os.path.realpath(g)
+        if os.path.isfile(g):  # worktree or submodule: "gitdir: <path>"
+            with open(g) as f:
+                g = os.path.join(d, f.read().partition(":")[2].strip())
+            common = os.path.join(g, "commondir")
+            if os.path.isfile(common):
+                with open(common) as f:
+                    g = os.path.join(g, f.read().strip())
+            return os.path.realpath(g)
+        if d == os.path.dirname(d):
+            return None
+        d = os.path.dirname(d)
+
+
+def check_traces(cmd, root, arm):
+    tested = {git_dir(arm), git_dir(os.getcwd())} - {None}
+    if git_dir(root) in tested or under(os.path.realpath(root), os.path.realpath(arm)):
+        die(cmd, f"traces dir {root} is inside the repository under test: pass --traces DIR outside it")
+
+
+def new_dir(path):
+    """Create `path`, or `path`-2, -3... when taken: never an existing dir."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    n, d = 1, path
+    while True:
+        try:
+            os.mkdir(d, 0o700)
+            return d
+        except FileExistsError:
+            n += 1
+            d = f"{path}-{n}"
+
+
+def new_batch(cmd, root, arm, kind):
+    """<root>/<arm>/<UTC time>-<kind>, created before the paid run needs it."""
+    name = os.path.basename(os.path.abspath(arm))
+    try:
+        return new_dir(os.path.join(root, name, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "-" + kind))
+    except OSError as e:
+        die(cmd, f"cannot write traces: {e}")
+
+
+def read_events(trace):
+    """Events of a trace; skips a line cut short by a killed run."""
+    events = []
+    with open(trace, errors="replace") as f:
+        for line in f:
+            try:
+                e = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(e, dict):
+                events.append(e)
+    return events
+
+
+def run_root(trace):
+    """<root>/out/trace.jsonl -> <root>, the run's kept temp dir."""
+    return os.path.dirname(os.path.dirname(trace))
+
+
+def workspace(trace):
+    """The run's cwd per its init event, None unless a dir of its own in the run root."""
+    cwd = next((e.get("cwd") for e in read_events(trace) if e.get("subtype") == "init"), None)
+    root, ws = os.path.realpath(run_root(trace)), os.path.realpath(cwd or "/")
+    # A dir that also holds the trace is more than the workspace.
+    if ws == root or not under(ws, root) or under(os.path.realpath(trace), ws) or not os.path.isdir(ws):
+        return None
+    return ws
+
+
+def keep_run(trace, batch, case, arm, i):
+    """Copy a run's trace and workspace under `batch`, nothing else: its temp dir
+    also holds the session's config. Returns the kept trace, or None on a failure:
+    the temp dir then holds the only copy."""
+    omitted = []
+
+    def skip(d, names):
+        out = [n for n in names if CREDENTIALS.search(n) or not (
+            os.path.islink(os.path.join(d, n)) or os.path.isfile(os.path.join(d, n))
+            or os.path.isdir(os.path.join(d, n)))]
+        omitted.extend(out)
+        return out
+
+    label = f"{case} {arm}-{i}"
+    try:
+        unlock(run_root(trace))
+        slug = re.sub(r"[^\w.-]+", "-", case).lstrip(".") or "case"
+        dest = new_dir(os.path.join(batch, slug, f"{arm}-{i}"))
+        kept, files = os.path.join(dest, "trace.jsonl"), os.path.join(dest, "files")
+        shutil.copyfile(trace, kept)
+        ws = workspace(trace)
+        if ws:
+            shutil.copytree(ws, files, symlinks=True, ignore=skip)
+            # Git never commits a path named .git, and commits the dir holding
+            # one as a bare link: renamed, so a traces repository keeps the files.
+            for d, dirs, names in os.walk(files):
+                if ".git" in dirs + names:
+                    os.rename(os.path.join(d, ".git"), os.path.join(d, "dot-git"))
+                    dirs[:] = [n for n in dirs if n != ".git"]
+        else:
+            print(f"test-rule-change: {label}: no workspace found in the trace, kept the trace only",
+                  file=sys.stderr)
+    except OSError as e:
+        print(f"test-rule-change: {label}: traces not kept ({str(e)[:300]}); left in {run_root(trace)}",
+              file=sys.stderr)
+        return None
+    if omitted:
+        print(f"test-rule-change: {label}: {len(omitted)} workspace entries not kept "
+              "(name of a secret, or special file)", file=sys.stderr)
+    return kept
+
+
+def last_reply(events, n=15):
+    """Last n lines of the final reply: the result event's, else the last assistant text."""
+    texts = [e["result"] for e in events if e.get("type") == "result" and isinstance(e.get("result"), str)]
+    if not texts:
+        texts = [c["text"] for e in events if e.get("type") == "assistant"
+                 for c in (e.get("message", {}).get("content") or [])
+                 if isinstance(c, dict) and c.get("type") == "text"]
+    return "\n".join(texts[-1].strip().splitlines()[-n:]) if texts else "(no reply in the trace)"
+
+
 # summarize: per-run audit line from a kept trace.
 
 def summarize(trace):
@@ -186,9 +345,7 @@ def summarize(trace):
     s = {"skills": [], "tools": [], "files": [], "bash_writes": [], "denials": [],
          "ungranted": []}
     names = {}
-    with open(trace) as f:
-        events = [json.loads(line) for line in f if line.strip()]
-    for e in events:
+    for e in read_events(trace):
         if e.get("type") == "result":
             s["denials"] = [d.get("tool_name") for d in e.get("permission_denials", [])]
         content = e.get("message", {}).get("content")
@@ -213,12 +370,14 @@ def summarize(trace):
     return s
 
 
-def remove_kept(d):
-    """Delete a kept eval dir: only <tempdir>/claude-eval-*, never elsewhere."""
+def unlock(d):
+    """Make a kept eval dir readable and writable: only <tempdir>/claude-eval-*,
+    never elsewhere (False)."""
     d = os.path.realpath(d)
     if (os.path.dirname(d) != os.path.realpath(tempfile.gettempdir())
             or not os.path.basename(d).startswith("claude-eval-")):
         return False
+
     def writable(path):  # chmod u+rwX, so a read-only tree still goes
         if not os.path.islink(path):
             os.chmod(path, os.stat(path).st_mode | (0o700 if os.path.isdir(path) else 0o600))
@@ -227,7 +386,14 @@ def remove_kept(d):
     for root, dirs, files in os.walk(d):
         for n in dirs + files:
             writable(os.path.join(root, n))
-    shutil.rmtree(d, ignore_errors=True)
+    return True
+
+
+def remove_kept(d):
+    """Delete a kept eval dir; False when `unlock` refuses it."""
+    if not unlock(d):
+        return False
+    shutil.rmtree(os.path.realpath(d), ignore_errors=True)
     return True
 
 
@@ -260,8 +426,9 @@ def summary_path(src):
     return re.sub(r"\.json$", "", src) + ".runs.jsonl"
 
 
-def write_summaries(src):
-    """OUT.json -> OUT.runs.jsonl, then delete the kept eval temp dirs."""
+def write_summaries(src, batch):
+    """OUT.json -> OUT.runs.jsonl and the traces under `batch`, then delete the
+    eval temp dirs copied there."""
     out = summary_path(src)
     if os.path.exists(out):
         die("run", f"{out} exists")
@@ -273,15 +440,17 @@ def write_summaries(src):
             for arm, runs in c["arms"].items():
                 for i, r in enumerate(runs):
                     row = {"case": c["name"], "arm": arm, "run": i, "score": r.get("score"),
-                           "cost_usd": r.get("costUsd"), "error": r.get("error")}
+                           "cost_usd": r.get("costUsd"), "error": r.get("error"), "trace": None}
                     t = r.get("tracePath")
                     if t and os.path.exists(t):
-                        row.update(summarize(t))
-                        kept.add(os.path.dirname(os.path.dirname(t)))
+                        copy = keep_run(t, batch, c["name"], arm, i)
+                        row.update(summarize(t), trace=copy or t)
+                        if copy:
+                            kept.add(run_root(t))
                     f.write(json.dumps(row, ensure_ascii=False) + "\n")
                     n += 1
     removed = sum(remove_kept(d) for d in kept)
-    print(f"test-rule-change run: {n} runs -> {out}; {removed} temp dirs removed")
+    print(f"test-rule-change run: {n} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
 
 
 # preflight
@@ -368,31 +537,38 @@ def check_load(arm, flags):
     ok("load check: no case warning")
 
 
-def check_pilot(arm, case, flags):
+def check_pilot(arm, case, flags, traces):
     name = os.path.basename(os.path.normpath(arm))
-    with tempfile.TemporaryDirectory() as tmp:
-        out = os.path.join(tmp, "pilot.json")
-        subprocess.run(eval_cmd(arm, flags, ["--case", case, "--runs", "1", "--keep-temp",
-                                             "--max-cost-usd", "1", "--json", out]),
-                       capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        if not os.path.exists(out):
-            fail(f"pilot produced no result (case {case!r} exists?)")
-        with open(out) as f:
-            res = json.load(f)
-    runs = [r for c in res["cases"] for r in c["arms"].get("with", [])]
+    batch = new_batch("preflight", traces, arm, "pilot")
+    out = os.path.join(batch, "pilot.json")
+    subprocess.run(eval_cmd(arm, flags, ["--case", case, "--runs", "1", "--keep-temp",
+                                         "--max-cost-usd", "1", "--json", out]),
+                   capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    if not os.path.exists(out):
+        os.rmdir(batch)
+        fail(f"pilot produced no result (case {case!r} exists?)")
+    print(f"test-rule-change preflight: pilot result: {out}")
+    with open(out) as f:
+        res = json.load(f)
+    runs = [(c["name"], r) for c in res["cases"] for r in c["arms"].get("with", [])]
     if not runs:
         fail(f"pilot ran no case named {case!r}")
-    run = runs[0]
+    case_name, run = runs[0]
+    trace, events = run.get("tracePath"), []
+    if trace and os.path.exists(trace):
+        root = run_root(trace)
+        copy = keep_run(trace, batch, case_name, "with", 0)
+        if copy:
+            remove_kept(root)
+        trace = copy or trace
+        events = read_events(trace)
+        print(f"test-rule-change preflight: pilot trace: {trace}\n"
+              f"--- end of the pilot's reply ---\n{last_reply(events)}\n---")
     if run.get("error"):
         fail(f"pilot run error: {run['error']}")
-    trace = run["tracePath"]
-    run_root = os.path.dirname(os.path.dirname(trace))
-    try:
-        with open(trace) as f:
-            events = [json.loads(l) for l in f if l.strip()]
-        use = summarize(trace)
-    finally:
-        remove_kept(run_root)
+    if not events:
+        fail("pilot left no readable trace")
+    use = summarize(trace)
 
     hook_out = "".join(e.get("output", "") for e in events if e.get("subtype") == "hook_response")
     rules = os.path.join(arm, "hooks", "claude-md.txt")
@@ -416,7 +592,7 @@ def check_pilot(arm, case, flags):
     for key in ("memory_paths", "additional_directories"):
         val = init.get(key) or {}
         paths = val.values() if isinstance(val, dict) else val
-        foreign = [p for p in paths if not str(p).startswith(run_root)]
+        foreign = [p for p in paths if not str(p).startswith(root)]
         if foreign:
             fail(f"foreign context loaded ({key}): {foreign}")
     ok("no foreign memory or extra dir")
@@ -426,7 +602,7 @@ def check_pilot(arm, case, flags):
            for e in events if e.get("type") == "user"
            for c in (e.get("message", {}).get("content") or []) if isinstance(c, dict)):
         fail("pilot hit 'Read-only file system': the run's workspace is not writable "
-             f"(eval root {run_root}; see move_tmpdir)")
+             f"(eval root {root}; see move_tmpdir)")
     ok("workspace writable")
     if use["denials"]:
         fail(f"permission denials: {use['denials']}")
@@ -444,11 +620,13 @@ def preflight(args):
     for bad in ("--runs", "--case", "--max-cost-usd"):
         if has_flag(flags, bad):
             fail(f"{bad} is set by preflight; pass case flags only")
+    traces, flags = take_traces(flags)
+    check_traces("preflight", traces, arm)
     move_tmpdir()
     check_sandbox(flags)
     check_scaffolds(arm)
     check_load(arm, flags)
-    check_pilot(arm, case, flags)
+    check_pilot(arm, case, flags, traces)
     print("test-rule-change preflight: all checks passed")
 
 
@@ -457,7 +635,8 @@ def preflight(args):
 def run(args):
     if len(args) < 2:
         usage()
-    arm, out, flags = args[0], args[1], args[2:]
+    arm, out = args[:2]
+    traces, flags = take_traces(args[2:])
     if not os.path.isdir(os.path.join(arm, ".claude-plugin")):
         die("run", f"{arm} is not a plugin dir")
     for taken in (out, summary_path(out)):
@@ -467,12 +646,16 @@ def run(args):
         die("run", "set --max-cost-usd for a paid run")
     if not has_flag(flags, "--ablation"):
         flags += ["--ablation", "none"]  # arm vs arm, compared by `compare`
+    check_traces("run", traces, arm)
+    batch = new_batch("run", traces, arm, "run")
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     move_tmpdir()
     rc = subprocess.run(["claude", "plugin", "eval", arm, *flags, "--keep-temp", "--trust-plugin",
                          "--no-publish", "--json", out], stdin=subprocess.DEVNULL).returncode
     if os.path.exists(out):
-        write_summaries(out)
+        write_summaries(out, batch)
+    if not os.listdir(batch):
+        os.rmdir(batch)
     sys.exit(rc)
 
 

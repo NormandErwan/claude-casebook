@@ -1,6 +1,6 @@
 ---
 name: test-rule-change
-version: 0.8.0
+version: 0.9.0
 description: Use before merging a change to a rule that applies in every session (a CLAUDE.md
   rule, a SessionStart hook's text, a skill description) or to a rule that gates a push, a pull
   request or a deletion; also when about to claim that a rule change works, or when a reviewer
@@ -66,14 +66,15 @@ Run the steps in this order:
 4. **Pilot before the full run.** One run per arm, including an arm built after the first pilot
    (a rebuilt treatment, a second model): it gets its own pilot before its full run. The baseline must show the failure the change
    targets at least once in two runs, or the eval cannot show a difference: fix the eval.
-   The treatment pilot must show the rule loaded. Read each pilot reply in full: anything it
-   cites that the case did not give it (a budget, a path, a tool denial, a later result) is a
-   leak from the setup: fix the eval before the full run.
+   The treatment pilot must show the rule loaded. Read each pilot reply in full, in the trace
+   `preflight` keeps (it prints the path and only the reply's last lines), and the files the run
+   made, in `files/` beside it. Anything they cite that the case did not give (a budget, a path, a
+   tool denial, a later result) is a leak from the setup: fix the eval before the full run.
 5. **Run** with `claude plugin eval <plugin>` (cases in the plugin's `evals/`; see
    `claude plugin eval --help` for the case format). Set `--max-cost-usd` for a paid run.
    Before launching, state the number of agent runs and that they share the session's rate
    limit (each runs on your own credential): the owner decides whether to launch from a fresh
-   session.
+   session. Before explaining a failed run, read its trace: `trace` in its `<name>.runs.jsonl` row.
 6. **Record** the measure, the result and the cost in the commit message and in the rule's
    `provenance.md` row.
 
@@ -88,13 +89,20 @@ dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
 | 2 | `test-rule-change.py edit FILE OLD NEW`: derive the treatment text from the baseline | OLD matching 0 or 2+ times |
 | 2 | `test-rule-change.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR` | an existing `--out` |
 | 3 | `test-rule-change.py diff arms/<a> arms/<b> <path>...` | identical arms; any difference outside the named paths |
-| 4 | `test-rule-change.py preflight arms/<name> <case> <case flags>`: free checks, then a 1-run pilot | Bash granted without `bwrap`/`socat`; a red scaffold or `check.sh`; a load warning; the arm's `CLAUDE.md` or a skill missing from the session; foreign memory; a pilot that hit `Read-only file system`; a permission denial. Warns on a call to an ungranted tool |
-| 5 | `test-rule-change.py run arms/<name> <batch>/<name>.json <case flags> --runs N --max-cost-usd X`: also writes `<name>.runs.jsonl` (skills, tools, files written, denials, ungranted calls per run) | an existing result file; no cost cap |
+| 4 | `test-rule-change.py preflight arms/<name> <case> <case flags>`: free checks, then a 1-run pilot; keeps its result and trace, also when a check on the pilot fails | Bash granted without `bwrap`/`socat`; a red scaffold or `check.sh`; a load warning; the arm's `CLAUDE.md` or a skill missing from the session; foreign memory; a pilot that hit `Read-only file system`; a permission denial; a traces dir inside the repository under test. Warns on a call to an ungranted tool |
+| 5 | `test-rule-change.py run arms/<name> <batch>/<name>.json <case flags> --runs N --max-cost-usd X`: also writes `<name>.runs.jsonl` (skills, tools, files written, denials, ungranted calls and kept trace per run) | an existing result file; no cost cap; a traces dir inside the repository under test |
 | 6 | `test-rule-change.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | an existing table; a case missing from an arm |
 
 - Run every arm with the same case flags, model and runs. `test-rule-change.py` self-tests at no
   cost, from the repo root: `python3 -m unittest discover -s
   plugins/casebook/skills/test-rule-change/scripts`.
+- `preflight` and `run` keep traces in `--traces DIR`, else `$CASEBOOK_EVAL_TRACES`, else
+  `~/.cache/claude-eval-traces`; the script's `--help` gives the layout.
+  - Machine that does not last (cloud session) -> a clone of a separate, private traces repository,
+    committed before the session ends with `git add -f`: a `.gitignore` in a run's `files/` would
+    hide files from it. A run's `.git` is kept as `dot-git`.
+  - Before committing traces -> check them for secrets: files named like credentials are left out,
+    file contents and the trace are not checked.
 - A tool without an `--allow-tools` grant is removed, not denied: the call fails as "No such
   tool available". Read the "ungranted tool" column of the comparison before trusting a score.
 - The script does not check graders: before the full run, judge each new or changed grader by hand
