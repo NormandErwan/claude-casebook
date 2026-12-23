@@ -38,6 +38,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -130,8 +131,8 @@ def build(args):
             dst = os.path.join(out, "skills", os.path.basename(src))
             shutil.rmtree(dst, ignore_errors=True)  # later --skills wins
             # plugin eval would load a skill's own evals/ as cases of the arm.
-            shutil.copytree(src, dst, symlinks=True,
-                            ignore=lambda d, names, top=src: {"evals"} & set(names) if d == top else ())
+            shutil.copytree(src, dst, symlinks=True, ignore=lambda d, names, top=src:
+                            {"__pycache__", *(["evals"] if d == top else [])} & set(names))
 
     if claude_md:
         os.makedirs(os.path.join(out, "hooks"))
@@ -194,7 +195,8 @@ def diff(args):
 # traces: what a run leaves for reading it afterwards.
 
 CREDENTIALS = re.compile(r"(^|[._-])(credentials?|secrets?)([._-]|$)|^\.env(\.|$)|^\.?netrc$"
-                         r"|^id_(rsa|dsa|ecdsa|ed25519)|\.(pem|key|p12)$|^\.claude\.json", re.I)
+                         r"|^id_(rsa|dsa|ecdsa|ed25519)|\.(pem|key|p12|env)$|^\.claude\.json|^\.envrc$"
+                         r"|^\.(npmrc|pypirc)$|^tokens?(\.|$)|^service-account|^hosts\.yml$", re.I)
 
 
 def take_traces(flags):
@@ -237,7 +239,7 @@ def git_dir(path):
 def check_traces(cmd, root, arm):
     tested = {git_dir(arm), git_dir(os.getcwd())} - {None}
     if git_dir(root) in tested or under(os.path.realpath(root), os.path.realpath(arm)):
-        die(cmd, f"traces dir {root} is inside the repository under test: pass --traces DIR outside it")
+        die(cmd, f"traces dir {root} is inside the repository of the arm or of the current directory: pass --traces DIR outside it")
 
 
 def new_dir(path):
@@ -276,6 +278,13 @@ def read_events(trace):
     return events
 
 
+def blocks(event):
+    """Content blocks of a message event; [] for any other shape."""
+    msg = event.get("message")
+    content = msg.get("content") if isinstance(msg, dict) else None
+    return [c for c in content if isinstance(c, dict)] if isinstance(content, list) else []
+
+
 def run_root(trace):
     """<root>/out/trace.jsonl -> <root>, the run's kept temp dir."""
     return os.path.dirname(os.path.dirname(trace))
@@ -301,7 +310,7 @@ def keep_run(trace, batch, case, arm, i):
         out = [n for n in names if CREDENTIALS.search(n) or not (
             os.path.islink(os.path.join(d, n)) or os.path.isfile(os.path.join(d, n))
             or os.path.isdir(os.path.join(d, n)))]
-        omitted.extend(out)
+        omitted.extend(os.path.relpath(os.path.join(d, n), ws) for n in out)
         return out
 
     label = f"{case} {arm}-{i}"
@@ -323,13 +332,13 @@ def keep_run(trace, batch, case, arm, i):
         else:
             print(f"test-rule-change: {label}: no workspace found in the trace, kept the trace only",
                   file=sys.stderr)
-    except OSError as e:
+    except Exception as e:  # any failure: the paid run's only copy must stay
         print(f"test-rule-change: {label}: traces not kept ({str(e)[:300]}); left in {run_root(trace)}",
               file=sys.stderr)
         return None
     if omitted:
         print(f"test-rule-change: {label}: {len(omitted)} workspace entries not kept "
-              "(name of a secret, or special file)", file=sys.stderr)
+              f"(name of a secret, or special file): {', '.join(omitted[:10])}", file=sys.stderr)
     return kept
 
 
@@ -338,9 +347,9 @@ def last_reply(events, n=15):
     texts = [e["result"] for e in events if e.get("type") == "result" and isinstance(e.get("result"), str)]
     if not texts:
         texts = [c["text"] for e in events if e.get("type") == "assistant"
-                 for c in (e.get("message", {}).get("content") or [])
-                 if isinstance(c, dict) and c.get("type") == "text"]
-    return "\n".join(texts[-1].strip().splitlines()[-n:]) if texts else "(no reply in the trace)"
+                 for c in blocks(e) if c.get("type") == "text" and isinstance(c.get("text"), str)]
+    reply = "\n".join(texts[-1].strip().splitlines()[-n:]) if texts else "(no reply in the trace)"
+    return reply.encode("utf-8", "replace").decode()  # half an emoji cannot be printed
 
 
 # summarize: per-run audit line from a kept trace.
@@ -354,26 +363,27 @@ def summarize(trace):
     names = {}
     for e in read_events(trace):
         if e.get("type") == "result":
-            s["denials"] = [d.get("tool_name") for d in e.get("permission_denials", [])]
-        content = e.get("message", {}).get("content")
-        if e.get("type") == "user" and isinstance(content, list):
-            for c in content:
+            s["denials"] = [d.get("tool_name") for d in e.get("permission_denials") or []
+                            if isinstance(d, dict)]
+        if e.get("type") == "user":
+            for c in blocks(e):
                 if c.get("type") == "tool_result" and "No such tool available" in str(c.get("content")):
                     s["ungranted"].append(names.get(c.get("tool_use_id"), "?"))
-        if e.get("type") != "assistant" or not isinstance(content, list):
+        if e.get("type") != "assistant":
             continue
-        for c in content:
+        for c in blocks(e):
             if c.get("type") != "tool_use":
                 continue
-            name, inp = c.get("name"), c.get("input", {})
+            name, inp = c.get("name"), c.get("input")
+            inp = inp if isinstance(inp, dict) else {}
             names[c.get("id")] = name
             s["tools"].append(name)
             if name == "Skill":
                 s["skills"].append(inp.get("skill"))
             elif name in ("Write", "Edit", "NotebookEdit") and inp.get("file_path"):
                 s["files"].append(inp["file_path"])
-            elif name == "Bash" and BASH_WRITE.search(inp.get("command", "")):
-                s["bash_writes"].append(inp["command"][:200])
+            elif name == "Bash" and BASH_WRITE.search(str(inp.get("command", ""))):
+                s["bash_writes"].append(str(inp["command"])[:200])
     return s
 
 
@@ -441,23 +451,44 @@ def write_summaries(src, batch):
         die("run", f"{out} exists")
     with open(src) as f:
         res = json.load(f)
-    kept, n = set(), 0
-    with open(out, "w") as f:
-        for c in res["cases"]:
-            for arm, runs in c["arms"].items():
-                for i, r in enumerate(runs):
-                    row = {"case": c["name"], "arm": arm, "run": i, "score": r.get("score"),
-                           "cost_usd": r.get("costUsd"), "error": r.get("error"), "trace": None}
-                    t = r.get("tracePath")
-                    if t and os.path.exists(t):
-                        copy = keep_run(t, batch, c["name"], arm, i)
-                        row.update(summarize(t), trace=copy or t)
-                        if copy:
-                            kept.add(run_root(t))
-                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
-                    n += 1
+    kept, rows = set(), []
+    for c in res["cases"]:
+        for arm, runs in c["arms"].items():
+            for i, r in enumerate(runs):
+                row = {"case": c["name"], "arm": arm, "run": i, "score": r.get("score"),
+                       "cost_usd": r.get("costUsd"), "error": r.get("error"), "trace": None}
+                rows.append(row)
+                t = r.get("tracePath")
+                if t and os.path.exists(t):
+                    copy = keep_run(t, batch, c["name"], arm, i)
+                    row["trace"] = copy or t
+                    if copy:
+                        kept.add(run_root(t))
+    # Every trace is safe before any is read: one odd event must not lose the rest.
+    with open(out, "w", errors="backslashreplace") as f:
+        for row in rows:
+            if row["trace"]:
+                try:
+                    row.update(summarize(row["trace"]))
+                except Exception as e:
+                    row["summary_error"] = repr(e)[:300]
+                    print(f"test-rule-change run: {row['trace']} not summarised: {e!r}", file=sys.stderr)
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
     removed = sum(remove_kept(d) for d in kept)
-    print(f"test-rule-change run: {n} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
+    print(f"test-rule-change run: {len(rows)} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
+
+
+def eval_dirs():
+    return set(glob.glob(os.path.join(glob.escape(tempfile.gettempdir()), "claude-eval-*")))
+
+
+def keep_unscored(dirs, batch):
+    """Traces of a launch that left no result file. The temp dirs stay: another
+    launch may be writing in one of them."""
+    copies = [keep_run(t, batch, "no-result", os.path.basename(d), 0) for d in sorted(dirs)
+              for t in [os.path.join(d, "out", "trace.jsonl")] if os.path.isfile(t)]
+    print(f"test-rule-change run: WARNING no result file: no score. {sum(map(bool, copies))} of "
+          f"{len(copies)} traces kept in {batch}; temp dirs left in {tempfile.gettempdir()}", file=sys.stderr)
 
 
 # receipt: proof that this very arm had its pilot, under the same model and tools.
@@ -473,7 +504,8 @@ def pilot_state(arm, flags):
     files = {}
     for d, dirs, names in os.walk(arm):
         rel = os.path.relpath(d, arm)
-        dirs[:] = [n for n in dirs if os.path.normpath(os.path.join(rel, n)) != "evals/results"]
+        dirs[:] = [n for n in dirs if n not in ("__pycache__", ".git")
+                   and os.path.normpath(os.path.join(rel, n)) != "evals/results"]
         for n in names + [n for n in dirs if os.path.islink(os.path.join(d, n))]:
             path = os.path.join(d, n)
             h = hashlib.sha256()
@@ -500,13 +532,20 @@ def state_key(state):
     return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
 
 
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
 def write_receipt(root, arm, state, pilot):
+    """One receipt per arm state and case: the case's last pilot, failed or not."""
     d = receipts_dir(root, arm)
     os.makedirs(d, exist_ok=True)
     # Relative, so that a traces dir cloned elsewhere still resolves.
-    trace = os.path.relpath(pilot["trace"], root) if under(pilot["trace"], root) else pilot["trace"]
-    with open(os.path.join(d, state_key(state) + ".json"), "w") as f:
-        json.dump({**pilot, "trace": trace, "state": state}, f, indent=1, sort_keys=True)
+    if pilot["trace"] and under(pilot["trace"], root):
+        pilot = {**pilot, "trace": os.path.relpath(pilot["trace"], root)}
+    key = state_key({"state": state, "case": pilot["case"]})
+    with open(os.path.join(d, key + ".json"), "w") as f:
+        json.dump({**pilot, "state": state}, f, indent=1, sort_keys=True)
 
 
 def differences(old, new):
@@ -523,35 +562,48 @@ def differences(old, new):
     return out
 
 
-def check_receipt(arm, flags, traces):
-    """Refuse an arm whose current state had no successful pilot, else print the
-    pilot's trace. Looks in `traces`, then in the default traces dir."""
+def check_receipt(arm, flags, traces, picked):
+    """Refuse an arm whose current state had no successful pilot, or a picked case
+    whose last pilot failed; else print the pilots' traces. Looks in `traces` and
+    in the default traces dir."""
     name, state = os.path.basename(os.path.abspath(arm)), pilot_state(arm, flags)
     roots = list(dict.fromkeys([traces, take_traces([])[0]]))
-    others = []
+    last, others = {}, []
     for root in roots:
         for path in glob.glob(os.path.join(glob.escape(receipts_dir(root, arm)), "*.json")):
             try:
                 with open(path) as f:
-                    receipt = json.load(f)
-                diffs = differences(receipt["state"], state)
-                trace = os.path.join(root, receipt["trace"])
-                pilot = f"{receipt['case']}, {receipt['date']}, ${receipt['cost_usd'] or 0:.4f}"
+                    r = json.load(f)
+                diffs = differences(r["state"], state)
+                case, date, failed = r["case"], r["date"], r["failed"]
+                pilot = f"{case}, {date}, ${r['cost_usd'] or 0:.4f}"
+                trace = os.path.join(root, r["trace"] or "")
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 continue  # unreadable receipt: no proof
-            if not diffs:
-                print(f"test-rule-change run: pilot of {name} ({pilot}): {trace}\n"
-                      "test-rule-change run: launch only if you have read that trace: a rule other than the "
-                      "tested one firing there is a fixture fault to fix first", flush=True)
-                if not os.path.exists(trace):
-                    print("test-rule-change run: WARNING that trace is gone from disk", file=sys.stderr)
-                return
-            others.append((len(diffs), pilot, diffs))
+            if diffs:
+                others += [] if failed else [(len(diffs), pilot, diffs)]
+            elif case not in last or date > last[case][0]:
+                last[case] = (date, failed, pilot, trace)
     again = "run `preflight` on this arm with these case flags, and read its trace"
-    if not others:
+    for case in picked:
+        if case in last and last[case][1]:
+            die("run", f"the last pilot of {case} failed: {last[case][1]}\n{again}")
+    good = {c: v for c, v in last.items() if not v[1]}
+    if not good and others:
+        _, pilot, diffs = min(others)
+        die("run", f"the pilot of {name} ({pilot}) differs from this run:\n  " + "\n  ".join(diffs) + f"\n{again}")
+    if not good:
         die("run", f"no successful pilot of {name} in {' or '.join(roots)}: {again}")
-    _, pilot, diffs = min(others)
-    die("run", f"the pilot of {name} ({pilot}) differs from this run:\n  " + "\n  ".join(diffs) + f"\n{again}")
+    for case in [c for c in good if c in picked] or good:
+        _, _, pilot, trace = good[case]
+        print(f"test-rule-change run: pilot of {name} ({pilot}): {trace}", flush=True)
+        if not os.path.exists(trace):
+            print("test-rule-change run: WARNING that trace is gone from disk", file=sys.stderr)
+    print("test-rule-change run: launch only if you have read these traces: a rule other than the "
+          "tested one firing there is a fixture fault to fix first", flush=True)
+    bare = [c for c in picked if c not in good]
+    if bare:
+        print(f"test-rule-change run: WARNING no pilot of its own: {', '.join(bare)}", file=sys.stderr)
 
 
 # preflight
@@ -700,8 +752,7 @@ def check_pilot(arm, case, flags, traces):
 
     # plugin eval scores an unwritable workspace as low scores, not as an error.
     if any(c.get("type") == "tool_result" and "Read-only file system" in str(c.get("content"))
-           for e in events if e.get("type") == "user"
-           for c in (e.get("message", {}).get("content") or []) if isinstance(c, dict)):
+           for e in events if e.get("type") == "user" for c in blocks(e)):
         fail("pilot hit 'Read-only file system': the run's workspace is not writable "
              f"(eval root {root}; see move_tmpdir)")
     ok("workspace writable")
@@ -713,7 +764,7 @@ def check_pilot(arm, case, flags, traces):
               "grant them, or confirm the case does not need them")
     print(f"test-rule-change preflight: pilot cost ${run['costUsd']:.4f}; skills called: {use['skills']}")
     return {"case": case_name, "trace": trace, "cost_usd": run["costUsd"],
-            "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            "date": now(), "failed": None}
 
 
 def preflight(args):
@@ -725,12 +776,21 @@ def preflight(args):
             fail(f"{bad} is set by preflight; pass case flags only")
     traces, flags = take_traces(flags)
     check_traces("preflight", traces, arm)
+    names = [n for n in case_names(arm) if case_matches(case, n)]
+    if len(names) != 1:
+        fail(f"a pilot takes exactly one case, {case!r} matches {len(names)}: {', '.join(names)}")
     state = pilot_state(arm, flags)
     move_tmpdir()
     check_sandbox(flags)
     check_scaffolds(arm)
     check_load(arm, flags)
-    write_receipt(traces, arm, state, check_pilot(arm, case, flags, traces))
+    try:
+        pilot = check_pilot(arm, case, flags, traces)
+    except SystemExit as e:
+        write_receipt(traces, arm, state, {"case": names[0], "trace": None, "cost_usd": None,
+                                           "date": now(), "failed": str(e)[:500]})
+        raise
+    write_receipt(traces, arm, state, pilot)
     print("test-rule-change preflight: all checks passed")
 
 
@@ -826,7 +886,7 @@ def positive_int(opts, name, why):
 
 def check_count(arm, flags):
     """Refuse unless --expect-runs is what the launch would make; returns
-    (that count, flags without --expect-runs)."""
+    (that count, the case names, flags without --expect-runs)."""
     opts = parse_flags(flags)
     for name in ("--tag", "--eval-dir"):
         if name in opts:
@@ -869,17 +929,15 @@ def check_count(arm, flags):
             skip = True
         elif not f.startswith("--expect-runs="):
             rest.append(f)
-    return total, rest
+    return total, picked, rest
 
 
 def check_gap(expected, out):
     """After the run: say it loudly when the result holds another count."""
-    got, partial = 0, False
-    if os.path.exists(out):
-        with open(out) as f:
-            res = json.load(f)
-        partial = res.get("partial")
-        got = sum(len(runs) for c in res["cases"] for runs in c["arms"].values())
+    with open(out) as f:
+        res = json.load(f)
+    partial = res.get("partial")
+    got = sum(len(runs) for c in res["cases"] for runs in c["arms"].values())
     if got == expected:
         return False
     print(f"test-rule-change run: WARNING expected {expected} runs, {got} in {out}"
@@ -902,21 +960,34 @@ def run(args):
             die("run", f"{taken} exists: use a new batch dir")
     if not has_flag(flags, "--max-cost-usd"):
         die("run", "set --max-cost-usd for a paid run")
-    expected, flags = check_count(arm, flags)
+    expected, picked, flags = check_count(arm, flags)
     if not has_flag(flags, "--ablation"):
         flags += ["--ablation", "none"]  # arm vs arm, compared by `compare`
     check_traces("run", traces, arm)
-    check_receipt(arm, flags, traces)
+    check_receipt(arm, flags, traces, picked)
     batch = new_batch("run", traces, arm, "run")
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     move_tmpdir()
-    rc = subprocess.run(["claude", "plugin", "eval", arm, *flags, "--keep-temp", "--trust-plugin",
-                         "--no-publish", "--json", out], stdin=subprocess.DEVNULL).returncode
-    if os.path.exists(out):
+    before = eval_dirs()
+
+    def stop(*_):  # a tool's time limit sends SIGTERM: keep the traces first
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, stop)
+    try:
+        rc = subprocess.run(["claude", "plugin", "eval", arm, *flags, "--keep-temp", "--trust-plugin",
+                             "--no-publish", "--json", out], stdin=subprocess.DEVNULL).returncode
+    except KeyboardInterrupt:
+        print("test-rule-change run: interrupted, keeping the traces", file=sys.stderr)
+        rc = 130
+    scored = os.path.exists(out)
+    if scored:
         write_summaries(out, batch)
+    else:
+        keep_unscored(eval_dirs() - before, batch)
     if not os.listdir(batch):
         os.rmdir(batch)
-    sys.exit((rc or 1) if check_gap(expected, out) else rc)
+    sys.exit(rc if scored and not check_gap(expected, out) else rc or 1)
 
 
 # compare

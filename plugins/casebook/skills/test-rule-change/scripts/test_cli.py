@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -27,10 +28,10 @@ _spec.loader.exec_module(cli)
 # STUB_EVENTS (a file, "@ROOT@" -> that dir) or an init event and one Skill
 # call. The case has --runs runs per arm, or STUB_RUNS (a partial result). The
 # dir also holds a workspace (home/cwd) and a session config, both with a
-# credentials file. STUB_ERROR is the run's error. Otherwise it prints
-# STUB_LOAD (the load check). Exits STUB_RC.
+# credentials file. STUB_ERROR is the run's error. STUB_DIE: no result file, or
+# "wait" to hang. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
 STUB = r'''#!PYTHON
-import json, os, sys, tempfile
+import json, os, sys, tempfile, time
 e = os.environ
 with open(e["STUB_LOG"], "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\n")
@@ -60,12 +61,16 @@ if "--json" in a:
             {"type": "tool_use", "id": "1", "name": "Skill", "input": {"skill": "a:alpha"}}]}}) + "\n"
     with open(trace, "w") as f:
         f.write(events)
+    if e.get("STUB_DIE"):
+        time.sleep(30 if e["STUB_DIE"] == "wait" else 0)
+        sys.exit(137)
+    case = val("--case", "c1")
     with open(a[a.index("--json") + 1], "w") as f:
         run = {"score": 1.0, "costUsd": 0.01, "error": e.get("STUB_ERROR"), "tracePath": trace}
         runs = [run] * int(e.get("STUB_RUNS") or val("--runs", 1))
         arms = ("with", "without") if val("--ablation", "") == "with-without" else ("with",)
         json.dump({"claudeVersion": "x", "costUsd": 0.01, "partial": "STUB_RUNS" in e,
-                   "cases": [{"name": "c1", "arms": {arm: runs for arm in arms}}]}, f)
+                   "cases": [{"name": "c1" if "*" in case else case, "arms": {arm: runs for arm in arms}}]}, f)
 else:
     print(e.get("STUB_LOAD", "1 case loaded"))
 sys.exit(int(e.get("STUB_RC", "0")))
@@ -303,7 +308,7 @@ class AbTest(Base):
                          ["dot-git", "outside", "report.md"])
         self.assertEqual(read(os.path.join(d, "files", "report.md")), "made by the run")
         self.assertTrue(os.path.islink(os.path.join(d, "files", "outside")), "link followed")
-        self.assertNotIn("credentials", (r.stdout + r.stderr).lower())
+        self.assertNotIn("KEY", r.stdout + r.stderr)
 
     def test_run_traces_flag(self):
         self.build("a-base")
@@ -332,7 +337,7 @@ class AbTest(Base):
             for cmd in (("run", self.p("a-base"), self.p("o.json"), *ONE_RUN),
                         ("preflight", self.p("a-base"), "c1")):
                 r = self.refused(*cmd, "--traces", self.p(inside))
-                self.assertIn("inside the repository under test", r.stderr)
+                self.assertIn("inside the repository of the arm", r.stderr)
         self.assertEqual(self.claude_calls(), [])
         os.makedirs(self.p("claude-traces/.git"))  # clone of another repository
         self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN,
@@ -483,7 +488,7 @@ class AbTest(Base):
     def test_failed_pilot_gives_no_receipt(self):
         self.build("a-base")
         self.refused("preflight", self.p("a-base"), "c1")  # the stub's trace lacks the arm's rules
-        self.assert_refused_free(self.run_arm("--runs", "1", "--expect-runs", "1"), "no successful pilot")
+        self.assert_refused_free(self.run_arm("--runs", "1", "--expect-runs", "1"), "last pilot of c1 failed")
 
     def test_run_prints_pilot_trace_before_launch(self):
         self.build("a-base")
@@ -550,6 +555,104 @@ class AbTest(Base):
         os.remove(self.p("a-base/skills/alpha/link"))
         os.symlink("two", self.p("a-base/skills/alpha/link"))
         self.assert_refused_free(self.run_arm("--runs", "1", "--expect-runs", "1"), "skills/alpha/link")
+
+    def two_cases(self):
+        write(self.p("evals/c2/case.yaml"), 'schema_version: "1.0"\nname: "c2"\n')
+        self.build("a-base")
+        self.pilot()
+
+    def test_receipts_are_kept_per_case(self):
+        self.two_cases()
+        both = ("--runs", "1", "--expect-runs", "2")
+        r = self.run_arm(*both)
+        self.assertEqual(r.returncode, 1, r.stderr)  # the stub returns one case of the two
+        self.assertIn("no pilot of its own: c2", r.stderr)
+        self.ok("preflight", self.p("a-base"), "c2", STUB_EVENTS=self.p("pilot.jsonl"))
+        r = self.cli("run", self.p("a-base"), self.p("o2.json"), "--max-cost-usd", "1", *both)
+        for case in ("c1", "c2"):
+            self.assertRegex(r.stdout, rf"pilot of a-base \({case},.*{case}/with-0/trace.jsonl")
+        self.assertNotIn("no pilot of its own", r.stderr)
+
+    def test_run_refuses_case_whose_last_pilot_failed(self):
+        self.two_cases()
+        env = {"STUB_EVENTS": self.p("pilot.jsonl")}
+        self.refused("preflight", self.p("a-base"), "c2", STUB_ERROR="timeout", **env)
+        self.assert_refused_free(self.run_arm("--runs", "1", "--expect-runs", "2"),
+                                 "last pilot of c2 failed", "timeout")
+        self.ok("run", self.p("a-base"), self.p("o1.json"), *ONE_RUN, "--case", "c1")
+        self.ok("preflight", self.p("a-base"), "c2", **env)
+        self.ok("run", self.p("a-base"), self.p("o3.json"), *ONE_RUN, "--case", "c2")
+
+    def test_preflight_takes_one_case(self):
+        self.two_cases()
+        before = len(self.claude_calls())
+        for case in ("c*", "none"):
+            r = self.refused("preflight", self.p("a-base"), case)
+            self.assertIn("exactly one case", r.stderr)
+        self.assertEqual(len(self.claude_calls()), before)
+
+    def test_receipt_ignores_bytecode(self):
+        write(self.p("skills/alpha/__pycache__/a.pyc"), "1")
+        self.build("a-base")
+        self.assertFalse(os.path.exists(self.p("a-base/skills/alpha/__pycache__")))
+        self.pilot()
+        write(self.p("a-base/skills/alpha/__pycache__/a.pyc"), "2")
+        self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN)
+
+    def test_run_without_result_keeps_traces(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.run_arm("--runs", "1", "--expect-runs", "1", STUB_DIE="1")
+        self.assertEqual(r.returncode, 137, r.stderr)
+        self.assertIn("no result file", r.stderr)
+        self.assertNotIn("The result is kept", r.stderr)
+        (trace,) = glob.glob(self.p("traces/a-base/*-run/no-result/*/trace.jsonl"))
+        self.assertEqual(read(os.path.join(os.path.dirname(trace), "files/report.md")), "made by the run")
+
+    def test_terminated_run_keeps_traces(self):
+        self.build("a-base")
+        self.pilot()
+        p = subprocess.Popen([sys.executable, CLI, "run", self.p("a-base"), self.p("o.json"), *ONE_RUN],
+                             env=dict(self.env, STUB_DIE="wait"), stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True, stdin=subprocess.DEVNULL)
+        for _ in range(200):
+            if any(os.path.getsize(t) for t in glob.glob(os.path.join(self.tmp, "*/out/trace.jsonl"))):
+                break
+            time.sleep(0.05)
+        p.terminate()
+        _, err = p.communicate(timeout=20)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("interrupted", err)
+        self.assertEqual(len(glob.glob(self.p("traces/a-base/*-run/no-result/*/trace.jsonl"))), 1, err)
+
+    def test_odd_trace_events_do_not_lose_the_run(self):
+        self.build("a-base")
+        self.pilot()
+        for i, odd in enumerate((
+                {"type": "assistant", "message": None},
+                {"type": "result", "permission_denials": None},
+                {"type": "user", "message": {"content": ["text"]}},
+                {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": None}]}},
+                {"type": "assistant", "message": {"content": [
+                    {"type": "tool_use", "name": "Bash", "input": {"command": "echo \ud83d > f"}}]}})):
+            write(self.p("odd.jsonl"), json.dumps(odd) + "\n")
+            self.ok("run", self.p("a-base"), self.p(f"odd{i}.json"), *ONE_RUN, STUB_EVENTS=self.p("odd.jsonl"))
+            (row,) = [json.loads(l) for l in read(self.p(f"odd{i}.runs.jsonl")).splitlines()]
+            self.assertTrue(os.path.exists(row["trace"]))
+        write(self.p("cut.jsonl"), read(self.p("pilot.jsonl"))
+              + json.dumps({"type": "result", "result": "cut \ud83d"}) + "\n")
+        r = self.ok("preflight", self.p("a-base"), "c1", STUB_EVENTS=self.p("cut.jsonl"))
+        self.assertIn("cut ", r.stdout)
+
+    def test_kept_files_name_what_is_left_out(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN)
+        self.assertIn("not kept (name of a secret, or special file): .credentials.json", r.stderr)
+        for name in ("prod.env", ".envrc", ".npmrc", ".pypirc", "token.txt", "service-account.json"):
+            self.assertTrue(cli.CREDENTIALS.search(name), name)
+        for name in ("token-file-ops", "report.md", "environment.md"):
+            self.assertFalse(cli.CREDENTIALS.search(name), name)
 
     # compare
 

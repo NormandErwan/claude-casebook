@@ -71,7 +71,8 @@ Run the steps in this order:
    made, in `files/` beside it. Anything they cite that the case did not give (a budget, a path, a
    tool denial, a later result) is a leak from the setup: fix the eval before the full run.
    A rule or skill other than the tested one that fired, or shaped the reply, is a fixture fault:
-   change the fixture, then pilot again.
+   change the fixture, then pilot again. One pilot unlocks the arm's other cases, with a warning:
+   pilot each case whose fixture or grader is new.
 5. **Run** with `test-rule-change.py run`, never `claude plugin eval` typed by hand: that skips
    every check below (cases in the plugin's `evals/`; see
    `claude plugin eval --help` for the case format). Set `--max-cost-usd` for a paid run.
@@ -98,8 +99,8 @@ dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
 | 2 | `test-rule-change.py edit FILE OLD NEW`: derive the treatment text from the baseline | OLD matching 0 or 2+ times |
 | 2 | `test-rule-change.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR`: copies the skills without their own `evals/` | an existing `--out` |
 | 3 | `test-rule-change.py diff arms/<a> arms/<b> <path>...` | identical arms; any difference outside the named paths |
-| 4 | `test-rule-change.py preflight arms/<name> <case> <case flags>`: free checks, then a 1-run pilot; keeps its result and trace, also when a check on the pilot fails; a success writes the receipt `run` needs | Bash granted without `bwrap`/`socat`; a red scaffold or `check.sh`; a load warning; the arm's `CLAUDE.md` or a skill missing from the session; foreign memory; a pilot that hit `Read-only file system`; a permission denial; a traces dir inside the repository under test. Warns on a call to an ungranted tool |
-| 5 | `test-rule-change.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X`: prints the pilot's trace path before launching; also writes `<name>.runs.jsonl` (skills, tools, files written, denials, ungranted calls and kept trace per run) | an existing result file; no cost cap; a count other than TOTAL; a repeated `--case`, or one matching no case; `--tag`, `--eval-dir` or a manifest evals dir (not countable); an arm with no successful pilot since its last edit, under the same model, tool grants and scaffold; a traces dir inside the repository under test. Reports a gap between TOTAL and the result |
+| 4 | `test-rule-change.py preflight arms/<name> <case> <case flags>`: free checks, then a 1-run pilot; keeps its result and trace, also when a check on the pilot fails; a success writes the receipt `run` needs | Bash granted without `bwrap`/`socat`; a red scaffold or `check.sh`; a load warning; the arm's `CLAUDE.md` or a skill missing from the session; foreign memory; a pilot that hit `Read-only file system`; a permission denial; a name that is not exactly one case; a traces dir inside the repository under test. Warns on a call to an ungranted tool |
+| 5 | `test-rule-change.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X`: prints the pilot's trace path before launching; also writes `<name>.runs.jsonl` (skills, tools, files written, denials, ungranted calls and kept trace per run) | an existing result file; no cost cap; a count other than TOTAL; a repeated `--case`, or one matching no case; `--tag`, `--eval-dir` or a manifest evals dir (not countable); an arm with no successful pilot since its last edit, under the same model, tool grants and scaffold; a case whose last pilot failed; a traces dir inside the repository under test. Reports a gap between TOTAL and the result. Stopped before a result -> still keeps the traces, under `no-result/` |
 | 6 | `test-rule-change.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | an existing table; a case missing from an arm |
 
 - Run every arm with the same case flags, model and runs. `test-rule-change.py` self-tests at no
