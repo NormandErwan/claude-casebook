@@ -44,16 +44,12 @@ NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or
 
 ## Reporting a backlog task
 
-- Before the work -> the reply says what the task seeks to find out or change, why, and how. This
-  extends the opening the `backlog` skill asks for: one opening, not two.
-- After the work -> the reply gives, in this order:
-  - Results: what was changed or measured, with its numbers.
-  - Interpretation: what the results mean, and what they do not prove.
-  - Implications for the rest of the repository: each skill, rule, plan or backlog task affected and
-    what changes for it, or "none".
-- Both parts are critical: question the task's premise, the method and your own recommendation. Name
-  the weakest point, another explanation of the result, and the fact that would change the
-  conclusion.
+- Before the work -> add how it will be done to the opening the `backlog` skill asks for.
+- After the work -> results, interpretation (what they mean, what they do not prove, the weakest
+  point), then implications for the rest of the repository, or "none".
+- Implication for a backlog task -> write it in that task's file, in the same PR. A change of order,
+  `Goal` or `Done when` -> propose it to the owner first.
+- Task that measured and decided nothing -> one line per part.
 
 ## Before pushing
 
