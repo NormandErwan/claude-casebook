@@ -196,7 +196,7 @@ def diff(args):
 
 CREDENTIALS = re.compile(r"(^|[._-])(credentials?|secrets?)([._-]|$)|^\.env(\.|$)|^\.?netrc$"
                          r"|^id_(rsa|dsa|ecdsa|ed25519)|\.(pem|key|p12|env)$|^\.claude\.json|^\.envrc$"
-                         r"|^\.(npmrc|pypirc)$|^tokens?(\.|$)|^service-account|^hosts\.yml$", re.I)
+                         r"|^\.(npmrc|pypirc)$|(^|[._-])tokens?(\.(txt|json))?$|^\.pgpass$|^service-account|^hosts\.yml$", re.I)
 
 
 def take_traces(flags):
@@ -445,7 +445,7 @@ def summary_path(src):
 
 def write_summaries(src, batch):
     """OUT.json -> OUT.runs.jsonl and the traces under `batch`, then delete the
-    eval temp dirs copied there."""
+    eval temp dirs copied there. True when each run has its trace."""
     out = summary_path(src)
     if os.path.exists(out):
         die("run", f"{out} exists")
@@ -476,19 +476,64 @@ def write_summaries(src, batch):
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     removed = sum(remove_kept(d) for d in kept)
     print(f"test-rule-change run: {len(rows)} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
+    return all(row["trace"] for row in rows)
 
 
 def eval_dirs():
     return set(glob.glob(os.path.join(glob.escape(tempfile.gettempdir()), "claude-eval-*")))
 
 
-def keep_unscored(dirs, batch):
-    """Traces of a launch that left no result file. The temp dirs stay: another
-    launch may be writing in one of them."""
-    copies = [keep_run(t, batch, "no-result", os.path.basename(d), 0) for d in sorted(dirs)
+def keep_unscored(dirs, batch, why, label):
+    """Traces that no readable result lists, under `batch`/`label`. The temp dirs
+    stay: another launch may be writing in one of them."""
+    copies = [keep_run(t, batch, label, os.path.basename(d), 0) for d in sorted(dirs)
               for t in [os.path.join(d, "out", "trace.jsonl")] if os.path.isfile(t)]
-    print(f"test-rule-change run: WARNING no result file: no score. {sum(map(bool, copies))} of "
+    print(f"test-rule-change: WARNING {why}. {sum(map(bool, copies))} of "
           f"{len(copies)} traces kept in {batch}; temp dirs left in {tempfile.gettempdir()}", file=sys.stderr)
+
+
+def read_result(path):
+    """Result JSON of a launch, None when missing or cut short."""
+    try:
+        with open(path) as f:
+            res = json.load(f)
+    except (FileNotFoundError, ValueError):
+        return None
+    return res if isinstance(res, dict) and isinstance(res.get("cases"), list) else None
+
+
+# launch: the paid command.
+
+GRACE_S = 10  # for claude to write its partial result once told to stop
+
+
+def launch(cmd, argv, output=None):
+    """Exit code of the paid `argv`, 130 when interrupted; its output goes to the
+    file `output` if given. A tool's time limit sends SIGTERM: claude gets it too,
+    then GRACE_S to finish, and its process group ends with it. The caller then
+    keeps the traces: later signals no longer interrupt this script."""
+    stopped = []
+    for sig in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(sig, lambda *_: stopped.append(True))
+    p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=output, stderr=output,
+                         start_new_session=True)
+    while not stopped:
+        try:
+            return p.wait(0.2)
+        except subprocess.TimeoutExpired:
+            pass
+    print(f"test-rule-change {cmd}: interrupted, keeping the traces", file=sys.stderr)
+    p.terminate()
+    try:
+        p.wait(GRACE_S)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except ProcessLookupError:  # nothing left in the group
+        pass
+    p.wait()
+    return 130
 
 
 # receipt: proof that this very arm had its pilot, under the same model and tools.
@@ -694,19 +739,21 @@ def check_pilot(arm, case, flags, traces):
     name = os.path.basename(os.path.normpath(arm))
     batch = new_batch("preflight", traces, arm, "pilot")
     out = os.path.join(batch, "pilot.json")
-    subprocess.run(eval_cmd(arm, flags, ["--case", case, "--runs", "1", "--keep-temp",
-                                         "--max-cost-usd", "1", "--json", out]),
-                   capture_output=True, text=True, stdin=subprocess.DEVNULL)
-    if not os.path.exists(out):
-        os.rmdir(batch)
-        fail(f"pilot produced no result (case {case!r} exists?)")
+    before = eval_dirs()
+    with tempfile.TemporaryFile("w+", errors="replace") as output:
+        rc = launch("preflight", eval_cmd(arm, flags, ["--case", case, "--runs", "1", "--keep-temp",
+                                                       "--max-cost-usd", "1", "--json", out]), output)
+        output.seek(0)
+        said = "\n  ".join(output.read().strip().splitlines()[-10:])
+    res = read_result(out)
+    if res is None:
+        keep_unscored(eval_dirs() - before, batch, "no readable result", "no-result")
+        if not os.listdir(batch):
+            os.rmdir(batch)
+        fail(f"pilot produced no result (exit {rc}; case {case!r} exists?). claude's last lines:\n  {said}")
     print(f"test-rule-change preflight: pilot result: {out}")
-    with open(out) as f:
-        res = json.load(f)
     runs = [(c["name"], r) for c in res["cases"] for r in c["arms"].get("with", [])]
-    if not runs:
-        fail(f"pilot ran no case named {case!r}")
-    case_name, run = runs[0]
+    case_name, run = runs[0] if runs else (case, {})
     trace, events = run.get("tracePath"), []
     if trace and os.path.exists(trace):
         root = run_root(trace)
@@ -717,6 +764,14 @@ def check_pilot(arm, case, flags, traces):
         events = read_events(trace)
         print(f"test-rule-change preflight: pilot trace: {trace}\n"
               f"--- end of the pilot's reply ---\n{last_reply(events)}\n---")
+    else:
+        keep_unscored(eval_dirs() - before, batch, "the pilot's result names no trace", "not-in-result")
+    if rc == 130:
+        fail("pilot interrupted")
+    if res.get("partial"):
+        fail(f"pilot left a partial result (exit {rc}): usual cause, the $1 cap")
+    if not runs:
+        fail(f"pilot ran no case named {case!r}")
     if run.get("error"):
         fail(f"pilot run error: {run['error']}")
     if not events:
@@ -786,9 +841,9 @@ def preflight(args):
     check_load(arm, flags)
     try:
         pilot = check_pilot(arm, case, flags, traces)
-    except SystemExit as e:
+    except (SystemExit, Exception) as e:
         write_receipt(traces, arm, state, {"case": names[0], "trace": None, "cost_usd": None,
-                                           "date": now(), "failed": str(e)[:500]})
+                                           "date": now(), "failed": (str(e) or repr(e))[:500]})
         raise
     write_receipt(traces, arm, state, pilot)
     print("test-rule-change preflight: all checks passed")
@@ -970,24 +1025,21 @@ def run(args):
     move_tmpdir()
     before = eval_dirs()
 
-    def stop(*_):  # a tool's time limit sends SIGTERM: keep the traces first
-        raise KeyboardInterrupt
-
-    signal.signal(signal.SIGTERM, stop)
-    try:
-        rc = subprocess.run(["claude", "plugin", "eval", arm, *flags, "--keep-temp", "--trust-plugin",
-                             "--no-publish", "--json", out], stdin=subprocess.DEVNULL).returncode
-    except KeyboardInterrupt:
-        print("test-rule-change run: interrupted, keeping the traces", file=sys.stderr)
-        rc = 130
-    scored = os.path.exists(out)
+    rc = launch("run", ["claude", "plugin", "eval", arm, *flags, "--keep-temp", "--trust-plugin",
+                        "--no-publish", "--json", out])
+    scored = read_result(out) is not None
+    gap, traced = False, True
     if scored:
-        write_summaries(out, batch)
+        traced = write_summaries(out, batch)
+        gap = check_gap(expected, out)
     else:
-        keep_unscored(eval_dirs() - before, batch)
+        keep_unscored(eval_dirs() - before, batch, "no result file, or an unreadable one: no score", "no-result")
+    left = eval_dirs() - before
+    if left and (gap or not traced):
+        keep_unscored(left, batch, "runs the result leaves out", "not-in-result")
     if not os.listdir(batch):
         os.rmdir(batch)
-    sys.exit(rc if scored and not check_gap(expected, out) else rc or 1)
+    sys.exit(rc if scored and not gap else rc or 1)
 
 
 # compare
