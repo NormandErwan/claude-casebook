@@ -5,8 +5,8 @@
   - [ ] every plugin under `plugins/` listed, or its reason recorded in `casebook/provenance.md`
 - **Tasks:**
   - [ ] recheck-write-hook-behaviours
-  - [ ] run-prevent-drift-evals
   - [ ] strengthen-prevent-drift-trigger
+  - [ ] run-prevent-drift-evals
   - [ ] run-find-cause-evals
   - [ ] run-write-hook-evals
   - [ ] run-write-skill-evals

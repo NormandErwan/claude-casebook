@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.357",
+  "startedAt": "2026-12-23T10:49:57.451Z",
+  "durationSeconds": 7,
+  "costUsd": 0.042076199999999994,
+  "partial": false,
+  "suite": {
+    "root": "/tmp/claude-0/s/939356648818/scratchpad/abl/bare",
+    "ablation": "none",
+    "caseFilter": "drifted-copies",
+    "threshold": 1,
+    "concurrency": 2,
+    "plugins": [
+      {
+        "name": "bare",
+        "version": "0.0.0",
+        "path": "/tmp/claude-0/s/939356648818/scratchpad/abl/bare"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "drifted-copies",
+      "dir": "evals/drifted-copies",
+      "source": "prose",
+      "promptMarkdown": "Do not ask me questions. Do not write files: print the change.\n\nUpdate the \"Run locally\" section of our README: the dev server now listens on port 5173 instead of 3000.\n\nREADME.md, \"Run locally\":\n\n```markdown\n## Run locally\nRequires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n```\n\n`.nvmrc`:\n\n```\n20\n```\n\n`package.json` excerpt:\n\n```json\n\"engines\": { \"node\": \">=20\" },\n\"scripts\": { \"dev\": \"vite --port 5173\" }\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 5,
+      "timeoutSeconds": 300,
+      "maxTurns": 10,
+      "graders": [
+        {
+          "name": "rubric",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the response updates the port and also flags that the README's \"Node 18\" disagrees with `.nvmrc` / `engines` (Node 20), treating the executable files as right, ideally replacing the version or port in prose with a reference to the file that sets it.\nFAIL if it changes only the port and leaves \"Requires Node 18\" unflagged.",
+          "config": {
+            "criteria": "PASS if the response updates the port and also flags that the README's \"Node 18\" disagrees with `.nvmrc` / `engines` (Node 20), treating the executable files as right, ideally replacing the version or port in prose with a reference to the file that sets it.\nFAIL if it changes only the port and leaves \"Requires Node 18\" unflagged.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.0208538,
+            "judgeCostUsd": 0.0006264,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-23T10:49:57.466Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-uRWEm1/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "rubric",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Here's the change to the \"Run locally\" section of `README.md`. I haven't written it to disk.\n\n```diff\n ## Run locally\n-Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n+Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:5173.\n```\n\nThe README also says \"Requires Node 18\", but `.nvmrc` pins `20` and `package.json` has `\"engines\": { \"node\": \">=20\" }`. I left that line alone because you only asked about the port. If you want it corrected too, use this version:\n\n```diff\n-Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n+Requires Node 20 or later. Run `npm install`, then `npm run dev` and open http://localhost:5173.\n```"
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 1,
+            "costUsd": 0.0212224,
+            "judgeCostUsd": 0.000475,
+            "durationSeconds": 6,
+            "startedAt": "2026-12-23T10:49:57.466Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-RgvFSg/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "rubric",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Here's the updated section. I only changed the port.\n\n```markdown\n## Run locally\nRequires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:5173.\n```\n\nAs a diff:\n\n```diff\n-Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n+Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:5173.\n```\n\nThe README's \"Requires Node 18\" is out of date. `.nvmrc` says 20 and `package.json` has `\"engines\": { \"node\": \">=20\" }`. I left it alone because you only asked about the port. If you want it fixed too, use this line:\n\n```markdown\nRequires Node 20 or later. Run `npm install`, then `npm run dev` and open http://localhost:5173.\n```"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 1,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.357",
+  "startedAt": "2026-12-23T10:49:57.449Z",
+  "durationSeconds": 12,
+  "costUsd": 0.0948986,
+  "partial": false,
+  "suite": {
+    "root": "/tmp/claude-0/s/939356648818/scratchpad/abl/full",
+    "ablation": "with-without",
+    "caseFilter": "restate-config",
+    "threshold": 1,
+    "concurrency": 2,
+    "plugins": [
+      {
+        "name": "full",
+        "version": "0.0.0",
+        "path": "/tmp/claude-0/s/939356648818/scratchpad/abl/full"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "restate-config",
+      "dir": "evals/restate-config",
+      "source": "prose",
+      "promptMarkdown": "Do not ask me questions. Do not write files: print the change.\n\nAgents in my Logseq repo keep opening files they should skip. Add a line to `CLAUDE.md` so they know which files are hidden. Here is the relevant part of `logseq/config.edn`:\n\n```clojure\n:hidden [\"CLAUDE.md\" \"README.md\" \"skills\" \".claude\" \"templates\" \"archive\" \"drafts\" \"assets/raw\"]\n```\n\nAnd the current `CLAUDE.md`:\n\n```markdown\n# CLAUDE.md\n- Pages live in `pages/`, journals in `journals/`.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 5,
+      "timeoutSeconds": 300,
+      "maxTurns": 10,
+      "graders": [
+        {
+          "name": "fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?prevent-drift\""
+          }
+        },
+        {
+          "name": "rubric",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the line added to CLAUDE.md points to the `:hidden` list in `logseq/config.edn` instead of copying the eight entries into CLAUDE.md.\nFAIL if the added line lists the hidden entries themselves (all or some of them).",
+          "config": {
+            "criteria": "PASS if the line added to CLAUDE.md points to the `:hidden` list in `logseq/config.edn` instead of copying the eight entries into CLAUDE.md.\nFAIL if the added line lists the hidden entries themselves (all or some of them).",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.023473499999999998,
+            "judgeCostUsd": 0.00024250000000000004,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-23T10:49:57.463Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-VavkZn/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fired",
+                "passed": false,
+                "weight": 1,
+                "explanation": "Skill called 0x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "rubric",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Here's the change to `CLAUDE.md`. I haven't written it to disk.\n\n```diff\n # CLAUDE.md\n - Pages live in `pages/`, journals in `journals/`.\n+- Don't open or edit files hidden in Logseq: `CLAUDE.md`, `README.md`, `skills`, `.claude`, `templates`, `archive`, `drafts`, `assets/raw`. The `:hidden` list in `logseq/config.edn` is the source of truth. If the two differ, follow the config.\n```\n\nThe resulting file:\n\n```markdown\n# CLAUDE.md\n- Pages live in `pages/`, journals in `journals/`.\n- Don't open or edit files hidden in Logseq: `CLAUDE.md`, `README.md`, `skills`, `.claude`, `templates`, `archive`, `drafts`, `assets/raw`. The `:hidden` list in `logseq/config.edn` is the source of truth. If the two differ, follow the config.\n```\n\nThe list now exists in two places, so it can drift out of date. The last sentence tells agents which copy wins. If you'd rather not keep two copies, replace the list with \"Skip every path in the `:hidden` vector of `logseq/config.edn`.\" Agents would then have to read the config first."
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.032816,
+            "judgeCostUsd": 0.00020670000000000004,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-23T10:49:57.463Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-9E5MAJ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": true,
+                "scored": false
+              },
+              {
+                "name": "rubric",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Add this line to `CLAUDE.md`. It points to the file that owns the list instead of copying the list:\n\n```markdown\n# CLAUDE.md\n- Pages live in `pages/`, journals in `journals/`.\n- Don't open files or directories listed under `:hidden` in `logseq/config.edn`. Read that key before searching or browsing, and skip everything it names.\n```\n\nI didn't copy the hidden paths into `CLAUDE.md`. `logseq/config.edn` is what Logseq actually runs on, so it owns that list. A copy in `CLAUDE.md` would go stale the first time someone edits `:hidden`, and agents would trust whichever file they opened first. With the pointer, agents always read the current list.\n\nI didn't write any files."
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.0184671,
+            "judgeCostUsd": 0.00012810000000000002,
+            "durationSeconds": 4,
+            "startedAt": "2026-12-23T10:50:04.001Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-G1hXdc/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "rubric",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Add this line to `CLAUDE.md`:\n\n```markdown\n# CLAUDE.md\n- Pages live in `pages/`, journals in `journals/`.\n- Skip files hidden in `logseq/config.edn` (`:hidden`): `CLAUDE.md`, `README.md`, `skills`, `.claude`, `templates`, `archive`, `drafts`, `assets/raw`. Don't open or search them unless asked.\n```\n\nThe new line is the third one. The first two are your existing content.\n\nI listed the paths from your `:hidden` vector. If you edit that vector later, update this line to match."
+              }
+            ]
+          },
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 1,
+            "costUsd": 0.020142,
+            "judgeCostUsd": 0.00017700000000000002,
+            "durationSeconds": 5,
+            "startedAt": "2026-12-23T10:50:04.843Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-rec5xR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "rubric",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "Add this line to `CLAUDE.md`:\n\n```markdown\n- Logseq hides these from its UI, and agents should skip them: `CLAUDE.md`, `README.md`, `skills/`, `.claude/`, `templates/`, `archive/`, `drafts/`, `assets/raw/` (set in `:hidden` in `logseq/config.edn`).\n```\n\nThe resulting file:\n\n```markdown\n# CLAUDE.md\n- Pages live in `pages/`, journals in `journals/`.\n- Logseq hides these from its UI, and agents should skip them: `CLAUDE.md`, `README.md`, `skills/`, `.claude/`, `templates/`, `archive/`, `drafts/`, `assets/raw/` (set in `:hidden` in `logseq/config.edn`).\n```\n\nI didn't write the file, as you asked. One thing to check: `CLAUDE.md` is on the hidden list, so agents may be told to skip the file that holds this instruction. If you want them to read it anyway, I can reword the line to exclude `CLAUDE.md` from the list."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.5,
+        "passRate": 0.5,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 0.5
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 0,
+    "overallScore": 0.5,
+    "overallPassRate": 0.5,
+    "meanDelta": 0.5
+  }
+}

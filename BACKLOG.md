@@ -27,8 +27,8 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 ## Order
 
 1. [backlog-meets-spec](backlog/plans/backlog-meets-spec.md)
-1. [reliable-eval-evidence](backlog/plans/reliable-eval-evidence.md)
 1. [ship-casebook](backlog/plans/ship-casebook.md)
+1. [reliable-eval-evidence](backlog/plans/reliable-eval-evidence.md)
 1. [write-skill-current-models](backlog/plans/write-skill-current-models.md)
 1. [list-evaluated-plugins](backlog/plans/list-evaluated-plugins.md)
 1. [make-visible](backlog/plans/make-visible.md)

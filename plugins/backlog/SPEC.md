@@ -158,8 +158,8 @@ situation -> action, one idea per sentence. Shape:
 ## Out of scope (deferred)
 
 - A case for every rule and red flag: too expensive for the budget; cases follow incidents.
-- Runs that remove one rule at a time, and checks of the graders: casebook-wide work in
-  `map-rules-to-cases`.
+- Runs that remove one rule at a time, and checks of the graders: the method is in
+  `test-rule-change`, "Rule-to-case list".
 - Haiku: out of scope for V1 (owner, 2026-12-19); its trigger gap is I5.
 - Writing a spec, a plan document or a step list for one phase of work: that is the job of
   `spec-driven-development` and `planning-and-task-breakdown` (addyosmani/agent-skills), which keep

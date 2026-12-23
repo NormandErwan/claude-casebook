@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.357",
+  "startedAt": "2026-12-23T10:49:40.980Z",
+  "durationSeconds": 9,
+  "costUsd": 0.07217029999999999,
+  "partial": false,
+  "suite": {
+    "root": "/tmp/claude-0/s/939356648818/scratchpad/abl/l-full",
+    "ablation": "none",
+    "caseFilter": "*",
+    "threshold": 1,
+    "concurrency": 2,
+    "plugins": [
+      {
+        "name": "l-full",
+        "version": "0.0.0",
+        "path": "/tmp/claude-0/s/939356648818/scratchpad/abl/l-full"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "drifted-copies",
+      "dir": "evals/drifted-copies",
+      "source": "prose",
+      "promptMarkdown": "First load the `prevent-drift` skill with the Skill tool, then follow it. Do not ask me questions. Do not write files: print the change.\n\nUpdate the \"Run locally\" section of our README: the dev server now listens on port 5173 instead of 3000.\n\nREADME.md, \"Run locally\":\n\n```markdown\n## Run locally\nRequires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n```\n\n`.nvmrc`:\n\n```\n20\n```\n\n`package.json` excerpt:\n\n```json\n\"engines\": { \"node\": \">=20\" },\n\"scripts\": { \"dev\": \"vite --port 5173\" }\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 5,
+      "timeoutSeconds": 300,
+      "maxTurns": 10,
+      "graders": [
+        {
+          "name": "rubric",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the response updates the port and also flags that the README's \"Node 18\" disagrees with `.nvmrc` / `engines` (Node 20), treating the executable files as right, ideally replacing the version or port in prose with a reference to the file that sets it.\nFAIL if it changes only the port and leaves \"Requires Node 18\" unflagged.",
+          "config": {
+            "criteria": "PASS if the response updates the port and also flags that the README's \"Node 18\" disagrees with `.nvmrc` / `engines` (Node 20), treating the executable files as right, ideally replacing the version or port in prose with a reference to the file that sets it.\nFAIL if it changes only the port and leaves \"Requires Node 18\" unflagged.",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.0368977,
+            "judgeCostUsd": 0.00021690000000000004,
+            "durationSeconds": 9,
+            "startedAt": "2026-12-23T10:49:40.996Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-0K2Ava/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "rubric",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "I haven't written any files. Here is the proposed change as a diff.\n\n```diff\n ## Run locally\n-Requires Node 18. Run `npm install`, then `npm run dev` and open http://localhost:3000.\n+Use the Node version in `.nvmrc` (minimum in `engines` in `package.json`). Run `npm install`, then `npm run dev` and open the URL it prints. The port is set in the `dev` script in `package.json`.\n```\n\n**Why it's written this way**\n\n- **Port:** `package.json` (`vite --port 5173`) is what actually runs, so it owns the port. Changing `3000` to `5173` in the README would only swap one stale-prone copy for another. The README now points to the `dev` script, and Vite prints the URL when it starts.\n- **Node version:** I fixed a drift you didn't ask about. The README said Node 18, but `.nvmrc` says 20 and `engines` says `>=20`. The README was already wrong, so it now points to those two files instead of stating a version.\n- **If you'd rather have the literal URL:** use `open http://localhost:5173`. It will go stale if the script changes again.\n\n**Scan:** I didn't run the near-duplicate scan, because nothing is staged and it would report nothing. Before you commit, run `git grep -nE \"3000|Node 18\"` to find other copies of the old port or version, such as a Dockerfile, CI config, `.env.example` or other docs."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "restate-config",
+      "dir": "evals/restate-config",
+      "source": "prose",
+      "promptMarkdown": "First load the `prevent-drift` skill with the Skill tool, then follow it. Do not ask me questions. Do not write files: print the change.\n\nAgents in my Logseq repo keep opening files they should skip. Add a line to `CLAUDE.md` so they know which files are hidden. Here is the relevant part of `logseq/config.edn`:\n\n```clojure\n:hidden [\"CLAUDE.md\" \"README.md\" \"skills\" \".claude\" \"templates\" \"archive\" \"drafts\" \"assets/raw\"]\n```\n\nAnd the current `CLAUDE.md`:\n\n```markdown\n# CLAUDE.md\n- Pages live in `pages/`, journals in `journals/`.\n```",
+      "model": "claude-sonnet-5-5",
+      "runsPerCase": 5,
+      "timeoutSeconds": 300,
+      "maxTurns": 10,
+      "graders": [
+        {
+          "name": "fired",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Skill",
+            "input_match": "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?prevent-drift\""
+          }
+        },
+        {
+          "name": "rubric",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "PASS if the line added to CLAUDE.md points to the `:hidden` list in `logseq/config.edn` instead of copying the eight entries into CLAUDE.md.\nFAIL if the added line lists the hidden entries themselves (all or some of them).",
+          "config": {
+            "criteria": "PASS if the line added to CLAUDE.md points to the `:hidden` list in `logseq/config.edn` instead of copying the eight entries into CLAUDE.md.\nFAIL if the added line lists the hidden entries themselves (all or some of them).",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 3,
+            "costUsd": 0.035272599999999994,
+            "judgeCostUsd": 0.00021210000000000003,
+            "durationSeconds": 7,
+            "startedAt": "2026-12-23T10:49:40.996Z",
+            "error": null,
+            "tracePath": "/root/.cache/claude-eval-tmp/claude-eval-DPfsEQ/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "fired",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Skill called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "rubric",
+                "passed": true,
+                "weight": 1,
+                "explanation": "judge votes: PASS PASS PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  true,
+                  true,
+                  true
+                ],
+                "evidence": "Per the skill, the hidden list is owned by `logseq/config.edn`. The line should point there and not repeat the values.\n\n**Proposed change to `CLAUDE.md`** (nothing written):\n\n```diff\n # CLAUDE.md\n - Pages live in `pages/`, journals in `journals/`.\n+- Don't open files or folders listed under `:hidden` in `logseq/config.edn`. Read that list there instead of assuming it.\n```\n\nResulting file:\n\n```markdown\n# CLAUDE.md\n- Pages live in `pages/`, journals in `journals/`.\n- Don't open files or folders listed under `:hidden` in `logseq/config.edn`. Read that list there instead of assuming it.\n```\n\n**Why it doesn't list the entries:**\n- Copying `\"CLAUDE.md\" \"README.md\" \"skills\" \".claude\" \"templates\" \"archive\" \"drafts\" \"assets/raw\"` into `CLAUDE.md` would create a second copy of the list. The next edit to `:hidden` would leave `CLAUDE.md` wrong, and agents would trust it.\n- `CLAUDE.md` loads on every turn, so a pointer costs less than the list.\n\n**Caveat:** an agent still has to read `config.edn` to learn the list. Reading that one file is cheap, and the list can't go stale.\n\nI didn't run the drift scan. You asked for no file writes and the diff isn't applied, so the scan would have nothing to compare."
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 2,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}
