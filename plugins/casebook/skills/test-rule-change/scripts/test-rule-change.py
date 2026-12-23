@@ -16,19 +16,24 @@ usage:
       (ignores .claude-plugin/plugin.json and evals/results/)
   test-rule-change.py preflight ARM CASE [--traces DIR] [plugin eval flags...]
       free checks, then a 1-run pilot of CASE; not --runs/--case/--max-cost-usd;
-      prints the end of the pilot's reply
-  test-rule-change.py run ARM OUT.json [--traces DIR] [plugin eval flags...]
-      scored run with fixed flags; also writes OUT.runs.jsonl
+      prints the end of the pilot's reply; a success writes the receipt `run` needs
+  test-rule-change.py run ARM OUT.json --runs N --expect-runs TOTAL --max-cost-usd X
+                          [--traces DIR] [plugin eval flags...]
+      scored run with fixed flags; also writes OUT.runs.jsonl. TOTAL: the agent
+      runs announced, cases x runs x arms. Refuses another count, a repeated
+      --case, and an arm not piloted as it is now with the same model and tools
   test-rule-change.py compare OUT.md A.json B.json [C.json...]
       passes/runs per case, grader and arm, then per-arm totals
 
 preflight and run keep each run's trace.jsonl and workspace (files/) in
 DIR/<arm>/<UTC time>-<pilot|run>/<case>/<with|without>-<run>/, the pilot's result
 in pilot.json beside its cases. DIR: --traces, else $CASEBOOK_EVAL_TRACES, else
-~/.cache/claude-eval-traces; not inside the repository under test.
+~/.cache/claude-eval-traces; not inside the repository under test. Receipts are in
+DIR/<arm>/receipts/.
 """
 import filecmp
 import glob
+import hashlib
 import json
 import os
 import re
@@ -455,6 +460,100 @@ def write_summaries(src, batch):
     print(f"test-rule-change run: {n} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
 
 
+# receipt: proof that this very arm had its pilot, under the same model and tools.
+
+# Flags that change neither the arm nor how a run behaves.
+LAUNCH_FLAGS = {"--case", "--runs", "--expect-runs", "--max-cost-usd", "--ablation", "--concurrency", "-j",
+                "--output-dir", "--json", "--report", "--no-publish", "--publish-report", "--threshold",
+                "--keep-temp", "--trust-plugin", "--verbose", "--traces"}
+
+
+def pilot_state(arm, flags):
+    """What a pilot vouches for: {part: value}, the arm's files and the run's setup."""
+    files = {}
+    for d, dirs, names in os.walk(arm):
+        rel = os.path.relpath(d, arm)
+        dirs[:] = [n for n in dirs if os.path.normpath(os.path.join(rel, n)) != "evals/results"]
+        for n in names + [n for n in dirs if os.path.islink(os.path.join(d, n))]:
+            path = os.path.join(d, n)
+            h = hashlib.sha256()
+            if os.path.islink(path):
+                h.update(b"link " + os.fsencode(os.readlink(path)) + b"\n")
+            if os.path.isfile(path):
+                with open(path, "rb") as f:
+                    h.update(f.read())
+            files[os.path.normpath(os.path.join(rel, n))] = h.hexdigest()
+    opts = parse_flags(flags)
+    tools = lambda name: sorted({t.strip() for v in opts.pop(name, []) for t in v.split(",")})
+    return {"arm files": files, "model": (opts.pop("--model", None) or [None])[-1],
+            "granted tools": tools("--allow-tools"), "disallowed tools": tools("--disallow-tools"),
+            "scaffold": opts.pop("--scaffold", None) is not None and opts.pop("--no-scaffold", None) is None,
+            "other flags": {k: v for k, v in sorted(opts.items())
+                            if k not in LAUNCH_FLAGS and not re.fullmatch(r"-j\d+", k)}}
+
+
+def receipts_dir(root, arm):
+    return os.path.join(root, os.path.basename(os.path.abspath(arm)), "receipts")
+
+
+def state_key(state):
+    return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
+
+
+def write_receipt(root, arm, state, pilot):
+    d = receipts_dir(root, arm)
+    os.makedirs(d, exist_ok=True)
+    # Relative, so that a traces dir cloned elsewhere still resolves.
+    trace = os.path.relpath(pilot["trace"], root) if under(pilot["trace"], root) else pilot["trace"]
+    with open(os.path.join(d, state_key(state) + ".json"), "w") as f:
+        json.dump({**pilot, "trace": trace, "state": state}, f, indent=1, sort_keys=True)
+
+
+def differences(old, new):
+    out = []
+    for part in new:
+        a, b = old.get(part), new[part]
+        if a == b:
+            continue
+        if part == "arm files":
+            names = sorted(n for n in {*(a or {}), *b} if (a or {}).get(n) != b.get(n))
+            out.append(f"{part}: {', '.join(names[:5])}{f' and {len(names) - 5} more' if names[5:] else ''}")
+        else:
+            out.append(f"{part}: pilot {a!r}, this run {b!r}")
+    return out
+
+
+def check_receipt(arm, flags, traces):
+    """Refuse an arm whose current state had no successful pilot, else print the
+    pilot's trace. Looks in `traces`, then in the default traces dir."""
+    name, state = os.path.basename(os.path.abspath(arm)), pilot_state(arm, flags)
+    roots = list(dict.fromkeys([traces, take_traces([])[0]]))
+    others = []
+    for root in roots:
+        for path in glob.glob(os.path.join(glob.escape(receipts_dir(root, arm)), "*.json")):
+            try:
+                with open(path) as f:
+                    receipt = json.load(f)
+                diffs = differences(receipt["state"], state)
+                trace = os.path.join(root, receipt["trace"])
+                pilot = f"{receipt['case']}, {receipt['date']}, ${receipt['cost_usd'] or 0:.4f}"
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                continue  # unreadable receipt: no proof
+            if not diffs:
+                print(f"test-rule-change run: pilot of {name} ({pilot}): {trace}\n"
+                      "test-rule-change run: launch only if you have read that trace: a rule other than the "
+                      "tested one firing there is a fixture fault to fix first", flush=True)
+                if not os.path.exists(trace):
+                    print("test-rule-change run: WARNING that trace is gone from disk", file=sys.stderr)
+                return
+            others.append((len(diffs), pilot, diffs))
+    again = "run `preflight` on this arm with these case flags, and read its trace"
+    if not others:
+        die("run", f"no successful pilot of {name} in {' or '.join(roots)}: {again}")
+    _, pilot, diffs = min(others)
+    die("run", f"the pilot of {name} ({pilot}) differs from this run:\n  " + "\n  ".join(diffs) + f"\n{again}")
+
+
 # preflight
 
 def eval_cmd(arm, flags, extra):
@@ -613,6 +712,8 @@ def check_pilot(arm, case, flags, traces):
         print(f"test-rule-change preflight: WARN pilot called ungranted tools {sorted(set(use['ungranted']))}: "
               "grant them, or confirm the case does not need them")
     print(f"test-rule-change preflight: pilot cost ${run['costUsd']:.4f}; skills called: {use['skills']}")
+    return {"case": case_name, "trace": trace, "cost_usd": run["costUsd"],
+            "date": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
 def preflight(args):
@@ -624,11 +725,12 @@ def preflight(args):
             fail(f"{bad} is set by preflight; pass case flags only")
     traces, flags = take_traces(flags)
     check_traces("preflight", traces, arm)
+    state = pilot_state(arm, flags)
     move_tmpdir()
     check_sandbox(flags)
     check_scaffolds(arm)
     check_load(arm, flags)
-    check_pilot(arm, case, flags, traces)
+    write_receipt(traces, arm, state, check_pilot(arm, case, flags, traces))
     print("test-rule-change preflight: all checks passed")
 
 
@@ -804,6 +906,7 @@ def run(args):
     if not has_flag(flags, "--ablation"):
         flags += ["--ablation", "none"]  # arm vs arm, compared by `compare`
     check_traces("run", traces, arm)
+    check_receipt(arm, flags, traces)
     batch = new_batch("run", traces, arm, "run")
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     move_tmpdir()
