@@ -59,9 +59,24 @@ This puts rule testing ahead of shipping, for this window only. It departs from 
 - **Bench:** extend `test-rule-change.py`, which drives `claude plugin eval`. No new bench.
 - **Models:** Sonnet 5.6 to explore, Opus 5.6 for the runs that decide a release.
 
+## Changes to lot 1, proposed and not yet confirmed by the owner
+
+- **Guards first.** Block the known launch mistakes before any paid run (`guard-eval-runs`).
+- **Two setups instead of one.** Publication evals load the skill alone, while the lot below runs only the
+  owner's full setup, so it would not validate the evals of lots 2 to 4. Running both takes about 140 runs
+  and $15 instead of 80 runs and $10, with a stop at $20 instead of $15. A case differs between setups when
+  its passes differ by 5 or more out of 10. Two such cases -> ask the owner which setup lots 2 to 4 use.
+- **What is kept.** Compact results and one passing and one failing reply per grader stay in this
+  repository. Full traces go to a separate private repository: this one is public, and a trace may hold text
+  from the owner's sessions.
+
 ## Lot 1 in detail
 
-The four tasks are in the plan [`trusted-eval-bench`](../../backlog/plans/trusted-eval-bench.md). They
+The goal is to know whether an eval result can be trusted to publish or change a skill. The lot tests the
+bench, not the skills: is the judge right, does a case give the same result twice, does the bench predict
+real sessions?
+
+The tasks are in the plan [`trusted-eval-bench`](../../backlog/plans/trusted-eval-bench.md). They
 share six cases, so one series of runs serves the judge check, the noise measure and the comparison.
 
 | Case | Why it is in the set |

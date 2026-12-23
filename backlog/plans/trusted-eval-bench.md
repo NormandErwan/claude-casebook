@@ -7,8 +7,10 @@
   - [ ] the owner has kept or changed the bench from its match with real sessions
 - **Tasks:**
   - [ ] pilot-trace-no-cost-cap
+  - [ ] guard-eval-runs
   - [ ] measure-eval-noise
   - [ ] check-eval-judges
   - [ ] compare-eval-real-sessions
 - **Decisions:** owner, 2026-12-23: this lot runs before the other lots of the `Source`.
 - **Out of scope:** `pilot-trace-no-cost-cap` also serves `reliable-eval-evidence`, which cites it. Why `claude -p` differs from real sessions: NormandErwan/Claude `plugin-eval-fidelity-gap`.
+- **Open questions:** the owner confirms or refuses the [proposed changes to lot 1](../../docs/research/2026-12-23-quota-window-plan.md#changes-to-lot-1-proposed-and-not-yet-confirmed-by-the-owner), and approves the paid runs before the first one.
