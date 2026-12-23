@@ -4,10 +4,16 @@
 - **Done when:**
   - [ ] `plugins/write-prompt/SPEC.md` written, each open requirement covered by a task below
   - [ ] the tasks below are done or dropped with the owner's reason, then a review and simplification pass is applied
-  - [ ] its evals pass on the models the spec names, each passing case labelled per `test-rule-change` "Rule-to-case list", results in its `casebook/provenance.md` row
+  - [ ] its evals pass on Opus, each passing case labelled per `test-rule-change` "Rule-to-case list", results in its `casebook/provenance.md` row
+  - [ ] `write-prompt`'s persuasion advice agrees with harness unhobbling, or states why it differs
   - [ ] the new version is merged with its `CHANGELOG.md` section, and tagged
-- **Tasks:** none yet: written once the owner has reviewed this plan
-- **Decisions:** owner, 2026-12-21: one plan per skill, in the sequence used for `backlog` 0.5 and 0.6 (see `ship-casebook`). `write-prompt` 2.2.0 is already in the marketplace and tagged: this plan ships the next version.
-- **Open questions:**
-  - Which models must the evals pass on? 2.1.0, behaviour cases without and with the skill: Opus 5.5 13/21 and 19/21, Sonnet 5.5 13/21 and 13/21, Haiku 5.5 12/21 and 17/21 (`casebook/provenance.md`, row 2026-11-02). The rule added in 2.2.0 has no eval.
-  - Does `reconcile-persuasion-unhobbling` move here from `write-skill-current-models`, with that plan's `write-prompt` criterion?
+- **Tasks:**
+  - [ ] write-prompt-history
+  - [ ] write-prompt-spec
+  - [ ] write-prompt-rule-style
+  - [ ] reconcile-persuasion-unhobbling
+  - [ ] run-write-prompt-evals
+  - [ ] release-write-prompt
+- **Decisions:** owner, 2026-12-21: one plan per skill, in the sequence used for `backlog` 0.5 and 0.6 (see `ship-casebook`). `write-prompt` 2.2.0 is already in the marketplace and tagged: this plan ships the next version. Owner, 2026-12-23: goal, criteria and tasks approved; evals on Opus only; the history and changelog are rebuilt before the spec; `reconcile-persuasion-unhobbling` moves here from `write-skill-current-models`.
+- **Out of scope:** Sonnet and Haiku (owner, 2026-12-23). Their last figures are in `casebook/provenance.md`, row 2026-11-02.
+- **Open questions:** one version for the whole plan, or one per merged rule task? A listed plugin is tagged at each version merged to `main`. Recommended: one version, on an integration branch as `backlog` 0.6.0 did, so the evals score what ships. To settle in `write-prompt-spec`.

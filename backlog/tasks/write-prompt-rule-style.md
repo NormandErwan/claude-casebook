@@ -1,5 +1,6 @@
 # write-prompt-rule-style: Teach write-prompt the rule style and self-check the owner liked
 - **Status:** ready
+- **Blocked by:** write-prompt-spec
 - **Cost:** high
 - **Gain:** medium
 - **Context:** owner, 2026-12-23: the final wording of `CLAUDE.md` "Reporting a backlog task" (PR #70) is the style wanted in every project, including those that import only a few skills. That wording did not come from `write-prompt` 2.2.0 alone: the first draft followed it, and was still longer and partly a copy of the `backlog` skill's opening (`5228250` in PR #70; its final text is in `837f07c`). The tightening came after the owner asked for a critical analysis. Three additions to dig into:
@@ -11,5 +12,5 @@
   - [ ] each of the three additions is in `write-prompt`, or rejected with its reason in the `casebook/provenance.md` row
   - [ ] link or integration of `prevent-drift` decided by the owner
   - [ ] a rule-to-case list covers each rule added, with evidence per `test-rule-change`; one case starts from a draft that copies another file's rule, as PR #70's did
-  - [ ] plugin version bumped, with a `CHANGELOG.md` section: `write-prompt` is listed in the marketplace and has no `CHANGELOG.md`, so the `tag` job would fail on a new version
-- **Out of scope:** the persuasion advice (`reconcile-persuasion-unhobbling`); how often the skill loads by itself on Sonnet and Haiku.
+  - [ ] plugin version bumped, with its `CHANGELOG.md` lines, as the plan's versioning choice says
+- **Out of scope:** the persuasion advice (`reconcile-persuasion-unhobbling`).

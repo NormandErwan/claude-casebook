@@ -1,0 +1,11 @@
+# release-write-prompt: Release the next write-prompt version
+- **Status:** ready
+- **Blocked by:** run-write-prompt-evals
+- **Cost:** low
+- **Gain:** high
+- **Context:** `CLAUDE.md` "Releasing": the `tag` job tags a listed plugin's new version after the merge to `main` and publishes its `CHANGELOG.md` section as the release notes. NormandErwan/Claude locks `write-prompt--v2.2.0` in its `skills-lock.json`.
+- **Next:** rename `## [Unreleased]` to the new version and check the `tag` job's dry run on the pull request.
+- **Done when:**
+  - [ ] the version is merged; its `write-prompt--v<version>` tag and GitHub Release exist
+  - [ ] `README.md` "Listed so far" names every plugin in `.claude-plugin/marketplace.json`
+  - [ ] the roll-out to the repositories that use the skill is written as `Owner steps`, or filed as a task

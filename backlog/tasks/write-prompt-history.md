@@ -1,0 +1,12 @@
+# write-prompt-history: Rebuild write-prompt's history and changelog
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** owner, 2026-12-23: do this before the spec, which draws its requirements and incidents from it. `write-prompt` is in the marketplace at 2.2.0 with no `CHANGELOG.md`; the `tag` job of `validate.yml` fails on a new version without its section. Only `write-prompt--v2.2.0` is tagged, and it has no GitHub Release. The history is spread over `casebook/provenance.md` (rows 2026-11-02 and 2026-11-24), the commits touching `plugins/write-prompt/` (`f0ae7f7`, `c8e39e8`, `43b9932`, `a44cc61`, `a8332ac`), and NormandErwan/Claude (`craft-prompt` up to 1.1.0, rebuilt as 2.0.0 in its PR #110).
+- **Next:** list each version with its date, commit, changes, reason and measure from those sources, and mark what no source supports.
+- **Done when:**
+  - [ ] `plugins/write-prompt/CHANGELOG.md` covers 2.0.0 to 2.2.0, in the format of `plugins/backlog/CHANGELOG.md`, with an `## [Unreleased]` section; the origin in `craft-prompt` is one line
+  - [ ] `.github/scripts/changelog-section.sh 2.2.0 plugins/write-prompt/CHANGELOG.md` prints the 2.2.0 section
+  - [ ] the incidents, measures and unexplained failures found are listed for the spec, each with its source, in `write-prompt-spec` `Context`
+  - [ ] the owner decided whether 2.2.0 gets a GitHub Release after the fact
+- **Out of scope:** changing the skill; tagging 2.0.0 and 2.1.0.
