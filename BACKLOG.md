@@ -39,3 +39,4 @@ Unplanned tasks:
 1. [check-release-plan-scope](backlog/tasks/check-release-plan-scope.md)
 1. [backlog-slicing-from-incremental](backlog/tasks/backlog-slicing-from-incremental.md)
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
+1. [write-prompt-rule-style](backlog/tasks/write-prompt-rule-style.md)
