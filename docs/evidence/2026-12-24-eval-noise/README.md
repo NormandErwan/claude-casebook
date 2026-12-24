@@ -81,6 +81,8 @@ that makes no mistake:
 | 5 of 5, or 4 of 5 then at least 4 of 5 more | 6 % | 36 % | 63 % | 89 % | 97 % | 5 or 10, 5.8 to 7 on average |
 | 8 of 10 | 5 % | 38 % | 68 % | 93 % | 99 % | 10 |
 
+The owner chose the third rule on 2026-12-24. The first is the one it replaces.
+
 More runs do not fix a wrong check. On `one-task-per-pr-assigned-branch`, the skill did its work
 10 times of 10 according to the reader, and passed 7 times.
 

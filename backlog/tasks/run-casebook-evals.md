@@ -8,7 +8,7 @@
 - **Next:** from the requirements of `plugins/casebook/SPEC.md`, write the "Rule-to-case list" of `test-rule-change` for both skills, and show it to the owner. Then write the missing cases, and pilot each with `test-rule-change.py preflight`: the no-plugin arm must not list the skill, and the correction case must be able to write `casebook/retrospective.md`.
 - **Done when:**
   - [ ] Each requirement of both skills has a case that fails without the plugin, or is declared uncovered with the owner's reason
-  - [ ] Cases explored on Sonnet 5.6, then the run that decides the release on Opus 5.6, with the number of runs chosen in `measure-eval-noise`; both recorded in a `casebook/provenance.md` row, with cost
+  - [ ] Cases explored on Sonnet 5.6, then the run that decides the release on Opus 5.6, with the number of runs of NormandErwan/Claude `docs/publication-threshold.md`; both recorded in a `casebook/provenance.md` row, with cost
   - [ ] The Write-grant retrospective row is decided
   - [ ] `casebook` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the provenance row
 - **Out of scope:** the hook-versus-no-hook comparison (next task).
