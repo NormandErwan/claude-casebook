@@ -64,7 +64,7 @@ reader's, or passes an altered reply.
 | Sonnet | old | 0 of 26 | $0.35 |
 | Sonnet | new | 0 of 26 | $0.29 |
 
-The new texts are kept, with Haiku. `names-assigned-branch` says that a table or headings are enough. `defect-twice`
+The new texts are kept, with Haiku (`defect-twice` is in NormandErwan/Claude, [PR #211](https://github.com/NormandErwan/Claude/pull/211)). `names-assigned-branch` says that a table or headings are enough. `defect-twice`
 tells the judge which README lines hold the repetition: an audit often cites only line numbers, which the judge could
 not check. The new texts were written after reading these same replies, so new replies may still show errors. `asks-conventions`
 and `conflict-said`, each wrong once, keep their text.
