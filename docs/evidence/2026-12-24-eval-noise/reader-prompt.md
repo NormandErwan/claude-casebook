@@ -1,6 +1,6 @@
 # Prompt given to the independent reader
 
-A fresh `claude-opus-5-6` subagent of Claude Code, 2026-12-24. `<dir>` is a scratch directory. Each input file held
+A fresh Opus 5.6 subagent of Claude Code, 2026-12-24. `<dir>` is a scratch directory. Each input file held
 one check's text, then the ten texts the judge had read for it, in random order.
 
 ~~~~~~text
