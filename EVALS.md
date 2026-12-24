@@ -58,7 +58,8 @@ $T run plugins/casebook <out>.json --ablation with-without --allow-tools Write E
 # backlog stages app.py (and BACKLOG.md) with a scaffold script: add --scaffold.
 # Auto memory off: otherwise the no-plugin arm tries to save "note for later" to its memory
 # directory, is denied, and replies about that denial (backlog 0.3.0 pilot).
-CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 $T run plugins/backlog <out>.json --ablation with-without --scaffold --allow-tools Write Edit --runs 5 --expect-runs <total> --max-cost-usd <cap>
+# Two cases need Bash, so `bubblewrap` and `socat` too.
+CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 $T run plugins/backlog <out>.json --ablation with-without --scaffold --allow-tools Write Edit Bash --runs 5 --expect-runs <total> --max-cost-usd <cap>
 ```
 
 `--max-cost-usd 0` loads every case and stops before the first run, at no cost. It catches a

@@ -763,6 +763,39 @@ class AbTest(Base):
                 graders=[{"name": "fired", "type": "llm", "graderMarkdown": text}]))
         self.assert_compare_refused("graders differ", "c0", "fired")
 
+    def with_definitions(self, name, *configs):
+        """A result with one case per config, its grader text stored."""
+        result(self.p(f"{name}.json"), [1] * len(configs))
+        def define(d):
+            for case, config in zip(d["cases"], configs):
+                case["graders"] = [{"name": "fired", "type": "regex", "config": {"pattern": config}}]
+        self.edit_result(f"{name}.json", define)
+
+    def test_compare_refuses_other_grader_config_in_a_later_case(self):
+        self.with_definitions("old", "a", "b")
+        self.with_definitions("new", "a", "changed")
+        self.assert_compare_refused("graders differ", "c1", "fired")
+
+    def test_compare_checks_a_third_arm(self):
+        self.with_definitions("old", "a")
+        self.with_definitions("new", "a")
+        self.with_definitions("third", "changed")
+        r = self.refused("compare", self.p("cmp.md"), *(self.p(f"{n}.json") for n in ("old", "new", "third")))
+        self.assertIn("third", r.stderr)
+
+    def test_compare_warns_when_grader_texts_are_not_stored(self):
+        self.with_definitions("old", "a")
+        result(self.p("new.json"), [1])
+        r = self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        for out in (r.stderr, read(self.p("cmp.md"))):
+            self.assertIn("grader texts not stored in new: only their names were compared", out)
+
+    def test_compare_does_not_warn_when_texts_are_stored(self):
+        self.with_definitions("old", "a")
+        self.with_definitions("new", "a")
+        r = self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        self.assertNotIn("not stored", r.stderr + read(self.p("cmp.md")))
+
     def test_compare_refuses_other_ablation(self):
         for name, mode in (("old", "none"), ("new", "with-without")):
             result(self.p(f"{name}.json"), [1])

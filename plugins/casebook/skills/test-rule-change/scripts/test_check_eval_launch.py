@@ -13,7 +13,7 @@ HOOK = os.path.join(HERE, "check-eval-launch.py")
 
 
 def hook(stdin):
-    return subprocess.run([sys.executable, HOOK], input=stdin, capture_output=True, text=True)
+    return subprocess.run([sys.executable, HOOK], input=stdin, capture_output=True, text=True, timeout=10)
 
 
 class CheckEvalLaunchTest(unittest.TestCase):
@@ -47,6 +47,11 @@ class CheckEvalLaunchTest(unittest.TestCase):
             "timeout -k 5 --signal=INT 10m claude plugin eval p",
             "A=1 timeout 600 env B=2 claude plugin eval p",
             "nohup claude plugin eval p > log 2>&1 &",
+            "env A=1 claude plugin eval p",
+            "exec claude plugin eval p",
+            "sudo claude plugin eval p",
+            "time claude plugin eval p",
+            "echo p | xargs claude plugin eval",
         ])
 
     def test_blocks_anywhere_in_a_compound_command(self):
@@ -61,7 +66,27 @@ class CheckEvalLaunchTest(unittest.TestCase):
             "# don't\nclaude plugin eval p\n# can't",
             "cat <<EOF > f\ntext\nEOF\nclaude plugin eval p",
             "echo it's && claude plugin eval p",
+            "if claude plugin eval p; then :; fi",
+            "if a; then :; elif claude plugin eval p; then :; fi",
+            "{ claude plugin eval p; }",
+            "true | claude plugin eval p",
+            "out=`claude plugin eval p`",
+            "claude plugin \\\n eval p",
+            "echo $((1<<2))\nclaude plugin eval p",
+            "cat <<<EOF\nclaude plugin eval p\nEOF",
         ])
+
+    def test_a_comment_neither_frees_nor_hides_a_launch(self):
+        self.check(2, [
+            "claude plugin eval p # --max-cost-usd 0",
+            "claude plugin eval p --json out.json # free: --max-cost-usd 0 first",
+            "cd x # it's here\nclaude plugin eval p --max-cost-usd 5 # that's all",
+        ])
+        self.check(0, ["ls # see; claude plugin eval p"])
+
+    def test_large_command_is_read_fast(self):
+        command = "cat > a.cpp <<\\EOF\n" + "out << claude << eval;\n" * 20000 + "EOF\nclaude plugin eval p"
+        self.check(2, [command])  # hook() times out after 10 s
 
     def test_lets_free_commands_through(self):
         self.check(0, [
@@ -73,6 +98,7 @@ class CheckEvalLaunchTest(unittest.TestCase):
             "claude plugin eval p --max-cost-usd=0 2>&1 | tail -5",
             "timeout 60 claude plugin eval p --max-cost-usd 0.0",
             "claude plugin eval p 2>&1 --max-cost-usd 0",
+            "claude plugin eval p &>log --max-cost-usd 0",
         ])
 
     def test_lets_the_script_and_mere_mentions_through(self):
@@ -82,6 +108,9 @@ class CheckEvalLaunchTest(unittest.TestCase):
             "grep -rn claude plugin eval",
             'git commit -m "docs: explain\nclaude plugin eval p"',
             "cat > EVALS.md <<'EOF'\nclaude plugin eval p\nEOF",
+            "cat > a <<\\EOF\nclaude plugin eval p\nEOF",
+            "cat > a <<'EOF'\n  EOF\nclaude plugin eval p\nEOF",
+            "cat <<'A' > a; cat <<'B' > b\nclaude plugin eval p\nA\nclaude plugin eval p\nB",
             "claude -p 'claude plugin eval p'",
             "ls",
             "",
@@ -91,6 +120,20 @@ class CheckEvalLaunchTest(unittest.TestCase):
         for stdin in ("", "not json", "[]", "{}", '{"tool_input": null}', '{"tool_input": {"command": 3}}'):
             with self.subTest(stdin=stdin):
                 self.assertEqual(hook(stdin).returncode, 0)
+
+    def test_hook_entries_let_bash_through_without_the_script(self):
+        """`python3 <missing file>` exits 2, the code that blocks."""
+        root = os.path.abspath(os.path.join(HERE, *[".."] * 5))
+        for path in ("plugins/casebook/hooks/hooks.json", ".claude/settings.json"):
+            with self.subTest(path=path):
+                with open(os.path.join(root, path)) as f:
+                    (entry,) = json.load(f)["hooks"]["PreToolUse"]
+                run = lambda dirs: subprocess.run(
+                    ["bash", "-c", entry["hooks"][0]["command"]], capture_output=True, text=True,
+                    input='{"tool_input": {"command": "claude plugin eval p"}}', env=dict(os.environ, **dirs))
+                self.assertEqual(run({"CLAUDE_PLUGIN_ROOT": os.path.join(root, "plugins/casebook"),
+                                      "CLAUDE_PROJECT_DIR": root}).returncode, 2)
+                self.assertEqual(run({"CLAUDE_PLUGIN_ROOT": "/missing", "CLAUDE_PROJECT_DIR": "/missing"}).returncode, 0)
 
 
 if __name__ == "__main__":

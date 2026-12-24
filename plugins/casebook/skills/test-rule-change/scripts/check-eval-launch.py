@@ -10,10 +10,12 @@ Free forms pass: --help, `init`, --max-cost-usd 0 (loads the cases, runs none).
 `claude plugin validate` is another command.
 
 Misses, by design (a reminder, not a security barrier): `bash -c "..."`, `eval`,
-scripts, aliases, a heredoc fed to a shell, "$(...)" inside double quotes, `npx`,
-and any tool other than Bash. Input it cannot read passes.
-May block a mere mention in rare forms: two heredocs opened on one line, or a
-quoted text spanning lines beside an unbalanced quote.
+scripts, aliases, functions, a heredoc fed to a shell, "$(...)" inside double
+quotes, `npx`, claude reached through a variable, an unlisted wrapper or after a
+leading redirection, and any tool other than Bash. Input it cannot read passes.
+Rare harmless forms are blocked: a free load whose target holds `$(...)`, an
+unquoted mention behind a wrapper (`timeout 60 grep claude plugin eval`), a quoted
+text spanning lines beside an unbalanced quote.
 
 Test: test_check_eval_launch.py, beside this file.
 """
@@ -28,14 +30,35 @@ SEPARATORS = ";&|()`\n"
 ASSIGNMENT = re.compile(r"[A-Za-z_]\w*=")
 KEYWORDS = {"if", "then", "elif", "else", "while", "until", "do", "!", "{"}
 WRAPPERS = {"timeout", "env", "nohup", "time", "nice", "command", "exec", "sudo", "setsid", "stdbuf", "xargs"}
-HEREDOC = re.compile(r"(<<-?[ \t]*(['\"]?)([\w.-]+)\2[^\n]*\n)(?:.*?\n)??[ \t]*\3[ \t]*(?=\n|\Z)", re.S)
+HEREDOC = re.compile(r"(?<!<)<<(-?)[ \t]*(?:\\?([\w.-]+)|'([^'\n]+)'|\"([^\"\n]+)\")")
+# A quoted string or an escaped character (kept), or a comment (dropped).
+COMMENT = re.compile(r"""('[^']*'|"(?:\\.|[^"\\])*"|\\.)|(?<![^\s;&|()])#[^\n]*""", re.S)
+
+
+def without_heredocs(text):
+    """The text less its heredoc bodies; one with no closing line is kept."""
+    lines = text.split("\n")
+    where = {}  # line -> its positions, last first
+    for n in range(len(lines) - 1, -1, -1):
+        for key in {(False, lines[n]), (True, lines[n].lstrip("\t"))}:
+            where.setdefault(key, []).append(n)
+    out, i = [], 0
+    while i < len(lines):
+        out.append(lines[i])
+        i += 1
+        for dash, *names in HEREDOC.findall(lines[i - 1]):
+            ends = where.get((bool(dash), "".join(names)), [])
+            while ends and ends[-1] < i:
+                ends.pop()
+            if ends:
+                i = ends[-1] + 1
+    return "\n".join(out)
 
 
 def simple_commands(text):
     """The word lists of a shell line's simple commands."""
-    text = text.replace("\\\n", " ")
-    text = HEREDOC.sub(r"\1", text)
-    text = re.sub(r"(?m)^[ \t]*#.*$", "", text)
+    text = without_heredocs(text).replace("\\\n", " ")
+    text = COMMENT.sub(lambda m: m.group(1) or "", text)
     text = re.sub(r"\d*>&\d|&>", " ", text)  # the & of a redirection separates nothing
     lexer = shlex.shlex(text, posix=True, punctuation_chars=SEPARATORS)
     lexer.whitespace, lexer.whitespace_split, lexer.commenters = " \t\r", True, ""
@@ -88,7 +111,7 @@ def main():
         command = json.load(sys.stdin)["tool_input"]["command"]
     except (ValueError, KeyError, TypeError):
         return 0
-    if not isinstance(command, str) or "claude" not in command:
+    if not isinstance(command, str) or "claude" not in command or "eval" not in command:
         return 0
     if all(args is None or is_free(args) for args in map(eval_args, simple_commands(command))):
         return 0

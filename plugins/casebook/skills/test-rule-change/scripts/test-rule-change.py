@@ -24,7 +24,8 @@ usage:
       --case, and an arm not piloted as it is now with the same model and tools
   test-rule-change.py compare OUT.md A.json B.json [C.json...]
       passes/runs per case, grader and arm, then per-arm totals. Refuses arms
-      whose graders (names or texts) or --ablation mode differ
+      whose graders (names or texts) or --ablation mode differ; warns when a
+      result does not store the texts
 
 preflight and run keep each run's trace.jsonl and workspace (files/) in
 DIR/<arm>/<UTC time>-<pilot|run>/<case>/<with|without>-<run>/, the pilot's result
@@ -1096,9 +1097,15 @@ def compare(args):
             if changed:
                 die("compare", f"case {n}: graders differ between {defs[0][0]} and {l}: {', '.join(changed)}. "
                                "Run both arms with the same graders")
+    unstored = [l for l, _, c in arms if not all(any(c[n]["definitions"].values()) for n in names)]
+    warning = (f"WARNING grader texts not stored in {', '.join(unstored)}: only their names were compared"
+               if unstored else "")
+    if warning:
+        print(f"test-rule-change compare: {warning}", file=sys.stderr)
     versions = {a[1].get("claudeVersion") for a in arms}
 
-    lines = [f"Claude Code {', '.join(sorted(map(str, versions)))}. Cell = passes/runs.", "",
+    lines = [f"Claude Code {', '.join(sorted(map(str, versions)))}. Cell = passes/runs.",
+             *(["", warning] if warning else []), "",
              "| Case | Grader | " + " | ".join(labels) + " |",
              "|---|---|" + "---|" * len(labels)]
     totals = {l: [0, 0] for l in labels}
