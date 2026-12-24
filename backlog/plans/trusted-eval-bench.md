@@ -17,4 +17,4 @@
   Owner, 2026-12-24: 5 runs per case, 5 more after exactly one failure (NormandErwan/Claude `docs/publication-threshold.md`).
   Owner, 2026-12-24, after the first 12 real sessions: the lot stops at $27; four sessions are added, started by the owner; a case with four sessions disagrees when at least three contradict the bench. `restate-config` keeps its strict `rubric` text, and the reader's verdict stands (9 of 10). `claude -p` gets no launch guard for now. Opus waits for these four sessions.
 - **Out of scope:** `pilot-trace-no-cost-cap` also serves `reliable-eval-evidence`, which cites it. Why `claude -p` differs from real sessions: NormandErwan/Claude `plugin-eval-fidelity-gap`.
-- **Open questions:** whether to repeat the bench on Opus after the four sessions, starting with 5 runs of `t13-audit-doc` (about $5, a rough guess).
+- **Open questions:** whether to repeat the bench on Opus after the four sessions, starting with 5 runs of `t13-audit-doc` (about $5, a rough guess). $25.27 of the $27 is spent, so this needs a higher stop.
