@@ -60,6 +60,9 @@ Parts are rounded. The [plan](../../../backlog/plans/trusted-eval-bench.md) has 
 
 ## Limits
 
+- **The skill describes this very failure.** The line of "Common Mistakes" described above was written after earlier audits of this case missed the
+  sentence (`evidence.md`, version 1.2.0). A pass may therefore copy that line, and says little about other documents. The failures are stronger
+  evidence: the line is loaded and three audits of five still miss the sentence.
 - **Five runs per setup.** With two passes in five, the true rate may be anywhere from about 8 % to 81 % (90 % confidence).
 - **With the full setup, the audits are not purely the work of Opus.** In five of the six runs, pilot included, Opus had a subagent on
   Sonnet 5.6, usually to review the audit. With the skill alone, only Opus worked.
