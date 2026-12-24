@@ -36,11 +36,12 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 
 Unplanned tasks:
 
-1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)
+1. [backlog-slicing-from-incremental](backlog/tasks/backlog-slicing-from-incremental.md)
 1. [list-write-skill-rules](backlog/tasks/list-write-skill-rules.md)
 1. [extract-eval-bench-plugin](backlog/tasks/extract-eval-bench-plugin.md)
 1. [print-eval-estimate](backlog/tasks/print-eval-estimate.md)
 1. [check-case-git-repository](backlog/tasks/check-case-git-repository.md)
 1. [check-release-plan-scope](backlog/tasks/check-release-plan-scope.md)
-1. [backlog-slicing-from-incremental](backlog/tasks/backlog-slicing-from-incremental.md)
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
+1. [compare-skill-alone-setup](backlog/tasks/compare-skill-alone-setup.md)
+1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)

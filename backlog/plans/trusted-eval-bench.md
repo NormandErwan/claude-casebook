@@ -13,6 +13,6 @@
   - [x] check-eval-judges
   - [ ] compare-eval-real-sessions
   - [ ] guard-eval-compare-hook
-- **Decisions:** owner, 2026-12-23: this lot runs before the other lots of the `Source`; the launch guards come before any paid run; full traces go to NormandErwan/claude-traces; the `Source` is no longer edited, changes go in this plan and its tasks.
+- **Decisions:** owner, 2026-12-23: this lot runs before the other lots of the `Source`; the launch guards come before any paid run; full traces go to NormandErwan/claude-traces; the `Source` is no longer edited, changes go in this plan and its tasks. Owner, 2026-12-24: the lot stops at $17 instead of $15, so that the real sessions fit; `t13-audit-doc` stays in the set.
 - **Out of scope:** `pilot-trace-no-cost-cap` also serves `reliable-eval-evidence`, which cites it. Why `claude -p` differs from real sessions: NormandErwan/Claude `plugin-eval-fidelity-gap`.
-- **Open questions:** the owner confirms or refuses the [second setup](../../docs/research/2026-12-23-quota-window-plan.md#changes-to-lot-1-proposed-and-not-yet-confirmed-by-the-owner), and approves the paid runs before the first one.
+- **Open questions:** the owner approves or refuses the second setup (`compare-skill-alone-setup`), and approves the paid runs before the first one.
