@@ -7,8 +7,8 @@ real Claude Code cloud sessions given the same request, two per case, on 2026-12
 two are undecided: their two sessions gave opposite results. One of them is the only case that fails on the bench, so nothing here shows yet
 that a bench FAIL predicts a real failure.
 
-The decision rule asks for four more sessions. They were not run: at the cost of the first ones they would take about $2.10, and $1.00
-of the $24 budget is left. One of the two splits probably comes from the way the sessions were launched.
+The decision rule asks for four more sessions, not run yet. At the cost of the first ones they would take about $2.10. The owner raised
+the budget from $24 to $27 for them, and will start them by hand. One of the two splits probably comes from the way the sessions were launched.
 
 ## Result
 
@@ -27,8 +27,8 @@ Not independent: session 2 found session 1's branch and left that task to it, so
 borderline too, because it only proposed the second branch.
 
 The rule, set before the runs: a case disagrees when both sessions contradict at least 9 of its 10 runs. One session of two
-contradicting asks for two more. Two cases that disagree stop the work for the owner to decide. The rule does not say how to conclude after four sessions: the owner has to
-set that before the extra ones run.
+contradicting asks for two more. Two cases that disagree stop the work for the owner to decide. After four sessions, a case disagrees when at
+least three contradict the bench (owner, 2026-12-24, after the first 12 sessions and before the extra ones).
 
 `prevent-drift` loaded in both `restate-config` sessions, as in the 10 bench runs. The expected skill also loaded in every
 other session that needed it, except `first-use-asks-conventions` session 2.
@@ -64,7 +64,7 @@ other session that needed it, except `first-use-asks-conventions` session 2.
 
 Cost: $4.24, against $3.20 estimated just before the launch (`costs.md` of the private repository NormandErwan/claude-traces) and $2.30 from the
 bench averages. `t13-audit-doc` accounts for about half of the gap with the bench: $1.67 for two sessions, against $0.69 for two bench runs. The plan has
-spent $23.00 of its $24.
+spent $23.00.
 
 ## Limits
 
@@ -81,3 +81,4 @@ spent $23.00 of its $24.
 
 - [`verdicts.jsonl`](verdicts.jsonl): the 20 verdicts of the reader, with the excerpt that decided each.
 - [`replies.md`](replies.md): what the reader read.
+- Full traces: `real-sessions/20261224-sonnet/` of NormandErwan/claude-traces (private).
