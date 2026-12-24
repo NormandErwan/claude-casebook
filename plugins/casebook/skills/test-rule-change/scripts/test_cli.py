@@ -734,14 +734,56 @@ class AbTest(Base):
         self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
         self.assertIn("| new | 3 | 0 | 2 |", read(self.p("cmp.md")))
 
-    def test_compare_grader_union_and_none_score(self):
+    def test_compare_none_score(self):
         result(self.p("old.json"), [1])
-        result(self.p("new.json"), [2], graders=("fired", "extra"), score=False)
+        result(self.p("new.json"), [2], score=False)
         self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
-        table = read(self.p("cmp.md"))
-        self.assertIn("| c0 | extra | 0/0 | 2/3 |", table)
-        self.assertIn("| new | 3 | 0 | n/a | 0.00 |", table)
+        self.assertIn("| new | 3 | 0 | n/a | 0.00 |", read(self.p("cmp.md")))
 
+    def edit_result(self, name, change):
+        d = json.loads(read(self.p(name)))
+        change(d)
+        write(self.p(name), json.dumps(d))
+
+    def assert_compare_refused(self, *texts):
+        r = self.refused("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        for text in texts:
+            self.assertIn(text, r.stderr)
+        self.assertFalse(os.path.exists(self.p("cmp.md")))
+
+    def test_compare_refuses_other_grader_names(self):
+        result(self.p("old.json"), [1])
+        result(self.p("new.json"), [2], graders=("fired", "extra"))
+        self.assert_compare_refused("graders differ", "c0", "extra")
+
+    def test_compare_refuses_reworded_grader(self):
+        for name, text in (("old", "PASS if short."), ("new", "PASS if brief.")):
+            result(self.p(f"{name}.json"), [1])
+            self.edit_result(f"{name}.json", lambda d: d["cases"][0].update(
+                graders=[{"name": "fired", "type": "llm", "graderMarkdown": text}]))
+        self.assert_compare_refused("graders differ", "c0", "fired")
+
+    def test_compare_refuses_other_ablation(self):
+        for name, mode in (("old", "none"), ("new", "with-without")):
+            result(self.p(f"{name}.json"), [1])
+            self.edit_result(f"{name}.json", lambda d: d.update(suite={"ablation": mode}))
+        self.assert_compare_refused("--ablation", "old: none", "new: with-without")
+
+    def test_compare_reads_ablation_from_arms_without_suite(self):
+        result(self.p("old.json"), [1])
+        result(self.p("new.json"), [1])
+        self.edit_result("new.json", lambda d: d["cases"][0]["arms"].update(without=[]))
+        self.assert_compare_refused("--ablation", "old: none", "new: with-without")
+
+    def test_compare_accepts_arm_whose_runs_all_errored(self):
+        result(self.p("old.json"), [1])
+        result(self.p("new.json"), [1])
+        def errored(d):
+            for r in d["cases"][0]["arms"]["with"]:
+                r.update(graders=[], error="boom", score=0.0)
+        self.edit_result("new.json", errored)
+        self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        self.assertIn("| new | 3 | 3 |", read(self.p("cmp.md")))
 
     def test_compare_refuses_duplicate_label(self):
         os.makedirs(self.p("out1"))

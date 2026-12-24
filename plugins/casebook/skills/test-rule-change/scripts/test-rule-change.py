@@ -23,7 +23,8 @@ usage:
       runs announced, cases x runs x arms. Refuses another count, a repeated
       --case, and an arm not piloted as it is now with the same model and tools
   test-rule-change.py compare OUT.md A.json B.json [C.json...]
-      passes/runs per case, grader and arm, then per-arm totals
+      passes/runs per case, grader and arm, then per-arm totals. Refuses arms
+      whose graders (names or texts) or --ablation mode differ
 
 preflight and run keep each run's trace.jsonl and workspace (files/) in
 DIR/<arm>/<UTC time>-<pilot|run>/<case>/<with|without>-<run>/, the pilot's result
@@ -1054,8 +1055,16 @@ def load(path):
         names = {g["name"] for r in runs for g in r.get("graders", [])}
         graders = {g: (sum(any(x["name"] == g and x["passed"] for x in r.get("graders", []))
                            for r in runs), len(runs)) for g in names}
-        cases[c["name"]] = {"graders": graders, "runs": runs}
+        # What each grader checks; an older result may list names only, in its runs.
+        definitions = {g["name"]: g for g in c.get("graders") or []} or {g: None for g in names}
+        cases[c["name"]] = {"graders": graders, "definitions": definitions, "runs": runs}
     return os.path.splitext(os.path.basename(path))[0], d, cases
+
+
+def ablation(d):
+    """The --ablation mode of a result; one without `suite` shows it by its arms."""
+    mode = (d.get("suite") or {}).get("ablation")
+    return mode or ("with-without" if any("without" in c["arms"] for c in d["cases"]) else "none")
 
 
 def compare(args):
@@ -1074,6 +1083,19 @@ def compare(args):
     missing = [(l, n) for l, _, c in arms for n in names if n not in c]
     if missing:
         die("compare", f"cases missing from an arm: {missing[:5]}")
+    modes = [ablation(d) for _, d, _ in arms]
+    if len(set(modes)) > 1:
+        die("compare", "--ablation differs, so the scores do not count the same graders: "
+                       + ", ".join(f"{l}: {m}" for l, m in zip(labels, modes)))
+    for n in names:
+        defs = [(l, c[n]["definitions"]) for l, _, c in arms if c[n]["definitions"]]
+        for l, other in defs[1:]:
+            first = defs[0][1]
+            changed = sorted(g for g in {*first, *other} if g not in first or g not in other
+                             or (first[g] and other[g] and first[g] != other[g]))
+            if changed:
+                die("compare", f"case {n}: graders differ between {defs[0][0]} and {l}: {', '.join(changed)}. "
+                               "Run both arms with the same graders")
     versions = {a[1].get("claudeVersion") for a in arms}
 
     lines = [f"Claude Code {', '.join(sorted(map(str, versions)))}. Cell = passes/runs.", "",

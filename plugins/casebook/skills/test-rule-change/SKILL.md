@@ -1,6 +1,6 @@
 ---
 name: test-rule-change
-version: 0.10.0
+version: 0.11.0
 description: Use before merging a change to a rule that applies in every session (a CLAUDE.md
   rule, a SessionStart hook's text, a skill description) or to a rule that gates a push, a pull
   request or a deletion; also when about to claim that a rule change works, or when a reviewer
@@ -74,7 +74,7 @@ Run the steps in this order:
    change the fixture, then pilot again. One pilot unlocks the arm's other cases, with a warning:
    pilot each case whose fixture or grader is new.
 5. **Run** with `test-rule-change.py run`, never `claude plugin eval` typed by hand: that skips
-   every check below (cases in the plugin's `evals/`; see
+   every check below, and the `casebook` plugin's hook blocks it (cases in the plugin's `evals/`; see
    `claude plugin eval --help` for the case format). Set `--max-cost-usd` for a paid run.
    Before launching, state the number of agent runs and that they share the session's rate
    limit (each runs on your own credential): the owner decides whether to launch from a fresh
@@ -101,7 +101,7 @@ dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
 | 3 | `test-rule-change.py diff arms/<a> arms/<b> <path>...` | identical arms; any difference outside the named paths |
 | 4 | `test-rule-change.py preflight arms/<name> <case> <case flags>`: free checks, then a 1-run pilot; keeps its result and trace, also when the pilot is stopped or a check on it fails; a success writes the receipt `run` needs | Bash granted without `bwrap`/`socat`; a red scaffold or `check.sh`; a load warning; the arm's `CLAUDE.md` or a skill missing from the session; foreign memory; a pilot that hit `Read-only file system`; a permission denial; a name that is not exactly one case; a traces dir inside the repository under test. Warns on a call to an ungranted tool |
 | 5 | `test-rule-change.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X`: prints the pilot's trace path before launching; also writes `<name>.runs.jsonl` (skills, tools, files written, denials, ungranted calls and kept trace per run) | an existing result file; no cost cap; a count other than TOTAL; a repeated `--case`, or one matching no case; `--tag`, `--eval-dir` or a manifest evals dir (not countable); an arm with no successful pilot since its last edit, under the same model, tool grants and scaffold; a case whose last pilot failed; a traces dir inside the repository under test. Reports a gap between TOTAL and the result. Stopped -> gives `claude` 10 s to write its result, then ends it; traces of runs without a result go under `no-result/` or `not-in-result/` |
-| 6 | `test-rule-change.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | an existing table; a case missing from an arm |
+| 6 | `test-rule-change.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | an existing table; a case missing from an arm; arms whose graders (names or texts) or `--ablation` mode differ: run both arms again with the same graders and mode |
 
 - Run every arm with the same case flags, model and runs. `test-rule-change.py` self-tests at no
   cost, from the repo root: `python3 -m unittest discover -s
@@ -115,6 +115,8 @@ dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
     file contents and the trace are not checked.
 - A tool without an `--allow-tools` grant is removed, not denied: the call fails as "No such
   tool available". Read the "ungranted tool" column of the comparison before trusting a score.
+- `scripts/check-eval-launch.py` is the hook that blocks a paid `claude plugin eval` typed by hand.
+  `--help`, `init` and `--max-cost-usd 0` pass; its header lists what it misses.
 - The script does not check graders: before the full run, judge each new or changed grader by hand
   on one reply known to pass and one known to fail.
 - A hook-injected `CLAUDE.md` reproduced one arm of a known Haiku trigger test (19/30 vs 20/30)

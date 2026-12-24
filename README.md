@@ -40,8 +40,8 @@ $T build --out arms/old --claude-md old.md --skills skills/ --evals evals/
 $T build --out arms/new --claude-md new.md --skills skills/ --evals evals/
 $T diff arms/old arms/new hooks/claude-md.txt    # arms differ only there
 $T preflight arms/new case-1 --model claude-haiku-5-5 --scaffold   # free checks + 1-run pilot
-$T run arms/old out/old.json --model claude-haiku-5-5 --scaffold --runs 3 --max-cost-usd 2
-$T run arms/new out/new.json --model claude-haiku-5-5 --scaffold --runs 3 --max-cost-usd 2
+$T run arms/old out/old.json --model claude-haiku-5-5 --scaffold --case case-1 --runs 3 --expect-runs 3 --max-cost-usd 2
+$T run arms/new out/new.json --model claude-haiku-5-5 --scaffold --case case-1 --runs 3 --expect-runs 3 --max-cost-usd 2
 $T compare out/compare.md out/old.json out/new.json   # passes/runs per case and arm
 ```
 
@@ -57,7 +57,7 @@ in that case. When you call `claude plugin eval` directly, set a `TMPDIR` outsid
 
 Each subcommand refuses a known way to waste a run: an edit that matches twice, arms that differ
 elsewhere, a tool not granted, a red fixture, a rule that never reached the session, a result
-overwritten. First use: two `backlog` versions on 15 trigger cases, 90 Haiku runs in about five
+overwritten, two results scored by different graders. First use: two `backlog` versions on 15 trigger cases, 90 Haiku runs in about five
 minutes, $0.42, every check passed before the first scored run. Details and limits: the skill's
 "Scripts" section.
 
