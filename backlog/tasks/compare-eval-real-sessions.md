@@ -1,6 +1,5 @@
 # compare-eval-real-sessions: Check that eval results predict real sessions
 - **Status:** ready
-- **Blocked by:** measure-eval-noise
 - **Source:** [Lot 1](../../docs/research/2026-12-23-quota-window-plan.md#lot-1-in-detail) (cases, runs, decision rule)
 - **Cost:** high
 - **Gain:** high
