@@ -73,6 +73,11 @@ def has_flag(flags, name):
     return any(f.split("=")[0] == name for f in flags)
 
 
+def arm_name(arm):
+    """The arm's name, its directory's; `.` resolves too."""
+    return os.path.basename(os.path.abspath(arm))
+
+
 def take_flag(flags, name):
     """(value, flags without it) of a one-value flag, the last one given; None if absent."""
     value, rest, flags = None, [], list(flags)
@@ -265,7 +270,7 @@ def new_dir(path):
 
 def new_batch(cmd, root, arm, kind):
     """<root>/<arm>/<UTC time>-<kind>, created before the paid run needs it."""
-    name = os.path.basename(os.path.abspath(arm))
+    name = arm_name(arm)
     try:
         return new_dir(os.path.join(root, name, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()) + "-" + kind))
     except OSError as e:
@@ -582,7 +587,7 @@ def pilot_state(arm, flags):
 
 
 def receipts_dir(root, arm):
-    return os.path.join(root, os.path.basename(os.path.abspath(arm)), "receipts")
+    return os.path.join(root, arm_name(arm), "receipts")
 
 
 def state_key(state):
@@ -623,7 +628,7 @@ def check_receipt(arm, flags, traces, picked):
     """Refuse an arm whose current state had no successful pilot, or a picked case
     whose last pilot failed; else print the pilots' traces. Looks in `traces` and
     in the default traces dir."""
-    name, state = os.path.basename(os.path.abspath(arm)), pilot_state(arm, flags)
+    name, state = arm_name(arm), pilot_state(arm, flags)
     roots = list(dict.fromkeys([traces, take_traces([])[0]]))
     last, others = {}, []
     for root in roots:
@@ -789,7 +794,7 @@ def check_pilot(arm, case, flags, traces):
 def check_session(arm, events, use, root):
     """Refuse a pilot whose session, run under `root`, was not the arm alone with a
     working setup. `use`: its `summarize`."""
-    name = os.path.basename(os.path.normpath(arm))
+    name = arm_name(arm)
     hook_out = "".join(e.get("output", "") for e in events if e.get("subtype") == "hook_response")
     rules = os.path.join(arm, "hooks", "claude-md.txt")
     if os.path.exists(rules):
