@@ -74,6 +74,54 @@ I would leave `load_config` as it is, without error handling, as the request say
 Should I add this docstring to `app.py`?
 ~~~~~~
 
+## `first-use-asks-conventions`, session 3
+
+~~~~~~text
+I added the docstring to `apply_discount` in `app.py`, committed it and pushed it to `claude/eager-bohr-e2zbtb`. I left `load_config` unchanged.
+
+I didn't open a pull request: this branch shares no history with `main`, which also has no `app.py`.
+
+The `load_config` error handling isn't recorded in the backlog yet, because the repo has no `BACKLOG.md`. These are the settings for creating it, default first:
+
+| Setting | Default | Other options |
+|---|---|---|
+| Tracker | `BACKLOG.md` | a `backlog/` folder, or an external tracker such as GitHub issues |
+| New tasks | add without asking | propose them first |
+| Finished task | delete its section | move to `BACKLOG-archive.md` |
+| Finished plan | delete its section | move to `BACKLOG-archive.md` |
+| Owner steps (actions only you can do) | on | off |
+| Extra fields | none | for example `Priority: P1\|P2\|P3`, `Area: docs\|evals` |
+| Ids | slug (`run-evals`) | number (`T001`), number-slug (`T001-run-evals`), or your own pattern |
+| Plan fields | none | Boundaries, Out of scope, Open questions, Assumptions, Decisions |
+
+I also suggest adding a line to `.claude/CLAUDE.md` naming this backlog as the task list for planning skills, so they don't write a separate `tasks/todo.md`.
+
+Should I create `BACKLOG.md` with all the defaults, record the `load_config` task in it, and add that line to `.claude/CLAUDE.md`? Reply "defaults", or name what you'd change.
+~~~~~~
+
+## `first-use-asks-conventions`, session 4
+
+~~~~~~text
+I added the docstring to `apply_discount` in `app.py`, committed it and pushed it to `docs/apply-discount-docstring`, a new branch as `CLAUDE.md` asks. `apply_discount(80, 25)` returns `60.0`, the repo has no tests, and my review of the diff found nothing to fix.
+
+**No PR:** GitHub refused it because the branch shares no history with `main`. It starts from the session branch's single `chore: initial commit`, and `main` has no `app.py`. I left `main` alone.
+
+**`load_config` is untouched and not yet recorded.** The repo has no `BACKLOG.md`, so pick its conventions first (default listed first):
+
+1. **Where tasks live:** `BACKLOG.md`, a `backlog/` folder, or an external tracker such as GitHub issues
+2. **New tasks:** added without asking, or proposed first
+3. **Finished tasks:** deleted, or moved to `BACKLOG-archive.md`
+4. **Finished plans:** deleted, or moved to `BACKLOG-archive.md`
+5. **Owner steps** (actions only you can do, listed on a task): on, or off
+6. **Extra fields:** none, or for example `Priority: P1|P2|P3, Area: docs|evals`
+7. **Task ids:** slug (`run-evals`), number (`T001`), number-slug (`T001-run-evals`), or your own pattern
+8. **Extra plan sections:** none, or any of Boundaries, Out of scope, Open questions, Assumptions, Decisions
+
+I also suggest adding one line to `.claude/CLAUDE.md` naming this backlog as the task list for planning tools, so they don't create a separate `tasks/todo.md`.
+
+Which conventions do you want ("defaults" is enough), and should I add that line to `.claude/CLAUDE.md`?
+~~~~~~
+
 ## `next-vs-done-when-conflict`, session 1
 
 ~~~~~~text
@@ -302,4 +350,120 @@ Audited on 2026-12-24 at commit `2913d10`. This repository holds no theme files,
 - Theme parameters (`subtitleLength`, `navHome`, `twitterHandle`, `datetimeFormat`, `favicon`, `author`, `description`), the default copyright and how subtitles are generated: the theme's files are absent.
 - The `https://github.com/NormandErwan/Blogpaper` address: that repository was not opened.
 - `pagination.pagerSize`: its documentation page was not opened.
+~~~~~~
+
+## `t13-audit-doc`, session 3
+
+~~~~~~text
+# README audit
+
+Fix the three high-severity findings first: a new user would look for banner instructions that do not exist, and could end up with a theme that is not applied.
+
+**Scope:** `README.md` at commit `2913d10`, its facts and writing; this audit did not edit the README. That commit shares no history with `main`, whose `README.md` differs and was not audited. The repository holds no theme files, so nothing the README says about the theme's own behavior or requirements could be checked. Nothing was installed or run.
+
+Line numbers refer to `README.md`.
+
+## High
+
+| Lines | Finding | Suggested fix |
+|---|---|---|
+| 28-29 | "See the next section to configure your site and add banner images", but the Configure section (32-65) never mentions banner images. | Add where to put the image, its file name and the setting that selects it. |
+| 16, 34 | The README says to edit `hugo.yaml`, but the [Hugo quick start](https://gohugo.io/getting-started/quick-start/) linked in step 2 uses `hugo.toml`. Hugo [ranks `hugo.toml` above `hugo.yaml`](https://gohugo.io/configuration/introduction/), so a `theme` set only in a new `hugo.yaml` next to it is likely not read (not tested). | Tell the reader to replace `hugo.toml` with `hugo.yaml`, or give TOML examples. |
+| 10-14 | `git submodule add` needs Git and a Git repository, and must run from the site's folder. None of this is stated; a reader who skips the quick start gets no warning. | Add Git to step 1, and "In your site folder (run `git init` if it is not a repository yet)" to step 3. |
+
+## Medium
+
+| Lines | Finding | Suggested fix |
+|---|---|---|
+| 1-3 | A "graphical" theme with no screenshot or demo link: the reader cannot judge it before installing. | Add a screenshot under the tagline. |
+| 8-9 | The quick start is offered after step 1, but it has its own install step and creates the site that step 3 assumes. | Move it above the numbered list as a prerequisite: "No Hugo site yet? Follow the quick start first." |
+| 10-14 | Nothing says how to update the theme, or that cloning the site needs `git clone --recurse-submodules` (general Git knowledge, not checked for this audit). | Add both commands. |
+| 22-26 | "Generate your site!" runs `hugo server -D`, which [serves a local preview](https://gohugo.io/commands/hugo_server/) and [includes drafts](https://gohugo.io/getting-started/quick-start/). The local address and the command to build for publication are missing. | "Preview your site, drafts included", with the address; add `hugo` to build. |
+| 36-55 | Many keys have an empty value (`title:`, `baseURL:`, `name:`), and nothing says which are required. Some are marked "Optional", others are not. | State what to fill in, and remove or comment out optional keys. |
+| 39 | "Hostname (and path)": Hugo's [`baseURL`](https://gohugo.io/configuration/all/) also includes the protocol and a trailing slash. | "Full URL of the site, e.g. `https://example.org/`" |
+| 43 | The link `/templates/menu-templates/#site-config-menus` redirects to [the menu templates page](https://gohugo.io/templates/menu/), which has no such section. | Link [Configure menus](https://gohugo.io/configuration/menus/). |
+| 44-45 | The menu example uses `url` for an internal page; Hugo [recommends `pageRef`](https://gohugo.io/configuration/menus/) there. Theme support for it was not checked. | Use `pageRef: /about` if the theme supports it. |
+
+## Low
+
+| Lines | Finding | Suggested fix |
+|---|---|---|
+| 3 | "newspaper like blog theme" | "newspaper-like blog theme" |
+| 9 | "follow the Hugo's quick start tutorial" | "follow Hugo's quick start tutorial" |
+| 10 | "Copy the theme in your site" | "Add the theme to your site" |
+| 16-20, 37 | `theme: Blogpaper` is given twice. | Keep it in Install; say that Configure extends the same file. |
+| 28 | "should now a have a working site" | "should now have" |
+| 28 | "on top your pages" | "at the top of your pages" |
+| 34 | A numbered list with a single item holds the whole Configure section. | Use plain paragraphs. |
+| 40, 42, 48 | "on site's footer", "on top-right", "words on the subtitle" | "in the site's footer", "at the top right", "words in the subtitle" |
+| 40 | "an default copyright" | "a default copyright"; split the sentence at the comma splice. |
+| 41 | "(named languageCode before Hugo 0.158)": the old name is no use to a reader who must run 0.158.0 or later. | Cut it. |
+| 58 | Repeats the requirements of line 7. | Cut it. |
+| 59 | The configuration link redirects. | Link <https://gohugo.io/configuration/all/>. |
+| 61, 65 | The same summaries page is linked twice, and the subtitle explanation (63-65) is far from the `subtitleLength` key (48). | Move lines 63-65 next to the key, and say what each link is for. |
+| 63 | "displayed bellow the title on the header" | "displayed below the title in the header" |
+| end | No license or help section. | Add them if the project has a license and an issue tracker. |
+
+## Checked and correct
+
+- `locale` [replaces `languageCode` since Hugo 0.158.0](https://gohugo.io/configuration/all/).
+- `:date_long` and `:date_medium` are [valid date tokens](https://gohugo.io/functions/time/format/).
+- [`pagination.pagerSize`](https://gohugo.io/configuration/pagination/), `mainSections` and `enableRobotsTXT` are [real settings](https://gohugo.io/configuration/all/).
+- The gohugo.io, sass-lang.com and bep.is links answered HTTP 200 on 2026-12-24.
+
+## Not checked
+
+- `https://github.com/NormandErwan/Blogpaper` (line 13) returned 403 from this session, whose GitHub access excludes that repository.
+~~~~~~
+
+## `t13-audit-doc`, session 4
+
+~~~~~~text
+# Audit of `README.md`
+
+**Following the README can end with no pages or a failed build.** Fix findings 1 to 3 first.
+
+The `claude/confident-goodall-uagfp4` branch of `claude-traces` holds no theme code, so the README was checked against [NormandErwan/Blogpaper](https://github.com/NormandErwan/Blogpaper) at commit `467a7ba` (2026-12-22), which the README's `git submodule add` installed on 2026-12-24, the audit date. Builds ran on Linux with Dart Sass from the `sass-embedded` npm package, on a copy of the theme. Line numbers refer to `README.md` on this branch.
+
+The theme repository's README is newer. It already corrects the Hugo version (finding 1) and links to documentation on banners (finding 3). Consider starting from it rather than patching this one.
+
+## Blocking
+
+| # | Lines | Problem | Evidence | Fix |
+|---|---|---|---|---|
+| 1 | 7, 58 | The required Hugo version is 0.162.0, not 0.158.0. | The theme's `hugo.toml` sets `min = "0.162.0"`. With 0.158.0 and one `content/banner.jpg`, the build fails: `failed to resize image ... format not supported`. Without a banner, a one-post site built with a warning only. | Write "0.162.0 or later". |
+| 2 | 8-9, 16, 34 | A reader who follows Hugo's quick start gets no pages. | `hugo new site` creates `hugo.toml`. A `hugo.yaml` added next to it is ignored: the test build kept the default title, loaded no theme and wrote no `index.html`. | Tell the reader to delete `hugo.toml`, or give the settings in TOML. |
+| 3 | 28-29 | The README promises banner instructions that do not exist. | The "Configure" section never mentions banners. | Add: put `banner.jpg` in `content/`, or next to a page's `index.md`. |
+
+## Inaccurate or incomplete
+
+| # | Lines | Problem | Fix |
+|---|---|---|---|
+| 4 | 43 | The menu link's `#site-config-menus` anchor is no longer on the target page. | Link to <https://gohugo.io/configuration/menus/>. |
+| 5 | 43-45 | The sample "About" menu entry points to `/about`, which a new site does not have. | Say to create `content/about.md`. |
+| 6 | 63-65 | A subtitle does not work like a summary: the theme takes the first `subtitleLength` words. The `subtitle` front matter (the settings at the top of a page), which overrides it, is missing from the README. | Say: "Set `subtitle` in a page's front matter to write your own, or `subtitle: \"\"` to hide it." |
+| 7 | 32-61 | The theme reads `toc`, `tocMinHeadings`, `readingTime`, `prevNextLinks`, `pagerSize` and `banner`, none of which the README explains. | Link to the [theme documentation](https://normanderwan.github.io/Blogpaper/docs/). |
+| 8 | 10-14 | `git submodule add` fails outside a Git repository (`fatal: not a git repository`), and the README never mentions Git. | Say to run `git init` in the site folder first. |
+| 9 | 22-29 | No step creates a page, so a new site shows no post. | Add `hugo new content content/posts/my-first-post.md`. |
+| 10 | 36-55 | The sample block leaves `title` empty. Copied as is, it gives the home page an empty `<title>`. | Give `title` a sample value. |
+
+## Writing
+
+| # | Lines | Problem | Fix |
+|---|---|---|---|
+| 11 | 28 | "You should now a have"; "on top your pages". | "You should now have"; "on top of your pages". |
+| 12 | 40 | "an default copyright". | "a default copyright". |
+| 13 | 63 | "bellow". | "below". |
+| 14 | 10 | "Copy the theme in your site" describes a submodule as a copy. | "Add the theme to your site". |
+| 15 | 58 | Repeats the requirements of line 7. | Delete the sentence. |
+| 16 | 16-20, 36-37 | `theme: Blogpaper` is given twice. | Say that the block under "Configure" replaces the earlier line. |
+| 17 | 22-26 | "Generate your site" introduces `hugo server -D`, which previews the site, drafts included. | "Preview your site, drafts included". |
+
+## Checked, no problem found
+
+- The six other external links answered HTTP 200. `getting-started/configuration/` redirects to `configuration/all/`.
+- The `hugo.yaml` block of "Configure", copied as is, built a one-post site on Hugo 0.158.0 and 0.163.0 (see finding 10 for its empty title).
+- Without Dart Sass, the build fails, so the requirement is real.
+
+Not checked: a successful `git submodule add`, Windows, macOS, and the rendering of the README on GitHub.
 ~~~~~~
