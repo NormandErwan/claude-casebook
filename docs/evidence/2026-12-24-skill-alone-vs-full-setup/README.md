@@ -3,8 +3,9 @@
 A publication eval loads the tested skill alone, as another user would install it. The owner's sessions also load
 their `CLAUDE.md` and 28 other skills. This report compares the two on six cases, with Sonnet 5.6.
 
-**Answer: yes, on these six cases.** No case differs by 2 passes of 5 or more, so publication evals can keep loading the
-skill alone. It also costs 40 % less per run. One check inside `t13-audit-doc` may differ.
+**Answer: no large gap was seen, on Sonnet.** No case differs by 2 passes of 5 or more, so nothing here asks to change
+publication evals, which load the skill alone and cost 40 % less per run. This is not shown for Opus, nor for cases that
+pass only sometimes: five of the six pass nearly always. One check inside `t13-audit-doc` may differ.
 
 ## Result
 
@@ -23,7 +24,7 @@ The skill loaded in every run that needed it, and never in `control-no-backlog`.
 
 - **`t13-audit-doc` fails with the skill alone too.** The full setup is therefore not what makes it fail. On Opus with the skill
   alone, the last text of the skill passed 2 of 2 (NormandErwan/Claude, `skills/write-documents/evidence.md`). The model is the
-  likely cause, not proved: the judge and the skill's version also changed.
+  likely cause, not proved: the judge and the text of one check also differ.
 - **One check may depend on the setup.** `defect-history` (the audit flags an outdated remark) passes 7 of 10 with the full
   setup and 1 of 5 alone. A gap this large appears by chance about one time in eight (Fisher's exact test, 0.12). Hypothesis,
   not tested: the owner's `CLAUDE.md` forbids sentences about removed things, which helps the agent spot this one.
