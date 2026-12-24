@@ -12,7 +12,7 @@
   - [x] measure-eval-noise
   - [x] check-eval-judges
   - [ ] compare-eval-real-sessions
-  - [ ] guard-eval-compare-hook
+  - [x] guard-eval-compare-hook
 - **Decisions:** owner, 2026-12-23: this lot runs before the other lots of the `Source`; the launch guards come before any paid run; full traces go to NormandErwan/claude-traces; the `Source` is no longer edited, changes go in this plan and its tasks. Owner, 2026-12-24: the lot stops at $17 instead of $15, so that the real sessions fit; `t13-audit-doc` stays in the set. The same day, the second setup is approved, which moves the stop to $24. Its result: no large gap on Sonnet, so publication evals still load the skill alone ([report](../../docs/evidence/2026-12-24-skill-alone-vs-full-setup/README.md)).
   Owner, 2026-12-24: 5 runs per case, 5 more after exactly one failure (NormandErwan/Claude `docs/publication-threshold.md`).
 - **Out of scope:** `pilot-trace-no-cost-cap` also serves `reliable-eval-evidence`, which cites it. Why `claude -p` differs from real sessions: NormandErwan/Claude `plugin-eval-fidelity-gap`.
