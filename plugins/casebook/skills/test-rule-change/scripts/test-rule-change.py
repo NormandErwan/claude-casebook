@@ -73,6 +73,20 @@ def has_flag(flags, name):
     return any(f.split("=")[0] == name for f in flags)
 
 
+def take_flag(flags, name):
+    """(value, flags without it) of a one-value flag, the last one given; None if absent."""
+    value, rest, flags = None, [], list(flags)
+    while flags:
+        f = flags.pop(0)
+        if f.split("=")[0] != name:
+            rest.append(f)
+            continue
+        value = f.partition("=")[2] if "=" in f else flags.pop(0) if flags else ""
+        if not value or value.startswith("-"):
+            sys.exit(f"test-rule-change: {name} needs a value")
+    return value, rest
+
+
 # edit: arm text derived by one checked edit, never by regex.
 
 def edit(args):
@@ -205,16 +219,8 @@ def take_traces(flags):
     """(traces root, flags without --traces): --traces, else $CASEBOOK_EVAL_TRACES,
     else the user cache."""
     cache = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
-    root = os.environ.get("CASEBOOK_EVAL_TRACES") or os.path.join(cache, "claude-eval-traces")
-    rest, flags = [], list(flags)
-    while flags:
-        f = flags.pop(0)
-        if f.split("=")[0] != "--traces":
-            rest.append(f)
-            continue
-        root = f.partition("=")[2] if "=" in f else flags.pop(0) if flags else ""
-        if not root or root.startswith("-"):
-            sys.exit("test-rule-change: --traces needs a directory")
+    given, rest = take_flag(flags, "--traces")
+    root = given or os.environ.get("CASEBOOK_EVAL_TRACES") or os.path.join(cache, "claude-eval-traces")
     return os.path.abspath(os.path.expanduser(root)), rest
 
 
@@ -546,6 +552,10 @@ LAUNCH_FLAGS = {"--case", "--runs", "--expect-runs", "--max-cost-usd", "--ablati
                 "--keep-temp", "--trust-plugin", "--verbose", "--traces"}
 
 
+def split_tools(values):
+    return [t.strip() for v in values for t in v.split(",")]
+
+
 def pilot_state(arm, flags):
     """What a pilot vouches for: {part: value}, the arm's files and the run's setup."""
     files = {}
@@ -563,7 +573,7 @@ def pilot_state(arm, flags):
                     h.update(f.read())
             files[os.path.normpath(os.path.join(rel, n))] = h.hexdigest()
     opts = parse_flags(flags)
-    tools = lambda name: sorted({t.strip() for v in opts.pop(name, []) for t in v.split(",")})
+    tools = lambda name: sorted(set(split_tools(opts.pop(name, []))))
     return {"arm files": files, "model": (opts.pop("--model", None) or [None])[-1],
             "granted tools": tools("--allow-tools"), "disallowed tools": tools("--disallow-tools"),
             "scaffold": opts.pop("--scaffold", None) is not None and opts.pop("--no-scaffold", None) is None,
@@ -669,16 +679,8 @@ def ok(msg):
 
 
 def granted(flags):
-    """Tool names after --allow-tools (or --allow-tools=X), up to the next flag."""
-    tools, on = [], False
-    for f in flags:
-        if f.startswith("--allow-tools="):
-            tools += f.split("=", 1)[1].split(",")
-        elif f.startswith("-"):
-            on = f == "--allow-tools"
-        elif on:
-            tools += f.split(",")
-    return [t.strip() for t in tools]
+    """Tool names given to --allow-tools."""
+    return split_tools(parse_flags(flags).get("--allow-tools", []))
 
 
 def check_sandbox(flags):
@@ -738,7 +740,6 @@ def check_load(arm, flags):
 
 
 def check_pilot(arm, case, flags, traces):
-    name = os.path.basename(os.path.normpath(arm))
     batch = new_batch("preflight", traces, arm, "pilot")
     out = os.path.join(batch, "pilot.json")
     before = eval_dirs()
@@ -779,7 +780,16 @@ def check_pilot(arm, case, flags, traces):
     if not events:
         fail("pilot left no readable trace")
     use = summarize(trace)
+    check_session(arm, events, use, root)
+    print(f"test-rule-change preflight: pilot cost ${run['costUsd']:.4f}; skills called: {use['skills']}")
+    return {"case": case_name, "trace": trace, "cost_usd": run["costUsd"],
+            "date": now(), "failed": None}
 
+
+def check_session(arm, events, use, root):
+    """Refuse a pilot whose session, run under `root`, was not the arm alone with a
+    working setup. `use`: its `summarize`."""
+    name = os.path.basename(os.path.normpath(arm))
     hook_out = "".join(e.get("output", "") for e in events if e.get("subtype") == "hook_response")
     rules = os.path.join(arm, "hooks", "claude-md.txt")
     if os.path.exists(rules):
@@ -819,9 +829,6 @@ def check_pilot(arm, case, flags, traces):
     if use["ungranted"]:
         print(f"test-rule-change preflight: WARN pilot called ungranted tools {sorted(set(use['ungranted']))}: "
               "grant them, or confirm the case does not need them")
-    print(f"test-rule-change preflight: pilot cost ${run['costUsd']:.4f}; skills called: {use['skills']}")
-    return {"case": case_name, "trace": trace, "cost_usd": run["costUsd"],
-            "date": now(), "failed": None}
 
 
 def preflight(args):
@@ -978,21 +985,11 @@ def check_count(arm, flags):
     if opts["--expect-runs"][0] != str(total):
         die("run", f"--expect-runs {opts['--expect-runs'][0]}, but this would launch {plan}")
     print(f"test-rule-change run: {plan}", flush=True)
-    rest, skip = [], False
-    for f in flags:
-        if skip:
-            skip = False
-        elif f == "--expect-runs":
-            skip = True
-        elif not f.startswith("--expect-runs="):
-            rest.append(f)
-    return total, picked, rest
+    return total, picked, take_flag(flags, "--expect-runs")[1]
 
 
-def check_gap(expected, out):
-    """After the run: say it loudly when the result holds another count."""
-    with open(out) as f:
-        res = json.load(f)
+def check_gap(expected, res, out):
+    """After the run: say it loudly when the result `res`, read from `out`, holds another count."""
     partial = res.get("partial")
     got = sum(len(runs) for c in res["cases"] for runs in c["arms"].values())
     if got == expected:
@@ -1029,11 +1026,11 @@ def run(args):
 
     rc = launch("run", ["claude", "plugin", "eval", arm, *flags, "--keep-temp", "--trust-plugin",
                         "--no-publish", "--json", out])
-    scored = read_result(out) is not None
+    res = read_result(out)
     gap, traced = False, True
-    if scored:
+    if res is not None:
         traced = write_summaries(out, batch)
-        gap = check_gap(expected, out)
+        gap = check_gap(expected, res, out)
     else:
         keep_unscored(eval_dirs() - before, batch, "no result file, or an unreadable one: no score", "no-result")
     left = eval_dirs() - before
@@ -1041,7 +1038,7 @@ def run(args):
         keep_unscored(left, batch, "runs the result leaves out", "not-in-result")
     if not os.listdir(batch):
         os.rmdir(batch)
-    sys.exit(rc if scored and not gap else rc or 1)
+    sys.exit(rc if res is not None and not gap else rc or 1)
 
 
 # compare
@@ -1068,6 +1065,28 @@ def ablation(d):
     return mode or ("with-without" if any("without" in c["arms"] for c in d["cases"]) else "none")
 
 
+def check_alike(arms):
+    """The case names of `load`ed arms; refuses arms whose scores do not count the same thing."""
+    names = sorted(set().union(*(a[2] for a in arms)))
+    missing = [(l, n) for l, _, c in arms for n in names if n not in c]
+    if missing:
+        die("compare", f"cases missing from an arm: {missing[:5]}")
+    modes = [ablation(d) for _, d, _ in arms]
+    if len(set(modes)) > 1:
+        die("compare", "--ablation differs, so the scores do not count the same graders: "
+                       + ", ".join(f"{a[0]}: {m}" for a, m in zip(arms, modes)))
+    for n in names:
+        defs = [(l, c[n]["definitions"]) for l, _, c in arms if c[n]["definitions"]]
+        for l, other in defs[1:]:
+            first = defs[0][1]
+            changed = sorted(g for g in {*first, *other} if g not in first or g not in other
+                             or (first[g] and other[g] and first[g] != other[g]))
+            if changed:
+                die("compare", f"case {n}: graders differ between {defs[0][0]} and {l}: {', '.join(changed)}. "
+                               "Run both arms with the same graders")
+    return names
+
+
 def compare(args):
     """No significance test: read small gaps as noise."""
     if len(args) < 3:
@@ -1080,23 +1099,7 @@ def compare(args):
     dup = sorted({l for l in labels if labels.count(l) > 1})
     if dup:
         die("compare", f"same arm label from two files: {dup}: rename one")
-    names = sorted(set().union(*(a[2] for a in arms)))
-    missing = [(l, n) for l, _, c in arms for n in names if n not in c]
-    if missing:
-        die("compare", f"cases missing from an arm: {missing[:5]}")
-    modes = [ablation(d) for _, d, _ in arms]
-    if len(set(modes)) > 1:
-        die("compare", "--ablation differs, so the scores do not count the same graders: "
-                       + ", ".join(f"{l}: {m}" for l, m in zip(labels, modes)))
-    for n in names:
-        defs = [(l, c[n]["definitions"]) for l, _, c in arms if c[n]["definitions"]]
-        for l, other in defs[1:]:
-            first = defs[0][1]
-            changed = sorted(g for g in {*first, *other} if g not in first or g not in other
-                             or (first[g] and other[g] and first[g] != other[g]))
-            if changed:
-                die("compare", f"case {n}: graders differ between {defs[0][0]} and {l}: {', '.join(changed)}. "
-                               "Run both arms with the same graders")
+    names = check_alike(arms)
     unstored = [l for l, _, c in arms if not all(any(c[n]["definitions"].values()) for n in names)]
     warning = (f"WARNING grader texts not stored in {', '.join(unstored)}: only their names were compared"
                if unstored else "")
