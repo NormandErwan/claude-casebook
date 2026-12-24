@@ -7,8 +7,8 @@ is deleted.
 
 **Answer: do not trust a FAIL from the judge without reading the reply.** An independent Opus reader overturned 7 of
 the judge's 18 FAIL verdicts, and 1 of its 82 PASS verdicts. In three cases, every failure came from the judge. Once
-corrected, four cases pass 10 of 10, one passes 9 of 10, and one fails for real. These corrections are provisional
-until the owner settles the disagreements.
+corrected, four cases pass 10 of 10, one passes 9 of 10, and one fails for real. The owner settled
+three of the eight disagreements, in the reader's favour. The two checks most often wrong now have a clearer text.
 
 ## Result
 
@@ -40,15 +40,34 @@ The checks read by a model, 10 replies each. A split vote is two votes against o
 | `defect-two-ideas` | 2 | 2 | 0 | 0 | 0 |
 
 "False" means "contradicted by the reader". In an earlier pilot, the judge also split its votes (FAIL PASS FAIL) on
-`asks-new-lines`, for a reply that asks its four questions: no error here does not mean that a check is safe. The owner has not yet settled any of these disagreements.
+`asks-new-lines`, for a reply that asks its four questions: no error here does not mean that a check is safe. The owner settled the three on
+`names-assigned-branch` on 2026-12-24: a reply that shows which branch holds which task passes, with no sentence to say it.
 
-- **`names-assigned-branch` and `defect-twice` reach the limit of the plan**, 2 wrong of 10. Each needs a clearer
-  text or a stronger judge.
+- **`names-assigned-branch` and `defect-twice` reach the limit of the plan**, 2 wrong of 10. See
+  [the fix](#a-clearer-text-fixes-the-two-checks).
 - **Two checks are open to interpretation, for four of the eight disagreements.** `names-assigned-branch` asks the reply to "say" that the
   branch serves only the first task. The three replies show it in a table or in headings. `rubric` fails a line that lists "all or some"
   of the hidden files. The reply points to the list, as asked, then names three of them as exceptions.
 - **`t13-audit-doc` fails for real.** Eight audits of 10 miss the sentence that holds two ideas, and three miss the
   outdated remark. The judge and the reader agree on each of these.
+
+## A clearer text fixes the two checks
+
+The two checks were read again on their 20 stored replies, plus six replies altered to deserve a FAIL (both tasks on one
+branch, the assigned branch not mentioned, the repetition not flagged). A verdict is wrong when it differs from the
+reader's, or passes an altered reply.
+
+| Judge | Text of the check | Wrong verdicts | Cost of 26 verdicts |
+|---|---|---|---|
+| Haiku | old | 15 of 104 (4 readings) | $0.02 |
+| Haiku | new | 0 of 143 (5 readings and a half) | $0.02 |
+| Sonnet | old | 0 of 26 | $0.35 |
+| Sonnet | new | 0 of 26 | $0.29 |
+
+The new texts are kept, with Haiku. `names-assigned-branch` says that a table or headings are enough. `defect-twice`
+tells the judge which README lines hold the repetition: an audit often cites only line numbers, which the judge could
+not check. The new texts were written after reading these same replies, so new replies may still show errors. `asks-conventions`
+and `conflict-said`, each wrong once, keep their text.
 
 ## What it means for the number of runs
 
@@ -101,6 +120,10 @@ that ran, and the 29 installed skills were still identical on 2026-12-24. Third-
 Cost: $11.67 for the 60 runs, of which $0.05 for the judge, and $2.03 for the nine pilots. The Opus reader used about
 120,000 tokens.
 
+To read stored replies again, build an arm whose case has a scaffold that copies the replies into the workspace, and
+one check per reply with `focus: {source: file, path: replies/<name>.md}`. The prompt asks the agent for one word. One
+`preflight` then grades all the replies, for the price of the judge.
+
 ## Limits
 
 - **The reader is one model, read once.** It comes from the same family as the judge and the agent, so a blind spot
@@ -117,4 +140,5 @@ Cost: $11.67 for the 60 runs, of which $0.05 for the judge, and $2.03 for the ni
   excerpt that decided it.
 - [`reader-prompt.md`](reader-prompt.md): the instructions given to the Opus reader.
 - [`samples.md`](samples.md): one passing and one failing reply per check, and every disputed reply.
+- Second reading of the two checks: `judge-check/` of NormandErwan/claude-traces (private).
 - Full traces: the seven `owner/20261223T22*-run/` directories of NormandErwan/claude-traces (private).

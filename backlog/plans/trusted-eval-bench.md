@@ -10,7 +10,7 @@
   - [x] guard-eval-runs
   - [x] store-eval-traces
   - [ ] measure-eval-noise
-  - [ ] check-eval-judges
+  - [x] check-eval-judges
   - [ ] compare-eval-real-sessions
   - [ ] guard-eval-compare-hook
 - **Decisions:** owner, 2026-12-23: this lot runs before the other lots of the `Source`; the launch guards come before any paid run; full traces go to NormandErwan/claude-traces; the `Source` is no longer edited, changes go in this plan and its tasks.
