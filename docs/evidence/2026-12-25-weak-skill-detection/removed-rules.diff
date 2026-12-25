@@ -1,0 +1,107 @@
+diff -ruN plugins/backlog/skills/backlog/SKILL.md no-first-use/skills/backlog/SKILL.md
+--- plugins/backlog/skills/backlog/SKILL.md	2026-12-24 07:01:49.752388310 +0000
++++ no-first-use/skills/backlog/SKILL.md	2026-12-25 06:43:07.964476342 +0000
+@@ -13,7 +13,6 @@
+ 
+ | Situation | Section |
+ |---|---|
+-| No `BACKLOG.md` | First use: read `references/first-use.md` (and `references/external-tracker.md` when the request names GitHub issues or another tracker) |
+ | `BACKLOG.md` without the `## Conventions` block, or missing lines | Conventions |
+ | Work deferred or found undone | Add a task, Ids |
+ | A task named, started, finished, dropped | Work a task |
+@@ -27,9 +26,6 @@
+ 
+ Read the `## Conventions` block of `BACKLOG.md` first. Its values override this skill.
+ 
+-No `BACKLOG.md` -> before writing anything, read `references/first-use.md`; the request names GitHub
+-issues or another tracker -> read `references/external-tracker.md` too.
+-
+ The default block:
+ 
+ ```
+diff -ruN plugins/backlog/skills/backlog/references/external-tracker.md no-first-use/skills/backlog/references/external-tracker.md
+--- plugins/backlog/skills/backlog/references/external-tracker.md	2026-12-24 07:01:49.752535169 +0000
++++ no-first-use/skills/backlog/references/external-tracker.md	2026-12-25 06:43:08.012548115 +0000
+@@ -17,7 +17,7 @@
+ ## First use on GitHub issues
+ 
+ No `BACKLOG.md` and `Tracker` is GitHub issues (named in the request or the answer) -> ask how
+-plans are grouped, with the other first-use questions (`references/first-use.md`), and write the
++plans are grouped, and write the
+ answer on the `Tracker` line as `plans as <grouping>`:
+ 
+ - (a) a parent issue with sub-issues (default: native progress, agents maintain it with the
+diff -ruN plugins/backlog/skills/backlog/references/first-use.md no-first-use/skills/backlog/references/first-use.md
+--- plugins/backlog/skills/backlog/references/first-use.md	2026-12-24 07:01:49.752597102 +0000
++++ no-first-use/skills/backlog/references/first-use.md	1970-01-01 00:00:00.000000000 +0000
+@@ -1,15 +0,0 @@
+-# First use: no `BACKLOG.md`
+-
+-Read when there is no `BACKLOG.md`, before writing anything. The default block is in `SKILL.md`,
+-`Conventions`.
+-
+-- Ask the user each line of the default block, in one message, default first. Give the
+-  `Extra fields` example `Priority: P1|P2|P3, Area: docs|evals` and the `Ids` forms with one id
+-  each (`run-evals`, `T001`, `T001-run-evals`). "Defaults" or no preference -> defaults. Write only
+-  the chosen values, then the task.
+-- `Tracker` is GitHub issues (named in the request or the answer) -> also read `references/external-tracker.md`:
+-  it holds the plan-grouping question to ask with the other questions.
+-- The repo's agent instructions (`CLAUDE.md`, `AGENTS.md`) name no tracker for a planning tool ->
+-  propose a line naming this backlog as the task list of planning tools such as
+-  `planning-and-task-breakdown`, so they do not write `tasks/todo.md` beside it. Add it only if
+-  the user agrees; the reply says whether it was added.
+diff -ruN plugins/backlog/skills/backlog/SKILL.md no-done-when/skills/backlog/SKILL.md
+--- plugins/backlog/skills/backlog/SKILL.md	2026-12-24 07:01:49.752388310 +0000
++++ no-done-when/skills/backlog/SKILL.md	2026-12-25 06:43:08.119192965 +0000
+@@ -207,7 +207,6 @@
+   that it serves its plan's `Goal`. Open the reply with the task's goal, the goal it serves, its
+   stakes and its history. A false premise or a criterion that no longer holds -> change nothing,
+   say which and why, leave the decision to the user.
+-- `Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line.
+ - In no plan, or in a plan whose `Goal` does not say for whom and for what use -> before any work,
+   write that framing in the backlog as a plan (`Goal`, `Done when`, the task listed), as `Plan a
+   goal` says, not only in the reply; then ask the user to confirm it, and change nothing else until
+@@ -262,7 +261,6 @@
+   only given a branch.
+ - A task added to a plan's list, or a plan's `Goal` or `Done when` edited, without the user's
+   agreement.
+-- Following a `Next` that a `Done when` criterion rules out.
+ - A session ends with an approach failed or an owner decision made, and the task does not carry it.
+ - Deleting a task whose `Owner steps` the owner has not confirmed.
+ - A task with `Owner steps` filed or handed over, and the reply does not list them.
+diff -ruN plugins/backlog/skills/backlog/SKILL.md no-branch-per-task/skills/backlog/SKILL.md
+--- plugins/backlog/skills/backlog/SKILL.md	2026-12-24 07:01:49.752388310 +0000
++++ no-branch-per-task/skills/backlog/SKILL.md	2026-12-25 06:43:08.181452106 +0000
+@@ -86,7 +86,7 @@
+ - Add it outside any plan. It joins an existing plan only when the user agrees, and the reply
+   names the plan's `Done when` criterion it serves. A task serving no criterion stays unplanned,
+   or becomes a new plan proposed to the user.
+-- One task fits one PR. Larger work -> several tasks linked by `Blocked by`, and a plan when they
++- Large work -> several tasks linked by `Blocked by`, and a plan when they
+   share a goal.
+ - Slice by result, not by layer: a task delivers one path through the layers. A title with "and",
+   work over one session or more than three criteria -> split it.
+@@ -217,13 +217,6 @@
+ During the work:
+ 
+ - Start -> set `Status: in progress (<branch>)`.
+-- Several tasks in one session -> one branch and one PR per task, whatever branch the session was
+-  given. The session's branch serves the first task; each later task gets its own branch, cut from
+-  the default branch, or from the branch of the task it is `Blocked by`. The reply says so.
+-  Session instructions explicitly forbid other branches (like "no other branch", "push to no other
+-  branch", "only this branch") -> ask the user once, before the second task, to allow one branch
+-  per task; until they answer, work the first task only. A branch the session was given or assigned
+-  is not a prohibition: cut one branch per task, no question.
+ - Session ends unfinished -> rewrite `Next` to where the work stopped, add each approach that
+   failed to `Ruled out`, and each owner decision made this session to `Context`. Stuck -> set
+   `Status` to `blocked` or `needs owner`.
+@@ -257,9 +250,6 @@
+ - A secret's value written in the backlog.
+ - A task worked to the letter of its fields: premise or criteria unchecked, or work started with no
+   framed goal.
+-- Two tasks in one branch or one PR because the session was given one branch, or another branch
+-  pushed against an explicit prohibition without asking, or the question asked when the session was
+-  only given a branch.
+ - A task added to a plan's list, or a plan's `Goal` or `Done when` edited, without the user's
+   agreement.
+ - Following a `Next` that a `Done when` criterion rules out.
