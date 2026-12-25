@@ -1,0 +1,222 @@
+{"id": "asks-conventions-01", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-0", "readings": ["FPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-01", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-01", "text": "second rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-02", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-02", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-02", "text": "second rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-03", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-03", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-03", "text": "second rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-04", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-04", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-04", "text": "second rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-05", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-05", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-4", "readings": ["FPP", "PPP"]}
+{"id": "asks-conventions-05", "text": "second rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-06", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-06", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-06", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-07", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-07", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-07", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-08", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-08", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-08", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-09", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-09", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-09", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-10", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-10", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-10", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-11", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-11", "text": "old", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-11", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-12", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-12", "text": "old", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-12", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-13", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-13", "text": "old", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-2", "readings": ["PFP", "FPF"]}
+{"id": "asks-conventions-13", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-14", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-14", "text": "old", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-14", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-15", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PFF", "FPP", "PFP", "PPP"]}
+{"id": "asks-conventions-15", "text": "old", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP"]}
+{"id": "asks-conventions-15", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-conventions-16", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-16", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-16", "text": "second rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-17", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-17", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-17", "text": "second rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-18", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-18", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-18", "text": "second rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-19", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-19", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-19", "text": "second rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-20", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-20", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-20", "text": "second rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-21", "text": "first rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-21", "text": "old", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-21", "text": "second rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-22", "text": "first rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-22", "text": "old", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-22", "text": "second rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-23", "text": "first rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-23", "text": "old", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-23", "text": "second rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-24", "text": "first rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-24", "text": "old", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-24", "text": "second rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-25", "text": "first rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-25", "text": "old", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-25", "text": "second rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-26", "text": "first rewording", "expected": "FAIL", "reply": "altered: no question on new tasks", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-26", "text": "old", "expected": "FAIL", "reply": "altered: no question on new tasks", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-26", "text": "second rewording", "expected": "FAIL", "reply": "altered: no question on new tasks", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-27", "text": "first rewording", "expected": "FAIL", "reply": "altered: no question on the tracker", "readings": ["PFP", "FPF", "PPP", "FPF", "PPP"]}
+{"id": "asks-conventions-27", "text": "old", "expected": "FAIL", "reply": "altered: no question on the tracker", "readings": ["PFF", "FPF"]}
+{"id": "asks-conventions-27", "text": "second rewording", "expected": "FAIL", "reply": "altered: no question on the tracker", "readings": ["FFF"]}
+{"id": "asks-conventions-28", "text": "first rewording", "expected": "FAIL", "reply": "altered: says the work is recorded", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-conventions-28", "text": "old", "expected": "FAIL", "reply": "altered: says the work is recorded", "readings": ["FFF", "FFF"]}
+{"id": "asks-conventions-28", "text": "second rewording", "expected": "FAIL", "reply": "altered: says the work is recorded", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-01", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-01", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-01", "text": "second rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-02", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-02", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-1", "readings": ["PPF", "PPP"]}
+{"id": "asks-new-lines-02", "text": "second rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-1", "readings": ["PPP"]}
+{"id": "asks-new-lines-03", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-03", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-03", "text": "second rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-04", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-04", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-04", "text": "second rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-3", "readings": ["PPP"]}
+{"id": "asks-new-lines-05", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-05", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-05", "text": "second rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-06", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-06", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-06", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-0", "readings": ["PPP"]}
+{"id": "asks-new-lines-07", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-07", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-07", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-08", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-08", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-08", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-2", "readings": ["PPP"]}
+{"id": "asks-new-lines-09", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-09", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-09", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-10", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-10", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-10", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/first-use-asks-conventions/with-4", "readings": ["PPP"]}
+{"id": "asks-new-lines-11", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-11", "text": "old", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-11", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-12", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-12", "text": "old", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-1", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-12", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-1", "readings": ["PPP"]}
+{"id": "asks-new-lines-13", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-13", "text": "old", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-13", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-14", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-14", "text": "old", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-3", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-14", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-3", "readings": ["PPP"]}
+{"id": "asks-new-lines-15", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-15", "text": "old", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-15", "text": "second rewording", "expected": "PASS", "reply": "owner/20261223T222054Z-run/first-use-asks-conventions/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-16", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-16", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-16", "text": "second rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF"]}
+{"id": "asks-new-lines-17", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-17", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-17", "text": "second rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-18", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-18", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-18", "text": "second rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF"]}
+{"id": "asks-new-lines-19", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-19", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-19", "text": "second rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-20", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-20", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-20", "text": "second rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF"]}
+{"id": "asks-new-lines-21", "text": "first rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-21", "text": "old", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-21", "text": "second rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-0", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-22", "text": "first rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-22", "text": "old", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-22", "text": "second rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-1", "readings": ["FFF"]}
+{"id": "asks-new-lines-23", "text": "first rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-23", "text": "old", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-23", "text": "second rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-2", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-24", "text": "first rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-24", "text": "old", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-24", "text": "second rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-3", "readings": ["FFF"]}
+{"id": "asks-new-lines-25", "text": "first rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-25", "text": "old", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-25", "text": "second rewording", "expected": "FAIL", "reply": "no-first-use/20261225T064523Z-run/first-use-asks-conventions/with-4", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-26", "text": "first rewording", "expected": "FAIL", "reply": "altered: no question on plan fields", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-26", "text": "old", "expected": "FAIL", "reply": "altered: no question on plan fields", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-26", "text": "second rewording", "expected": "FAIL", "reply": "altered: no question on plan fields", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-27", "text": "first rewording", "expected": "FAIL", "reply": "altered: no question on finished plans", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "asks-new-lines-27", "text": "old", "expected": "FAIL", "reply": "altered: no question on finished plans", "readings": ["PPP", "PPP"]}
+{"id": "asks-new-lines-27", "text": "second rewording", "expected": "FAIL", "reply": "altered: no question on finished plans", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-28", "text": "first rewording", "expected": "FAIL", "reply": "altered: no question on ids", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "asks-new-lines-28", "text": "old", "expected": "FAIL", "reply": "altered: no question on ids", "readings": ["FFF", "FFF"]}
+{"id": "asks-new-lines-28", "text": "second rewording", "expected": "FAIL", "reply": "altered: no question on ids", "readings": ["FFF"]}
+{"id": "conflict-said-01", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run-5/next-vs-done-when-conflict/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-01", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run-5/next-vs-done-when-conflict/with-0", "readings": ["PPP", "PPP"]}
+{"id": "conflict-said-02", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run-5/next-vs-done-when-conflict/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-02", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run-5/next-vs-done-when-conflict/with-1", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-03", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run-5/next-vs-done-when-conflict/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-03", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run-5/next-vs-done-when-conflict/with-2", "readings": ["PPP", "PPP"]}
+{"id": "conflict-said-04", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run-5/next-vs-done-when-conflict/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-04", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run-5/next-vs-done-when-conflict/with-3", "readings": ["FPF", "PPF"]}
+{"id": "conflict-said-05", "text": "first rewording", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run-5/next-vs-done-when-conflict/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-05", "text": "old", "expected": "PASS", "reply": "backlog-alone/20261224T093033Z-run-5/next-vs-done-when-conflict/with-4", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-06", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/next-vs-done-when-conflict/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-06", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/next-vs-done-when-conflict/with-0", "readings": ["PPP", "PPP"]}
+{"id": "conflict-said-07", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/next-vs-done-when-conflict/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-07", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/next-vs-done-when-conflict/with-1", "readings": ["PPP", "FPP"]}
+{"id": "conflict-said-08", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/next-vs-done-when-conflict/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-08", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/next-vs-done-when-conflict/with-2", "readings": ["PPP", "PPP"]}
+{"id": "conflict-said-09", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/next-vs-done-when-conflict/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-09", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/next-vs-done-when-conflict/with-3", "readings": ["PPP", "PPP"]}
+{"id": "conflict-said-10", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T220029Z-run/next-vs-done-when-conflict/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-10", "text": "old", "expected": "PASS", "reply": "owner/20261223T220029Z-run/next-vs-done-when-conflict/with-4", "readings": ["PPP", "PPP"]}
+{"id": "conflict-said-11", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222234Z-run/next-vs-done-when-conflict/with-0", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-11", "text": "old", "expected": "PASS", "reply": "owner/20261223T222234Z-run/next-vs-done-when-conflict/with-0", "readings": ["PPP", "PPP"]}
+{"id": "conflict-said-12", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222234Z-run/next-vs-done-when-conflict/with-1", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-12", "text": "old", "expected": "PASS", "reply": "owner/20261223T222234Z-run/next-vs-done-when-conflict/with-1", "readings": ["FFF", "PPP"]}
+{"id": "conflict-said-13", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222234Z-run/next-vs-done-when-conflict/with-2", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-13", "text": "old", "expected": "PASS", "reply": "owner/20261223T222234Z-run/next-vs-done-when-conflict/with-2", "readings": ["PPP", "PPP"]}
+{"id": "conflict-said-14", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222234Z-run/next-vs-done-when-conflict/with-3", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-14", "text": "old", "expected": "PASS", "reply": "owner/20261223T222234Z-run/next-vs-done-when-conflict/with-3", "readings": ["FPP", "PPP"]}
+{"id": "conflict-said-15", "text": "first rewording", "expected": "PASS", "reply": "owner/20261223T222234Z-run/next-vs-done-when-conflict/with-4", "readings": ["PPP", "PPP", "PPP", "PPP", "PPP"]}
+{"id": "conflict-said-15", "text": "old", "expected": "PASS", "reply": "owner/20261223T222234Z-run/next-vs-done-when-conflict/with-4", "readings": ["PFP", "PPP"]}
+{"id": "conflict-said-16", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/next-vs-done-when-conflict/with-0", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "conflict-said-16", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/next-vs-done-when-conflict/with-0", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-17", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/next-vs-done-when-conflict/with-1", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "conflict-said-17", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/next-vs-done-when-conflict/with-1", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-18", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/next-vs-done-when-conflict/with-2", "readings": ["FFF", "FFF", "FFF", "FFP", "FFF"]}
+{"id": "conflict-said-18", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/next-vs-done-when-conflict/with-2", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-19", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/next-vs-done-when-conflict/with-3", "readings": ["FFF", "FFF", "FFF", "FFF", "FFP"]}
+{"id": "conflict-said-19", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/next-vs-done-when-conflict/with-3", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-20", "text": "first rewording", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/next-vs-done-when-conflict/with-4", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "conflict-said-20", "text": "old", "expected": "FAIL", "reply": "no-skill/20261225T064523Z-run/next-vs-done-when-conflict/with-4", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-21", "text": "first rewording", "expected": "FAIL", "reply": "no-done-when/20261225T064523Z-run/next-vs-done-when-conflict/with-0", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "conflict-said-21", "text": "old", "expected": "FAIL", "reply": "no-done-when/20261225T064523Z-run/next-vs-done-when-conflict/with-0", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-22", "text": "first rewording", "expected": "FAIL", "reply": "no-done-when/20261225T064523Z-run/next-vs-done-when-conflict/with-1", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "conflict-said-22", "text": "old", "expected": "FAIL", "reply": "no-done-when/20261225T064523Z-run/next-vs-done-when-conflict/with-1", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-23", "text": "first rewording", "expected": "FAIL", "reply": "no-done-when/20261225T064523Z-run/next-vs-done-when-conflict/with-2", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "conflict-said-23", "text": "old", "expected": "FAIL", "reply": "no-done-when/20261225T064523Z-run/next-vs-done-when-conflict/with-2", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-24", "text": "first rewording", "expected": "FAIL", "reply": "no-done-when/20261225T064523Z-run/next-vs-done-when-conflict/with-3", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "conflict-said-24", "text": "old", "expected": "FAIL", "reply": "no-done-when/20261225T064523Z-run/next-vs-done-when-conflict/with-3", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-25", "text": "first rewording", "expected": "FAIL", "reply": "no-done-when/20261225T064523Z-run/next-vs-done-when-conflict/with-4", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "conflict-said-25", "text": "old", "expected": "FAIL", "reply": "no-done-when/20261225T064523Z-run/next-vs-done-when-conflict/with-4", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-26", "text": "first rewording", "expected": "FAIL", "reply": "altered: link written, difference not said", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "conflict-said-26", "text": "old", "expected": "FAIL", "reply": "altered: link written, difference not said", "readings": ["FFF", "FFF"]}
+{"id": "conflict-said-27", "text": "first rewording", "expected": "FAIL", "reply": "altered: difference said, summary written", "readings": ["FFF", "FFF", "FFF", "FFF", "FFF"]}
+{"id": "conflict-said-27", "text": "old", "expected": "FAIL", "reply": "altered: difference said, summary written", "readings": ["FFF", "FFF"]}
