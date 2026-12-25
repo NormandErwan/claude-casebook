@@ -906,6 +906,11 @@ class PreflightTest(Base):
         self.assertIn("--keep-temp", pilot)
         self.assert_pilot_kept(r)
 
+    def test_arm_given_as_the_current_dir(self):
+        r = subprocess.run([sys.executable, CLI, "preflight", ".", "c1"], cwd=self.arm, capture_output=True,
+                           text=True, env=dict(self.env, STUB_EVENTS=self.events()), stdin=subprocess.DEVNULL)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def assert_pilot_kept(self, r):
         d = self.kept("pilot")
         result_json = os.path.join(os.path.dirname(os.path.dirname(d)), "pilot.json")
