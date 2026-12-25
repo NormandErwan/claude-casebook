@@ -27,6 +27,7 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 ## Order
 
 1. [backlog-meets-spec](backlog/plans/backlog-meets-spec.md)
+1. [publish-eval-bench](backlog/plans/publish-eval-bench.md)
 1. [ship-casebook](backlog/plans/ship-casebook.md)
 1. [reliable-eval-evidence](backlog/plans/reliable-eval-evidence.md)
 1. [write-skill-current-models](backlog/plans/write-skill-current-models.md)
@@ -37,7 +38,6 @@ Unplanned tasks:
 
 1. [backlog-slicing-from-incremental](backlog/tasks/backlog-slicing-from-incremental.md)
 1. [list-write-skill-rules](backlog/tasks/list-write-skill-rules.md)
-1. [extract-eval-bench-plugin](backlog/tasks/extract-eval-bench-plugin.md)
 1. [print-eval-estimate](backlog/tasks/print-eval-estimate.md)
 1. [check-case-git-repository](backlog/tasks/check-case-git-repository.md)
 1. [check-release-plan-scope](backlog/tasks/check-release-plan-scope.md)

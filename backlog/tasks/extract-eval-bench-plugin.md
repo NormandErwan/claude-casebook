@@ -1,9 +1,11 @@
-# extract-eval-bench-plugin: Move the eval bench to its own plugin
+# extract-eval-bench-plugin: Move the eval bench to its own plugin, bench-rules
 - **Status:** ready
 - **Cost:** low
 - **Gain:** medium
-- **Context:** owner, 2026-12-23: these guards become a dedicated plugin, since they can serve independently of the rest of this repository. The owner chose the whole bench: the `test-rule-change` skill, its script (traces and launch guards) and the hook that blocks hand-typed paid evals. The hook alone would send to a script that may not be installed. The hook is `check-eval-launch.py`, beside the script in the skill's `scripts/`: it moves with the skill, and `casebook`'s `hooks/hooks.json` and this repository's `.claude/settings.json` hold its two entries. NormandErwan/Claude does not install `test-rule-change` today, so a paid eval typed by hand there is not blocked: once the skill is in its `skills-lock.json`, its `.claude/settings.json` needs an entry too.
-- **Next:** list what cites `test-rule-change` in both repositories (`casebook` skills, `METHOD.md`, `CLAUDE.md`, NormandErwan/Claude `skills-lock.json` and docs), then propose the plugin's name and the move.
+- **Context:** owner, 2026-12-23: the bench becomes a dedicated plugin, since it can serve independently of the rest of this repository. It moves whole: the `test-rule-change` skill, its script (traces and launch guards) and the hook that blocks hand-typed paid evals. The hook alone would send to a script that may not be installed. The hook is `check-eval-launch.py`, beside the script in the skill's `scripts/`: it moves with the skill, and `casebook`'s `hooks/hooks.json` and this repository's `.claude/settings.json` hold its two entries. The skill sends waived tests to `log-rule-incident`, which stays in `casebook`. Owner, 2026-12-25: the plugin, the skill and the script are named `bench-rules` (`bench-rules.py`), and the environment variables `CASEBOOK_EVAL_TMPDIR` and `CASEBOOK_EVAL_TRACES` become `BENCH_RULES_TMPDIR` and `BENCH_RULES_TRACES`. `check-eval-launch.py` and the subcommands keep their names.
+- **Next:** list what cites `test-rule-change`, its paths or its variables here (skills, `METHOD.md`, `CLAUDE.md`, `EVALS.md`, `README.md`, `.github/workflows/validate.yml`, `backlog/`), then move the files to `plugins/bench-rules/` with `git mv`.
 - **Done when:**
-  - [ ] the plugin installs and works with no other plugin of this repository
-  - [ ] no citation of the old location is left in either repository, and NormandErwan/Claude installs the skill from its new place
+  - [ ] the plugin installs and works with no other plugin of this repository, its hook included, and the script's tests pass from the new place in CI
+  - [ ] a waived test has a place to be recorded without `log-rule-incident`
+  - [ ] no citation of the old names or location is left here, dated notes and ledger history aside
+- **Out of scope:** NormandErwan/Claude (`install-bench-in-claude`), the marketplace entry (`release-eval-bench`).
