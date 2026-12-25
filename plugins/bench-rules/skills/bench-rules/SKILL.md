@@ -74,7 +74,8 @@ Run the steps in this order:
    change the fixture, then pilot again. One pilot unlocks the arm's other cases, with a warning:
    pilot each case whose fixture or grader is new.
 5. **Run** with `bench-rules.py run`, never `claude plugin eval` typed by hand: that skips
-   every check below, and this plugin's hook blocks it (cases in the plugin's `evals/`; see
+   every check below, and this plugin's hook blocks it (cases in the tested plugin's
+   `evals/`; see
    `claude plugin eval --help` for the case format). Set `--max-cost-usd` for a paid run.
    Before launching, state the number of agent runs and that they share the session's rate
    limit (each runs on your own credential): the owner decides whether to launch from a fresh

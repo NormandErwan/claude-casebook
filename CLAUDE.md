@@ -20,7 +20,7 @@ NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or
   `plugins/<name>/skills/<skill>/`. `casebook` and `bench-rules` also hold `hooks/`.
 - `METHOD.md` explains why; the `casebook` and `bench-rules` skills say how. A procedure
   step lives in a skill, never restated in `METHOD.md`: link to it.
-- `casebook/` holds this repository's own ledgers, kept with its own `casebook` skills.
+- `casebook/` holds this repository's own ledgers, kept with its own `log-rule-incident` skill.
 - A plugin's `SPEC.md` follows the `spec-driven-development` template (objective, stack and commands,
   structure, style, testing, boundaries, success criteria, out of scope, open questions), plus
   `Assumptions`, `Requirements` (id, evidence, status) and `Known incidents`. No delta specs or

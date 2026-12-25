@@ -2,7 +2,7 @@
 
 What a user of the `casebook` plugin needs to know about each version, newest first, in the format
 of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions before 0.14.0 are recorded in
-the `log-rule-incident` rows of
+the `log-rule-incident` and `test-rule-change` rows of
 [`casebook/provenance.md`](https://github.com/NormandErwan/claude-casebook/blob/main/casebook/provenance.md).
 
 A change that a user notices adds a line under `## [Unreleased]` in the same pull request. The pull
