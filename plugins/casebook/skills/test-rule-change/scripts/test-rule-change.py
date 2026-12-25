@@ -468,10 +468,12 @@ def judge_votes(grader):
 def print_judge_fails(rows):
     """The FAILs of the judge, split votes first: a reader overturns those most often."""
     fails = [(len(set(f["votes"])) == 1, row, f) for row in rows for f in row["judge_fails"]]
+    errors = sum(bool(row["error"]) for row in rows)
+    errors = f" ({errors} run{'s' if errors > 1 else ''} with an error, see `compare`)" if errors else ""
     if not fails:
-        print("test-rule-change run: no FAIL from the judge")
+        print(f"test-rule-change run: no FAIL from the judge{errors}")
         return
-    print(f"test-rule-change run: {len(fails)} FAIL{'s' if fails[1:] else ''} from the judge, split votes first. "
+    print(f"test-rule-change run: {len(fails)} FAIL{'s' if fails[1:] else ''} from the judge{errors}, split votes first. "
           "The judge is often wrong here: read each reply before counting it")
     for _, row, f in sorted(fails, key=lambda x: x[0]):
         votes = " ".join("PASS" if v else "FAIL" for v in f["votes"])
@@ -486,15 +488,15 @@ def write_summaries(src, batch):
         die("run", f"{out} exists")
     with open(src) as f:
         res = json.load(f)
-    kept, rows = set(), []
+    kept, rows, graders = set(), [], []
     for c in res["cases"]:
         for arm, runs in c["arms"].items():
             for i, r in enumerate(runs):
                 row = {"case": c["name"], "arm": arm, "run": i, "score": r.get("score"),
                        "cost_usd": r.get("costUsd"), "error": r.get("error"), "trace": None,
-                       "judge_fails": [{"check": g["name"], "votes": judge_votes(g)} for g in r.get("graders") or []
-                                       if not g["passed"] and judge_votes(g)]}
+                       "judge_fails": []}
                 rows.append(row)
+                graders.append(r.get("graders") or [])
                 t = r.get("tracePath")
                 if t and os.path.exists(t):
                     copy = keep_run(t, batch, c["name"], arm, i)
@@ -503,13 +505,15 @@ def write_summaries(src, batch):
                         kept.add(run_root(t))
     # Every trace is safe before any is read: one odd event must not lose the rest.
     with open(out, "w", errors="backslashreplace") as f:
-        for row in rows:
-            if row["trace"]:
-                try:
+        for row, checks in zip(rows, graders):
+            try:
+                if row["trace"]:
                     row.update(summarize(row["trace"]))
-                except Exception as e:
-                    row["summary_error"] = repr(e)[:300]
-                    print(f"test-rule-change run: {row['trace']} not summarised: {e!r}", file=sys.stderr)
+                row["judge_fails"] = [{"check": g["name"], "votes": judge_votes(g)} for g in checks
+                                      if not g["passed"] and judge_votes(g)]
+            except Exception as e:
+                row["summary_error"] = repr(e)[:300]
+                print(f"test-rule-change run: {row['trace']} not summarised: {e!r}", file=sys.stderr)
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     removed = sum(remove_kept(d) for d in kept)
     print(f"test-rule-change run: {len(rows)} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
