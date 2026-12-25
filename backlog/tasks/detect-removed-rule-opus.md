@@ -1,0 +1,11 @@
+# detect-removed-rule-opus: Measure on Opus whether the bench notices a removed rule
+- **Status:** ready
+- **Cost:** high
+- **Gain:** high
+- **Context:** releases are decided on Opus, but this detection is shown only on Sonnet 5.6. The [Sonnet report](../../docs/evidence/2026-12-25-weak-skill-detection/README.md) gives the method, the three `backlog` cases and the exact lines removed. Two arms: whole skill and rule removed. Rough estimate: $8 for 36 runs (3 cases x 2 arms x (5 runs + 1 pilot)), at about $0.22 a run: the Sonnet cost of these cases times the Opus/Sonnet ratio of `t13-audit-doc`.
+- **Next:** rebuild the two arms from the report's `Method` and `removed-rules.diff`, then give the owner the estimate and wait for their go-ahead.
+- **Done when:**
+  - [ ] the three cases are scored in both arms on Opus 5.6, 5 runs each, and an independent reader has checked the judge
+  - [ ] a report in `docs/evidence/` gives the result, whatever it is
+  - [ ] estimate, actual cost and reason for the gap are in `costs.md` of NormandErwan/claude-traces
+  - [ ] if a removed rule goes unnoticed, the owner has decided what it changes in the plan

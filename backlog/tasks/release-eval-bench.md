@@ -1,0 +1,11 @@
+# release-eval-bench: Publish the eval bench and show it in the README
+- **Status:** ready
+- **Blocked by:** run-eval-bench-evals, write-bench-study
+- **Cost:** low
+- **Gain:** high
+- **Context:** owner, 2026-12-25: the marketplace entry, the README section and the study reach `main` together. The plan `publish-eval-bench` says what the section holds. The README's "Install" section still names `write-prompt` as the only listed plugin, while the marketplace also lists `backlog`.
+- **Next:** draft the README section from the study, cut the branch from the one of `write-bench-study`.
+- **Done when:**
+  - [ ] the plugin is in `.claude-plugin/marketplace.json`, with a `CHANGELOG.md` section for its version, and CI has tagged it after the merge
+  - [ ] the README has the bench section right after "Why", in place of "A/B test a `CLAUDE.md` rule or a skill", and its "Install" section names every listed plugin
+  - [ ] the README's install command works in a session that has no clone of this repository

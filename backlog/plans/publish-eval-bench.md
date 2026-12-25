@@ -7,10 +7,16 @@
   - [ ] the detection of a removed rule is measured on Opus 5.6, on the three `backlog` cases of the [Sonnet report](../../docs/evidence/2026-12-25-weak-skill-detection/README.md), and published whatever the result
   - [ ] the README's text above "Why" is unchanged, and a bench section right after "Why" gives the problem, a results table, the install command and a link to the study; it replaces the section "A/B test a `CLAUDE.md` rule or a skill", whose detailed usage moves to the plugin
   - [ ] a study in `docs/` covers the problem, method, experiments, results, discussion, limits and future work; each term is defined at its first use, and each number links to its report
-- **Decisions:** owner, 2026-12-25: the README leads to installing the bench, and the study is its proof. The README section and the study reach `main` only once the evals pass, together with the marketplace entry. The bench is a section of the README, not its headline. Each paid launch waits for the owner's go-ahead on an estimate.
+- **Tasks:**
+  - [ ] extract-eval-bench-plugin
+  - [ ] eval-bench-spec
+  - [ ] detect-removed-rule-opus
+  - [ ] run-eval-bench-evals
+  - [ ] write-bench-study
+  - [ ] release-eval-bench
+  - [ ] install-bench-in-claude
+- **Decisions:** owner, 2026-12-25: the README leads to installing the bench, and the study is its proof. The README section and the study reach `main` only once the evals pass, together with the marketplace entry. The bench is a section of the README, not its headline. Each paid launch waits for the owner's go-ahead on an estimate. At least one session per task. The removed-rule runs on Opus come before the bench's own evals. Everything about the bench is in this plan: `ship-casebook` keeps only `log-rule-incident` and the `casebook` hook.
 - **Out of scope:** new real sessions, other skills or models for the study, publishing the full traces (the study says they are private), the evals of `log-rule-incident` and the release of `casebook` (`ship-casebook`), any promotion outside the repository.
 - **Open questions:**
-  - Plugin name: `test-rule-change` (proposed: like every plugin here that holds one skill, it takes its skill's name) or `rule-bench`.
-  - Study layout: one folder `docs/study/` with one short file per part (proposed), or a single page.
-  - Order: the removed-rule runs on Opus before the bench's own evals (proposed), or after.
-  - Scope of other plans: `extract-eval-bench-plugin` joins this plan, and the `test-rule-change` part of `casebook-spec` and `run-casebook-evals` moves here (proposed).
+  - Plugin name, to settle before `extract-eval-bench-plugin`.
+  - Place of the study in `docs/`, to settle before `write-bench-study`.

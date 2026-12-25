@@ -1,0 +1,11 @@
+# run-eval-bench-evals: Write and pass the eval bench's own evals
+- **Status:** ready
+- **Blocked by:** eval-bench-spec, detect-removed-rule-opus
+- **Cost:** high
+- **Gain:** high
+- **Context:** a plugin enters the marketplace only once its evals pass (`CLAUDE.md`). Rough estimate for six cases: $25, Sonnet and Opus together. The real number of cases comes from `eval-bench-spec`.
+- **Next:** write the cases of the approved list, judge each grader by hand on one good and one bad reply, then give the owner an estimate before the pilots.
+- **Done when:**
+  - [ ] each planned case fails without the plugin, or is declared uncovered with the owner's reason
+  - [ ] the cases pass on Opus 5.6 with the number of runs of NormandErwan/Claude `docs/publication-threshold.md`, or the owner has accepted a named limit
+  - [ ] result and cost are in the plugin's `casebook/provenance.md` row, and the cost gap in `costs.md` of NormandErwan/claude-traces
