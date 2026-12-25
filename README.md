@@ -29,12 +29,12 @@ earn its place.
 ## A/B test a `CLAUDE.md` rule or a skill
 
 `claude plugin eval` isolates every run, grades it and records its cost, but it never loads a
-`CLAUDE.md` and only compares a plugin with no plugin. `test-rule-change` ships
-`test-rule-change.py` to fill the gap: each arm becomes a plugin whose `SessionStart` hook
+`CLAUDE.md` and only compares a plugin with no plugin. `bench-rules` ships
+`bench-rules.py` to fill the gap: each arm becomes a plugin whose `SessionStart` hook
 prints that arm's `CLAUDE.md`, next to the skills under test.
 
 ```bash
-T="python3 plugins/casebook/skills/test-rule-change/scripts/test-rule-change.py"
+T="python3 plugins/bench-rules/skills/bench-rules/scripts/bench-rules.py"
 cp old.md new.md && $T edit new.md "- old rule" "- new rule"   # one checked edit
 $T build --out arms/old --claude-md old.md --skills skills/ --evals evals/
 $T build --out arms/new --claude-md new.md --skills skills/ --evals evals/
@@ -53,7 +53,7 @@ A case that grants Bash runs it under the OS sandbox, which needs `bubblewrap` a
 `plugin eval` roots each run in `$TMPDIR`, but its sandbox denies writes under `/tmp`: with
 `TMPDIR=/tmp` (the Linux default) every Bash write fails with `Read-only file system`
 ([anthropics/claude-code#104631](https://github.com/anthropics/claude-code/issues/104631)).
-`preflight` and `run` move `TMPDIR` to `~/.cache/claude-eval-tmp` (or `$CASEBOOK_EVAL_TMPDIR`)
+`preflight` and `run` move `TMPDIR` to `~/.cache/claude-eval-tmp` (or `$BENCH_RULES_TMPDIR`)
 in that case. When you call `claude plugin eval` directly, set a `TMPDIR` outside `/tmp` yourself.
 
 Each subcommand refuses a known way to waste a run: an edit that matches twice, arms that differ

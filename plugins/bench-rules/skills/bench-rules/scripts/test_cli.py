@@ -1,6 +1,6 @@
-"""Free self-test of test-rule-change.py (no model call; `claude` is a stub on PATH).
+"""Free self-test of bench-rules.py (no model call; `claude` is a stub on PATH).
 
-Run: python3 -m unittest discover -s plugins/casebook/skills/test-rule-change/scripts
+Run: python3 -m unittest discover -s plugins/bench-rules/skills/bench-rules/scripts
 """
 import contextlib
 import glob
@@ -19,9 +19,9 @@ import unittest
 from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CLI = os.path.join(HERE, "test-rule-change.py")
+CLI = os.path.join(HERE, "bench-rules.py")
 # Hyphenated name: not importable by `import`.
-_spec = importlib.util.spec_from_file_location("test_rule_change", CLI)
+_spec = importlib.util.spec_from_file_location("bench_rules", CLI)
 cli = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cli)
 
@@ -140,10 +140,10 @@ class Base(unittest.TestCase):
         self.log = self.p("claude.log")
         self.tmp = self.p("tmp")  # TMPDIR of the CLI and the stub
         os.makedirs(self.tmp)
-        # self.tmp may sit under /tmp: CASEBOOK_EVAL_TMPDIR keeps move_tmpdir on it.
+        # self.tmp may sit under /tmp: BENCH_RULES_TMPDIR keeps move_tmpdir on it.
         self.env = dict(os.environ, PATH=self.bin + os.pathsep + os.environ.get("PATH", ""),
-                        STUB_LOG=self.log, TMPDIR=self.tmp, CASEBOOK_EVAL_TMPDIR=self.tmp,
-                        CASEBOOK_EVAL_TRACES=self.p("traces"))
+                        STUB_LOG=self.log, TMPDIR=self.tmp, BENCH_RULES_TMPDIR=self.tmp,
+                        BENCH_RULES_TRACES=self.p("traces"))
         write(self.p("skills/alpha/SKILL.md"), "---\nname: alpha\n---\nA\n")
         write(self.p("skills/beta/SKILL.md"), "---\nname: beta\n---\nB\n")
         write(self.p("base.md"), "# Rules\n\n- Reply in French.\n- Reply in French.\n- Be brief.\n")
@@ -1291,10 +1291,10 @@ class SummarizeTest(unittest.TestCase):
 
     def test_take_traces(self):
         with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": "/c"}):
-            os.environ.pop("CASEBOOK_EVAL_TRACES", None)
+            os.environ.pop("BENCH_RULES_TRACES", None)
             self.assertEqual(cli.take_traces(["--model", "m"]),
                              ("/c/claude-eval-traces", ["--model", "m"]))
-            os.environ["CASEBOOK_EVAL_TRACES"] = "/e"
+            os.environ["BENCH_RULES_TRACES"] = "/e"
             self.assertEqual(cli.take_traces([]), ("/e", []))
             for flags in (["--traces", "/d", "--runs", "3"], ["--runs", "3", "--traces=/d"]):
                 self.assertEqual(cli.take_traces(flags), ("/d", ["--runs", "3"]))
@@ -1340,7 +1340,7 @@ class SummarizeTest(unittest.TestCase):
         saved = dict(os.environ)
         self.addCleanup(lambda: (os.environ.clear(), os.environ.update(saved),
                                  setattr(tempfile, "tempdir", None)))
-        os.environ.pop("CASEBOOK_EVAL_TMPDIR", None)
+        os.environ.pop("BENCH_RULES_TMPDIR", None)
         os.environ.update(TMPDIR=tmpdir, **env)
         tempfile.tempdir = None
         cli.move_tmpdir()
@@ -1354,7 +1354,7 @@ class SummarizeTest(unittest.TestCase):
         moved = self.move_tmpdir(t, XDG_CACHE_HOME=os.path.join(t, "cache"))
         self.assertEqual(moved, os.path.realpath(os.path.join(t, "cache", "claude-eval-tmp")))
         self.assertTrue(os.path.isdir(moved))
-        self.assertEqual(self.move_tmpdir(t, CASEBOOK_EVAL_TMPDIR=os.path.join(t, "x")),
+        self.assertEqual(self.move_tmpdir(t, BENCH_RULES_TMPDIR=os.path.join(t, "x")),
                          os.path.realpath(os.path.join(t, "x")))
 
     def test_move_tmpdir_keeps_tmpdir_outside_tmp(self):

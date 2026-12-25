@@ -7,8 +7,8 @@ some fire and make things worse; two rules end up saying the same thing in diffe
 The method keeps one question answerable for every rule: **which case made us write it, and did
 it work?** It costs two Markdown tables and two habits.
 
-The procedures live in the `casebook` plugin's skills: `log-rule-incident` (filing and
-processing) and `test-rule-change` (testing). This page explains why each step exists.
+The procedures live in two plugins, each with one skill: `log-rule-incident` in `casebook`
+(filing and processing) and `bench-rules` (testing). This page explains why each step exists.
 
 ## Principles
 
@@ -65,7 +65,7 @@ lands in the following commit of the same change, so the rule and its reason mer
 
 ## Testing a rule change
 
-`test-rule-change` sets the evidence each change needs and the steps of an A/B test. Why:
+`bench-rules` sets the evidence each change needs and the steps of an A/B test. Why:
 
 - **Stakes decide the evidence.** A rule that runs in every session, or gates an action that is
   hard to undo, costs more when wrong than a test costs to run. A narrower rule can be watched.
@@ -112,8 +112,8 @@ family of rules is phrased (trigger -> action) instead of adding a seventh rule.
 
 ## Adopting it
 
-1. Install the `casebook` plugin. Its `SessionStart` hook reminds Claude of the two skills
-   in every session.
+1. Install the `casebook` and `bench-rules` plugins. The `SessionStart` hook of each reminds
+   Claude of its skill in every session.
 2. Create `casebook/retrospective.md` and `casebook/provenance.md` from the templates, or let
    `log-rule-incident` create them on the first incident.
 3. Backfill provenance only for the rules you are about to change. A full archaeology pass is
@@ -126,7 +126,7 @@ What each source contributes to the method. The links go to the primary source.
 **Practice**
 
 - **Test-first documentation:** [obra/superpowers `writing-skills`](https://github.com/obra/superpowers/tree/main/skills/writing-skills):
-  "no skill without a failing test first". `test-rule-change` applies it to rules: the baseline
+  "no skill without a failing test first". `bench-rules` applies it to rules: the baseline
   arm has to show the failure first.
 - **Evidence before a claim:** superpowers `verification-before-completion`. A rule change does
   not "work" until it has been measured.

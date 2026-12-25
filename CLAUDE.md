@@ -17,9 +17,9 @@ NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or
 ## Layout
 
 - One plugin per directory: `plugins/<name>/.claude-plugin/plugin.json`, skills in
-  `plugins/<name>/skills/<skill>/`. The `casebook` plugin also holds `hooks/`.
-- `METHOD.md` explains why; the `casebook` skills say how. A procedure step lives in a skill,
-  never restated in `METHOD.md`: link to it.
+  `plugins/<name>/skills/<skill>/`. `casebook` and `bench-rules` also hold `hooks/`.
+- `METHOD.md` explains why; the `casebook` and `bench-rules` skills say how. A procedure
+  step lives in a skill, never restated in `METHOD.md`: link to it.
 - `casebook/` holds this repository's own ledgers, kept with its own `casebook` skills.
 - A plugin's `SPEC.md` follows the `spec-driven-development` template (objective, stack and commands,
   structure, style, testing, boundaries, success criteria, out of scope, open questions), plus
@@ -38,7 +38,7 @@ NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or
 - Bump `version` per `write-skill` semver. A plugin has one version: its `plugin.json` and every
   `SKILL.md` in it carry the same value (CI checks). The marketplace entry carries no version.
 - Plugin with a `SPEC.md` -> read it before changing the skill, and follow its `Boundaries`.
-- Rule or skill change -> `log-rule-incident` (provenance row) and `test-rule-change` (evidence)
+- Rule or skill change -> `log-rule-incident` (provenance row) and `bench-rules` (evidence)
   apply here as anywhere.
 - Third-party content added or changed -> update the skill's `SOURCES.md` and `LICENSES/`.
 

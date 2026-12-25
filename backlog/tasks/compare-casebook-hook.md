@@ -3,9 +3,9 @@
 - **Blocked by:** run-casebook-evals
 - **Cost:** high
 - **Gain:** high
-- **Context:** `EVALS.md` section "D1" describes the run: the `d1` cases against a copy of `plugins/casebook` without `hooks/`. It answers whether the hook earns its context cost in every session (`METHOD.md` principles).
+- **Context:** `EVALS.md` section "D1" describes the run: the `d1` cases against a copy of `plugins/casebook` without `hooks/`. It answers whether the hook earns its context cost in every session (`METHOD.md` principles). Since 0.14.0 the hook only holds the `log-rule-incident` line; the line of `bench-rules` is in that plugin (`eval-bench-spec`).
 - **Next:** build the no-hook copy and run the `d1` tag with the `EVALS.md` commands, pilot first.
 - **Done when:**
   - [ ] Both arms scored at 5 runs per arm, results and cost in the `casebook` hook's provenance row
-  - [ ] Hook kept, changed or removed according to the result, through `test-rule-change`
+  - [ ] Hook kept, changed or removed according to the result, through `bench-rules`
 - **Out of scope:** multi-turn corrections via `context.history_file`.

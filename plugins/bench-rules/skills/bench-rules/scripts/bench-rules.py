@@ -7,23 +7,23 @@ skills (roster name `<arm>:<skill>`). Each subcommand refuses a known way to
 waste a paid run.
 
 usage:
-  test-rule-change.py edit FILE OLD NEW
+  bench-rules.py edit FILE OLD NEW
       replace OLD by NEW only if OLD occurs exactly once ("@path" reads a file)
-  test-rule-change.py build --out DIR [--claude-md FILE] [--skills DIR]... [--evals DIR]
+  bench-rules.py build --out DIR [--claude-md FILE] [--skills DIR]... [--evals DIR]
       new arm dir; name = basename of DIR; later --skills wins
-  test-rule-change.py diff ARM_A ARM_B PATH...
+  bench-rules.py diff ARM_A ARM_B PATH...
       arms must differ, and only under the named arm-relative paths
       (ignores .claude-plugin/plugin.json and evals/results/)
-  test-rule-change.py preflight ARM CASE [--traces DIR] [plugin eval flags...]
+  bench-rules.py preflight ARM CASE [--traces DIR] [plugin eval flags...]
       free checks, then a 1-run pilot of CASE; not --runs/--case/--max-cost-usd;
       prints the end of the pilot's reply; a success writes the receipt `run` needs
-  test-rule-change.py run ARM OUT.json --runs N --expect-runs TOTAL --max-cost-usd X
+  bench-rules.py run ARM OUT.json --runs N --expect-runs TOTAL --max-cost-usd X
                           [--traces DIR] [plugin eval flags...]
       scored run with fixed flags; also writes OUT.runs.jsonl and lists the
       judge's FAILs, split votes first. TOTAL: the agent
       runs announced, cases x runs x arms. Refuses another count, a repeated
       --case, and an arm not piloted as it is now with the same model and tools
-  test-rule-change.py compare OUT.md A.json B.json [C.json...]
+  bench-rules.py compare OUT.md A.json B.json [C.json...]
       passes/runs per case, grader and arm, then per-arm totals and
       split judge votes. Refuses arms
       whose graders (names or texts) or --ablation mode differ; warns when a
@@ -31,7 +31,7 @@ usage:
 
 preflight and run keep each run's trace.jsonl and workspace (files/) in
 DIR/<arm>/<UTC time>-<pilot|run>/<case>/<with|without>-<run>/, the pilot's result
-in pilot.json beside its cases. DIR: --traces, else $CASEBOOK_EVAL_TRACES, else
+in pilot.json beside its cases. DIR: --traces, else $BENCH_RULES_TRACES, else
 ~/.cache/claude-eval-traces; not inside the repository under test. Receipts are in
 DIR/<arm>/receipts/.
 """
@@ -62,7 +62,7 @@ IGNORED = (".claude-plugin/plugin.json", "evals/results")
 
 
 def die(cmd, msg):
-    sys.exit(f"test-rule-change {cmd}: {msg}")
+    sys.exit(f"bench-rules {cmd}: {msg}")
 
 
 def usage():
@@ -90,7 +90,7 @@ def take_flag(flags, name):
             continue
         value = f.partition("=")[2] if "=" in f else flags.pop(0) if flags else ""
         if not value or value.startswith("-"):
-            sys.exit(f"test-rule-change: {name} needs a value")
+            sys.exit(f"bench-rules: {name} needs a value")
     return value, rest
 
 
@@ -114,7 +114,7 @@ def edit(args):
         die("edit", f"{path}: expected 1 match, found {n}: {old[:60]!r}")
     with open(path, "w", encoding="utf-8") as f:
         f.write(text.replace(old, new))
-    print(f"test-rule-change edit: {path}: 1 edit")
+    print(f"bench-rules edit: {path}: 1 edit")
 
 
 # build
@@ -212,7 +212,7 @@ def diff(args):
             bad = True
     if bad:
         die("diff", f"arms differ outside {' '.join(allowed)}")
-    print(f"test-rule-change diff: differ only in: {' '.join(allowed)}")
+    print(f"bench-rules diff: differ only in: {' '.join(allowed)}")
 
 
 # traces: what a run leaves for reading it afterwards.
@@ -223,11 +223,11 @@ CREDENTIALS = re.compile(r"(^|[._-])(credentials?|secrets?)([._-]|$)|^\.env(\.|$
 
 
 def take_traces(flags):
-    """(traces root, flags without --traces): --traces, else $CASEBOOK_EVAL_TRACES,
+    """(traces root, flags without --traces): --traces, else $BENCH_RULES_TRACES,
     else the user cache."""
     cache = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
     given, rest = take_flag(flags, "--traces")
-    root = given or os.environ.get("CASEBOOK_EVAL_TRACES") or os.path.join(cache, "claude-eval-traces")
+    root = given or os.environ.get("BENCH_RULES_TRACES") or os.path.join(cache, "claude-eval-traces")
     return os.path.abspath(os.path.expanduser(root)), rest
 
 
@@ -345,14 +345,14 @@ def keep_run(trace, batch, case, arm, i):
                     os.rename(os.path.join(d, ".git"), os.path.join(d, "dot-git"))
                     dirs[:] = [n for n in dirs if n != ".git"]
         else:
-            print(f"test-rule-change: {label}: no workspace found in the trace, kept the trace only",
+            print(f"bench-rules: {label}: no workspace found in the trace, kept the trace only",
                   file=sys.stderr)
     except Exception as e:  # any failure: the paid run's only copy must stay
-        print(f"test-rule-change: {label}: traces not kept ({str(e)[:300]}); left in {run_root(trace)}",
+        print(f"bench-rules: {label}: traces not kept ({str(e)[:300]}); left in {run_root(trace)}",
               file=sys.stderr)
         return None
     if omitted:
-        print(f"test-rule-change: {label}: {len(omitted)} workspace entries not kept "
+        print(f"bench-rules: {label}: {len(omitted)} workspace entries not kept "
               f"(name of a secret, or special file): {', '.join(omitted[:10])}", file=sys.stderr)
     return kept
 
@@ -439,18 +439,18 @@ def move_tmpdir():
     the run's own allowWrite: every Bash write fails "Read-only file system",
     the cwd-tracking file included, so each Bash call exits 1
     (anthropics/claude-code#104631). Root runs outside them instead:
-    $CASEBOOK_EVAL_TMPDIR (taken as given), else ~/.cache/claude-eval-tmp.
+    $BENCH_RULES_TMPDIR (taken as given), else ~/.cache/claude-eval-tmp.
     Read-denied $HOME is fine: the run's allowRead re-opens its own root."""
     cur = os.path.realpath(tempfile.gettempdir())
     if not any(under(cur, d) for d in SANDBOX_DENIED_TMP):
         return
     cache = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
-    new = os.path.realpath(os.environ.get("CASEBOOK_EVAL_TMPDIR")
+    new = os.path.realpath(os.environ.get("BENCH_RULES_TMPDIR")
                            or os.path.join(cache, "claude-eval-tmp"))
     os.makedirs(new, mode=0o700, exist_ok=True)
     os.environ["TMPDIR"] = new  # inherited by `claude plugin eval`
     tempfile.tempdir = None  # gettempdir() re-reads TMPDIR; remove_kept follows
-    print(f"test-rule-change: TMPDIR {cur} -> {new} (plugin eval sandbox denies writes under /tmp)",
+    print(f"bench-rules: TMPDIR {cur} -> {new} (plugin eval sandbox denies writes under /tmp)",
           file=sys.stderr)
 
 
@@ -471,9 +471,9 @@ def print_judge_fails(rows):
     errors = sum(bool(row["error"]) for row in rows)
     errors = f" ({errors} run{'s' if errors > 1 else ''} with an error, see `compare`)" if errors else ""
     if not fails:
-        print(f"test-rule-change run: no FAIL from the judge{errors}")
+        print(f"bench-rules run: no FAIL from the judge{errors}")
         return
-    print(f"test-rule-change run: {len(fails)} FAIL{'s' if fails[1:] else ''} from the judge{errors}, split votes first. "
+    print(f"bench-rules run: {len(fails)} FAIL{'s' if fails[1:] else ''} from the judge{errors}, split votes first. "
           "The judge is often wrong here: read each reply before counting it")
     for _, row, f in sorted(fails, key=lambda x: x[0]):
         votes = " ".join("PASS" if v else "FAIL" for v in f["votes"])
@@ -513,10 +513,10 @@ def write_summaries(src, batch):
                                       if not g["passed"] and judge_votes(g)]
             except Exception as e:
                 row["summary_error"] = repr(e)[:300]
-                print(f"test-rule-change run: {row['trace']} not summarised: {e!r}", file=sys.stderr)
+                print(f"bench-rules run: {row['trace']} not summarised: {e!r}", file=sys.stderr)
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     removed = sum(remove_kept(d) for d in kept)
-    print(f"test-rule-change run: {len(rows)} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
+    print(f"bench-rules run: {len(rows)} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
     print_judge_fails(rows)
     return all(row["trace"] for row in rows)
 
@@ -530,7 +530,7 @@ def keep_unscored(dirs, batch, why, label):
     stay: another launch may be writing in one of them."""
     copies = [keep_run(t, batch, label, os.path.basename(d), 0) for d in sorted(dirs)
               for t in [os.path.join(d, "out", "trace.jsonl")] if os.path.isfile(t)]
-    print(f"test-rule-change: WARNING {why}. {sum(map(bool, copies))} of "
+    print(f"bench-rules: WARNING {why}. {sum(map(bool, copies))} of "
           f"{len(copies)} traces kept in {batch}; temp dirs left in {tempfile.gettempdir()}", file=sys.stderr)
 
 
@@ -564,7 +564,7 @@ def launch(cmd, argv, output=None):
             return p.wait(0.2)
         except subprocess.TimeoutExpired:
             pass
-    print(f"test-rule-change {cmd}: interrupted, keeping the traces", file=sys.stderr)
+    print(f"bench-rules {cmd}: interrupted, keeping the traces", file=sys.stderr)
     p.terminate()
     try:
         p.wait(GRACE_S)
@@ -699,19 +699,19 @@ def check_receipt(arm, flags, traces, picked):
     now_on = claude_version()
     for case in [c for c in good if c in picked] or good:
         _, _, pilot, trace, version = good[case]
-        print(f"test-rule-change run: pilot of {name} ({pilot}): {trace}", flush=True)
+        print(f"bench-rules run: pilot of {name} ({pilot}): {trace}", flush=True)
         if not os.path.exists(trace):
-            print("test-rule-change run: WARNING that trace is gone from disk", file=sys.stderr)
+            print("bench-rules run: WARNING that trace is gone from disk", file=sys.stderr)
         # Not part of the pilot's state: another version is a doubt, not a refusal.
         if version and now_on and version != now_on:
-            print(f"test-rule-change run: WARNING the pilot of {case} ran on Claude Code {version}, this run on "
+            print(f"bench-rules run: WARNING the pilot of {case} ran on Claude Code {version}, this run on "
                   f"{now_on}: an update can change what a session loads. In doubt, run `preflight` again",
                   file=sys.stderr)
-    print("test-rule-change run: launch only if you have read these traces: a rule other than the "
+    print("bench-rules run: launch only if you have read these traces: a rule other than the "
           "tested one firing there is a fixture fault to fix first", flush=True)
     bare = [c for c in picked if c not in good]
     if bare:
-        print(f"test-rule-change run: WARNING no pilot of its own: {', '.join(bare)}", file=sys.stderr)
+        print(f"bench-rules run: WARNING no pilot of its own: {', '.join(bare)}", file=sys.stderr)
 
 
 # preflight
@@ -722,11 +722,11 @@ def eval_cmd(arm, flags, extra):
 
 
 def fail(msg):
-    sys.exit(f"test-rule-change preflight: FAIL {msg}")
+    sys.exit(f"bench-rules preflight: FAIL {msg}")
 
 
 def ok(msg):
-    print(f"test-rule-change preflight: ok   {msg}")
+    print(f"bench-rules preflight: ok   {msg}")
 
 
 def granted(flags):
@@ -805,7 +805,7 @@ def check_pilot(arm, case, flags, traces):
         if not os.listdir(batch):
             os.rmdir(batch)
         fail(f"pilot produced no result (exit {rc}; case {case!r} exists?). claude's last lines:\n  {said}")
-    print(f"test-rule-change preflight: pilot result: {out}")
+    print(f"bench-rules preflight: pilot result: {out}")
     runs = [(c["name"], r) for c in res["cases"] for r in c["arms"].get("with", [])]
     case_name, run = runs[0] if runs else (case, {})
     trace, events = run.get("tracePath"), []
@@ -816,7 +816,7 @@ def check_pilot(arm, case, flags, traces):
             remove_kept(root)
         trace = copy or trace
         events = read_events(trace)
-        print(f"test-rule-change preflight: pilot trace: {trace}\n"
+        print(f"bench-rules preflight: pilot trace: {trace}\n"
               f"--- end of the pilot's reply ---\n{last_reply(events)}\n---")
     else:
         keep_unscored(eval_dirs() - before, batch, "the pilot's result names no trace", "not-in-result")
@@ -832,7 +832,7 @@ def check_pilot(arm, case, flags, traces):
         fail("pilot left no readable trace")
     use = summarize(trace)
     check_session(arm, events, use, root)
-    print(f"test-rule-change preflight: pilot cost ${run['costUsd']:.4f}; skills called: {use['skills']}")
+    print(f"bench-rules preflight: pilot cost ${run['costUsd']:.4f}; skills called: {use['skills']}")
     return {"case": case_name, "trace": trace, "cost_usd": run["costUsd"],
             "claude_version": res.get("claudeVersion"), "date": now(), "failed": None}
 
@@ -878,7 +878,7 @@ def check_session(arm, events, use, root):
         fail(f"permission denials: {use['denials']}")
     ok("no permission denial")
     if use["ungranted"]:
-        print(f"test-rule-change preflight: WARN pilot called ungranted tools {sorted(set(use['ungranted']))}: "
+        print(f"bench-rules preflight: WARN pilot called ungranted tools {sorted(set(use['ungranted']))}: "
               "grant them, or confirm the case does not need them")
 
 
@@ -906,7 +906,7 @@ def preflight(args):
                                            "date": now(), "failed": (str(e) or repr(e))[:500]})
         raise
     write_receipt(traces, arm, state, pilot)
-    print("test-rule-change preflight: all checks passed")
+    print("bench-rules preflight: all checks passed")
 
 
 # count: the agent runs a launch would make. A load at $0 lists no case, so the
@@ -1035,7 +1035,7 @@ def check_count(arm, flags):
             f"{', '.join(picked)}")
     if opts["--expect-runs"][0] != str(total):
         die("run", f"--expect-runs {opts['--expect-runs'][0]}, but this would launch {plan}")
-    print(f"test-rule-change run: {plan}", flush=True)
+    print(f"bench-rules run: {plan}", flush=True)
     return total, picked, take_flag(flags, "--expect-runs")[1]
 
 
@@ -1045,7 +1045,7 @@ def check_gap(expected, res, out):
     got = sum(len(runs) for c in res["cases"] for runs in c["arms"].values())
     if got == expected:
         return False
-    print(f"test-rule-change run: WARNING expected {expected} runs, {got} in {out}"
+    print(f"bench-rules run: WARNING expected {expected} runs, {got} in {out}"
           f"{' (marked partial)' if partial else ''}. Usual cause: the cost cap stopped the run. "
           "The result is kept, but its scores do not cover the announced runs.", file=sys.stderr)
     return True
@@ -1155,7 +1155,7 @@ def compare(args):
     warning = (f"WARNING grader texts not stored in {', '.join(unstored)}: only their names were compared"
                if unstored else "")
     if warning:
-        print(f"test-rule-change compare: {warning}", file=sys.stderr)
+        print(f"bench-rules compare: {warning}", file=sys.stderr)
     versions = {a[1].get("claudeVersion") for a in arms}
 
     lines = [f"Claude Code {', '.join(sorted(map(str, versions)))}. Cell = passes/runs.",
@@ -1195,7 +1195,7 @@ def compare(args):
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
         f.write("\n".join(lines) + "\n")
-    print(f"test-rule-change compare: wrote {out}")
+    print(f"bench-rules compare: wrote {out}")
 
 
 COMMANDS = {"edit": edit, "build": build, "diff": diff, "preflight": preflight,

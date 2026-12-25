@@ -1,13 +1,13 @@
 ---
-name: test-rule-change
-version: 0.13.0
+name: bench-rules
+version: 0.14.0
 description: Use before merging a change to a rule that applies in every session (a CLAUDE.md
   rule, a SessionStart hook's text, a skill description) or to a rule that gates a push, a pull
   request or a deletion; also when about to claim that a rule change works, or when a reviewer
   asks how a rule change was tested.
 ---
 
-# Test Rule Change
+# Bench Rules
 
 ## Overview
 
@@ -21,8 +21,8 @@ A rule change is a guess until it is measured. How hard to measure depends on th
 An observation counts only when the owner can judge the outcome by reading the reply, without
 taking the case apart. Otherwise, A/B test.
 
-The owner may waive a test: record the waiver and its reason in the rule's
-`casebook/provenance.md` row (see `log-rule-incident`).
+The owner may waive a test: write `Test waived: <reason>` in the commit message, and in the rule's
+row of the repository's rule ledger (like `casebook/provenance.md`) if it has one.
 
 ## Rule-to-case list
 
@@ -41,7 +41,7 @@ A passing case proves only what its arms rule out. Take the first line that matc
 
 - **Rule-removed arm:** required before calling a case evidence for one rule, optional otherwise.
   It adds to the baseline of step 2 below, which must still fail for an A/B test of the change.
-- **Build it** with one `test-rule-change.py edit` per place that states the rule (table row,
+- **Build it** with one `bench-rules.py edit` per place that states the rule (table row,
   example, red flag, rationalization), then `diff` against the full arm. One statement left behind
   keeps the rule in the arm.
 - **Still passes with the rule removed** -> the rule stays `uncovered`: write a case that needs it,
@@ -73,8 +73,8 @@ Run the steps in this order:
    A rule or skill other than the tested one that fired, or shaped the reply, is a fixture fault:
    change the fixture, then pilot again. One pilot unlocks the arm's other cases, with a warning:
    pilot each case whose fixture or grader is new.
-5. **Run** with `test-rule-change.py run`, never `claude plugin eval` typed by hand: that skips
-   every check below, and the `casebook` plugin's hook blocks it (cases in the plugin's `evals/`; see
+5. **Run** with `bench-rules.py run`, never `claude plugin eval` typed by hand: that skips
+   every check below, and this plugin's hook blocks it (cases in the plugin's `evals/`; see
    `claude plugin eval --help` for the case format). Set `--max-cost-usd` for a paid run.
    Before launching, state the number of agent runs and that they share the session's rate
    limit (each runs on your own credential): the owner decides whether to launch from a fresh
@@ -88,28 +88,28 @@ Run the steps in this order:
 
    `run` lists each FAIL of the judge, those with split votes (two to one) first -> read the reply before counting
    that FAIL, in every arm. A wrong FAIL in the baseline makes the rule look better than it is.
-6. **Record** the measure, the result and the cost in the commit message and in the rule's
-   `provenance.md` row.
+6. **Record** the measure, the result and the cost in the commit message, and in the rule's
+   ledger row if the repository has a rule ledger.
 
 ## Scripts
 
-`scripts/test-rule-change.py` (Python 3, stdlib only) runs steps 2-6 with `claude plugin eval`,
+`scripts/bench-rules.py` (Python 3, stdlib only) runs steps 2-6 with `claude plugin eval`,
 for a `CLAUDE.md` rule or a skill. `plugin eval` never loads a `CLAUDE.md`, so an arm is a plugin
 dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
 
 | Step | Command | Refuses |
 |---|---|---|
-| 2 | `test-rule-change.py edit FILE OLD NEW`: derive the treatment text from the baseline | OLD matching 0 or 2+ times |
-| 2 | `test-rule-change.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR`: copies the skills without their own `evals/` | an existing `--out` |
-| 3 | `test-rule-change.py diff arms/<a> arms/<b> <path>...` | identical arms; any difference outside the named paths |
-| 4 | `test-rule-change.py preflight arms/<name> <case> <case flags>`: free checks, then a 1-run pilot; keeps its result and trace, also when the pilot is stopped or a check on it fails; a success writes the receipt `run` needs | Bash granted without `bwrap`/`socat`; a red scaffold or `check.sh`; a load warning; the arm's `CLAUDE.md` or a skill missing from the session; foreign memory; a pilot that hit `Read-only file system`; a permission denial; a name that is not exactly one case; a traces dir inside the repository under test. Warns on a call to an ungranted tool |
-| 5 | `test-rule-change.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X`: prints the pilot's trace path before launching; also writes `<name>.runs.jsonl` (skills, tools, files written, denials, ungranted calls, FAILs of the judge and kept trace per run), then lists those FAILs | an existing result file; no cost cap; a count other than TOTAL; a repeated `--case`, or one matching no case; `--tag`, `--eval-dir` or a manifest evals dir (not countable); an arm with no successful pilot since its last edit, under the same model, tool grants and scaffold; a case whose last pilot failed; a traces dir inside the repository under test. Warns when the pilot ran on another Claude Code version. Reports a gap between TOTAL and the result. Stopped -> gives `claude` 10 s to write its result, then ends it; traces of runs without a result go under `no-result/` or `not-in-result/` |
-| 6 | `test-rule-change.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | an existing table; a case missing from an arm; arms whose graders (names or texts) or `--ablation` mode differ: run both arms again with the same graders and mode. Warns when a result does not store the grader texts. The last table counts each arm's split judge votes |
+| 2 | `bench-rules.py edit FILE OLD NEW`: derive the treatment text from the baseline | OLD matching 0 or 2+ times |
+| 2 | `bench-rules.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR`: copies the skills without their own `evals/` | an existing `--out` |
+| 3 | `bench-rules.py diff arms/<a> arms/<b> <path>...` | identical arms; any difference outside the named paths |
+| 4 | `bench-rules.py preflight arms/<name> <case> <case flags>`: free checks, then a 1-run pilot; keeps its result and trace, also when the pilot is stopped or a check on it fails; a success writes the receipt `run` needs | Bash granted without `bwrap`/`socat`; a red scaffold or `check.sh`; a load warning; the arm's `CLAUDE.md` or a skill missing from the session; foreign memory; a pilot that hit `Read-only file system`; a permission denial; a name that is not exactly one case; a traces dir inside the repository under test. Warns on a call to an ungranted tool |
+| 5 | `bench-rules.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X`: prints the pilot's trace path before launching; also writes `<name>.runs.jsonl` (skills, tools, files written, denials, ungranted calls, FAILs of the judge and kept trace per run), then lists those FAILs | an existing result file; no cost cap; a count other than TOTAL; a repeated `--case`, or one matching no case; `--tag`, `--eval-dir` or a manifest evals dir (not countable); an arm with no successful pilot since its last edit, under the same model, tool grants and scaffold; a case whose last pilot failed; a traces dir inside the repository under test. Warns when the pilot ran on another Claude Code version. Reports a gap between TOTAL and the result. Stopped -> gives `claude` 10 s to write its result, then ends it; traces of runs without a result go under `no-result/` or `not-in-result/` |
+| 6 | `bench-rules.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | an existing table; a case missing from an arm; arms whose graders (names or texts) or `--ablation` mode differ: run both arms again with the same graders and mode. Warns when a result does not store the grader texts. The last table counts each arm's split judge votes |
 
-- Run every arm with the same case flags, model and runs. `test-rule-change.py` self-tests at no
+- Run every arm with the same case flags, model and runs. `bench-rules.py` self-tests at no
   cost, from the repo root: `python3 -m unittest discover -s
-  plugins/casebook/skills/test-rule-change/scripts`.
-- `preflight` and `run` keep traces in `--traces DIR`, else `$CASEBOOK_EVAL_TRACES`, else
+  plugins/bench-rules/skills/bench-rules/scripts`.
+- `preflight` and `run` keep traces in `--traces DIR`, else `$BENCH_RULES_TRACES`, else
   `~/.cache/claude-eval-traces`; the script's `--help` gives the layout.
   - Machine that does not last (cloud session) -> a clone of a separate, private traces repository,
     committed before the session ends with `git add -f`: a `.gitignore` in a run's `files/` would
@@ -134,10 +134,10 @@ dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
 | Both arms see the change (inherited context) | Run each arm headless from its own fixture |
 | With-without pass read as proof of one rule | Remove that rule alone and rerun its case |
 | Baseline never fails | The eval does not measure the change: fix it before scoring |
-| Result kept only in the chat | Commit message + `provenance.md` row |
+| Result kept only in the chat | Commit message, plus the rule's ledger row if there is one |
 | Testing before review | Review, then test the reviewed text |
 | Trigger prompt ambiguous while an always-on rule asks to interview | Make the prompt unambiguous, unless the interview is what is tested |
 | "Must not fire" set ignores skills every arm shares | Derive each case's allowed skills from the rules all arms keep |
-| Arm built by regex or by hand | `test-rule-change.py edit`, then `test-rule-change.py diff` |
+| Arm built by regex or by hand | `bench-rules.py edit`, then `bench-rules.py diff` |
 
 See [`METHOD.md`](https://github.com/NormandErwan/claude-casebook/blob/main/METHOD.md) for why each step exists.
