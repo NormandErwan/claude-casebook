@@ -41,7 +41,6 @@ Unplanned tasks:
 1. [extract-eval-bench-plugin](backlog/tasks/extract-eval-bench-plugin.md)
 1. [print-eval-estimate](backlog/tasks/print-eval-estimate.md)
 1. [check-case-git-repository](backlog/tasks/check-case-git-repository.md)
-1. [reword-three-judge-checks](backlog/tasks/reword-three-judge-checks.md)
 1. [check-release-plan-scope](backlog/tasks/check-release-plan-scope.md)
 1. [list-doubtful-judge-fails](backlog/tasks/list-doubtful-judge-fails.md)
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
