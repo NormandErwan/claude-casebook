@@ -1,6 +1,6 @@
 # run-casebook-evals: Run the casebook evals and decide its marketplace entry
 - **Status:** ready
-- **Blocked by:** casebook-spec, compare-eval-real-sessions
+- **Blocked by:** casebook-spec
 - **Source:** [choices approved by the owner](../../docs/research/2026-12-23-quota-window-plan.md#choices-approved-by-the-owner-2026-12-23) (models, one case per requirement)
 - **Cost:** high
 - **Gain:** medium

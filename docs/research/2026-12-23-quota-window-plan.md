@@ -80,7 +80,7 @@ This puts rule testing ahead of shipping, for this window only. It departs from 
 
 | Lot | Tasks |
 |---|---|
-| 1 | the plan [`trusted-eval-bench`](../../backlog/plans/trusted-eval-bench.md) |
+| 1 | the plan [`trusted-eval-bench`](https://github.com/NormandErwan/claude-casebook/blob/fcceae58a19057719a9329045f420a649a3ce08b/backlog/plans/trusted-eval-bench.md) |
 | 2 | `casebook-spec`, `run-casebook-evals`; `list-write-skill-rules`, `run-write-skill-evals` |
 | 3 | [`verify-sources-not-firing`](https://github.com/NormandErwan/Claude/blob/main/backlog/tasks/verify-sources-not-firing.md); `strengthen-prevent-drift-trigger`, `run-prevent-drift-evals` |
 | 4 | `run-find-cause-evals`, `run-write-hook-evals`. `write-french` and `handoff` live in NormandErwan/Claude and have no task yet |
@@ -91,7 +91,7 @@ The goal is to know whether an eval result can be trusted to publish or change a
 bench, not the skills: is the judge right, does a case give the same result twice, does the bench predict
 real sessions?
 
-The tasks are in the plan [`trusted-eval-bench`](../../backlog/plans/trusted-eval-bench.md). They
+The tasks are in the plan [`trusted-eval-bench`](https://github.com/NormandErwan/claude-casebook/blob/fcceae58a19057719a9329045f420a649a3ce08b/backlog/plans/trusted-eval-bench.md). They
 share six cases, so one series of runs serves the judge check, the noise measure and the comparison.
 
 | Case | Why it is in the set |
