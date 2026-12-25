@@ -3,10 +3,11 @@
 - **Blocked by:** detect-removed-rule-opus, run-eval-bench-evals
 - **Cost:** low
 - **Gain:** high
-- **Context:** the material exists, spread over `docs/evidence/`, `docs/research/` and `METHOD.md`. The study sums it up and links to it; those files stay the sources and are not moved. Its place is an open question of the plan `publish-eval-bench`. It must say what the evidence does not show: few cases, mostly Sonnet, a reader of the same model family as the judge, a removed rule that went unnoticed on `prevent-drift`, private full traces.
+- **Context:** the material exists, spread over `docs/evidence/`, `docs/research/` and `METHOD.md`. The study sums it up and links to it; those files stay the sources and are not moved. The study is `docs/README.md` (owner, 2026-12-25), a page GitHub shows when `docs/` is opened. It must say what the evidence does not show: few cases, mostly Sonnet, a reader of the same model family as the judge, a removed rule that went unnoticed on `prevent-drift`, private full traces.
 - **Next:** outline each part with the reports it relies on, and show the outline to the owner.
 - **Done when:**
   - [ ] the study covers the problem, method, experiments, results, discussion, limits and future work, and future work links to `backlog/`
+  - [ ] the page ends with a short index of the notes of `docs/research/` that are not about the bench, and `CLAUDE.md` "Layout" says what `docs/README.md` holds
   - [ ] each number links to its report and matches it
   - [ ] a reader who did not write it, given only the study, can say what the bench does, what is shown and what is not
 - **Out of scope:** new measures. The pull request stays open until `release-eval-bench`: the owner merges both together.
