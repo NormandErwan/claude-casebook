@@ -3,7 +3,7 @@
 - **Blocked by:** run-eval-bench-evals, write-bench-study
 - **Cost:** low
 - **Gain:** high
-- **Context:** owner, 2026-12-25: the marketplace entry, the README section and the study reach `main` together. The plan `publish-eval-bench` says what the section holds. The README's "Install" section still names `write-prompt` as the only listed plugin, while the marketplace also lists `backlog`.
+- **Context:** `bench-rules` starts at 0.14.0, the continuation of `casebook` 0.13.0; moving to 1.0.0 once its evals pass was suggested, not decided. The README's "What you get" table has no `bench-rules` row yet, and "How it differs" credits the test before a rule change to casebook alone. Owner, 2026-12-25: the marketplace entry, the README section and the study reach `main` together. The plan `publish-eval-bench` says what the section holds. The README's "Install" section still names `write-prompt` as the only listed plugin, while the marketplace also lists `backlog`.
 - **Next:** draft the README section from the study, cut the branch from the one of `write-bench-study`.
 - **Done when:**
   - [ ] the plugin is in `.claude-plugin/marketplace.json`, with a `CHANGELOG.md` section for its version, and CI has tagged it after the merge

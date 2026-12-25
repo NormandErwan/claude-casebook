@@ -1,6 +1,6 @@
 """Free self-test of check-eval-launch.py: it reads the JSON a PreToolUse hook gets, runs no command.
 
-Run: python3 -m unittest discover -s plugins/casebook/skills/test-rule-change/scripts
+Run: python3 -m unittest discover -s plugins/bench-rules/skills/bench-rules/scripts
 """
 import json
 import os
@@ -24,7 +24,7 @@ class CheckEvalLaunchTest(unittest.TestCase):
                 self.assertEqual(r.returncode, code, r.stderr)
                 self.assertEqual(r.stdout, "")
                 if code:
-                    self.assertIn(os.path.join(HERE, "test-rule-change.py"), r.stderr)
+                    self.assertIn(os.path.join(HERE, "bench-rules.py"), r.stderr)
                 else:
                     self.assertEqual(r.stderr, "")
 
@@ -103,7 +103,7 @@ class CheckEvalLaunchTest(unittest.TestCase):
 
     def test_lets_the_script_and_mere_mentions_through(self):
         self.check(0, [
-            "python3 scripts/test-rule-change.py run arm out.json --runs 5 --expect-runs 5 --max-cost-usd 1",
+            "python3 scripts/bench-rules.py run arm out.json --runs 5 --expect-runs 5 --max-cost-usd 1",
             "grep -rn 'claude plugin eval' docs",
             "grep -rn claude plugin eval",
             'git commit -m "docs: explain\nclaude plugin eval p"',
@@ -124,14 +124,14 @@ class CheckEvalLaunchTest(unittest.TestCase):
     def test_hook_entries_let_bash_through_without_the_script(self):
         """`python3 <missing file>` exits 2, the code that blocks."""
         root = os.path.abspath(os.path.join(HERE, *[".."] * 5))
-        for path in ("plugins/casebook/hooks/hooks.json", ".claude/settings.json"):
+        for path in ("plugins/bench-rules/hooks/hooks.json", ".claude/settings.json"):
             with self.subTest(path=path):
                 with open(os.path.join(root, path)) as f:
                     (entry,) = json.load(f)["hooks"]["PreToolUse"]
                 run = lambda dirs: subprocess.run(
                     ["bash", "-c", entry["hooks"][0]["command"]], capture_output=True, text=True,
                     input='{"tool_input": {"command": "claude plugin eval p"}}', env=dict(os.environ, **dirs))
-                self.assertEqual(run({"CLAUDE_PLUGIN_ROOT": os.path.join(root, "plugins/casebook"),
+                self.assertEqual(run({"CLAUDE_PLUGIN_ROOT": os.path.join(root, "plugins/bench-rules"),
                                       "CLAUDE_PROJECT_DIR": root}).returncode, 2)
                 self.assertEqual(run({"CLAUDE_PLUGIN_ROOT": "/missing", "CLAUDE_PROJECT_DIR": "/missing"}).returncode, 0)
 

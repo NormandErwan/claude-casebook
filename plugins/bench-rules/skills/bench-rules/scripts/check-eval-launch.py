@@ -3,7 +3,7 @@
 
 Exit 2 blocks the command and sends stderr to Claude; exit 0 lets it through.
 
-Why: typed by hand, the command skips the checks of test-rule-change.py (pilot,
+Why: typed by hand, the command skips the checks of bench-rules.py (pilot,
 announced number of runs, cost cap, TMPDIR, kept traces).
 
 Free forms pass: --help, `init`, --max-cost-usd 0 (loads the cases, runs none).
@@ -25,7 +25,7 @@ import re
 import shlex
 import sys
 
-SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "test-rule-change.py")
+SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bench-rules.py")
 SEPARATORS = ";&|()`\n"
 ASSIGNMENT = re.compile(r"[A-Za-z_]\w*=")
 KEYWORDS = {"if", "then", "elif", "else", "while", "until", "do", "!", "{"}
@@ -119,7 +119,7 @@ def main():
           f"  python3 {SCRIPT} preflight ARM CASE [flags]\n"
           f"  python3 {SCRIPT} run ARM OUT.json --runs N --expect-runs TOTAL --max-cost-usd X [flags]\n"
           "ARM is a plugin directory; --ablation with-without adds the no-plugin arm; the skill\n"
-          "`test-rule-change` gives the steps. Free forms pass: --help, init, --max-cost-usd 0.",
+          "`bench-rules` gives the steps. Free forms pass: --help, init, --max-cost-usd 0.",
           file=sys.stderr)
     return 2
 

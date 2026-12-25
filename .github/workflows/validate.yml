@@ -22,8 +22,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install -g "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
-      - name: test-rule-change script tests
-        run: python3 -m unittest discover -s plugins/casebook/skills/test-rule-change/scripts
+      - name: bench-rules script tests
+        run: python3 -m unittest discover -s plugins/bench-rules/skills/bench-rules/scripts
       - name: Each plugin, warnings as errors
         run: for p in plugins/*/; do claude plugin validate --strict "$p" || exit 1; done
       - name: Marketplace

@@ -1,7 +1,7 @@
 # Evals
 
 How this repository runs its plugins' evals. The protocol (arms, pilot, recording) is
-`test-rule-change`'s; this page only holds what is specific to these plugins. Only `write-prompt`'s and `backlog`'s cases have been
+`bench-rules`'s; this page only holds what is specific to these plugins. Only `write-prompt`'s and `backlog`'s cases have been
 run in full (results in their rows of `casebook/provenance.md`; `backlog`'s 7 cases at 5 runs per arm on 0.3.0); every other case is written, load-checked, and
 unscored.
 
@@ -40,11 +40,11 @@ From the repository root. Each run starts in an empty workspace, but a user-leve
 skill under test (`~/.claude/skills/`, including skills synced from claude.ai) can still reach the
 no-plugin arm: the pilot must show that arm does not list the skill.
 
-Paid runs go through `test-rule-change.py`: a hook blocks `claude plugin eval` typed by hand. Pilot each
+Paid runs go through `bench-rules.py`: a hook blocks `claude plugin eval` typed by hand. Pilot each
 case with `$T preflight <plugin> <case> <case flags>` first. `<total>` is cases x runs x arms.
 
 ```bash
-T="python3 plugins/casebook/skills/test-rule-change/scripts/test-rule-change.py"
+T="python3 plugins/bench-rules/skills/bench-rules/scripts/bench-rules.py"
 
 # Pressure, quality, control: --ablation with-without adds the no-plugin arm.
 $T run plugins/write-hook <out>.json --case 's*' --ablation with-without --runs 5 --expect-runs <total> --max-cost-usd <cap>

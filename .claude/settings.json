@@ -47,7 +47,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -f \"$CLAUDE_PROJECT_DIR/plugins/casebook/skills/test-rule-change/scripts/check-eval-launch.py\" ] && command -v python3 >/dev/null; then python3 \"$CLAUDE_PROJECT_DIR/plugins/casebook/skills/test-rule-change/scripts/check-eval-launch.py\"; fi"
+            "command": "if [ -f \"$CLAUDE_PROJECT_DIR/plugins/bench-rules/skills/bench-rules/scripts/check-eval-launch.py\" ] && command -v python3 >/dev/null; then python3 \"$CLAUDE_PROJECT_DIR/plugins/bench-rules/skills/bench-rules/scripts/check-eval-launch.py\"; fi"
           }
         ]
       }

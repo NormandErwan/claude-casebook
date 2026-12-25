@@ -1,0 +1,28 @@
+# Changelog
+
+What a user of the `bench-rules` plugin needs to know about each version, newest first, in the format
+of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions before 0.14.0 are recorded in
+the `test-rule-change` rows of
+[`casebook/provenance.md`](https://github.com/NormandErwan/claude-casebook/blob/main/casebook/provenance.md).
+
+A change that a user notices adds a line under `## [Unreleased]` in the same pull request. The pull
+request that bumps the version renames that heading to `## [X.Y.Z] - YYYY-MM-DD`; the section becomes
+the notes of the GitHub Release once the marketplace lists the plugin.
+
+## [Unreleased]
+
+## [0.14.0] - 2026-12-25
+
+First version as its own plugin. It was the `test-rule-change` skill of `casebook` up to 0.13.0, and
+now works with no other plugin installed.
+
+### Changed
+
+- The skill is named `bench-rules`, and its script `bench-rules.py`. The subcommands and their flags
+  are the same.
+- The environment variables are renamed: `CASEBOOK_EVAL_TMPDIR` is `BENCH_RULES_TMPDIR`, and
+  `CASEBOOK_EVAL_TRACES` is `BENCH_RULES_TRACES`. The old names are ignored without a warning.
+- The hook that blocks a paid `claude plugin eval` typed by hand, and the session-start reminder to
+  test a rule change, now come with this plugin.
+- A waived test is written in the commit message as `Test waived: <reason>`, and in the repository's
+  rule ledger only if it has one.
