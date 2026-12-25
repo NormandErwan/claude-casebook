@@ -33,13 +33,14 @@ _spec.loader.exec_module(cli)
 # credentials file. STUB_ERROR is the run's error. STUB_DIE: no result file, or
 # "wait" to hang; "graceful" hangs, then takes 1 s after SIGTERM to write its
 # result. STUB_CUT: a truncated result file. STUB_EXTRA: a second trace that the
-# result does not list. STUB_VERSION: Claude Code's version. STUB_NO_PATH: the run lists no trace. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
+# result does not list. STUB_VERSION: Claude Code's version;
+# STUB_SAID: the whole output of `claude --version`. STUB_NO_PATH: the run lists no trace. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
 STUB = r'''#!PYTHON
 import json, os, signal, sys, tempfile, time
 e = os.environ
 version = e.get("STUB_VERSION", "x")
 if sys.argv[1:] == ["--version"]:
-    print(version + " (Claude Code)")
+    print(e.get("STUB_SAID", version + " (Claude Code)"))
     sys.exit()
 with open(e["STUB_LOG"], "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\n")
@@ -602,6 +603,18 @@ class AbTest(Base):
         self.pilot(STUB_VERSION="2.1.358")
         r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_VERSION="2.1.358")
         self.assertNotIn("Claude Code", r.stderr)
+
+    def test_run_reads_the_version_and_nothing_else(self):
+        self.build("a-base")
+        self.pilot(STUB_VERSION="1.0.0")
+        for i, said in enumerate(("Error: no config", "Update ready\n1.0.0 (Claude Code)", "")):
+            r = self.ok("run", self.p("a-base"), self.p(f"o{i}.json"), *ONE_RUN, STUB_SAID=said)
+            self.assertNotIn("this run on", r.stderr, said)
+
+    def test_claude_version_survives_a_missing_or_stuck_claude(self):
+        for error in (FileNotFoundError(), cli.subprocess.TimeoutExpired("claude", 30)):
+            with mock.patch.object(cli.subprocess, "run", side_effect=error):
+                self.assertIsNone(cli.claude_version())
 
     def test_receipt_without_version_still_works(self):
         self.build("a-base")

@@ -656,11 +656,12 @@ def differences(old, new):
 def claude_version():
     """The installed Claude Code's version, None when it does not say."""
     try:
-        said = subprocess.run(["claude", "--version"], capture_output=True, text=True, timeout=30,
-                              stdin=subprocess.DEVNULL).stdout.split()
+        said = subprocess.run(["claude", "--version"], capture_output=True, text=True, errors="replace", timeout=30,
+                              stdin=subprocess.DEVNULL).stdout
     except (OSError, subprocess.TimeoutExpired):
         return None
-    return said[0] if said else None
+    found = re.search(r"\d+\.\d+\.\d+\S*", said)
+    return found[0] if found else None
 
 
 def check_receipt(arm, flags, traces, picked):
