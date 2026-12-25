@@ -653,6 +653,17 @@ def differences(old, new):
     return out
 
 
+def claude_version():
+    """The installed Claude Code's version, None when it does not say."""
+    try:
+        said = subprocess.run(["claude", "--version"], capture_output=True, text=True, errors="replace", timeout=30,
+                              stdin=subprocess.DEVNULL).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    found = re.search(r"\d+\.\d+\.\d+\S*", said)
+    return found[0] if found else None
+
+
 def check_receipt(arm, flags, traces, picked):
     """Refuse an arm whose current state had no successful pilot, or a picked case
     whose last pilot failed; else print the pilots' traces. Looks in `traces` and
@@ -674,7 +685,7 @@ def check_receipt(arm, flags, traces, picked):
             if diffs:
                 others += [] if failed else [(len(diffs), pilot, diffs)]
             elif case not in last or date > last[case][0]:
-                last[case] = (date, failed, pilot, trace)
+                last[case] = (date, failed, pilot, trace, r.get("claude_version"))
     again = "run `preflight` on this arm with these case flags, and read its trace"
     for case in picked:
         if case in last and last[case][1]:
@@ -685,11 +696,17 @@ def check_receipt(arm, flags, traces, picked):
         die("run", f"the pilot of {name} ({pilot}) differs from this run:\n  " + "\n  ".join(diffs) + f"\n{again}")
     if not good:
         die("run", f"no successful pilot of {name} in {' or '.join(roots)}: {again}")
+    now_on = claude_version()
     for case in [c for c in good if c in picked] or good:
-        _, _, pilot, trace = good[case]
+        _, _, pilot, trace, version = good[case]
         print(f"test-rule-change run: pilot of {name} ({pilot}): {trace}", flush=True)
         if not os.path.exists(trace):
             print("test-rule-change run: WARNING that trace is gone from disk", file=sys.stderr)
+        # Not part of the pilot's state: another version is a doubt, not a refusal.
+        if version and now_on and version != now_on:
+            print(f"test-rule-change run: WARNING the pilot of {case} ran on Claude Code {version}, this run on "
+                  f"{now_on}: an update can change what a session loads. In doubt, run `preflight` again",
+                  file=sys.stderr)
     print("test-rule-change run: launch only if you have read these traces: a rule other than the "
           "tested one firing there is a fixture fault to fix first", flush=True)
     bare = [c for c in picked if c not in good]
@@ -817,7 +834,7 @@ def check_pilot(arm, case, flags, traces):
     check_session(arm, events, use, root)
     print(f"test-rule-change preflight: pilot cost ${run['costUsd']:.4f}; skills called: {use['skills']}")
     return {"case": case_name, "trace": trace, "cost_usd": run["costUsd"],
-            "date": now(), "failed": None}
+            "claude_version": res.get("claudeVersion"), "date": now(), "failed": None}
 
 
 def check_session(arm, events, use, root):

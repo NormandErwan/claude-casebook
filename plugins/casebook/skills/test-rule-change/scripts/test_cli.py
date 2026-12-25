@@ -33,10 +33,15 @@ _spec.loader.exec_module(cli)
 # credentials file. STUB_ERROR is the run's error. STUB_DIE: no result file, or
 # "wait" to hang; "graceful" hangs, then takes 1 s after SIGTERM to write its
 # result. STUB_CUT: a truncated result file. STUB_EXTRA: a second trace that the
-# result does not list. STUB_NO_PATH: the run lists no trace. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
+# result does not list. STUB_VERSION: Claude Code's version;
+# STUB_SAID: the whole output of `claude --version`. STUB_NO_PATH: the run lists no trace. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
 STUB = r'''#!PYTHON
 import json, os, signal, sys, tempfile, time
 e = os.environ
+version = e.get("STUB_VERSION", "x")
+if sys.argv[1:] == ["--version"]:
+    print(e.get("STUB_SAID", version + " (Claude Code)"))
+    sys.exit()
 with open(e["STUB_LOG"], "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\n")
 a = sys.argv[1:]
@@ -92,7 +97,7 @@ if "--json" in a:
                "graders": json.loads(e.get("STUB_GRADERS", "[]"))}
         runs = [run] * int(e.get("STUB_RUNS") or val("--runs", 1))
         arms = ("with", "without") if val("--ablation", "") == "with-without" else ("with",)
-        json.dump({"claudeVersion": "x", "costUsd": 0.01, "partial": "STUB_RUNS" in e,
+        json.dump({"claudeVersion": version, "costUsd": 0.01, "partial": "STUB_RUNS" in e,
                    "cases": [{"name": "c1" if "*" in case else case, "arms": {arm: runs for arm in arms}}]}, f)
 else:
     print(e.get("STUB_LOAD", "1 case loaded"))
@@ -584,6 +589,42 @@ class AbTest(Base):
         shutil.rmtree(os.path.dirname(os.path.dirname(self.kept("pilot", "clone"))))
         r = self.cli("run", self.p("a-base"), self.p("o2.json"), *ONE_RUN, "--traces", self.p("clone"))
         self.assertIn("trace is gone", r.stderr)
+
+    def test_run_warns_when_claude_changed_since_the_pilot(self):
+        self.build("a-base")
+        self.pilot(STUB_VERSION="2.1.357")
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_VERSION="2.1.358")
+        self.assertIn("WARNING", r.stderr)
+        self.assertIn("2.1.357", r.stderr)
+        self.assertIn("2.1.358", r.stderr)
+
+    def test_run_does_not_warn_under_the_pilot_version(self):
+        self.build("a-base")
+        self.pilot(STUB_VERSION="2.1.358")
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_VERSION="2.1.358")
+        self.assertNotIn("Claude Code", r.stderr)
+
+    def test_run_reads_the_version_and_nothing_else(self):
+        self.build("a-base")
+        self.pilot(STUB_VERSION="1.0.0")
+        for i, said in enumerate(("Error: no config", "Update ready\n1.0.0 (Claude Code)", "")):
+            r = self.ok("run", self.p("a-base"), self.p(f"o{i}.json"), *ONE_RUN, STUB_SAID=said)
+            self.assertNotIn("this run on", r.stderr, said)
+
+    def test_claude_version_survives_a_missing_or_stuck_claude(self):
+        for error in (FileNotFoundError(), cli.subprocess.TimeoutExpired("claude", 30)):
+            with mock.patch.object(cli.subprocess, "run", side_effect=error):
+                self.assertIsNone(cli.claude_version())
+
+    def test_receipt_without_version_still_works(self):
+        self.build("a-base")
+        self.pilot()
+        path = glob.glob(self.p("traces/a-base/receipts/*.json"))[0]
+        receipt = json.loads(read(path))
+        del receipt["claude_version"]
+        write(path, json.dumps(receipt))
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN)
+        self.assertNotIn("Claude Code", r.stderr)
 
     def test_receipt_ignores_launch_flags(self):
         self.build("a-base")
