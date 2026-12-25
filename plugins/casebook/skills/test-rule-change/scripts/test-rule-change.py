@@ -19,11 +19,13 @@ usage:
       prints the end of the pilot's reply; a success writes the receipt `run` needs
   test-rule-change.py run ARM OUT.json --runs N --expect-runs TOTAL --max-cost-usd X
                           [--traces DIR] [plugin eval flags...]
-      scored run with fixed flags; also writes OUT.runs.jsonl. TOTAL: the agent
+      scored run with fixed flags; also writes OUT.runs.jsonl and lists the
+      judge's FAILs, split votes first. TOTAL: the agent
       runs announced, cases x runs x arms. Refuses another count, a repeated
       --case, and an arm not piloted as it is now with the same model and tools
   test-rule-change.py compare OUT.md A.json B.json [C.json...]
-      passes/runs per case, grader and arm, then per-arm totals. Refuses arms
+      passes/runs per case, grader and arm, then per-arm totals and
+      split judge votes. Refuses arms
       whose graders (names or texts) or --ablation mode differ; warns when a
       result does not store the texts
 
@@ -456,6 +458,26 @@ def summary_path(src):
     return re.sub(r"\.json$", "", src) + ".runs.jsonl"
 
 
+def judge_votes(grader):
+    """The votes of a check read by the judge, True for a PASS; [] for a script check.
+    A trimmed result keeps them only as text, "judge votes: PASS FAIL PASS"."""
+    text = re.match(r"judge votes: (.*)", grader.get("explanation") or "")
+    return grader.get("judgeVotes") or [v == "PASS" for v in (text[1].split() if text else [])]
+
+
+def print_judge_fails(rows):
+    """The FAILs of the judge, split votes first: a reader overturns those most often."""
+    fails = [(len(set(f["votes"])) == 1, row, f) for row in rows for f in row["judge_fails"]]
+    if not fails:
+        print("test-rule-change run: no FAIL from the judge")
+        return
+    print(f"test-rule-change run: {len(fails)} FAIL{'s' if fails[1:] else ''} from the judge, split votes first. "
+          "The judge is often wrong here: read each reply before counting it")
+    for _, row, f in sorted(fails, key=lambda x: x[0]):
+        votes = " ".join("PASS" if v else "FAIL" for v in f["votes"])
+        print(f"  {votes}  {row['case']} {row['arm']}-{row['run']}, {f['check']}: {row['trace'] or 'no trace'}")
+
+
 def write_summaries(src, batch):
     """OUT.json -> OUT.runs.jsonl and the traces under `batch`, then delete the
     eval temp dirs copied there. True when each run has its trace."""
@@ -469,7 +491,9 @@ def write_summaries(src, batch):
         for arm, runs in c["arms"].items():
             for i, r in enumerate(runs):
                 row = {"case": c["name"], "arm": arm, "run": i, "score": r.get("score"),
-                       "cost_usd": r.get("costUsd"), "error": r.get("error"), "trace": None}
+                       "cost_usd": r.get("costUsd"), "error": r.get("error"), "trace": None,
+                       "judge_fails": [{"check": g["name"], "votes": judge_votes(g)} for g in r.get("graders") or []
+                                       if not g["passed"] and judge_votes(g)]}
                 rows.append(row)
                 t = r.get("tracePath")
                 if t and os.path.exists(t):
@@ -489,6 +513,7 @@ def write_summaries(src, batch):
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     removed = sum(remove_kept(d) for d in kept)
     print(f"test-rule-change run: {len(rows)} runs -> {out}; traces in {batch}; {removed} temp dirs removed")
+    print_judge_fails(rows)
     return all(row["trace"] for row in rows)
 
 
@@ -1128,13 +1153,15 @@ def compare(args):
             lines.append(f"| {n} | {g} | " + " | ".join(cells) + " |")
     lines.append("| **all** | | " + " | ".join(f"**{p}/{k}**" for p, k in totals.values()) + " |")
 
-    lines += ["", "| Arm | Runs | Errors | Runs with a denial or ungranted tool | Mean score | Cost (USD) |",
-              "|---|---|---|---|---|---|"]
+    lines += ["", "| Arm | Runs | Errors | Runs with a denial or ungranted tool | Mean score | Cost (USD) | Split judge votes |",
+              "|---|---|---|---|---|---|---|"]
     for (l, d, c), path in zip(arms, paths):
         runs = [r for v in c.values() for r in v["runs"]]
         errs = sum(1 for r in runs if r.get("error"))
         scores = [r["score"] for r in runs if r.get("score") is not None]
         mean = sum(scores) / len(scores) if scores else 0
+        votes = [v for r in runs for v in map(judge_votes, r.get("graders") or []) if v]
+        split = f"{sum(len(set(v)) > 1 for v in votes)}/{len(votes)}" if votes else "n/a"
         # Denials live in the traces: read `run`'s summary when present.
         summary = summary_path(path)
         denied = "n/a"
@@ -1142,7 +1169,7 @@ def compare(args):
             with open(summary) as f:
                 rows = [json.loads(line) for line in f if line.strip()]
             denied = sum(1 for r in rows if r.get("denials") or r.get("ungranted"))
-        lines.append(f"| {l} | {len(runs)} | {errs} | {denied} | {mean:.2f} | {d['costUsd']:.2f} |")
+        lines.append(f"| {l} | {len(runs)} | {errs} | {denied} | {mean:.2f} | {d['costUsd']:.2f} | {split} |")
 
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:

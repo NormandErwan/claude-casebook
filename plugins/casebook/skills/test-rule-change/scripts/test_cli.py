@@ -28,7 +28,7 @@ _spec.loader.exec_module(cli)
 # Stub `claude`: logs its args. With `--json OUT` it writes a result whose one
 # run points at a trace in a new $TMPDIR/<STUB_PREFIX>* dir; the trace is
 # STUB_EVENTS (a file, "@ROOT@" -> that dir) or an init event and one Skill
-# call. The case has --runs runs per arm, or STUB_RUNS (a partial result). The
+# call. STUB_GRADERS: each run's graders, as JSON. The case has --runs runs per arm, or STUB_RUNS (a partial result). The
 # dir also holds a workspace (home/cwd) and a session config, both with a
 # credentials file. STUB_ERROR is the run's error. STUB_DIE: no result file, or
 # "wait" to hang; "graceful" hangs, then takes 1 s after SIGTERM to write its
@@ -88,7 +88,8 @@ if "--json" in a:
         sys.exit(137)
     case = val("--case", "c1")
     with open(a[a.index("--json") + 1], "w") as f:
-        run = {"score": 1.0, "costUsd": 0.01, "error": e.get("STUB_ERROR"), "tracePath": None if e.get("STUB_NO_PATH") else trace}
+        run = {"score": 1.0, "costUsd": 0.01, "error": e.get("STUB_ERROR"), "tracePath": None if e.get("STUB_NO_PATH") else trace,
+               "graders": json.loads(e.get("STUB_GRADERS", "[]"))}
         runs = [run] * int(e.get("STUB_RUNS") or val("--runs", 1))
         arms = ("with", "without") if val("--ablation", "") == "with-without" else ("with",)
         json.dump({"claudeVersion": "x", "costUsd": 0.01, "partial": "STUB_RUNS" in e,
@@ -502,6 +503,40 @@ class AbTest(Base):
 
     # pilot receipt
 
+    def judged(self, *votes, passed=False):
+        """STUB_GRADERS: one judge check per vote list, g0, g1..."""
+        return json.dumps([{"name": f"g{i}", "passed": passed, "judgeVotes": v} for i, v in enumerate(votes)])
+
+    def test_run_lists_judge_fails_split_votes_first(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN,
+                    STUB_GRADERS=self.judged([False] * 3, [False, True, False]))
+        self.assertIn("2 FAILs from the judge", r.stdout)
+        split, unanimous = r.stdout.index("FAIL PASS FAIL"), r.stdout.index("FAIL FAIL FAIL")
+        self.assertLess(split, unanimous)
+        row = json.loads(read(self.p("o.runs.jsonl")))
+        line = r.stdout[split:].splitlines()[0]
+        for part in ("c1", "with-0", "g1", row["trace"]):
+            self.assertIn(part, line)
+        self.assertEqual(row["judge_fails"], [{"check": "g0", "votes": [False] * 3},
+                                              {"check": "g1", "votes": [False, True, False]}])
+
+    def test_run_lists_judge_fails_of_the_no_plugin_arm(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1", "--runs", "1",
+                    "--expect-runs", "2", "--ablation", "with-without", STUB_GRADERS=self.judged([False] * 3))
+        self.assertIn("without-0", r.stdout)
+
+    def test_run_says_when_the_judge_failed_nothing(self):
+        self.build("a-base")
+        self.pilot()
+        script = {"name": "file", "passed": False, "explanation": "absent"}  # not the judge's
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_GRADERS=json.dumps(
+            [script, *json.loads(self.judged([True, False, True], passed=True))]))
+        self.assertIn("no FAIL from the judge", r.stdout)
+
     def test_run_refuses_arm_without_pilot(self):
         self.build("a-base")
         r = self.run_arm("--runs", "1", "--expect-runs", "1")
@@ -733,6 +768,24 @@ class AbTest(Base):
             {"denials": [], "ungranted": []})) + "\n")
         self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
         self.assertIn("| new | 3 | 0 | 2 |", read(self.p("cmp.md")))
+
+    def test_compare_counts_split_votes(self):
+        result(self.p("a.json"), [3])
+        result(self.p("b.json"), [3])
+        result(self.p("c.json"), [3])
+        d = json.loads(read(self.p("a.json")))
+        votes = [[True] * 3, [True, False, True], [False, False, True]]
+        for r, v in zip(d["cases"][0]["arms"]["with"], votes):
+            r["graders"][0]["judgeVotes"] = v
+        write(self.p("a.json"), json.dumps(d))
+        d = json.loads(read(self.p("b.json")))  # a trimmed result keeps the votes as text
+        for r in d["cases"][0]["arms"]["with"]:
+            r["graders"][0]["explanation"] = "judge votes: PASS PASS FAIL"
+        write(self.p("b.json"), json.dumps(d))
+        self.ok("compare", self.p("t.md"), self.p("a.json"), self.p("b.json"), self.p("c.json"))
+        rows = {l.split("|")[1].strip(): [c.strip() for c in l.split("|")[1:-1]]
+                for l in read(self.p("t.md")).split("| Arm |")[1].splitlines()}
+        self.assertEqual([rows[a][6] for a in "abc"], ["2/3", "3/3", "n/a"])
 
     def test_compare_none_score(self):
         result(self.p("old.json"), [1])
