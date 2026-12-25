@@ -537,6 +537,20 @@ class AbTest(Base):
             [script, *json.loads(self.judged([True, False, True], passed=True))]))
         self.assertIn("no FAIL from the judge", r.stdout)
 
+    def test_run_keeps_traces_when_a_grader_is_odd(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.run_arm("--runs", "1", "--expect-runs", "1", STUB_GRADERS=json.dumps([{"name": "g0", "explanation": ["?"]}]))
+        row = json.loads(read(self.p("o.runs.jsonl")))
+        self.assertTrue(os.path.exists(row["trace"]))
+        self.assertIn("not summarised", r.stderr)
+
+    def test_run_counts_errored_runs_beside_the_judge_fails(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.run_arm("--runs", "1", "--expect-runs", "1", STUB_ERROR="boom")
+        self.assertIn("no FAIL from the judge (1 run with an error, see `compare`)", r.stdout)
+
     def test_run_refuses_arm_without_pilot(self):
         self.build("a-base")
         r = self.run_arm("--runs", "1", "--expect-runs", "1")
