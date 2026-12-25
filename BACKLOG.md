@@ -28,6 +28,7 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 
 1. [trusted-eval-bench](backlog/plans/trusted-eval-bench.md)
 1. [backlog-meets-spec](backlog/plans/backlog-meets-spec.md)
+1. [publish-eval-bench](backlog/plans/publish-eval-bench.md)
 1. [ship-casebook](backlog/plans/ship-casebook.md)
 1. [reliable-eval-evidence](backlog/plans/reliable-eval-evidence.md)
 1. [write-skill-current-models](backlog/plans/write-skill-current-models.md)
