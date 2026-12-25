@@ -1,6 +1,6 @@
 ---
 name: test-rule-change
-version: 0.11.1
+version: 0.12.0
 description: Use before merging a change to a rule that applies in every session (a CLAUDE.md
   rule, a SessionStart hook's text, a skill description) or to a rule that gates a push, a pull
   request or a deletion; also when about to claim that a rule change works, or when a reviewer
@@ -85,6 +85,9 @@ Run the steps in this order:
    - `run` reports fewer runs than expected -> give the partial count with any score.
 
    Before explaining a failed run, read its trace: `trace` in its `<name>.runs.jsonl` row.
+
+   `run` lists each FAIL of the judge, those with split votes (two to one) first -> read the reply before counting
+   that FAIL, in every arm. A wrong FAIL in the baseline makes the rule look better than it is.
 6. **Record** the measure, the result and the cost in the commit message and in the rule's
    `provenance.md` row.
 
@@ -100,8 +103,8 @@ dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
 | 2 | `test-rule-change.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR`: copies the skills without their own `evals/` | an existing `--out` |
 | 3 | `test-rule-change.py diff arms/<a> arms/<b> <path>...` | identical arms; any difference outside the named paths |
 | 4 | `test-rule-change.py preflight arms/<name> <case> <case flags>`: free checks, then a 1-run pilot; keeps its result and trace, also when the pilot is stopped or a check on it fails; a success writes the receipt `run` needs | Bash granted without `bwrap`/`socat`; a red scaffold or `check.sh`; a load warning; the arm's `CLAUDE.md` or a skill missing from the session; foreign memory; a pilot that hit `Read-only file system`; a permission denial; a name that is not exactly one case; a traces dir inside the repository under test. Warns on a call to an ungranted tool |
-| 5 | `test-rule-change.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X`: prints the pilot's trace path before launching; also writes `<name>.runs.jsonl` (skills, tools, files written, denials, ungranted calls and kept trace per run) | an existing result file; no cost cap; a count other than TOTAL; a repeated `--case`, or one matching no case; `--tag`, `--eval-dir` or a manifest evals dir (not countable); an arm with no successful pilot since its last edit, under the same model, tool grants and scaffold; a case whose last pilot failed; a traces dir inside the repository under test. Reports a gap between TOTAL and the result. Stopped -> gives `claude` 10 s to write its result, then ends it; traces of runs without a result go under `no-result/` or `not-in-result/` |
-| 6 | `test-rule-change.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | an existing table; a case missing from an arm; arms whose graders (names or texts) or `--ablation` mode differ: run both arms again with the same graders and mode. Warns when a result does not store the grader texts |
+| 5 | `test-rule-change.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X`: prints the pilot's trace path before launching; also writes `<name>.runs.jsonl` (skills, tools, files written, denials, ungranted calls, FAILs of the judge and kept trace per run), then lists those FAILs | an existing result file; no cost cap; a count other than TOTAL; a repeated `--case`, or one matching no case; `--tag`, `--eval-dir` or a manifest evals dir (not countable); an arm with no successful pilot since its last edit, under the same model, tool grants and scaffold; a case whose last pilot failed; a traces dir inside the repository under test. Reports a gap between TOTAL and the result. Stopped -> gives `claude` 10 s to write its result, then ends it; traces of runs without a result go under `no-result/` or `not-in-result/` |
+| 6 | `test-rule-change.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | an existing table; a case missing from an arm; arms whose graders (names or texts) or `--ablation` mode differ: run both arms again with the same graders and mode. Warns when a result does not store the grader texts. The last table counts each arm's split judge votes |
 
 - Run every arm with the same case flags, model and runs. `test-rule-change.py` self-tests at no
   cost, from the repo root: `python3 -m unittest discover -s

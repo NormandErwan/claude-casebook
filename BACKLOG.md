@@ -43,7 +43,6 @@ Unplanned tasks:
 1. [check-case-git-repository](backlog/tasks/check-case-git-repository.md)
 1. [reword-three-judge-checks](backlog/tasks/reword-three-judge-checks.md)
 1. [check-release-plan-scope](backlog/tasks/check-release-plan-scope.md)
-1. [list-doubtful-judge-fails](backlog/tasks/list-doubtful-judge-fails.md)
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
 1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)
 1. [receipt-claude-version](backlog/tasks/receipt-claude-version.md)
