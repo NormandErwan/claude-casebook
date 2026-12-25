@@ -56,7 +56,7 @@ The judge is the small model that grades each run. The README stays unchanged in
 | Full | $0.76 | $3.68 | $4.45 | $4.50 |
 | Skill alone | $0.55 | $2.83 | $3.38 | $3.30 |
 
-Parts are rounded. The [plan](../../../backlog/plans/trusted-eval-bench.md) has spent $33.09 of the $34 allowed.
+Parts are rounded. The [plan](https://github.com/NormandErwan/claude-casebook/blob/fcceae58a19057719a9329045f420a649a3ce08b/backlog/plans/trusted-eval-bench.md) has spent $33.09 of the $34 allowed.
 
 ## Limits
 
