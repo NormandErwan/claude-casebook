@@ -7,5 +7,6 @@
 - **Done when:**
   - [ ] each table row confirmed or corrected, with the Claude Code version next to the date
   - [ ] the `Stop` row notes that `last_assistant_message` was an earlier turn's on a turn ended without text, fixed in Claude Code 2.1.339 ([changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21339), ticked in NormandErwan/Claude#172, 2026-12-10)
+  - [ ] `SKILL.md` states, checked in a session, what 2.1.345 changed: a failing background hook is shown, Claude receives the message of an `async` hook that exits with code 2, and tool, permission and `Stop` hooks receive `model` and `context_window.context_window_size` ([changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md#21345), ticked in NormandErwan/Claude#179, 2026-12-14)
   - [ ] `red-s2.md` disagreement resolved, plugin version bumped
   - [ ] the 2026-11-03 retrospective row reads `applied` with this PR
