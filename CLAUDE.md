@@ -71,6 +71,9 @@ NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or
   task left at `owner steps pending` is closed later.
 - The PR title and description become the commit message on merge; the messages of the branch's
   commits are lost -> what must stay (reason, measure, `Test waived:`) goes in the description.
+- Ledger row about a change made in a PR -> cite the PR (`#99`), never a commit of its branch, which
+  the squash leaves off `main`. Over `log-rule-incident`: the row goes in the same PR, once it has a
+  number. Rows that already cite a commit stay as they are.
 
 ## Before pushing
 
