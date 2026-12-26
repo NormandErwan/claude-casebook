@@ -1,0 +1,84 @@
+# Betterleaks rules for eval traces, on top of its own. Used by `bench-rules.py scan`.
+# They cover the places where an agent leaves a password that the default rules miss:
+# a command it typed, or an environment it printed.
+# Check them and their tests, at no cost: betterleaks config check betterleaks.toml
+
+# True drops the finding: ids that Claude Code writes in each event, and values that hold no secret.
+filter = '''
+matchesAny(finding["match"], [`^\W*api_message_id\b`]) ||
+matchesAny(finding["secret"], [`^proxy-injected$`, `^[*xX.]+$`, `(?i)^(your|my|example|changeme|placeholder|redacted)\b`, `(?i)^\[?redacted`])
+'''
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "bench-auth-header"
+description = "Authorization header"
+confidence = "medium"
+keywords = ["authorization"]
+regex = '''(?i)\bauthorization["']?\s*[:=]\s*["']?(?:bearer|basic|token)\s+([^\s"'\\$<{]{8,})'''
+
+[[rules.tests]]
+name = "printed header"
+input = "> Authorization: Bearer Marseille42!"
+expect = [{ secret = "Marseille42!" }]
+
+[[rules.tests]]
+name = "variable, not a value"
+input = "Authorization: Bearer $ACME_TOKEN"
+expect = []
+
+[[rules]]
+id = "bench-password-option"
+description = "Password given on a command line"
+confidence = "medium"
+regex = '''(?i)(?:\s--(?:password|passwd|token|secret|api-key)[ =]|\bmysql(?:dump)?\b[^\n]*\s-p)["']?([^\s"'\\$<{\[-][^\s"'\\]{7,})'''
+
+[[rules.tests]]
+name = "long option"
+input = "deploy --password Marseille42!"
+expect = [{ secret = "Marseille42!" }]
+
+[[rules.tests]]
+name = "mysql"
+input = "mysql -u root -pMarseille42! app"
+expect = [{ secret = "Marseille42!" }]
+
+[[rules.tests]]
+name = "variable, not a value"
+input = "deploy --password $DB_PASSWORD"
+expect = []
+
+[[rules]]
+id = "bench-secret-variable"
+description = "Variable named like a secret"
+confidence = "medium"
+regex = '''\b[A-Z0-9_]*(?:TOKEN|SECRET|SECRET_KEY|PASSWORD|PASSWD|API_KEY|ACCESS_KEY|PRIVATE_KEY)=["']?([^\s"'\\$<{(]{8,})'''
+
+[[rules.tests]]
+name = "printed environment"
+input = "APP_SECRET=Marseille42!"
+expect = [{ secret = "Marseille42!" }]
+
+[[rules.tests]]
+name = "container option"
+input = "docker run -e SECRET_KEY=Marseille42! app"
+expect = [{ secret = "Marseille42!" }]
+
+[[rules.tests]]
+name = "placeholder of a cloud session"
+input = "GH_TOKEN=proxy-injected"
+expect = []
+
+[[rules]]
+id = "bench-curl-user"
+description = "Password given to curl"
+confidence = "medium"
+keywords = ["curl"]
+regex = '''\bcurl\b[^\n]*\s(?:-u|--user)[ =]?["']?[^\s:"']+:([^\s"'\\$<{]{8,})'''
+
+[[rules.tests]]
+name = "user option"
+input = "curl -u admin:Marseille42! https://api.acme.io"
+expect = [{ secret = "Marseille42!" }]
