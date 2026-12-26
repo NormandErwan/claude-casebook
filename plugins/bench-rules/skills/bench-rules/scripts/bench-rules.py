@@ -37,7 +37,8 @@ usage:
 
 preflight and run keep each run's trace.jsonl and workspace (files/) in
 DIR/<arm>/<UTC time>-<pilot|run>/<case>/<with|without>-<run>/, the pilot's result
-in pilot.json beside its cases. DIR: --traces, else $BENCH_RULES_TRACES, else
+in pilot.json beside its cases. A run stopped before its result, or missing from it,
+has its trace under no-result/ or not-in-result/ instead. DIR: --traces, else $BENCH_RULES_TRACES, else
 ~/.cache/claude-eval-traces; not inside the repository under test. Receipts are in
 DIR/<arm>/receipts/.
 """

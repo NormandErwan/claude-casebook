@@ -21,6 +21,11 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   without showing the value. `preflight` and `run` do the same on what they keep, and warn. It needs
   Betterleaks (`pip install betterleaks-cli`); without it, both say that nothing was checked.
 
+### Changed
+
+- The skill is about a sixth shorter, with the same rules: what the script says when it refuses is no
+  longer repeated in the skill, and each step is a list.
+
 ### Fixed
 
 - `bench-rules.py compare` counted the runs with a denial or an ungranted tool over both arms of a
