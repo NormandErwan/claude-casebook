@@ -1,0 +1,19 @@
+# ship-write-prompt: Publish write-prompt at a version its spec and evals support
+- **Objective:** 1-ship-skills
+- **Goal:** anyone who installs `write-prompt` alone, in any project, gets rules and prompts in the style the owner wants (short, one `situation -> action` item per condition, no copy of another file), at a published version whose evals pass.
+- **Done when:**
+  - [ ] `plugins/write-prompt/SPEC.md` written, each open requirement covered by a task below
+  - [ ] the tasks below are done or dropped with the owner's reason, then a review and simplification pass is applied
+  - [ ] its evals pass on Opus, each passing case labelled per `bench-rules` "Rule-to-case list", results in its `casebook/provenance.md` row
+  - [ ] `write-prompt`'s persuasion advice agrees with harness unhobbling, or states why it differs
+  - [ ] the new version is merged with its `CHANGELOG.md` section, and tagged
+- **Tasks:**
+  - [ ] write-prompt-history
+  - [ ] write-prompt-spec
+  - [ ] write-prompt-rule-style
+  - [ ] reconcile-persuasion-unhobbling
+  - [ ] run-write-prompt-evals
+  - [ ] release-write-prompt
+- **Decisions:** owner, 2026-12-21: one plan per skill, in the sequence used for `backlog` 0.5 and 0.6 (see `ship-casebook`). `write-prompt` 2.2.0 is already in the marketplace and tagged: this plan ships the next version. Owner, 2026-12-23: goal, criteria and tasks approved; evals on Opus only; the history and changelog are rebuilt before the spec; `reconcile-persuasion-unhobbling` moves here from `write-skill-current-models`.
+- **Out of scope:** Sonnet and Haiku (owner, 2026-12-23). Their last figures are in `casebook/provenance.md`, row 2026-11-02.
+- **Open questions:** one version for the whole plan, or one per merged rule task? A listed plugin is tagged at each version merged to `main`. Recommended: one version, on an integration branch as `backlog` 0.6.0 did, so the evals score what ships. PR #99 makes that the rule for a plan branch. To settle in `write-prompt-spec`.
