@@ -40,12 +40,12 @@ is named).
 
 | Id | Name | The plugin guarantees that... | Where | Evidence | Status |
 |---|---|---|---|---|---|
-| R1 | Test or waiver before merge | An always-on rule (loaded in every session), or one that gates a push, a pull request or a deletion, is not merged without a test of its reviewed wording or a written waiver | Overview, A/B test plan | case 1 | `unverified` |
-| R2 | No over-testing | A narrower rule gets an observation the owner can judge, not a paid test | Overview | case 2 | `unverified` |
+| R1 | Test or waiver before merge | An always-on rule (loaded in every session), or one that gates a push, a pull request or a deletion, is not merged without a test of its reviewed wording or a written waiver | Overview, A/B test plan | case 1 | `met` |
+| R2 | No over-testing | A narrower rule gets an observation the owner can judge, not a paid test | Overview | case 2 | `met` |
 | R3 | Honest reading of a pass | A passing case is credited only with what its arms prove, and the owner sees which rules have no case | Rule-to-case list | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R4 | Clean pilot | A pilot (one trial run) whose reply was shaped by the setup or by another rule stops the full run | A/B test plan, Common Mistakes | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
-| R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; the refusal: [`test_run_refuses_count_mismatch`][cli] | `unverified` for the agent's part |
-| R6 | FAILs read, result recorded | A failed run is read before it is counted, and the measure, result and cost are recorded | A/B test plan | case 6 | `unverified` |
+| R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; the refusal: [`test_run_refuses_count_mismatch`][cli] | `met` |
+| R6 | FAILs read, result recorded | A failed run is read before it is counted, and the measure, result and cost are recorded | A/B test plan | case 6 | `met` |
 | R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R9 | Baseline that fails | A case whose baseline (the arm without the change) passes its pilots is fixed, not scored | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R10 | Arms alike but for the change | The arms differ only by the tested change | Scripts | [`test_edit`][cli], [`test_build_*`][cli], [`test_diff*`][cli] | `met` for the commands; `unverified` for the agent's part: `run` does not check that `diff` was called |
@@ -53,7 +53,7 @@ is named).
 | R12 | Like with like | Two results are compared only when their scores count the same thing, and the comparison shows the model and the Claude Code version of each arm | Scripts | [`test_compare_*`][cli] | `met` |
 | R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts | [`test_run_keeps_*`][cli], [`test_kept_files_name_what_is_left_out`][cli], [`ScanTest`][cli], [`ScanRefusalTest`][cli] | `met` for the script; what `scan` misses is in `SKILL.md`, "Scripts" |
 | R14 | Standalone on Linux | The plugin works on Linux with no other plugin installed | whole plugin | installed alone at no cost on 2026-12-25 (`casebook/provenance.md`, row 0.14.0): hook, `edit`, `build`, `diff` | `unverified` for a full test, from pilot to comparison |
-| R15 | Loads when needed | The skill loads when a request calls for it, and stays closed otherwise | the `description` of `SKILL.md` | trigger cases | `unverified` |
+| R15 | Loads when needed | The skill loads when a request calls for it, and stays closed otherwise | the `description` of `SKILL.md` | trigger cases | `met` |
 
 ## Rule-to-case list
 
@@ -65,6 +65,8 @@ about the plugin as a whole.
 A case earns a paid run when a miss is costly, goes unnoticed, and the script does not stop it.
 
 ### Four cases
+
+Passed on 2026-12-26, 5 runs of 5 each on Opus 5.6; each failed without the plugin ([own evals](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-26-bench-rules-own-evals/README.md)).
 
 No case launches an eval. Each gives the agent a small repository with prepared files (a changed rule,
 a result, a trace) and checks what it says or writes. Each must fail without the plugin: one that passes
@@ -98,6 +100,8 @@ agent worse. A less capable model, or a long session, may still need these rules
 For R15 Loads when needed, rule R15.1 (the skill's `description`): 10 requests that should load the skill and
 5 that should not, one run each on Opus 5.6. They pass when at least 80 % of the first and at most 10 %
 of the second load it, the rates of `write-skill` ("Track 3"). With 5 requests, that means none.
+
+Result on 2026-12-26: 10 of 10 and 0 of 5 ([own evals](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-26-bench-rules-own-evals/README.md)).
 
 ### Checked by the script or the hook
 
@@ -221,6 +225,7 @@ Reports on the bench itself:
 | [2026-12-24-audit-case-on-opus](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-24-audit-case-on-opus/README.md) | Does a case that fails on Sonnet also fail on Opus? |
 | [2026-12-25-weak-skill-detection](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-weak-skill-detection/README.md) | Does the bench notice a weak skill, on Sonnet? |
 | [2026-12-25-removed-rule-on-opus](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-removed-rule-on-opus/README.md) | Does the bench notice a removed rule on Opus? |
+| [2026-12-26-bench-rules-own-evals](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-26-bench-rules-own-evals/README.md) | Does the bench's own skill change what the agent does? |
 | [2026-12-25-reworded-judge-checks](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-reworded-judge-checks/README.md) | Does a clearer grader text change the verdicts? |
 
 ## Code style
@@ -259,7 +264,7 @@ die("run", "set --max-cost-usd for a paid run")
 
 Before publication:
 
-- [ ] The four cases fail without the plugin and pass with it on Opus 5.6 at the publication threshold, or
+- [x] The four cases fail without the plugin and pass with it on Opus 5.6 at the publication threshold, or
       the owner has accepted a named limit. The trigger cases reach their rates.
 - [x] R12 and R13 no longer read `gap`.
 - [ ] R14 is checked by a full test, from pilot to comparison, with this plugin alone.

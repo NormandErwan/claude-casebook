@@ -39,6 +39,7 @@ Unplanned tasks:
 
 1. [backlog-slicing-from-incremental](backlog/tasks/backlog-slicing-from-incremental.md)
 1. [list-write-skill-rules](backlog/tasks/list-write-skill-rules.md)
+1. [try-stronger-judge](backlog/tasks/try-stronger-judge.md)
 1. [print-eval-estimate](backlog/tasks/print-eval-estimate.md)
 1. [check-case-git-repository](backlog/tasks/check-case-git-repository.md)
 1. [automate-changelogs](backlog/tasks/automate-changelogs.md)

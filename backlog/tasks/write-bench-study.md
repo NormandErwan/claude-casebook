@@ -1,9 +1,8 @@
 # write-bench-study: Write the study of the eval bench
 - **Status:** ready
-- **Blocked by:** run-eval-bench-evals
 - **Cost:** low
 - **Gain:** high
-- **Context:** the material exists, spread over `docs/evidence/`, `docs/research/` and `METHOD.md`. The study sums it up and links to it; those files stay the sources and are not moved. The study is `docs/README.md` (owner, 2026-12-25), a page GitHub shows when `docs/` is opened. It must say what the evidence does not show: few cases, rule removal tested on Opus on three `backlog` cases only, two of whose requests push against the tested rule ([Opus report](../../docs/evidence/2026-12-25-removed-rule-on-opus/README.md)), a reader of the same model family as the judge, a removed rule that went unnoticed on `prevent-drift`, private full traces. Also from the bench's own evals (#107): on Opus 5.6, four of its eight behaviour cases passed without the plugin, in two versions each; and the judge failed good replies on 5 of its 9 FAILs, while an independent reader confirmed all its PASSes.
+- **Context:** the material exists, spread over `docs/evidence/`, `docs/research/` and `METHOD.md`. The study sums it up and links to it; those files stay the sources and are not moved. The study is `docs/README.md` (owner, 2026-12-25), a page GitHub shows when `docs/` is opened. It must say what the evidence does not show: few cases, rule removal tested on Opus on three `backlog` cases only, two of whose requests push against the tested rule ([Opus report](../../docs/evidence/2026-12-25-removed-rule-on-opus/README.md)), a reader of the same model family as the judge, a removed rule that went unnoticed on `prevent-drift`, private full traces. It also says what the bench's own evals show and do not ([report](../../docs/evidence/2026-12-26-bench-rules-own-evals/README.md)): a narrow gain on four requirements, none shown on four others.
 - **Next:** outline each part with the reports it relies on, and show the outline to the owner.
 - **Done when:**
   - [ ] the study covers the problem, method, experiments, results, discussion, limits and future work, and future work links to `backlog/`
