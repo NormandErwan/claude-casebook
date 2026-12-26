@@ -1,0 +1,11 @@
+# cite-pr-in-provenance: Make log-rule-incident cite a merged change by its PR
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** owner, 2026-12-26: a squash merge leaves the branch's commits off `main`, so a commit cited in a ledger row no longer opens in a clone (PR #99). The rule is already in this repository's `CLAUDE.md` "Branches and merges" and in NormandErwan/Claude `CONTRIBUTING.md` "PROVENANCE.md" (PR 219 there). The published method still asks for a commit: `log-rule-incident` (ledger table, "Recording a rule change", "Common Mistakes"), its `templates/provenance.md`, and `METHOD.md` "Why the provenance row comes in the next commit".
+- **Next:** draft the wording for a repository that squashes its PRs and for one that has no PR or keeps its commits, then show it to the owner.
+- **Done when:**
+  - [ ] the skill, its template and `METHOD.md` say to cite the PR where commits do not survive the merge, and the commit elsewhere
+  - [ ] `CLAUDE.md` here keeps nothing the skill now says
+  - [ ] version bumped, provenance row added with how the effect is observed
+- **Out of scope:** rewriting the commits cited in existing rows.

@@ -51,6 +51,17 @@ NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or
   `Goal` or `Done when` -> propose it to the owner first.
 - Task that measured and decided nothing -> one line per part.
 
+## Branches and merges
+
+- Plan -> branch `<type>/<plan-id>`, named in the plan's `Decisions` on `main` first; its sessions
+  read the backlog there.
+  - Task -> branch cut from it once the previous task is merged, PR to it, squash.
+  - Plugin version -> bumped once, in the last task PR.
+  - Plan done -> PR to `main`, merge commit, never a squash; remind the owner.
+- Task in no plan -> PR to `main`, squash.
+- A merge keeps only the PR's title and description -> reason, measure and `Test waived:` go there.
+- Ledger row -> cites the PR (`#99`), not a commit, over `log-rule-incident`.
+
 ## Before pushing
 
 - `claude plugin validate --strict plugins/<name>` passes for every changed plugin.
