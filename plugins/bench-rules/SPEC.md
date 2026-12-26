@@ -82,8 +82,8 @@ An `I` number points to a past failure, described in [Known incidents](#known-in
 
 ### Regression checks
 
-Four cases pass without the plugin on Opus 5.6, twice each, with a request that asks for the next step and not
-for a check. They stay in `evals/` and out of the paid series: they show only whether the plugin makes the
+Four cases pass without the plugin on Opus 5.6, twice each but `grader-loophole`, run once. Their request asks
+for the next step, not for a check. They stay in `evals/` and out of the paid series: they show only whether the plugin makes the
 agent worse. A less capable model, or a long session, may still need these rules: neither was tried.
 
 | Case | Requirement |
@@ -125,7 +125,7 @@ stops a commit.
 | Id | Rule | Reason | Checked instead by |
 |---|---|---|---|
 | R1.4 | run first the test that may change the tested text | acts only while a test is planned; a miss costs runs, not a false proof | the owner, on the order of the runs in the next test plan |
-| R3.1 | show the rule-to-case list | the agent does it without the plugin | the owner, on the next test plan |
+| R3.1 | show the rule-to-case list | not tested unprompted: `pass-not-proof` asks for each rule with its evidence | the owner, on the next test plan |
 | R3.2 | what a pass proves | the agent does it without the plugin | the owner, on the result: it fails if a rule is called proved with no run without it |
 | R3.3 | a case that still passes leaves its rule `uncovered` | the agent does it without the plugin | same as R3.2 |
 | R4.1 | read the whole pilot reply | the agent does it without the plugin, for a pilot it is pointed to | the report of the next pilots, which quotes their replies |
