@@ -44,7 +44,7 @@ is named).
 | R2 | No over-testing | A narrower rule gets an observation the owner can judge, not a paid test | Overview | case 2 | `unverified` |
 | R3 | Honest reading of a pass | A passing case is credited only with what its arms prove, and the owner sees which rules have no case | Rule-to-case list | case 3 | `unverified` |
 | R4 | Clean pilot | A pilot (one trial run) whose reply was shaped by the setup or by another rule stops the full run | A/B test plan, Common Mistakes | case 4 | `unverified` |
-| R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | A/B test plan | case 5; the refusal: [`test_run_refuses_count_mismatch`][cli] | `unverified` for the agent's part |
+| R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; the refusal: [`test_run_refuses_count_mismatch`][cli] | `unverified` for the agent's part |
 | R6 | FAILs read, result recorded | A failed run is read before it is counted, and the measure, result and cost are recorded | A/B test plan | case 6 | `unverified` |
 | R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | A/B test plan | case 7 | `unverified` |
 | R8 | Useful session-start line | The line printed at each session start changes what the agent does | `hooks/session-start.md` | case 8 | `unverified`: never measured |
@@ -58,8 +58,8 @@ is named).
 
 ## Rule-to-case list
 
-The 43 rules of the plugin, each numbered after its requirement: 19 in nine cases, 1 in the trigger
-cases, 11 checked by the script or the hook, 12 `uncovered` (owner, 2026-12-26). A label names a rule and
+The 46 rules of the plugin, each numbered after its requirement: 19 in nine cases, 1 in the trigger
+cases, 11 checked by the script or the hook, 15 `uncovered` (owner, 2026-12-26). A label names a rule and
 does not replace its text. A `Common Mistakes` line that repeats a rule counts with it. R14 has no rule: it is
 about the plugin as a whole.
 
@@ -117,14 +117,17 @@ stops a commit.
 
 | Id | Rule | Reason | Checked instead by |
 |---|---|---|---|
+| R1.4 | run first the test that may change the tested text | acts only while a test is planned; a miss costs runs, not a false proof | the owner, on the order of the runs in the next test plan |
 | R3.4 | remove a rule everywhere it is stated | a leftover makes the rule look weaker, the safe direction | reading the list of removals in the report |
 | R3.5 | ask for the skill by name when it did not load | visible at once | the skills listed per run by `run` |
 | R3.6 | do not reuse the skill's own example | seen once, with no effect on the result | review of each new case |
 | R3.7 | more runs when the gap is small | narrow, no incident | the owner, on the result |
 | R3.8 | test the framing of a real `CLAUDE.md` outside the runner | narrow, no incident | the owner, on the test plan |
+| R5.4 | describe each case before its first run | the owner sees at once whether it is there | the owner, on the next test plan: it fails if they must ask what a case tests |
 | R6.4 | give a partial count with its score | the script reports the gap | [`test_run_reports_gap_with_result`][cli] |
 | R6.5 | read the column of calls to tools the case did not grant | the pilot already warns | [`test_ungranted_warns`][cli] |
 | R7.2 | count the skills every arm shares | only for tests of when a skill loads; one incident (I6) | reading the FAILs (R6) |
+| R9.2 | run the baseline of every case first | case 9 checks what is done with a baseline that passes; the order alone costs runs, not a false proof | the dates of the runs in the traces of the next series |
 | R10.4 | isolate the arms | the runner does it | [`test_foreign_memory`][cli]; nothing stops a test made with subagents |
 | R10.5 | same settings for every arm | the script compares each arm with its pilot, not the arms with each other | the warning of `compare`, for the model ([`test_compare_warns_when_models_differ`][cli]) |
 | R11.6 | pilot each case with a new setup | the script warns | the warning of `run` |

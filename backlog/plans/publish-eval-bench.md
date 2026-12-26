@@ -14,6 +14,7 @@
   - [x] compare-show-models
   - [x] count-denials-per-arm
   - [x] scan-traces-secrets
+  - [x] describe-cases-before-test
   - [ ] run-eval-bench-evals
   - [ ] write-bench-study
   - [ ] release-eval-bench
