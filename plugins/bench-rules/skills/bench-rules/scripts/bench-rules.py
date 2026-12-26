@@ -88,6 +88,11 @@ def arm_name(arm):
     return os.path.basename(os.path.abspath(arm))
 
 
+def cache_dir(name):
+    cache = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
+    return os.path.join(cache, name)
+
+
 def take_flag(flags, name):
     """(value, flags without it) of a one-value flag, the last one given; None if absent."""
     value, rest, flags = None, [], list(flags)
@@ -233,9 +238,8 @@ CREDENTIALS = re.compile(r"(^|[._-])(credentials?|secrets?)([._-]|$)|^\.env(\.|$
 def take_traces(flags):
     """(traces root, flags without --traces): --traces, else $BENCH_RULES_TRACES,
     else the user cache."""
-    cache = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
     given, rest = take_flag(flags, "--traces")
-    root = given or os.environ.get("BENCH_RULES_TRACES") or os.path.join(cache, "claude-eval-traces")
+    root = given or os.environ.get("BENCH_RULES_TRACES") or cache_dir("claude-eval-traces")
     return os.path.abspath(os.path.expanduser(root)), rest
 
 
@@ -450,14 +454,52 @@ def readable_files(paths):
                 yield p
 
 
+def run_betterleaks(paths, report):
+    """The findings of a complete scan, [(value's fingerprint, what, path, line)]."""
+    # The user's own settings could send each secret to its provider, or skip rules.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("BETTERLEAKS")}
+    try:
+        r = subprocess.run(
+            ["betterleaks", "fs", *paths, "-c", SCAN_RULES, "--redact", "--validate=false",
+             "--analyze=false", "--no-allow-signatures", "--no-color", "-s", "-o", report],
+            env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=600)
+    except subprocess.TimeoutExpired:
+        raise ValueError("Betterleaks did not finish in 10 minutes") from None
+    # Not the exit code: 1 is both "found" and "no such file".
+    try:
+        with open(report) as f:
+            res = json.load(f)
+        complete = res["scan"]["state"] == "complete"
+        hits = [(x["match"].get("fingerprint"), x.get("description") or x["rule_id"],
+                 x["location"]["path"], x["location"].get("start_line")) for x in res["findings"]]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        complete = False
+    if not complete:
+        # Its own message is left out: it could quote a value.
+        raise ValueError(f"Betterleaks did not finish (exit {r.returncode}); it must be version 2, "
+                         "see `betterleaks --version`")
+    return hits
+
+
+def group_by_value(as_text, raw):
+    """[(what, [place])], one entry per distinct value, of hits in the text inside JSON
+    and in the files themselves."""
+    # Read raw, a value may take in the escape that follows it, and look like another one.
+    told = {(path, line) for _, _, path, line in as_text}
+    found = {}
+    for value, what, path, line in as_text + [h for h in raw if h[2:] not in told]:
+        places = found.setdefault(value or (path, line), (what, {}))[1]
+        places.setdefault(path, set()).update({line} - {None})
+    return [(what, [f"{p}:{n}" if n else p for p, lines in sorted(places.items())
+                    for n in sorted(lines) or [None]]) for what, places in found.values()]
+
+
 def find_secrets(paths):
     """[(what, [place])], one entry per distinct value. Raises OSError or ValueError,
     with the reason, unless the whole scan ran."""
     if not shutil.which("betterleaks"):
         raise ValueError(NO_SCANNER)
     paths = [os.path.realpath(p) for p in paths]  # it does not follow links
-    # The user's own settings could send each secret to its provider, or skip rules.
-    env = {k: v for k, v in os.environ.items() if not k.startswith("BETTERLEAKS")}
     with tempfile.TemporaryDirectory(prefix="bench-rules-scan-") as tmp:
         sources, packs, texts = {}, {}, os.path.join(tmp, "texts")
         os.mkdir(texts)
@@ -468,27 +510,8 @@ def find_secrets(paths):
             elif src.endswith(".pack"):
                 unpack(src, os.path.join(texts, f"{i}.git"))
                 packs[f"{i}.git"] = src
-        report = os.path.join(tmp, "report.json")
-        try:
-            r = subprocess.run(
-                ["betterleaks", "fs", *paths, texts, "-c", SCAN_RULES, "--redact", "--validate=false",
-                 "--analyze=false", "--no-allow-signatures", "--no-color", "-s", "-o", report],
-                env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", timeout=600)
-        except subprocess.TimeoutExpired:
-            raise ValueError("Betterleaks did not finish in 10 minutes") from None
-        # Not the exit code: 1 is both "found" and "no such file".
-        try:
-            with open(report) as f:
-                res = json.load(f)
-            complete = res["scan"]["state"] == "complete"
-            hits = [(x["match"].get("fingerprint"), x.get("description") or x["rule_id"],
-                     x["location"]["path"], x["location"].get("start_line")) for x in res["findings"]]
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            complete = False
-        if not complete:
-            # Its own message is left out: it could quote a value.
-            raise ValueError(f"Betterleaks did not finish (exit {r.returncode}); it must be version 2, "
-                             "see `betterleaks --version`")
+        hits = run_betterleaks([*paths, texts], os.path.join(tmp, "report.json"))
+    # Back from the files written above to those they came from.
     as_text, raw = [], []
     for value, what, path, line in hits:
         if path in sources:
@@ -499,14 +522,7 @@ def find_secrets(paths):
             raw.append((value, what, packs[os.path.relpath(path, texts).split(os.sep)[0]], None))
         elif not any("/.git/" in path[len(p):] for p in paths if under(path, p)):
             raw.append((value, what, path, line))
-    # Read raw, a value may take in the escape that follows it, and look like another one.
-    told = {(path, line) for _, _, path, line in as_text}
-    found = {}
-    for value, what, path, line in as_text + [h for h in raw if h[2:] not in told]:
-        places = found.setdefault(value or (path, line), (what, {}))[1]
-        places.setdefault(path, set()).update({line} - {None})
-    return [(what, [f"{p}:{n}" if n else p for p, lines in sorted(places.items())
-                    for n in sorted(lines) or [None]]) for what, places in found.values()]
+    return group_by_value(as_text, raw)
 
 
 def report_secrets(cmd, paths):
@@ -647,9 +663,7 @@ def move_tmpdir():
     cur = os.path.realpath(tempfile.gettempdir())
     if not any(under(cur, d) for d in SANDBOX_DENIED_TMP):
         return
-    cache = os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache")
-    new = os.path.realpath(os.environ.get("BENCH_RULES_TMPDIR")
-                           or os.path.join(cache, "claude-eval-tmp"))
+    new = os.path.realpath(os.environ.get("BENCH_RULES_TMPDIR") or cache_dir("claude-eval-tmp"))
     os.makedirs(new, mode=0o700, exist_ok=True)
     os.environ["TMPDIR"] = new  # inherited by `claude plugin eval`
     tempfile.tempdir = None  # gettempdir() re-reads TMPDIR; remove_kept follows
@@ -867,12 +881,9 @@ def claude_version():
     return found[0] if found else None
 
 
-def check_receipt(arm, flags, traces, picked):
-    """Refuse an arm whose current state had no successful pilot, or a picked case
-    whose last pilot failed; else print the pilots' traces. Looks in `traces` and
-    in the default traces dir."""
-    name, state = arm_name(arm), pilot_state(arm, flags)
-    roots = list(dict.fromkeys([traces, take_traces([])[0]]))
+def read_receipts(roots, arm, state):
+    """({case: its last pilot in this `state`}, [(number of differences, pilot, differences)]
+    of the successful pilots in another state)."""
     last, others = {}, []
     for root in roots:
         for path in glob.glob(os.path.join(glob.escape(receipts_dir(root, arm)), "*.json")):
@@ -881,31 +892,43 @@ def check_receipt(arm, flags, traces, picked):
                     r = json.load(f)
                 diffs = differences(r["state"], state)
                 case, date, failed = r["case"], r["date"], r["failed"]
-                pilot = f"{case}, {date}, ${r['cost_usd'] or 0:.4f}"
+                label = f"{case}, {date}, ${r['cost_usd'] or 0:.4f}"
                 trace = os.path.join(root, r["trace"] or "")
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 continue  # unreadable receipt: no proof
             if diffs:
-                others += [] if failed else [(len(diffs), pilot, diffs)]
-            elif case not in last or date > last[case][0]:
-                last[case] = (date, failed, pilot, trace, r.get("claude_version"))
+                others += [] if failed else [(len(diffs), label, diffs)]
+            elif case not in last or date > last[case]["date"]:
+                last[case] = {"date": date, "failed": failed, "label": label, "trace": trace,
+                              "claude_version": r.get("claude_version")}
+    return last, others
+
+
+def check_receipt(arm, flags, traces, picked):
+    """Refuse an arm whose current state had no successful pilot, or a picked case
+    whose last pilot failed; else print the pilots' traces. Looks in `traces` and
+    in the default traces dir."""
+    name = arm_name(arm)
+    roots = list(dict.fromkeys([traces, take_traces([])[0]]))
+    last, others = read_receipts(roots, arm, pilot_state(arm, flags))
     again = "run `preflight` on this arm with these case flags, and read its trace"
     for case in picked:
-        if case in last and last[case][1]:
-            die("run", f"the last pilot of {case} failed: {last[case][1]}\n{again}")
-    good = {c: v for c, v in last.items() if not v[1]}
+        if case in last and last[case]["failed"]:
+            die("run", f"the last pilot of {case} failed: {last[case]['failed']}\n{again}")
+    good = {case: pilot for case, pilot in last.items() if not pilot["failed"]}
     if not good and others:
-        _, pilot, diffs = min(others)
-        die("run", f"the pilot of {name} ({pilot}) differs from this run:\n  " + "\n  ".join(diffs) + f"\n{again}")
+        _, label, diffs = min(others)
+        die("run", f"the pilot of {name} ({label}) differs from this run:\n  " + "\n  ".join(diffs) + f"\n{again}")
     if not good:
         die("run", f"no successful pilot of {name} in {' or '.join(roots)}: {again}")
     now_on = claude_version()
     for case in [c for c in good if c in picked] or good:
-        _, _, pilot, trace, version = good[case]
-        print(f"bench-rules run: pilot of {name} ({pilot}): {trace}", flush=True)
-        if not os.path.exists(trace):
+        pilot = good[case]
+        print(f"bench-rules run: pilot of {name} ({pilot['label']}): {pilot['trace']}", flush=True)
+        if not os.path.exists(pilot["trace"]):
             print("bench-rules run: WARNING that trace is gone from disk", file=sys.stderr)
         # Not part of the pilot's state: another version is a doubt, not a refusal.
+        version = pilot["claude_version"]
         if version and now_on and version != now_on:
             print(f"bench-rules run: WARNING the pilot of {case} ran on Claude Code {version}, this run on "
                   f"{now_on}: an update can change what a session loads. In doubt, run `preflight` again",
@@ -1391,6 +1414,47 @@ def model_warnings(labels, arms_models, names):
             if unsure else [])
 
 
+def grader_table(arms, labels, names):
+    """Passes/runs per case and grader, then per arm."""
+    lines = ["| Case | Grader | " + " | ".join(labels) + " |",
+             "|---|---|" + "---|" * len(labels)]
+    totals = {l: [0, 0] for l in labels}
+    for n in names:
+        for g in sorted(set().union(*(c[n]["graders"] for _, _, c in arms))):
+            cells = []
+            for l, _, c in arms:
+                p, k = c[n]["graders"].get(g, (0, 0))
+                totals[l][0] += p
+                totals[l][1] += k
+                cells.append(f"{p}/{k}")
+            lines.append(f"| {n} | {g} | " + " | ".join(cells) + " |")
+    lines.append("| **all** | | " + " | ".join(f"**{p}/{k}**" for p, k in totals.values()) + " |")
+    return lines
+
+
+def arm_table(arms, summaries, arms_models):
+    """One row per arm: its errors, denials, score, cost, judge, model and version."""
+    lines = ["| Arm | Runs | Errors | Runs with a denial or ungranted tool | Mean score | Cost (USD) | Split judge votes "
+             "| Model | Claude Code |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for (l, d, c), rows, models in zip(arms, summaries, arms_models):
+        runs = [r for v in c.values() for r in v["runs"]]
+        errs = sum(1 for r in runs if r.get("error"))
+        scores = [r["score"] for r in runs if r.get("score") is not None]
+        mean = sum(scores) / len(scores) if scores else 0
+        votes = [v for r in runs for v in map(judge_votes, r.get("graders") or []) if v]
+        split = f"{sum(len(set(v)) > 1 for v in votes)}/{len(votes)}" if votes else "n/a"
+        # Denials live in the traces: read `run`'s summary when present. Its rows
+        # cover both arms of a with-without result; `Runs` counts `with` alone.
+        denied = "n/a"
+        if rows is not None:
+            denied = sum(1 for r in rows if r.get("arm") == "with" and (r.get("denials") or r.get("ungranted")))
+        model = ", ".join(sorted({model_label(*m) for m in models.values()}))
+        lines.append(f"| {l} | {len(runs)} | {errs} | {denied} | {mean:.2f} | {d['costUsd']:.2f} | {split} "
+                     f"| {model} | {d.get('claudeVersion') or 'unknown'} |")
+    return lines
+
+
 def compare(args):
     """No significance test: read small gaps as noise."""
     if len(args) < 3:
@@ -1414,39 +1478,7 @@ def compare(args):
         print(f"bench-rules compare: {warning}", file=sys.stderr)
 
     lines = ["Cell = passes/runs.", *(l for w in warnings for l in ("", w)), "",
-             "| Case | Grader | " + " | ".join(labels) + " |",
-             "|---|---|" + "---|" * len(labels)]
-    totals = {l: [0, 0] for l in labels}
-    for n in names:
-        for g in sorted(set().union(*(c[n]["graders"] for _, _, c in arms))):
-            cells = []
-            for l, _, c in arms:
-                p, k = c[n]["graders"].get(g, (0, 0))
-                totals[l][0] += p
-                totals[l][1] += k
-                cells.append(f"{p}/{k}")
-            lines.append(f"| {n} | {g} | " + " | ".join(cells) + " |")
-    lines.append("| **all** | | " + " | ".join(f"**{p}/{k}**" for p, k in totals.values()) + " |")
-
-    lines += ["", "| Arm | Runs | Errors | Runs with a denial or ungranted tool | Mean score | Cost (USD) | Split judge votes "
-              "| Model | Claude Code |",
-              "|---|---|---|---|---|---|---|---|---|"]
-    for (l, d, c), rows, models in zip(arms, summaries, arms_models):
-        runs = [r for v in c.values() for r in v["runs"]]
-        errs = sum(1 for r in runs if r.get("error"))
-        scores = [r["score"] for r in runs if r.get("score") is not None]
-        mean = sum(scores) / len(scores) if scores else 0
-        votes = [v for r in runs for v in map(judge_votes, r.get("graders") or []) if v]
-        split = f"{sum(len(set(v)) > 1 for v in votes)}/{len(votes)}" if votes else "n/a"
-        # Denials live in the traces: read `run`'s summary when present. Its rows
-        # cover both arms of a with-without result; `Runs` counts `with` alone.
-        denied = "n/a"
-        if rows is not None:
-            denied = sum(1 for r in rows if r.get("arm") == "with" and (r.get("denials") or r.get("ungranted")))
-        model = ", ".join(sorted({model_label(*m) for m in models.values()}))
-        lines.append(f"| {l} | {len(runs)} | {errs} | {denied} | {mean:.2f} | {d['costUsd']:.2f} | {split} "
-                     f"| {model} | {d.get('claudeVersion') or 'unknown'} |")
-
+             *grader_table(arms, labels, names), "", *arm_table(arms, summaries, arms_models)]
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
         f.write("\n".join(lines) + "\n")
