@@ -8,4 +8,5 @@
 - **Done when:**
   - [ ] the plugin is in `.claude-plugin/marketplace.json`, with a `CHANGELOG.md` section for its version, and CI has tagged it after the merge
   - [ ] the README has the bench section right after "Why", in place of "A/B test a `CLAUDE.md` rule or a skill", and its "Install" section names every listed plugin
+  - [ ] the README says, before the install command, that the bench is tested on Linux only (owner, 2026-12-26)
   - [ ] the README's install command works in a session that has no clone of this repository

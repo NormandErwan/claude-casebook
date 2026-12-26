@@ -13,6 +13,7 @@
   7. new grader: try it on a good and a bad reply
   8. `SessionStart` line: with and without it
   9. baseline that passes in the pilot: fix the eval before the full run
+  Interview for `SPEC.md`, owner, 2026-12-26: when two qualities conflict, a right conclusion comes first, then cost, then simplicity. The first published version promises Linux only (Claude Code web sessions and WSL included); macOS and Windows are announced as untested.
 - **Next:** draft the plugin's `SPEC.md` from the skill, `METHOD.md` "Testing a rule change" and the ledger rows, then list each rule with its case.
 - **Done when:**
   - [ ] `SPEC.md` written and reviewed by the owner
