@@ -12,6 +12,7 @@
   - [x] eval-bench-spec
   - [x] detect-removed-rule-opus
   - [x] compare-show-models
+  - [x] count-denials-per-arm
   - [ ] scan-traces-secrets
   - [ ] run-eval-bench-evals
   - [ ] write-bench-study

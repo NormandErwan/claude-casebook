@@ -47,4 +47,3 @@ Unplanned tasks:
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
 1. [control-case-rule](backlog/tasks/control-case-rule.md)
 1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)
-1. [count-denials-per-arm](backlog/tasks/count-denials-per-arm.md)

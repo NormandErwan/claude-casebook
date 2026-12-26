@@ -18,6 +18,12 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   in the traces by `run`; for a result of an earlier version, the table shows the model asked for,
   marked `(requested)`.
 
+### Fixed
+
+- `bench-rules.py compare` counted the runs with a denial or an ungranted tool over both arms of a
+  `--ablation with-without` result, while its `Runs` column counts the runs with the plugin only. Both
+  now cover the same runs; the denials of the others are in `<name>.runs.jsonl`.
+
 ## [0.14.0] - 2026-12-25
 
 First version as its own plugin. It was the `test-rule-change` skill of `casebook` up to 0.13.0, and
