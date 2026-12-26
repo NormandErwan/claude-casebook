@@ -112,7 +112,9 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 | 4-6 | `bench-rules.py scan DIR` | no secret in the traces, with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn |
 | 6 | `bench-rules.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | the arms have the same cases, graders and `--ablation` mode, else run both again alike; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model) |
 
-- Run every arm with the same case flags, model and runs.
+- Run every arm with the same case flags, model and runs. `bench-rules.py` self-tests at no
+  cost, from the repo root: `python3 -m unittest discover -s
+  plugins/bench-rules/skills/bench-rules/scripts`.
 - A tool without an `--allow-tools` grant is removed, not denied: the call fails as "No such
   tool available". Read the "ungranted tool" column of the comparison before trusting a score.
 - `scripts/check-eval-launch.py` is the hook that blocks a paid `claude plugin eval` typed by hand.
