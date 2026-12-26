@@ -11,6 +11,13 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 
 ## [Unreleased]
 
+### Added
+
+- `bench-rules.py compare` shows the model and the Claude Code version of each arm, and warns when the
+  arms ran on different models, or when it cannot tell. It still writes the table. The model is read
+  in the traces by `run`; for a result of an earlier version, the table shows the model asked for,
+  marked `(requested)`.
+
 ## [0.14.0] - 2026-12-25
 
 First version as its own plugin. It was the `test-rule-change` skill of `casebook` up to 0.13.0, and

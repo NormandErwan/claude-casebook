@@ -66,7 +66,7 @@ if "--json" in a:
         events = open(e["STUB_EVENTS"]).read().replace("@ROOT@", root)
     else:
         events = json.dumps({"type": "system", "subtype": "init", "cwd": ws}) + "\n"
-        events += json.dumps({"type": "assistant", "message": {"content": [
+        events += json.dumps({"type": "assistant", "message": {"model": "claude-real-1", "content": [
             {"type": "tool_use", "id": "1", "name": "Skill", "input": {"skill": "a:alpha"}}]}}) + "\n"
     with open(trace, "w") as f:
         f.write(events)
@@ -847,6 +847,131 @@ class AbTest(Base):
         result(self.p("new.json"), [2], score=False)
         self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
         self.assertIn("| new | 3 | 0 | n/a | 0.00 |", read(self.p("cmp.md")))
+
+    def arm(self, name, ran_on=(), override=None, case_model=None, version="x"):
+        """A one-case result; `ran_on`: the models of the summary `run` writes, () for none."""
+        result(self.p(f"{name}.json"), [2])
+        def change(d):
+            d["claudeVersion"], d["suite"] = version, {"modelOverride": override} if override else {}
+            if case_model:
+                d["cases"][0]["model"] = case_model
+        self.edit_result(f"{name}.json", change)
+        if ran_on:
+            write(self.p(f"{name}.runs.jsonl"), "".join(
+                json.dumps({"case": "c0", "arm": "with", "run": i, "models": [m]}) + "\n"
+                for i, m in enumerate(ran_on)))
+
+    def compare_models(self):
+        """(last two cells of each arm's row, stderr, table) of `compare` on arms old and new."""
+        out = self.p("cmp.md")
+        r = self.ok("compare", out, self.p("old.json"), self.p("new.json"))
+        table = read(out)
+        rows = [[c.strip() for c in l.split("|")[1:-1]] for l in table.split("| Arm |")[1].splitlines()]
+        return {c[0]: c[-2:] for c in rows if c and c[0] in ("old", "new")}, r.stderr, table
+
+    def test_compare_warns_when_models_differ(self):
+        self.arm("old", ["claude-sonnet-1"] * 3)
+        self.arm("new", ["claude-opus-1"] * 3)
+        cells, err, table = self.compare_models()
+        self.assertEqual([cells["old"][0], cells["new"][0]], ["claude-sonnet-1", "claude-opus-1"])
+        for text in (err, table):
+            self.assertIn("WARNING models differ", text)
+            self.assertIn("c0: old claude-sonnet-1, new claude-opus-1", text)
+            self.assertIn("includes the effect of the model", text)
+        self.assertIn("| c0 | fired | 2/3 | 2/3 |", table)
+
+    def test_compare_does_not_warn_on_the_same_model(self):
+        self.arm("old", ["claude-opus-1"] * 3)
+        self.arm("new", ["claude-opus-1"] * 3)
+        _, err, table = self.compare_models()
+        self.assertNotIn("WARNING models differ", err + table)
+        self.assertNotIn("cannot tell", err + table)
+
+    def test_compare_shows_the_model_that_ran_not_the_requested_one(self):
+        self.arm("old", ["claude-opus-1"], override="opus", case_model="claude-sonnet-1")
+        self.arm("new", ["claude-opus-1"], case_model="opus")
+        cells, err, _ = self.compare_models()
+        self.assertEqual([cells["old"][0], cells["new"][0]], ["claude-opus-1"] * 2)
+        self.assertNotIn("model", err)
+
+    def test_compare_without_summary_shows_the_requested_model(self):
+        self.arm("old", override="claude-opus-1", case_model="claude-sonnet-1")
+        self.arm("new", case_model="claude-sonnet-1")
+        cells, err, _ = self.compare_models()
+        self.assertEqual(cells["old"][0], "claude-opus-1 (requested)")
+        self.assertEqual(cells["new"][0], "claude-sonnet-1 (requested)")
+        self.assertIn("WARNING models differ", err)
+
+    def test_compare_cannot_tell_an_unknown_model_or_an_alias(self):
+        for old, new in (({"ran_on": ["claude-opus-1"]}, {}), ({"ran_on": ["claude-opus-1"]}, {"override": "opus"}),
+                         ({"override": "opus"}, {"override": "opus"}), ({}, {})):
+            with self.subTest(old=old, new=new):
+                for name, arm in (("old", old), ("new", new)):
+                    if os.path.exists(self.p(f"{name}.runs.jsonl")):
+                        os.remove(self.p(f"{name}.runs.jsonl"))
+                    self.arm(name, **arm)
+                cells, err, table = self.compare_models()
+                self.assertEqual(cells["new"][0], "opus (requested)" if new else "unknown")
+                for text in (err, table):
+                    self.assertIn("cannot tell whether the arms ran on the same model", text)
+                    self.assertNotIn("models differ", text)
+                os.remove(self.p("cmp.md"))
+
+    def test_compare_takes_two_forms_of_an_id_for_one_model(self):
+        self.arm("old", ["claude-opus-1"])
+        for asked in ("claude-opus-1-20251001", "claude-opus-1[1m]"):
+            with self.subTest(asked=asked):
+                self.arm("new", override=asked)
+                cells, err, _ = self.compare_models()
+                self.assertEqual(cells["new"][0], "claude-opus-1 (requested)")
+                self.assertNotIn("model", err)
+                os.remove(self.p("cmp.md"))
+
+    def test_compare_reads_the_models_of_the_compared_runs_only(self):
+        for name in ("old", "new"):
+            self.arm(name, ["claude-opus-1"])
+        with open(self.p("new.runs.jsonl"), "a") as f:
+            f.write(json.dumps({"case": "c0", "arm": "without", "models": ["claude-sonnet-1"]}) + "\n")
+        cells, err, _ = self.compare_models()
+        self.assertEqual(cells["new"][0], "claude-opus-1")
+        self.assertNotIn("model", err)
+
+    def test_compare_shows_every_model_of_a_case(self):
+        self.arm("old", ["claude-opus-1"], version=None)
+        self.arm("new", ["claude-opus-1", "claude-sonnet-1"])
+        cells, err, _ = self.compare_models()
+        self.assertEqual(cells["new"][0], "claude-opus-1 + claude-sonnet-1")
+        self.assertEqual(cells["old"][1], "unknown")
+        self.assertIn("WARNING models differ", err)
+
+    def test_compare_checks_models_case_by_case(self):
+        for name, models in (("old", ("claude-a-1", "claude-b-1")), ("new", ("claude-b-1", "claude-a-1"))):
+            result(self.p(f"{name}.json"), [1, 1])
+            write(self.p(f"{name}.runs.jsonl"), "".join(
+                json.dumps({"case": f"c{j}", "arm": "with", "models": [m]}) + "\n" for j, m in enumerate(models)))
+        cells, err, _ = self.compare_models()
+        self.assertEqual(cells["old"][0], cells["new"][0])
+        self.assertIn("c0: old claude-a-1, new claude-b-1; c1: old claude-b-1, new claude-a-1", err)
+
+    def test_compare_shows_the_claude_code_version_of_each_arm(self):
+        self.arm("old", ["claude-opus-1"], version="2.1.1")
+        self.arm("new", ["claude-opus-1"], version="2.1.2")
+        cells, _, _ = self.compare_models()
+        self.assertEqual([cells["old"][1], cells["new"][1]], ["2.1.1", "2.1.2"])
+
+    def test_run_summary_names_the_model_for_compare(self):
+        self.build("a-base")
+        self.pilot("--model", "asked")
+        self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, "--model", "asked")
+        self.assertEqual(json.loads(read(self.p("o.runs.jsonl")))["models"], ["claude-real-1"])
+
+    def test_summary_models_are_those_of_the_main_agent(self):
+        said = lambda model, parent=None: json.dumps(
+            {"type": "assistant", "parent_tool_use_id": parent, "message": {"model": model, "content": []}})
+        write(self.p("t.jsonl"), "\n".join((
+            said("claude-main-1-20251001"), said("claude-main-1"), said("claude-sub-1", "tool-1"),
+            said("<synthetic>"), '{"type": "assistant", "message": "odd"}')))
+        self.assertEqual(cli.summarize(self.p("t.jsonl"))["models"], ["claude-main-1"])
 
     def edit_result(self, name, change):
         d = json.loads(read(self.p(name)))
