@@ -51,7 +51,7 @@ is named).
 | R9 | Baseline that fails | A case whose baseline (the arm without the change) passes its pilots is fixed, not scored | A/B test plan | case 9 | `unverified` |
 | R10 | Arms alike but for the change | The arms differ only by the tested change | Scripts | [`test_edit`][cli], [`test_build_*`][cli], [`test_diff*`][cli] | `met` for the commands; `unverified` for the agent's part: `run` does not check that `diff` was called |
 | R11 | Checked paid runs | A paid run goes through the script's checks, after a successful pilot of the same arm in which the tested text was loaded | A/B test plan, Scripts, `hooks/hooks.json` | [`PreflightTest`][cli], [`test_run_refuses_*`][cli], [`test_check_eval_launch.py`][launch] | `met`; the forms the hook misses are in its header |
-| R12 | Like with like | Two results are compared only when their scores count the same thing, and the comparison shows the model and the Claude Code version of each arm | Scripts | [`test_compare_*`][cli] | `gap`: the model is not shown (`compare-show-models`) |
+| R12 | Like with like | Two results are compared only when their scores count the same thing, and the comparison shows the model and the Claude Code version of each arm | Scripts | [`test_compare_*`][cli] | `met` |
 | R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts | [`test_run_keeps_*`][cli], [`test_credential_names`][cli] | `gap`: file contents are not checked (`scan-traces-secrets`) |
 | R14 | Standalone on Linux | The plugin works on Linux with no other plugin installed | whole plugin | installed alone at no cost on 2026-12-25 (`casebook/provenance.md`, row 0.14.0): session-start line, hook, `edit`, `build`, `diff` | `unverified` for a full test, from pilot to comparison |
 | R15 | Loads when needed | The skill loads when a request calls for it, and stays closed otherwise | the `description` of `SKILL.md` | trigger cases | `unverified` |
@@ -124,7 +124,7 @@ nothing refuses an arm built by hand.
 | R6.5 | read the column of calls to tools the case did not grant | the pilot already warns | [`test_ungranted_warns`][cli] |
 | R7.2 | count the skills every arm shares | only for tests of when a skill loads; one incident (I6) | reading the FAILs (R6) |
 | R10.4 | isolate the arms | the runner does it | [`test_foreign_memory`][cli]; nothing stops a test made with subagents |
-| R10.5 | same settings for every arm | the script compares each arm with its pilot, not the arms with each other | `compare-show-models`, for the model |
+| R10.5 | same settings for every arm | the script compares each arm with its pilot, not the arms with each other | the warning of `compare`, for the model ([`test_compare_warns_when_models_differ`][cli]) |
 | R11.6 | pilot each case with a new setup | the script warns | the warning of `run` |
 | R13.1 | keep the traces of a temporary machine | the script keeps them, by default in a cache lost with the machine; choosing another place and committing are left to the agent | the traces repository, after each series |
 | R13.2 | look for secrets before committing traces | a case would show that the agent thinks of it once, not that no secret passes | the agent, until `scan-traces-secrets` |

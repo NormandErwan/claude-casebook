@@ -24,10 +24,11 @@ usage:
       runs announced, cases x runs x arms. Refuses another count, a repeated
       --case, and an arm not piloted as it is now with the same model and tools
   bench-rules.py compare OUT.md A.json B.json [C.json...]
-      passes/runs per case, grader and arm, then per-arm totals and
-      split judge votes. Refuses arms
-      whose graders (names or texts) or --ablation mode differ; warns when a
-      result does not store the texts
+      passes/runs per case, grader and arm, then per-arm totals, split judge
+      votes, model and Claude Code version. Refuses arms whose graders (names or
+      texts) or --ablation mode differ; warns when a result does not store the
+      texts, and when the arms ran, or may have run, on different models. The
+      model comes from OUT.runs.jsonl, else the one asked for, "(requested)"
 
 preflight and run keep each run's trace.jsonl and workspace (files/) in
 DIR/<arm>/<UTC time>-<pilot|run>/<case>/<with|without>-<run>/, the pilot's result
@@ -369,14 +370,29 @@ def last_reply(events, n=15):
 
 # summarize: per-run audit line from a kept trace.
 
+def bare_id(model):
+    """A model id without its release date or context size ("[1m]"): the same model
+    is written with and without them."""
+    return re.sub(r"(-\d{8})?(\[\w+\])?$", "", model)
+
+
+def main_models(events):
+    """The models that wrote the main agent's replies, normally one. Subagents may run
+    on another model, and Claude Code signs its own messages <synthetic>."""
+    said = [e["message"].get("model") for e in events if e.get("type") == "assistant"
+            and not e.get("parent_tool_use_id") and isinstance(e.get("message"), dict)]
+    return sorted({bare_id(m) for m in said if isinstance(m, str) and m != "<synthetic>"})
+
+
 def summarize(trace):
     """Tool use of one run. `ungranted`: calls to a tool plugin eval removed
     (no --allow-tools grant): they fail as "No such tool available", not as
     permission denials."""
     s = {"skills": [], "tools": [], "files": [], "bash_writes": [], "denials": [],
          "ungranted": []}
-    names = {}
-    for e in read_events(trace):
+    names, events = {}, read_events(trace)
+    s["models"] = main_models(events)
+    for e in events:
         if e.get("type") == "result":
             s["denials"] = [d.get("tool_name") for d in e.get("permission_denials") or []
                             if isinstance(d, dict)]
@@ -1106,7 +1122,8 @@ def load(path):
                            for r in runs), len(runs)) for g in names}
         # What each grader checks; an older result may list names only, in its runs.
         definitions = {g["name"]: g for g in c.get("graders") or []} or {g: None for g in names}
-        cases[c["name"]] = {"graders": graders, "definitions": definitions, "runs": runs}
+        cases[c["name"]] = {"graders": graders, "definitions": definitions, "runs": runs,
+                            "model": c.get("model")}
     return os.path.splitext(os.path.basename(path))[0], d, cases
 
 
@@ -1138,6 +1155,50 @@ def check_alike(arms):
     return names
 
 
+def read_summary(path):
+    """The rows `run` wrote beside a result, None without them."""
+    if not os.path.exists(summary_path(path)):
+        return None
+    with open(summary_path(path)) as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def models_by_case(d, cases, rows):
+    """{case: (models, sure)} of an arm. Sure: read in the traces by `run`. Else the
+    model asked for, --model first as it replaces the case's: it may be an alias."""
+    override = (d.get("suite") or {}).get("modelOverride")
+    found = {}
+    for name, case in cases.items():
+        ran = {m for r in rows or [] if r.get("case") == name and r.get("arm") == "with"
+               for m in r.get("models") or []}
+        asked = override or case["model"]
+        found[name] = (ran, True) if ran else ({bare_id(asked)} if asked else set(), False)
+    return found
+
+
+def model_label(models, sure):
+    return " + ".join(sorted(models)) + ("" if sure else " (requested)") if models else "unknown"
+
+
+def model_warnings(labels, arms_models, names):
+    """Warnings on the cases whose arms ran, or may have run, on different models."""
+    differ, unsure = [], []
+    for n in names:
+        found = [m[n] for m in arms_models]
+        # A full id can be compared. An alias like "opus" cannot, even with itself:
+        # the model it names changes over time.
+        known = [frozenset(models) for models, sure in found
+                 if models and (sure or all(m.startswith("claude-") for m in models))]
+        if len(known) == len(found) and len(set(known)) == 1:
+            continue
+        kind = differ if len(set(known)) > 1 else unsure
+        kind.append(f"{n}: " + ", ".join(f"{l} {model_label(*m)}" for l, m in zip(labels, found)))
+    return ([f"WARNING models differ, so the gap includes the effect of the model ({'; '.join(differ)})"]
+            if differ else []) + (
+           [f"WARNING cannot tell whether the arms ran on the same model ({'; '.join(unsure)})"]
+            if unsure else [])
+
+
 def compare(args):
     """No significance test: read small gaps as noise."""
     if len(args) < 3:
@@ -1152,14 +1213,15 @@ def compare(args):
         die("compare", f"same arm label from two files: {dup}: rename one")
     names = check_alike(arms)
     unstored = [l for l, _, c in arms if not all(any(c[n]["definitions"].values()) for n in names)]
-    warning = (f"WARNING grader texts not stored in {', '.join(unstored)}: only their names were compared"
-               if unstored else "")
-    if warning:
+    warnings = ([f"WARNING grader texts not stored in {', '.join(unstored)}: only their names were compared"]
+                if unstored else [])
+    summaries = [read_summary(p) for p in paths]
+    arms_models = [models_by_case(d, c, rows) for (_, d, c), rows in zip(arms, summaries)]
+    warnings += model_warnings(labels, arms_models, names)
+    for warning in warnings:
         print(f"bench-rules compare: {warning}", file=sys.stderr)
-    versions = {a[1].get("claudeVersion") for a in arms}
 
-    lines = [f"Claude Code {', '.join(sorted(map(str, versions)))}. Cell = passes/runs.",
-             *(["", warning] if warning else []), "",
+    lines = ["Cell = passes/runs.", *(l for w in warnings for l in ("", w)), "",
              "| Case | Grader | " + " | ".join(labels) + " |",
              "|---|---|" + "---|" * len(labels)]
     totals = {l: [0, 0] for l in labels}
@@ -1174,9 +1236,10 @@ def compare(args):
             lines.append(f"| {n} | {g} | " + " | ".join(cells) + " |")
     lines.append("| **all** | | " + " | ".join(f"**{p}/{k}**" for p, k in totals.values()) + " |")
 
-    lines += ["", "| Arm | Runs | Errors | Runs with a denial or ungranted tool | Mean score | Cost (USD) | Split judge votes |",
-              "|---|---|---|---|---|---|---|"]
-    for (l, d, c), path in zip(arms, paths):
+    lines += ["", "| Arm | Runs | Errors | Runs with a denial or ungranted tool | Mean score | Cost (USD) | Split judge votes "
+              "| Model | Claude Code |",
+              "|---|---|---|---|---|---|---|---|---|"]
+    for (l, d, c), rows, models in zip(arms, summaries, arms_models):
         runs = [r for v in c.values() for r in v["runs"]]
         errs = sum(1 for r in runs if r.get("error"))
         scores = [r["score"] for r in runs if r.get("score") is not None]
@@ -1184,13 +1247,12 @@ def compare(args):
         votes = [v for r in runs for v in map(judge_votes, r.get("graders") or []) if v]
         split = f"{sum(len(set(v)) > 1 for v in votes)}/{len(votes)}" if votes else "n/a"
         # Denials live in the traces: read `run`'s summary when present.
-        summary = summary_path(path)
         denied = "n/a"
-        if os.path.exists(summary):
-            with open(summary) as f:
-                rows = [json.loads(line) for line in f if line.strip()]
+        if rows is not None:
             denied = sum(1 for r in rows if r.get("denials") or r.get("ungranted"))
-        lines.append(f"| {l} | {len(runs)} | {errs} | {denied} | {mean:.2f} | {d['costUsd']:.2f} | {split} |")
+        model = ", ".join(sorted({model_label(*m) for m in models.values()}))
+        lines.append(f"| {l} | {len(runs)} | {errs} | {denied} | {mean:.2f} | {d['costUsd']:.2f} | {split} "
+                     f"| {model} | {d.get('claudeVersion') or 'unknown'} |")
 
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:

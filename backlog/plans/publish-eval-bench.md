@@ -11,7 +11,7 @@
   - [x] extract-eval-bench-plugin
   - [x] eval-bench-spec
   - [x] detect-removed-rule-opus
-  - [ ] compare-show-models
+  - [x] compare-show-models
   - [ ] scan-traces-secrets
   - [ ] run-eval-bench-evals
   - [ ] write-bench-study
