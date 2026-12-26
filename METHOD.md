@@ -117,8 +117,8 @@ family of rules is phrased (trigger -> action) instead of adding a seventh rule.
 
 ## Adopting it
 
-1. Install the `casebook` and `bench-rules` plugins. The `SessionStart` hook of each reminds
-   Claude of its skill in every session.
+1. Install the `casebook` and `bench-rules` plugins. The `SessionStart` hook of `casebook`
+   reminds Claude of its skill in every session.
 2. Create `casebook/retrospective.md` and `casebook/provenance.md` from the templates, or let
    `log-rule-incident` create them on the first incident.
 3. Backfill provenance only for the rules you are about to change. A full archaeology pass is
