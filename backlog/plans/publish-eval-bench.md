@@ -9,7 +9,7 @@
   - [ ] a study in `docs/README.md` covers the problem, method, experiments, results, discussion, limits and future work; each term is defined at its first use, and each number links to its report
 - **Tasks:**
   - [x] extract-eval-bench-plugin
-  - [ ] eval-bench-spec
+  - [x] eval-bench-spec
   - [x] detect-removed-rule-opus
   - [ ] compare-show-models
   - [ ] scan-traces-secrets
