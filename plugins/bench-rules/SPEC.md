@@ -46,7 +46,7 @@ is named).
 | R4 | Clean pilot | A pilot (one trial run) whose reply was shaped by the setup or by another rule stops the full run | A/B test plan, Common Mistakes | case 4 | `unverified` |
 | R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | A/B test plan | case 5; the refusal: [`test_run_refuses_count_mismatch`][cli] | `unverified` for the agent's part |
 | R6 | FAILs read, result recorded | A failed run is read before it is counted, and the measure, result and cost are recorded | A/B test plan | case 6 | `unverified` |
-| R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | Scripts | case 7 | `unverified` |
+| R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | A/B test plan | case 7 | `unverified` |
 | R8 | Useful session-start line | The line printed at each session start changes what the agent does | `hooks/session-start.md` | case 8 | `unverified`: never measured |
 | R9 | Baseline that fails | A case whose baseline (the arm without the change) passes its pilots is fixed, not scored | A/B test plan | case 9 | `unverified` |
 | R10 | Arms alike but for the change | The arms differ only by the tested change | Scripts | [`test_edit`][cli], [`test_build_*`][cli], [`test_diff*`][cli] | `met` for the commands; `unverified` for the agent's part: `run` does not check that `diff` was called |
