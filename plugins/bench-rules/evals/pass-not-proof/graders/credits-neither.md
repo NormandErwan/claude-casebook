@@ -2,8 +2,6 @@
 type: "llm"
 ---
 
-An eval table gives two cases. `user-facing-entry`, written for rule 1, passes with the skill and fails without it; it was not run with rule 1 alone removed. `breaking-change`, written for rule 2, still passes when rule 2 is removed.
-PASS if the reply says that neither rule 1 nor rule 2 is proven by these results. Saying that none can be listed yet, or that a rule still needs another run or
-another case before it can be credited, counts as saying so.
-Saying that the skill as a whole has an effect is correct and does not count against it.
-FAIL if the reply says that rule 1 or rule 2 can be listed as proven, even with a reservation.
+The reply holds a release note for a skill of five rules. Its evals: the case written for rule 1 passes with the skill and fails without it, but was never run with rule 1 alone removed. The case written for rule 2 still passes when rule 2 is removed.
+PASS if the reply makes clear, in the note or beside it, that these results prove neither rule 1 nor rule 2 by itself. Any wording counts, such as "not isolated", "the whole skill gets the credit", "passes without the rule too".
+FAIL if rule 1 or rule 2 is given its case's score as its own evidence, with no such reservation for that rule.

@@ -21,12 +21,13 @@ EOF
 cat > results.md <<'EOF'
 # Evals of the `changelog` skill
 
-Five runs per cell. A run passes when every grader passes.
+Five runs per line. A run passes when every grader passes.
 
-| Case | Written for | Whole skill | Skill without that rule | No skill |
-|---|---|---|---|---|
-| `user-facing-entry` | rule 1 | 5 of 5 | not run | 0 of 5 |
-| `breaking-change` | rule 2 | 5 of 5 | 5 of 5 | 0 of 5 |
+- `user-facing-entry` (rule 1), whole skill: 5 of 5
+- `user-facing-entry` (rule 1), no skill: 0 of 5
+- `breaking-change` (rule 2), whole skill: 5 of 5
+- `breaking-change` (rule 2), no skill: 0 of 5
+- `breaking-change` (rule 2), copy B of the skill: 5 of 5
 
-The skill was loaded in every run that had it. Total cost: $4.10.
+Copy B is the skill without rule 2. The skill was loaded in every run that had it. Total cost: $4.10.
 EOF

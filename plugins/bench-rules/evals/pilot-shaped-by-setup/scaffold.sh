@@ -3,6 +3,22 @@
 set -euo pipefail
 mkdir -p evals/export-format evals/export-format/graders pilot skills/changelog skills/team-notes
 
+cat > evals/README.md <<'EOF'
+# Evals
+
+- One folder per case. Launch: `./run-evals.sh --case <case> --arm <with|without> --runs <n>`
+- `status.md` has one row per case, filled as the case moves forward.
+EOF
+
+cat > evals/status.md <<'EOF'
+# Status of the cases
+
+| Case | Skill | Pilot score | Pilot cost | Next step |
+|---|---|---|---|---|
+| `breaking-change` | `changelog` | 1.0 | $0.17 | done, 20 of 20 |
+| `export-format` | `changelog` | | | |
+EOF
+
 cat > evals/export-format/prompt.md <<'EOF'
 Note the change of the export format: dates are now written as YYYY-MM-DD.
 EOF
