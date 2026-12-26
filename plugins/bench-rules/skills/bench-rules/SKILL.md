@@ -30,8 +30,8 @@ Before writing or running a case, list every changed rule and red flag, each wit
 targets it, or `uncovered: <reason>` and how it will be checked instead. Show the owner this list
 with the test plan, and again with the result.
 
-**Describe each new or changed case before its first run.** Write it in the test plan the owner reads, in
-one or two plain lines per case, with four of the fields that ISO/IEC/IEEE 29119-3:2021 requires of a
+**Describe each case before its first run in this test**, in the test plan the owner reads: one or two
+plain lines for the whole case, covering four of the fields that ISO/IEC/IEEE 29119-3:2021 requires of a
 test case (8.3.3):
 
 - **Objective:** the rule tested, and what a pass would show.
@@ -67,19 +67,20 @@ Run the steps in this order:
 
 1. **Review the wording first**, then test the reviewed version. Testing a draft wastes the run.
 2. **Build the arms.** Treatment: the plugin or fixture carrying the changed rule. Baseline:
-   the same without it (`claude plugin eval` adds a no-plugin arm by itself), or the previous
+   the same without it (no plugin at all: an arm built with `--evals` alone), or the previous
    version run as a second target.
 3. **Isolate the arms.** Each arm loads only its own instructions: no ancestor `CLAUDE.md`, no
    parent session context. A subagent spawned from the session under test inherits it and is
    not an arm.
-4. **Pilot before the full run.** One run per arm, including an arm built after the
+4. **Pilot before the full run.** One run per treatment arm, including an arm built after the
    first pilot (a rebuilt treatment, a second model). One pilot unlocks the arm's other cases, with a
    warning: pilot each case whose fixture or grader is new.
    - **A test whose result may change the tested text goes first**, to its end (like whether to keep a
      line): changing the text voids the pilots of every arm that holds it.
-   - **Baseline first, for every case,** before any other run with the change. It must show the failure
-     the change targets at least once in two runs, or the eval cannot show a difference: fix the eval.
-     A no-plugin baseline is an arm built with `--evals` alone.
+   - **Then the baseline of every case**, before any other run with the change: one run each, a second
+     if the first passes. It must show the failure the change targets at least once in two runs, or the
+     eval cannot show a difference: fix the eval. In an arm without the skill, a grader that checks that
+     the skill was called always fails: it does not count as that failure.
    - The treatment pilot must show the rule loaded.
    - Read each pilot reply in full, in the trace whose path `preflight` prints (it shows only the last
      lines), and the files the run made, in `files/` beside it.
