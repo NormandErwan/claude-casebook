@@ -30,6 +30,11 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 - The skill is about a sixth shorter, with the same rules: what the script says when it refuses is no
   longer repeated in the skill, and each step is a list.
 
+### Removed
+
+- The reminder printed at each session start. In two trial runs without it, Claude still loaded the skill
+  by itself.
+
 ### Fixed
 
 - `bench-rules.py compare` counted the runs with a denial or an ungranted tool over both arms of a

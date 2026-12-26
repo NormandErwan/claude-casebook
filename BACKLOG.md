@@ -39,6 +39,7 @@ Unplanned tasks:
 
 1. [backlog-slicing-from-incremental](backlog/tasks/backlog-slicing-from-incremental.md)
 1. [list-write-skill-rules](backlog/tasks/list-write-skill-rules.md)
+1. [try-stronger-judge](backlog/tasks/try-stronger-judge.md)
 1. [print-eval-estimate](backlog/tasks/print-eval-estimate.md)
 1. [check-case-git-repository](backlog/tasks/check-case-git-repository.md)
 1. [automate-changelogs](backlog/tasks/automate-changelogs.md)
@@ -47,3 +48,5 @@ Unplanned tasks:
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
 1. [control-case-rule](backlog/tasks/control-case-rule.md)
 1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)
+1. [check-arm-name-before-pilot](backlog/tasks/check-arm-name-before-pilot.md)
+1. [scan-ignore-message-ids](backlog/tasks/scan-ignore-message-ids.md)
