@@ -1,6 +1,6 @@
 # run-eval-bench-evals: Write and pass the eval bench's own evals
 - **Status:** ready
-- **Blocked by:** eval-bench-spec
+- **Blocked by:** eval-bench-spec, compare-show-models, scan-traces-secrets
 - **Cost:** high
 - **Gain:** high
 - **Context:** a plugin enters the marketplace only once its evals pass (`CLAUDE.md`). Rough estimate for six cases: $25, Sonnet and Opus together. The real number of cases comes from `eval-bench-spec`. From the [Opus report](../../docs/evidence/2026-12-25-removed-rule-on-opus/README.md): a run of `backlog` on Opus costs 1.8 to 2 times Sonnet. A request that pushes against the tested rule makes the run without the rule fail more easily: word requests neutrally, or say so with the result.
