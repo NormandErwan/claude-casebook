@@ -53,27 +53,14 @@ NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or
 
 ## Branches and merges
 
-- Plan with 3 or more tasks left that ship together within a few days -> plan branch
-  `<type>/<plan-id>`:
-  - Before its first task: a PR to `main` writes the branch name in the plan's `Decisions`; then cut
-    the branch from `main`. A session on this plan reads the backlog on that branch.
-  - Each task: branch cut from the up-to-date plan branch once the previous task is merged, PR to
-    the plan branch, squash merge.
-  - `main` moved -> merge it into the plan branch; never rebase the plan branch.
-  - A plugin's version changes once, in the plan's last task PR, not in each task.
-  - Plan done -> PR from the plan branch to `main`, merged with a merge commit, never a squash (it
-    would erase the task commits). The reply that hands it over tells the owner which button to use.
-- Long plan (an observation period, a wait on something outside) -> plan branch only for the group
-  of tasks that ships together.
-- Two plans changing the same plugin -> one plan branch at a time.
-- Any other task -> PR to `main`, squash merge.
-- One task, one PR: its closing, results and cost go in that PR, never in a follow-up one. Only a
-  task left at `owner steps pending` is closed later.
-- The PR title and description become the commit message on merge; the messages of the branch's
-  commits are lost -> what must stay (reason, measure, `Test waived:`) goes in the description.
-- Ledger row about a change made in a PR -> cite the PR (`#99`), never a commit of its branch, which
-  the squash leaves off `main`. Over `log-rule-incident`: the row goes in the same PR, once it has a
-  number. Rows that already cite a commit stay as they are.
+- Plan -> branch `<type>/<plan-id>`, named in the plan's `Decisions` on `main` first; its sessions
+  read the backlog there.
+  - Task -> branch cut from it once the previous task is merged, PR to it, squash.
+  - Plugin version -> bumped once, in the last task PR.
+  - Plan done -> PR to `main`, merge commit, never a squash; remind the owner.
+- Task in no plan -> PR to `main`, squash.
+- A merge keeps only the PR's title and description -> reason, measure and `Test waived:` go there.
+- Ledger row -> cites the PR (`#99`), not a commit, over `log-rule-incident`.
 
 ## Before pushing
 
