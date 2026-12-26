@@ -75,6 +75,11 @@ lands in the following commit of the same change, so the rule and its reason mer
   never measured.
 - **Review first, pilot first.** A run on a draft measures text that will not ship. A baseline
   that never fails cannot show the change helped, and a pilot finds that out for one run's cost.
+- **A case is described before it runs.** Whoever decides on the test can judge a case from its
+  description, without reading its files. An expected result written first cannot be fitted to the
+  reply.
+- **Cheap answers come first.** A case that passes without the change proves nothing, whatever the
+  other arm does. A result that changes the tested text makes earlier runs measure the old one.
 - **A pass is credited to a rule only when removing that rule breaks it.** On `prevent-drift`, both
   cases still passed with their rule removed from the skill's body ([evidence](docs/evidence/2026-12-23-map-rules-to-cases/README.md)).
 

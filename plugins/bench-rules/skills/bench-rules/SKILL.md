@@ -30,6 +30,15 @@ Before writing or running a case, list every changed rule and red flag, each wit
 targets it, or `uncovered: <reason>` and how it will be checked instead. Show the owner this list
 with the test plan, and again with the result.
 
+**Describe each new or changed case before its first run.** Write it in the test plan the owner reads, in
+one or two plain lines per case, with four of the fields that ISO/IEC/IEEE 29119-3:2021 requires of a
+test case (8.3.3):
+
+- **Objective:** the rule tested, and what a pass would show.
+- **Preconditions:** the setup the agent finds, with the trap it holds.
+- **Inputs:** the request given to the agent.
+- **Expected result:** what the reply or the files must show.
+
 A passing case proves only what its arms rule out. Take the first line that matches:
 
 | The case passes with the full plugin, and... | It is |
@@ -66,8 +75,11 @@ Run the steps in this order:
 4. **Pilot before the full run.** One run per arm, including an arm built after the
    first pilot (a rebuilt treatment, a second model). One pilot unlocks the arm's other cases, with a
    warning: pilot each case whose fixture or grader is new.
-   - The baseline must show the failure the change targets at least once in two runs, or the eval
-     cannot show a difference: fix the eval.
+   - **A test whose result may change the tested text goes first**, to its end (like whether to keep a
+     line): changing the text voids the pilots of every arm that holds it.
+   - **Baseline first, for every case,** before any other run with the change. It must show the failure
+     the change targets at least once in two runs, or the eval cannot show a difference: fix the eval.
+     A no-plugin baseline is an arm built with `--evals` alone.
    - The treatment pilot must show the rule loaded.
    - Read each pilot reply in full, in the trace whose path `preflight` prints (it shows only the last
      lines), and the files the run made, in `files/` beside it.

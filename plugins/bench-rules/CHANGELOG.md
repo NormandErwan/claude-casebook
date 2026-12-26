@@ -20,6 +20,10 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 - `bench-rules.py scan DIR` looks for secrets in kept traces, results and files, and prints where
   without showing the value. `preflight` and `run` do the same on what they keep, and warn. It needs
   Betterleaks (`pip install betterleaks-cli`); without it, both say that nothing was checked.
+- The skill asks for each new or changed case to be described before its first run: objective,
+  preconditions, inputs and expected result, four fields of a test case in ISO/IEC/IEEE 29119-3:2021.
+- The skill orders the runs: first a test whose result may change the tested text, then every case
+  without the change.
 
 ### Changed
 
