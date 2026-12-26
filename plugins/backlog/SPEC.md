@@ -159,7 +159,7 @@ situation -> action, one idea per sentence. Shape:
 
 - A case for every rule and red flag: too expensive for the budget; cases follow incidents.
 - Runs that remove one rule at a time, and checks of the graders: the method is in
-  `test-rule-change`, "Rule-to-case list".
+  `bench-rules`, "Rule-to-case list".
 - Haiku: out of scope for V1 (owner, 2026-12-19); its trigger gap is I5.
 - Writing a spec, a plan document or a step list for one phase of work: that is the job of
   `spec-driven-development` and `planning-and-task-breakdown` (addyosmani/agent-skills), which keep
@@ -178,4 +178,4 @@ situation -> action, one idea per sentence. Shape:
 - R18, `one-task-per-pr-assigned-branch` (resolved 2026-12-21): the read-only `.git` was not an eval
   sandbox limit but `TMPDIR=/tmp` (`claude plugin eval` denies writes under `/tmp`). The reworded grader
   was undone and the case re-run with TMPDIR outside `/tmp`: score 1, both tasks committed on their own
-  branches. No grader change needed; use `test-rule-change` (it moves TMPDIR) or set TMPDIR by hand.
+  branches. No grader change needed; use `bench-rules` (it moves TMPDIR) or set TMPDIR by hand.

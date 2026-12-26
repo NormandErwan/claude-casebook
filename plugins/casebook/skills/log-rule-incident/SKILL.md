@@ -1,6 +1,6 @@
 ---
 name: log-rule-incident
-version: 0.8.0
+version: 0.14.0
 description: Use when the user corrects you, when a rule or skill failed to fire or did not cover
   the case, when a tool block forced another approach, or when the user states a new preference.
   Also when adding, rewording or retiring a rule in a CLAUDE.md or a skill, or when asked to
@@ -48,7 +48,7 @@ the same change (a commit cannot cite its own hash): date, section, rule, commit
 
 - The rationale cites the incident: a `retrospective.md` row, an issue, a test.
 - A rewording adds a note to the existing row. A removal marks it `retired (<commit>, <date>)`.
-- An A/B test or a waived test is recorded in the row (see `test-rule-change`).
+- An A/B test or a waived test is recorded in the row.
 
 ## Processing proposed entries
 

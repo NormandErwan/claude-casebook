@@ -1,7 +1,7 @@
 # Evals
 
 How this repository runs its plugins' evals. The protocol (arms, pilot, recording) is
-`test-rule-change`'s; this page only holds what is specific to these plugins. Only `write-prompt`'s and `backlog`'s cases have been
+`bench-rules`'s; this page only holds what is specific to these plugins. Only `write-prompt`'s and `backlog`'s cases have been
 run in full (results in their rows of `casebook/provenance.md`; `backlog`'s 7 cases at 5 runs per arm on 0.3.0); every other case is written, load-checked, and
 unscored.
 
@@ -40,20 +40,26 @@ From the repository root. Each run starts in an empty workspace, but a user-leve
 skill under test (`~/.claude/skills/`, including skills synced from claude.ai) can still reach the
 no-plugin arm: the pilot must show that arm does not list the skill.
 
+Paid runs go through `bench-rules.py`: a hook blocks `claude plugin eval` typed by hand. Pilot each
+case with `$T preflight <plugin> <case> <case flags>` first. `<total>` is cases x runs x arms.
+
 ```bash
-# Pressure, quality, control: the default with-without ablation adds the no-plugin arm.
-claude plugin eval plugins/write-hook --tag pressure --tag control --max-cost-usd <cap>
+T="python3 plugins/bench-rules/skills/bench-rules/scripts/bench-rules.py"
+
+# Pressure, quality, control: --ablation with-without adds the no-plugin arm.
+$T run plugins/write-hook <out>.json --case 's*' --ablation with-without --runs 5 --expect-runs <total> --max-cost-usd <cap>
 
 # Trigger cases: the question is whether the skill loads, so one arm only.
-claude plugin eval plugins/write-skill --tag trigger --ablation none --max-cost-usd <cap>
+$T run plugins/write-skill <out>.json --case 'trigger-*' --runs 5 --expect-runs <total> --max-cost-usd <cap>
 
 # casebook writes its ledger: grant Write and Edit.
-claude plugin eval plugins/casebook --allow-tools Write Edit --max-cost-usd <cap>
+$T run plugins/casebook <out>.json --ablation with-without --allow-tools Write Edit --runs 5 --expect-runs <total> --max-cost-usd <cap>
 
 # backlog stages app.py (and BACKLOG.md) with a scaffold script: add --scaffold.
 # Auto memory off: otherwise the no-plugin arm tries to save "note for later" to its memory
 # directory, is denied, and replies about that denial (backlog 0.3.0 pilot).
-CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 claude plugin eval plugins/backlog --scaffold --allow-tools Write Edit --max-cost-usd <cap>
+# Two cases need Bash, so `bubblewrap` and `socat` too.
+CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 $T run plugins/backlog <out>.json --ablation with-without --scaffold --allow-tools Write Edit Bash --runs 5 --expect-runs <total> --max-cost-usd <cap>
 ```
 
 `--max-cost-usd 0` loads every case and stops before the first run, at no cost. It catches a
@@ -68,7 +74,7 @@ copy:
 
 ```bash
 rm -rf /tmp/casebook-nohook && cp -r plugins/casebook /tmp/casebook-nohook && rm -r /tmp/casebook-nohook/hooks
-claude plugin eval /tmp/casebook-nohook --tag d1 --allow-tools Write Edit --max-cost-usd <cap>
+$T run /tmp/casebook-nohook <out>.json --ablation with-without --allow-tools Write Edit --runs 5 --expect-runs <total> --max-cost-usd <cap>
 ```
 
 The `d1` correction case puts the correction in a single prompt. A correction that arrives

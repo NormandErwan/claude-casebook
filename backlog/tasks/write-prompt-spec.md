@@ -4,7 +4,7 @@
 - **Cost:** low
 - **Gain:** high
 - **Context:** one plan per skill, starting from its spec (owner, 2026-12-21). `CLAUDE.md` "Layout" gives the template; `plugins/backlog/SPEC.md` is the example. Evals target Opus only (owner, 2026-12-23).
-- **Next:** draft `plugins/write-prompt/SPEC.md` from the rebuilt history, the skill and its 35 eval cases, with each requirement's case or `uncovered: <reason>` (`test-rule-change`, "Rule-to-case list").
+- **Next:** draft `plugins/write-prompt/SPEC.md` from the rebuilt history, the skill and its 35 eval cases, with each requirement's case or `uncovered: <reason>` (`bench-rules`, "Rule-to-case list").
 - **Done when:**
   - [ ] `plugins/write-prompt/SPEC.md` written and reviewed by the owner
   - [ ] each open requirement is covered by a task in `ship-write-prompt`

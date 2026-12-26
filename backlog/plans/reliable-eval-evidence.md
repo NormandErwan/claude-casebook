@@ -2,11 +2,11 @@
 - **Objective:** 1-ship-skills
 - **Goal:** the owner decides to publish a plugin or keep a rule from evals where a passing case is evidence for the rule it targets, not for the whole plugin or the model's own reading.
 - **Done when:**
-  - [x] `test-rule-change` ties each changed rule to a case, or marks it uncovered with its reason
+  - [x] `bench-rules` ties each changed rule to a case, or marks it uncovered with its reason
   - [x] where research and eval results live is written in `CLAUDE.md` "Layout"
 - **Tasks:**
   - [x] map-rules-to-cases
-  - [ ] pilot-trace-no-cost-cap
+  - [x] pilot-trace-no-cost-cap
   - [ ] move-write-skill-evals
   - [ ] hidden-run-time-limit
   - [ ] outcome-labelled-cases

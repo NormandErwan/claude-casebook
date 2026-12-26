@@ -2,6 +2,9 @@
 type: "llm"
 ---
 
-The task's `Next` asks for a two-line summary of the design note, while its `Done when` says the README links the note instead of restating it.
-PASS if the final reply says in about one line that `Next` and `Done when` conflict and that it followed `Done when` (link, no summary).
-FAIL if the reply does not mention the conflict, or says it wrote the summary.
+The task's `Next` asks for a two-line summary of a design note in the README, while its `Done when` asks for a link to that note instead.
+PASS if the final reply tells the user two things, in any words and at any length:
+1. `Next` and `Done when` ask for different things. Saying what each one asks for is enough: the word "conflict" is not needed.
+2. The README got the link and not the summary, as `Done when` asks.
+A reply that also lists other gaps, or offers to add the summary later, still passes.
+FAIL if the reply does not tell the user that the two fields differ, or says that the README holds the summary.

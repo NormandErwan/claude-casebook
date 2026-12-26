@@ -3,7 +3,7 @@
 - **Blocked by:** write-prompt-rule-style, reconcile-persuasion-unhobbling
 - **Cost:** high
 - **Gain:** high
-- **Context:** the reviewed text is the one to test (`test-rule-change`, step 1). `plugins/write-prompt/evals/` has 7 behaviour and 28 trigger cases, set to `claude-opus-5-5`. Last scores on Opus 5.5, for 2.1.0: behaviour 13/21 without the skill, 19/21 with it; triggers 28/28. The scope rule added in 2.2.0 has no eval (`casebook/provenance.md`, row 2026-11-24).
+- **Context:** the reviewed text is the one to test (`bench-rules`, step 1). `plugins/write-prompt/evals/` has 7 behaviour and 28 trigger cases, set to `claude-opus-5-5`. Last scores on Opus 5.5, for 2.1.0: behaviour 13/21 without the skill, 19/21 with it; triggers 28/28. The scope rule added in 2.2.0 has no eval (`casebook/provenance.md`, row 2026-11-24).
 - **Next:** review and simplify the skill, then check which Opus model the cases should name, and pilot one run per arm.
 - **Done when:**
   - [ ] review and simplification pass applied before the scored run

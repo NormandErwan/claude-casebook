@@ -1,11 +1,14 @@
 # run-casebook-evals: Run the casebook evals and decide its marketplace entry
 - **Status:** ready
-- **Cost:** medium
+- **Blocked by:** casebook-spec
+- **Source:** [choices approved by the owner](../../docs/research/2026-12-23-quota-window-plan.md#choices-approved-by-the-owner-2026-12-23) (models, one case per requirement)
+- **Cost:** high
 - **Gain:** medium
-- **Context:** `plugins/casebook/evals/` has 2 cases (`correction-files-row`, `control-no-correction`), written and load-checked, never scored (`EVALS.md`). Retrospective row 2026-11-03 "An eval case grades a file the agent must write while the case grants no tool that writes files" asks for a pilot first; `EVALS.md` now passes `--allow-tools Write Edit`. A plugin enters the marketplace only once its evals pass (`CLAUDE.md`). Label each passing case per `test-rule-change`, "Rule-to-case list", and check in the pilot that the skill is called. `control-no-correction` is a control: it can pass without the plugin, so the evidence rests on `correction-files-row` alone.
-- **Next:** pilot one run per arm with the `EVALS.md` command and check that the no-plugin arm does not list the skill and that the correction case can write `casebook/retrospective.md`.
+- **Context:** a plugin enters the marketplace only once its evals pass (`CLAUDE.md`). `plugins/casebook/evals/` has 2 cases, both for `log-rule-incident` (`correction-files-row`, `control-no-correction`), written and load-checked, never scored (`EVALS.md`). The evals of `bench-rules` belong to the plan `publish-eval-bench`. `control-no-correction` is a control: it can pass without the plugin, so the evidence rests on `correction-files-row` alone. Owner, 2026-12-24: use the models of the `Source` and add the missing cases. The case files still name `claude-sonnet-5-5`; `--model` overrides it. Retrospective row 2026-11-03 "An eval case grades a file the agent must write while the case grants no tool that writes files" asks for a pilot first; `EVALS.md` now passes `--allow-tools Write Edit`.
+- **Next:** from the requirements of `plugins/casebook/SPEC.md`, write the "Rule-to-case list" of `bench-rules` for `log-rule-incident`, and show it to the owner. Then write the missing cases, and pilot each with `bench-rules.py preflight`: the no-plugin arm must not list the skill, and the correction case must be able to write `casebook/retrospective.md`.
 - **Done when:**
-  - [ ] Pilot then full run (5 runs per arm, `claude-sonnet-5-5`) recorded in a `casebook/provenance.md` row, with cost
+  - [ ] Each requirement of `log-rule-incident` has a case that fails without the plugin, or is declared uncovered with the owner's reason
+  - [ ] Cases explored on Sonnet 5.6, then the run that decides the release on Opus 5.6, with the number of runs of NormandErwan/Claude `docs/publication-threshold.md`; both recorded in a `casebook/provenance.md` row, with cost
   - [ ] The Write-grant retrospective row is decided
   - [ ] `casebook` listed in `.claude-plugin/marketplace.json` if the evals pass, or the reason it is not in the provenance row
 - **Out of scope:** the hook-versus-no-hook comparison (next task).

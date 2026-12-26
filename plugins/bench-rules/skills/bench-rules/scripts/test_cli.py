@@ -1,0 +1,1384 @@
+"""Free self-test of bench-rules.py (no model call; `claude` is a stub on PATH).
+
+Run: python3 -m unittest discover -s plugins/bench-rules/skills/bench-rules/scripts
+"""
+import contextlib
+import glob
+import importlib.util
+import io
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from unittest import mock
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CLI = os.path.join(HERE, "bench-rules.py")
+# Hyphenated name: not importable by `import`.
+_spec = importlib.util.spec_from_file_location("bench_rules", CLI)
+cli = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cli)
+
+# Stub `claude`: logs its args. With `--json OUT` it writes a result whose one
+# run points at a trace in a new $TMPDIR/<STUB_PREFIX>* dir; the trace is
+# STUB_EVENTS (a file, "@ROOT@" -> that dir) or an init event and one Skill
+# call. STUB_GRADERS: each run's graders, as JSON. The case has --runs runs per arm, or STUB_RUNS (a partial result). The
+# dir also holds a workspace (home/cwd) and a session config, both with a
+# credentials file. STUB_ERROR is the run's error. STUB_DIE: no result file, or
+# "wait" to hang; "graceful" hangs, then takes 1 s after SIGTERM to write its
+# result. STUB_CUT: a truncated result file. STUB_EXTRA: a second trace that the
+# result does not list. STUB_VERSION: Claude Code's version;
+# STUB_SAID: the whole output of `claude --version`. STUB_NO_PATH: the run lists no trace. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
+STUB = r'''#!PYTHON
+import json, os, signal, sys, tempfile, time
+e = os.environ
+version = e.get("STUB_VERSION", "x")
+if sys.argv[1:] == ["--version"]:
+    print(e.get("STUB_SAID", version + " (Claude Code)"))
+    sys.exit()
+with open(e["STUB_LOG"], "a") as f:
+    f.write(json.dumps(sys.argv[1:]) + "\n")
+a = sys.argv[1:]
+def val(name, default):
+    for i, x in enumerate(a):
+        if x.split("=")[0] == name:
+            return x.split("=", 1)[1] if "=" in x else a[i + 1]
+    return default
+if "--json" in a:
+    root = tempfile.mkdtemp(prefix=e.get("STUB_PREFIX", "claude-eval-"))
+    os.makedirs(os.path.join(root, "out"))
+    trace = os.path.join(root, "out", "trace.jsonl")
+    ws = os.path.join(root, "home", "cwd")
+    for rel, text in {"report.md": "made by the run", ".git/HEAD": "ref", ".credentials.json": "KEY",
+                      "../.claude/.credentials.json": "KEY", "../.claude/settings.json": "{}"}.items():
+        path = os.path.normpath(os.path.join(ws, rel))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(text)
+    os.symlink(e["STUB_LOG"], os.path.join(ws, "outside"))
+    if e.get("STUB_EVENTS"):
+        events = open(e["STUB_EVENTS"]).read().replace("@ROOT@", root)
+    else:
+        events = json.dumps({"type": "system", "subtype": "init", "cwd": ws}) + "\n"
+        events += json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "id": "1", "name": "Skill", "input": {"skill": "a:alpha"}}]}}) + "\n"
+    with open(trace, "w") as f:
+        f.write(events)
+    if e.get("STUB_EXTRA"):
+        extra = tempfile.mkdtemp(prefix="claude-eval-extra-")
+        os.makedirs(os.path.join(extra, "out"))
+        with open(os.path.join(extra, "out", "trace.jsonl"), "w") as f:
+            f.write("{}\n")
+    if e.get("STUB_CUT"):
+        with open(a[a.index("--json") + 1], "w") as f:
+            f.write('{"cases": [')
+        sys.exit(0)
+    if e.get("STUB_DIE") == "graceful":
+        got = []
+        signal.signal(signal.SIGTERM, lambda *_: got.append(1))
+        for _ in range(300):
+            if got:
+                break
+            time.sleep(0.1)
+        time.sleep(1)
+    elif e.get("STUB_DIE"):
+        print("stub: died", file=sys.stderr)
+        time.sleep(30 if e["STUB_DIE"] == "wait" else 0)
+        sys.exit(137)
+    case = val("--case", "c1")
+    with open(a[a.index("--json") + 1], "w") as f:
+        run = {"score": 1.0, "costUsd": 0.01, "error": e.get("STUB_ERROR"), "tracePath": None if e.get("STUB_NO_PATH") else trace,
+               "graders": json.loads(e.get("STUB_GRADERS", "[]"))}
+        runs = [run] * int(e.get("STUB_RUNS") or val("--runs", 1))
+        arms = ("with", "without") if val("--ablation", "") == "with-without" else ("with",)
+        json.dump({"claudeVersion": version, "costUsd": 0.01, "partial": "STUB_RUNS" in e,
+                   "cases": [{"name": "c1" if "*" in case else case, "arms": {arm: runs for arm in arms}}]}, f)
+else:
+    print(e.get("STUB_LOAD", "1 case loaded"))
+sys.exit(int(e.get("STUB_RC", "0")))
+'''.replace("PYTHON", sys.executable)
+
+
+# A run whose count matches the single case c1.
+ONE_RUN = ("--max-cost-usd", "1", "--runs", "1", "--expect-runs", "1")
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def read(path):
+    with open(path) as f:
+        return f.read()
+
+
+def result(path, fired, graders=("fired",), score=True):
+    """Result JSON: case c<j> has 3 runs, the first fired[j] pass each grader."""
+    runs = lambda k: [{"score": float(i < k) if score else None, "costUsd": .01, "error": None,
+                       "graders": [{"name": g, "passed": i < k} for g in graders]}
+                      for i in range(3)]
+    with open(path, "w") as f:
+        json.dump({"claudeVersion": "x", "costUsd": .06, "cases": [
+            {"name": f"c{j}", "arms": {"with": runs(k)}} for j, k in enumerate(fired)]}, f)
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.t, True)
+        self.bin = os.path.join(self.t, "bin")
+        write(os.path.join(self.bin, "claude"), STUB)
+        os.chmod(os.path.join(self.bin, "claude"), 0o755)
+        self.log = self.p("claude.log")
+        self.tmp = self.p("tmp")  # TMPDIR of the CLI and the stub
+        os.makedirs(self.tmp)
+        # self.tmp may sit under /tmp: BENCH_RULES_TMPDIR keeps move_tmpdir on it.
+        self.env = dict(os.environ, PATH=self.bin + os.pathsep + os.environ.get("PATH", ""),
+                        STUB_LOG=self.log, TMPDIR=self.tmp, BENCH_RULES_TMPDIR=self.tmp,
+                        BENCH_RULES_TRACES=self.p("traces"))
+        write(self.p("skills/alpha/SKILL.md"), "---\nname: alpha\n---\nA\n")
+        write(self.p("skills/beta/SKILL.md"), "---\nname: beta\n---\nB\n")
+        write(self.p("base.md"), "# Rules\n\n- Reply in French.\n- Reply in French.\n- Be brief.\n")
+        write(self.p("evals/c1/case.yaml"), 'schema_version: "1.0"\nname: "c1"\n')
+
+    def p(self, rel):
+        return os.path.join(self.t, rel)
+
+    def cli(self, *args, **env):
+        return subprocess.run([sys.executable, CLI, *args], env=dict(self.env, **env),
+                              capture_output=True, text=True, stdin=subprocess.DEVNULL)
+
+    def ok(self, *args, **env):
+        r = self.cli(*args, **env)
+        self.assertEqual(r.returncode, 0, f"{args}: {r.stdout}{r.stderr}")
+        return r
+
+    def refused(self, *args, **env):
+        r = self.cli(*args, **env)
+        self.assertNotEqual(r.returncode, 0, f"should fail: {args}: {r.stdout}")
+        return r
+
+    def build(self, name, md="base.md"):
+        return self.ok("build", "--out", self.p(name), "--claude-md", self.p(md),
+                       "--skills", self.p("skills"), "--evals", self.p("evals"))
+
+    def pilot(self, *flags, name="a-base", **env):
+        """A successful preflight of the arm; the call log then starts empty."""
+        arm = self.p(name)
+        ev = [{"subtype": "hook_response", "output": read(os.path.join(arm, "hooks", "claude-md.txt"))},
+              {"subtype": "init", "cwd": "@ROOT@/home/cwd",
+               "skills": [f"{name}:{s}" for s in os.listdir(os.path.join(arm, "skills"))]}]
+        write(self.p("pilot.jsonl"), "".join(json.dumps(e) + "\n" for e in ev))
+        r = self.ok("preflight", arm, "c1", *flags, STUB_EVENTS=self.p("pilot.jsonl"), **env)
+        os.remove(self.log)
+        return r
+
+    def kept(self, kind, traces="traces", case="c1"):
+        """The one run dir kept under <traces>/a-base/<timestamp>-<kind>/."""
+        (d,) = glob.glob(os.path.join(self.p(traces), "a-base", f"*-{kind}", case, "with-0"))
+        return d
+
+    def claude_calls(self):
+        if not os.path.exists(self.log):
+            return []
+        return [json.loads(l) for l in read(self.log).splitlines()]
+
+
+class AbTest(Base):
+    def test_help(self):
+        for args in (["-h"], ["build", "--help"], ["run", "x", "y", "-h"]):
+            r = self.cli(*args)
+            self.assertEqual(r.returncode, 0, args)
+            self.assertIn("usage:", r.stdout)
+        self.assertEqual(self.claude_calls(), [])
+
+    # build
+
+    def test_build_layout(self):
+        self.build("a-base")
+        self.assertTrue(os.path.isfile(self.p("a-base/skills/alpha/SKILL.md")))
+        hook = read(self.p("a-base/hooks/claude-md.txt"))
+        self.assertEqual(hook, cli.HEADER + read(self.p("base.md")))
+        self.assertIn('"name": "a-base"', read(self.p("a-base/.claude-plugin/plugin.json")))
+        hooks = json.loads(read(self.p("a-base/hooks/hooks.json")))
+        cmd = hooks["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+        self.assertEqual(cmd, 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/claude-md.txt"')
+        self.assertTrue(os.path.isfile(self.p("a-base/evals/c1/case.yaml")))
+
+    def test_build_refuses_existing_out(self):
+        self.build("a-base")
+        self.refused("build", "--out", self.p("a-base"))
+
+    def test_build_refuses_bad_name(self):
+        self.refused("build", "--out", self.p("Bad_Name"))
+        self.assertFalse(os.path.exists(self.p("Bad_Name")))
+
+    def test_build_later_skills_win(self):
+        write(self.p("skills2/alpha/SKILL.md"), "---\nname: alpha\n---\nA2\n")
+        self.ok("build", "--out", self.p("arm"), "--skills", self.p("skills"),
+                "--skills", self.p("skills2"))
+        self.assertIn("A2", read(self.p("arm/skills/alpha/SKILL.md")))
+        self.assertTrue(os.path.isfile(self.p("arm/skills/beta/SKILL.md")))
+
+    def test_build_leaves_out_skill_evals(self):
+        # plugin eval would load them as cases of the arm.
+        write(self.p("skills/alpha/evals/old/case.yaml"), "name: old\n")
+        write(self.p("skills/alpha/references/note.md"), "n")
+        self.build("a-base")
+        self.assertFalse(os.path.exists(self.p("a-base/skills/alpha/evals")))
+        self.assertTrue(os.path.isfile(self.p("a-base/skills/alpha/references/note.md")))
+        self.assertTrue(os.path.isfile(self.p("a-base/evals/c1/case.yaml")))
+
+    # edit: one match edits; 0 or 2 matches refuse and leave the file
+
+    def test_edit(self):
+        new = self.p("new.md")
+        shutil.copy(self.p("base.md"), new)
+        self.refused("edit", new, "- Reply in French.", "- Reply in English.")
+        self.refused("edit", new, "absent", "x")
+        self.assertEqual(read(new), read(self.p("base.md")), "refused edit changed the file")
+        self.ok("edit", new, "- Be brief.", "- Be thorough.")
+        self.assertIn("- Be thorough.", read(new))
+        self.build("a-new", "new.md")
+
+    def test_edit_at_path(self):
+        new = self.p("new.md")
+        shutil.copy(self.p("base.md"), new)
+        write(self.p("old.txt"), "- Be brief.")
+        write(self.p("rep.txt"), "- Be thorough.")
+        self.ok("edit", new, "@" + self.p("old.txt"), "@" + self.p("rep.txt"))
+        self.assertIn("- Be thorough.", read(new))
+
+    # diff
+
+    def test_diff(self):
+        self.build("a-base")
+        shutil.copy(self.p("base.md"), self.p("new.md"))
+        self.ok("edit", self.p("new.md"), "- Be brief.", "- Be thorough.")
+        self.build("a-new", "new.md")
+        self.ok("diff", self.p("a-base"), self.p("a-new"), "hooks/claude-md.txt")
+        self.refused("diff", self.p("a-base"), self.p("a-new"), "skills")
+        shutil.rmtree(self.p("a-new/skills/beta"))
+        self.refused("diff", self.p("a-base"), self.p("a-new"), "hooks/claude-md.txt")
+        self.ok("diff", self.p("a-base"), self.p("a-new"), "hooks/claude-md.txt", "skills/beta")
+
+    def test_diff_arm_name_prefix(self):
+        self.build("a-base")
+        shutil.copytree(self.p("a-base"), self.p("a-base-2"))
+        write(self.p("a-base-2/extra/g"), "")
+        self.ok("diff", self.p("a-base"), self.p("a-base-2"), "extra")
+
+    def test_diff_refuses_identical(self):
+        self.build("a-base")
+        shutil.copytree(self.p("a-base"), self.p("a-same"))
+        self.refused("diff", self.p("a-base"), self.p("a-same"), "hooks")
+
+    def test_diff_ignores_name_and_results(self):
+        self.build("a-base")
+        self.build("a-other")
+        write(self.p("a-other/evals/results/r.json"), "{}")
+        r = self.refused("diff", self.p("a-base"), self.p("a-other"), "hooks")
+        self.assertIn("identical", r.stderr)
+
+    # run
+
+    def test_run_guards(self):
+        self.build("a-base")
+        write(self.p("taken.json"), "")
+        write(self.p("summed.runs.jsonl"), "")
+        count = ("--runs", "1", "--expect-runs", "1")
+        for arm, out, flags, why in (
+                ("a-base", "taken.json", ("--max-cost-usd", "1"), "taken.json exists"),
+                ("a-base", "summed.json", ("--max-cost-usd", "1"), "summed.runs.jsonl exists"),
+                ("a-base", "free.json", (), "set --max-cost-usd"),
+                ("skills", "free.json", ("--max-cost-usd", "1"), "not a plugin dir")):
+            r = self.refused("run", self.p(arm), self.p(out), *flags, *count)
+            self.assertIn(why, r.stderr)
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_run_flags_summary_cleanup(self):
+        self.build("a-base")
+        self.pilot("--allow-tools", "Write", "Edit")
+        out = self.p("batch/a-base.json")
+        r = self.cli("run", self.p("a-base"), out, "--allow-tools", "Write", "Edit",
+                    "--max-cost-usd", "2", "--runs", "1", "--expect-runs", "1", STUB_RC="3")
+        self.assertEqual(r.returncode, 3, r.stderr)  # plugin eval's code
+        (args,) = self.claude_calls()
+        self.assertEqual(args[:3], ["plugin", "eval", self.p("a-base")])
+        self.assertEqual(args[3:], ["--allow-tools", "Write", "Edit", "--max-cost-usd", "2",
+                                    "--runs", "1", "--ablation", "none", "--keep-temp", "--trust-plugin",
+                                    "--no-publish", "--json", out])
+        (row,) = [json.loads(l) for l in read(self.p("batch/a-base.runs.jsonl")).splitlines()]
+        self.assertEqual((row["case"], row["arm"], row["run"], row["skills"]),
+                         ("c1", "with", 0, ["a:alpha"]))
+        self.assertEqual(row["trace"], os.path.join(self.kept("run"), "trace.jsonl"))
+        self.assertIn('"a:alpha"', read(row["trace"]))
+        self.assertEqual(os.listdir(self.tmp), [], "kept temp dir not removed")
+
+    # traces
+
+    def test_run_keeps_workspace_without_credentials(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN)
+        d = self.kept("run")
+        self.assertEqual(sorted(os.listdir(d)), ["files", "trace.jsonl"])
+        # A nested .git would make a traces repository commit none of the files.
+        self.assertEqual(sorted(os.listdir(os.path.join(d, "files"))),
+                         ["dot-git", "outside", "report.md"])
+        self.assertEqual(read(os.path.join(d, "files", "report.md")), "made by the run")
+        self.assertTrue(os.path.islink(os.path.join(d, "files", "outside")), "link followed")
+        self.assertNotIn("KEY", r.stdout + r.stderr)
+
+    def test_run_traces_flag(self):
+        self.build("a-base")
+        self.pilot()
+        for i, flag in enumerate((["--traces", self.p("t0")], [f"--traces={self.p('t1')}"])):
+            self.ok("run", self.p("a-base"), self.p(f"o{i}.json"), *ONE_RUN, *flag)
+            self.assertTrue(os.path.isfile(os.path.join(self.kept("run", f"t{i}"), "trace.jsonl")))
+        self.assertNotIn("--traces", str(self.claude_calls()))
+        self.assertEqual(glob.glob(self.p("traces/a-base/*-run")), [])
+        self.refused("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, "--traces")
+
+    def test_run_never_overwrites_traces(self):
+        self.build("a-base")
+        self.pilot()
+        for i in range(3):
+            self.ok("run", self.p("a-base"), self.p(f"o{i}.json"), *ONE_RUN)
+        self.assertEqual(len(glob.glob(self.p("traces/a-base/*-run*/c1/with-0/trace.jsonl"))), 3)
+
+    def test_traces_refused_in_tested_repository(self):
+        self.build("a-base")
+        self.pilot()
+        os.makedirs(self.p(".git/worktrees/w"))
+        write(self.p(".git/worktrees/w/commondir"), "../..\n")
+        write(self.p("w/.git"), f"gitdir: {self.p('.git/worktrees/w')}\n")
+        for inside in ("evals/t", "w/t"):  # its tree, another worktree of it
+            for cmd in (("run", self.p("a-base"), self.p("o.json"), *ONE_RUN),
+                        ("preflight", self.p("a-base"), "c1")):
+                r = self.refused(*cmd, "--traces", self.p(inside))
+                self.assertIn("inside the repository of the arm", r.stderr)
+        self.assertEqual(self.claude_calls(), [])
+        os.makedirs(self.p("claude-traces/.git"))  # clone of another repository
+        self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN,
+                "--traces", self.p("claude-traces"))
+        self.kept("run", "claude-traces")
+
+    def test_traces_refused_in_arm(self):
+        self.build("a-base")
+        self.refused("run", self.p("a-base"), self.p("o.json"), *ONE_RUN,
+                     "--traces", self.p("a-base/traces"))
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_unwritable_traces_refused_before_paying(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.refused("run", self.p("a-base"), self.p("o.json"), *ONE_RUN,
+                         "--traces", self.p("base.md"))
+        self.assertIn("cannot write traces", r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_run_without_workspace_keeps_trace(self):
+        self.build("a-base")
+        self.pilot()
+        # No init; cwd outside the run; cwd holding the whole run dir.
+        for i, cwd in enumerate((None, self.t, "@ROOT@")):
+            write(self.p("ev.jsonl"), json.dumps({"subtype": "init", "cwd": cwd} if cwd else {}) + "\n")
+            r = self.ok("run", self.p("a-base"), self.p(f"o{i}.json"), *ONE_RUN,
+                        "--traces", self.p(f"t{i}"), STUB_EVENTS=self.p("ev.jsonl"))
+            self.assertIn("no workspace found", r.stderr)
+            self.assertEqual(os.listdir(self.kept("run", f"t{i}")), ["trace.jsonl"])
+            self.assertEqual(os.listdir(self.tmp), [])
+
+    def test_run_truncated_trace(self):
+        self.build("a-base")
+        self.pilot()
+        write(self.p("ev.jsonl"), '{"subtype": "init", "cwd": "@ROOT@/home/cwd"}\n{"type": "assis')
+        self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN,
+                STUB_EVENTS=self.p("ev.jsonl"))
+        self.assertIn('{"type": "assis', read(os.path.join(self.kept("run"), "trace.jsonl")))
+
+    def test_failed_copy_leaves_temp_dir(self):
+        src = tempfile.mkdtemp(prefix="claude-eval-")
+        self.addCleanup(shutil.rmtree, src, True)
+        trace = os.path.join(src, "out", "trace.jsonl")
+        write(trace, "{}\n")
+        res = self.p("o.json")
+        write(res, json.dumps({"cases": [{"name": "c1", "arms": {"with": [
+            {"score": 1.0, "tracePath": trace}]}}]}))
+        write(self.p("blocked"), "a file where the run dir would go")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            cli.write_summaries(res, self.p("blocked"))
+        (row,) = [json.loads(l) for l in read(self.p("o.runs.jsonl")).splitlines()]
+        self.assertEqual((row["score"], row["trace"]), (1.0, trace))
+        self.assertTrue(os.path.isfile(trace), "only copy deleted")
+        self.assertIn(src, err.getvalue())
+
+    def test_run_equals_flags(self):
+        self.build("a-base")
+        self.pilot()
+        self.ok("run", self.p("a-base"), self.p("o.json"), "--ablation=with-without",
+                "--max-cost-usd=1", "--runs=2", "--expect-runs=4")
+        (args,) = self.claude_calls()
+        self.assertNotIn("--ablation", args)
+        self.assertIn("--ablation=with-without", args)
+        self.assertFalse(any("--expect-runs" in a for a in args), args)
+
+    def test_run_keeps_non_eval_dir(self):
+        self.build("a-base")
+        self.pilot()
+        self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_PREFIX="keep-")
+        (kept,) = os.listdir(self.tmp)
+        self.assertTrue(kept.startswith("keep-"))
+
+    def three_cases(self):
+        for name in ("top-one", "top-two"):
+            write(self.p(f"evals/{name}/case.yaml"), f"name: {name}\n")
+        self.build("a-base")
+
+    def run_arm(self, *flags, **env):
+        return self.cli("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1", *flags, **env)
+
+    def assert_refused_free(self, r, *texts):
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        for text in texts:
+            self.assertIn(text, r.stderr)
+        self.assertFalse(any(self.p("o.json") in c for c in self.claude_calls()))
+        self.assertFalse(os.path.exists(self.p("o.json")))
+
+    def test_run_needs_runs_and_expected_count(self):
+        self.build("a-base")
+        self.assert_refused_free(self.run_arm("--expect-runs", "3"), "set --runs")
+        self.assert_refused_free(self.run_arm("--runs", "3"), "set --expect-runs")
+        self.assert_refused_free(self.run_arm("--runs", "x", "--expect-runs", "3"), "--runs")
+        self.assert_refused_free(self.run_arm("--runs", "0", "--expect-runs", "0"), "--runs")
+
+    def test_run_refuses_count_mismatch(self):
+        self.three_cases()
+        self.assert_refused_free(self.run_arm("--runs", "3", "--expect-runs", "3"),
+                                 "3 cases x 3 runs x 1 arm = 9", "c1", "top-one", "top-two")
+        self.assert_refused_free(self.run_arm("--runs", "3", "--expect-runs", "6", "--case", "top-*",
+                                              "--ablation", "with-without"),
+                                 "2 cases x 3 runs x 2 arms = 12")
+
+    def test_run_refuses_repeated_flag(self):
+        # plugin eval keeps the last value and says nothing.
+        self.three_cases()
+        self.assert_refused_free(self.run_arm("--runs", "3", "--expect-runs", "6", "--case", "top-one",
+                                              "--case=top-two"), "--case", "'top-*'")
+        self.assert_refused_free(self.run_arm("--runs", "3", "--runs", "5", "--expect-runs", "9"),
+                                 "--runs given 2 times")
+        self.assert_refused_free(self.run_arm("--runs", "3", "--expect-runs", "9",
+                                              "--max-cost-usd", "50"), "--max-cost-usd given 2 times")
+
+    def test_run_refuses_filter_without_match(self):
+        self.three_cases()
+        for glob in ("absent", "{top-one,top-two}", "TOP-*", "top"):
+            self.assert_refused_free(self.run_arm("--runs", "3", "--expect-runs", "0", "--case", glob),
+                                     "matches no case", "top-one")
+
+    def test_run_refuses_what_it_cannot_count(self):
+        self.build("a-base")
+        count = ("--runs", "3", "--expect-runs", "3")
+        self.assert_refused_free(self.run_arm(*count, "--tag", "x"), "--tag")
+        self.assert_refused_free(self.run_arm(*count, "--eval-dir=other"), "--eval-dir")
+        self.assert_refused_free(self.run_arm(*count, "--ablation", "all"), "--ablation")
+        write(self.p("a-base/.claude-plugin/plugin.json"),
+              '{"name": "a-base", "experimental": {"evals": "other"}}')
+        self.assert_refused_free(self.run_arm(*count), "plugin.json", "evals")
+
+    def test_run_reports_gap_with_result(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.run_arm("--runs", "3", "--expect-runs", "3", STUB_RUNS="2")
+        self.assertNotEqual(r.returncode, 0)
+        for text in ("WARNING", "expected 3 runs", "2 in", "cost cap"):
+            self.assertIn(text, r.stderr)
+        self.assertEqual(len(read(self.p("o.runs.jsonl")).splitlines()), 2, "partial result kept")
+
+    # pilot receipt
+
+    def judged(self, *votes, passed=False):
+        """STUB_GRADERS: one judge check per vote list, g0, g1..."""
+        return json.dumps([{"name": f"g{i}", "passed": passed, "judgeVotes": v} for i, v in enumerate(votes)])
+
+    def test_run_lists_judge_fails_split_votes_first(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN,
+                    STUB_GRADERS=self.judged([False] * 3, [False, True, False]))
+        self.assertIn("2 FAILs from the judge", r.stdout)
+        split, unanimous = r.stdout.index("FAIL PASS FAIL"), r.stdout.index("FAIL FAIL FAIL")
+        self.assertLess(split, unanimous)
+        row = json.loads(read(self.p("o.runs.jsonl")))
+        line = r.stdout[split:].splitlines()[0]
+        for part in ("c1", "with-0", "g1", row["trace"]):
+            self.assertIn(part, line)
+        self.assertEqual(row["judge_fails"], [{"check": "g0", "votes": [False] * 3},
+                                              {"check": "g1", "votes": [False, True, False]}])
+
+    def test_run_lists_judge_fails_of_the_no_plugin_arm(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1", "--runs", "1",
+                    "--expect-runs", "2", "--ablation", "with-without", STUB_GRADERS=self.judged([False] * 3))
+        self.assertIn("without-0", r.stdout)
+
+    def test_run_says_when_the_judge_failed_nothing(self):
+        self.build("a-base")
+        self.pilot()
+        script = {"name": "file", "passed": False, "explanation": "absent"}  # not the judge's
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_GRADERS=json.dumps(
+            [script, *json.loads(self.judged([True, False, True], passed=True))]))
+        self.assertIn("no FAIL from the judge", r.stdout)
+
+    def test_run_keeps_traces_when_a_grader_is_odd(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.run_arm("--runs", "1", "--expect-runs", "1", STUB_GRADERS=json.dumps([{"name": "g0", "explanation": ["?"]}]))
+        row = json.loads(read(self.p("o.runs.jsonl")))
+        self.assertTrue(os.path.exists(row["trace"]))
+        self.assertIn("not summarised", r.stderr)
+
+    def test_run_counts_errored_runs_beside_the_judge_fails(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.run_arm("--runs", "1", "--expect-runs", "1", STUB_ERROR="boom")
+        self.assertIn("no FAIL from the judge (1 run with an error, see `compare`)", r.stdout)
+
+    def test_run_refuses_arm_without_pilot(self):
+        self.build("a-base")
+        r = self.run_arm("--runs", "1", "--expect-runs", "1")
+        self.assert_refused_free(r, "no successful pilot of a-base", "preflight", self.p("traces"))
+
+    def test_failed_pilot_gives_no_receipt(self):
+        self.build("a-base")
+        self.refused("preflight", self.p("a-base"), "c1")  # the stub's trace lacks the arm's rules
+        self.assert_refused_free(self.run_arm("--runs", "1", "--expect-runs", "1"), "last pilot of c1 failed")
+
+    def test_run_prints_pilot_trace_before_launch(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.run_arm("--runs", "1", "--expect-runs", "1", STUB_RC="3")
+        trace = os.path.join(self.kept("pilot"), "trace.jsonl")
+        self.assertIn(trace, r.stdout)
+        self.assertIn("read", r.stdout)
+        self.assertLess(r.stdout.index(trace), r.stdout.index("traces in"))
+        (path,) = glob.glob(self.p("traces/a-base/receipts/*.json"))
+        receipt = json.loads(read(path))
+        self.assertEqual((receipt["case"], receipt["cost_usd"]), ("c1", 0.01))
+        self.assertIn("date", receipt)
+
+    def test_receipt_survives_moved_traces(self):
+        self.build("a-base")
+        self.pilot()
+        os.rename(self.p("traces"), self.p("clone"))
+        r = self.run_arm("--runs", "1", "--expect-runs", "1", "--traces", self.p("clone"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(os.path.join(self.kept("pilot", "clone"), "trace.jsonl"), r.stdout)
+        shutil.rmtree(os.path.dirname(os.path.dirname(self.kept("pilot", "clone"))))
+        r = self.cli("run", self.p("a-base"), self.p("o2.json"), *ONE_RUN, "--traces", self.p("clone"))
+        self.assertIn("trace is gone", r.stderr)
+
+    def test_run_warns_when_claude_changed_since_the_pilot(self):
+        self.build("a-base")
+        self.pilot(STUB_VERSION="2.1.357")
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_VERSION="2.1.358")
+        self.assertIn("WARNING", r.stderr)
+        self.assertIn("2.1.357", r.stderr)
+        self.assertIn("2.1.358", r.stderr)
+
+    def test_run_does_not_warn_under_the_pilot_version(self):
+        self.build("a-base")
+        self.pilot(STUB_VERSION="2.1.358")
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_VERSION="2.1.358")
+        self.assertNotIn("Claude Code", r.stderr)
+
+    def test_run_reads_the_version_and_nothing_else(self):
+        self.build("a-base")
+        self.pilot(STUB_VERSION="1.0.0")
+        for i, said in enumerate(("Error: no config", "Update ready\n1.0.0 (Claude Code)", "")):
+            r = self.ok("run", self.p("a-base"), self.p(f"o{i}.json"), *ONE_RUN, STUB_SAID=said)
+            self.assertNotIn("this run on", r.stderr, said)
+
+    def test_claude_version_survives_a_missing_or_stuck_claude(self):
+        for error in (FileNotFoundError(), cli.subprocess.TimeoutExpired("claude", 30)):
+            with mock.patch.object(cli.subprocess, "run", side_effect=error):
+                self.assertIsNone(cli.claude_version())
+
+    def test_receipt_without_version_still_works(self):
+        self.build("a-base")
+        self.pilot()
+        path = glob.glob(self.p("traces/a-base/receipts/*.json"))[0]
+        receipt = json.loads(read(path))
+        del receipt["claude_version"]
+        write(path, json.dumps(receipt))
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN)
+        self.assertNotIn("Claude Code", r.stderr)
+
+    def test_receipt_ignores_launch_flags(self):
+        self.build("a-base")
+        self.pilot("--model", "m", "--allow-tools", "Write", "Edit")
+        for i, flags in enumerate((
+                ("--runs", "2", "--expect-runs", "2", "--case", "c*", "-j", "4"),
+                ("--runs=1", "--expect-runs=2", "--ablation", "with-without", "--concurrency=2"),
+                ("--runs", "1", "--expect-runs", "1", "--output-dir", "o", "--report", "r.html",
+                 "--threshold", "0.5", "--traces", self.p("elsewhere")))):
+            self.ok("run", self.p("a-base"), self.p(f"o{i}.json"), "--max-cost-usd", str(i + 1), *flags,
+                    "--allow-tools=Edit,Write", "--model=m")
+        write(self.p("a-base/evals/results/r.json"), "{}")
+        self.ok("run", self.p("a-base"), self.p("o9.json"), *ONE_RUN, "--model", "m",
+                "--allow-tools", "Write", "--allow-tools", "Edit")
+
+    def test_receipt_names_what_differs(self):
+        self.build("a-base")
+        flags = ("--model", "m", "--allow-tools", "Write")
+        self.pilot(*flags)
+        count = ("--runs", "1", "--expect-runs", "1")
+        for changed, why in (
+                (("--model", "n", "--allow-tools", "Write"), ("model", "'m'", "'n'")),
+                (("--model", "m"), ("granted tools", "Write")),
+                ((*flags, "--disallow-tools", "Agent"), ("disallowed tools", "Agent")),
+                ((*flags, "--scaffold"), ("scaffold",)),
+                ((*flags, "--mocks", "off"), ("other flags", "--mocks"))):
+            self.assert_refused_free(self.run_arm(*count, *changed), "differs", *why)
+        write(self.p("a-base/skills/alpha/SKILL.md"), "---\nname: alpha\n---\nchanged\n")
+        write(self.p("a-base/skills/alpha/new.md"), "")
+        os.symlink("new.md", self.p("a-base/skills/alpha/link"))
+        r = self.run_arm(*count, *flags)
+        self.assert_refused_free(r, "arm files", "skills/alpha/SKILL.md", "skills/alpha/new.md",
+                                 "skills/alpha/link")
+        self.assertNotIn("model:", r.stderr)
+
+    def test_receipt_covers_link_target(self):
+        self.build("a-base")
+        os.symlink("one", self.p("a-base/skills/alpha/link"))
+        self.pilot()
+        os.remove(self.p("a-base/skills/alpha/link"))
+        os.symlink("two", self.p("a-base/skills/alpha/link"))
+        self.assert_refused_free(self.run_arm("--runs", "1", "--expect-runs", "1"), "skills/alpha/link")
+
+    def two_cases(self):
+        write(self.p("evals/c2/case.yaml"), 'schema_version: "1.0"\nname: "c2"\n')
+        self.build("a-base")
+        self.pilot()
+
+    def test_receipts_are_kept_per_case(self):
+        self.two_cases()
+        both = ("--runs", "1", "--expect-runs", "2")
+        r = self.run_arm(*both)
+        self.assertEqual(r.returncode, 1, r.stderr)  # the stub returns one case of the two
+        self.assertIn("no pilot of its own: c2", r.stderr)
+        self.ok("preflight", self.p("a-base"), "c2", STUB_EVENTS=self.p("pilot.jsonl"))
+        r = self.cli("run", self.p("a-base"), self.p("o2.json"), "--max-cost-usd", "1", *both)
+        for case in ("c1", "c2"):
+            self.assertRegex(r.stdout, rf"pilot of a-base \({case},.*{case}/with-0/trace.jsonl")
+        self.assertNotIn("no pilot of its own", r.stderr)
+
+    def test_run_refuses_case_whose_last_pilot_failed(self):
+        self.two_cases()
+        env = {"STUB_EVENTS": self.p("pilot.jsonl")}
+        self.refused("preflight", self.p("a-base"), "c2", STUB_ERROR="timeout", **env)
+        self.assert_refused_free(self.run_arm("--runs", "1", "--expect-runs", "2"),
+                                 "last pilot of c2 failed", "timeout")
+        self.ok("run", self.p("a-base"), self.p("o1.json"), *ONE_RUN, "--case", "c1")
+        self.ok("preflight", self.p("a-base"), "c2", **env)
+        self.ok("run", self.p("a-base"), self.p("o3.json"), *ONE_RUN, "--case", "c2")
+
+    def test_preflight_takes_one_case(self):
+        self.two_cases()
+        before = len(self.claude_calls())
+        for case in ("c*", "none"):
+            r = self.refused("preflight", self.p("a-base"), case)
+            self.assertIn("exactly one case", r.stderr)
+        self.assertEqual(len(self.claude_calls()), before)
+
+    def test_receipt_ignores_bytecode(self):
+        write(self.p("skills/alpha/__pycache__/a.pyc"), "1")
+        self.build("a-base")
+        self.assertFalse(os.path.exists(self.p("a-base/skills/alpha/__pycache__")))
+        self.pilot()
+        write(self.p("a-base/skills/alpha/__pycache__/a.pyc"), "2")
+        self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN)
+
+    def test_run_without_result_keeps_traces(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.run_arm("--runs", "1", "--expect-runs", "1", STUB_DIE="1")
+        self.assertEqual(r.returncode, 137, r.stderr)
+        self.assertIn("no result file", r.stderr)
+        self.assertNotIn("The result is kept", r.stderr)
+        (trace,) = glob.glob(self.p("traces/a-base/*-run/no-result/*/trace.jsonl"))
+        self.assertEqual(read(os.path.join(os.path.dirname(trace), "files/report.md")), "made by the run")
+
+    def terminate(self, *args, **env):
+        """SIGTERM the CLI once its stub has written a trace: (exit code, stderr)."""
+        p = subprocess.Popen([sys.executable, CLI, *args], env=dict(self.env, **env), stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True, stdin=subprocess.DEVNULL)
+        for _ in range(200):
+            if any(os.path.getsize(t) for t in glob.glob(os.path.join(self.tmp, "*/out/trace.jsonl"))):
+                break
+            time.sleep(0.05)
+        time.sleep(0.3)  # the stub sets its handler after the trace
+        p.terminate()
+        _, err = p.communicate(timeout=20)
+        return p.returncode, err
+
+    def test_terminated_run_keeps_traces(self):
+        self.build("a-base")
+        self.pilot()
+        rc, err = self.terminate("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_DIE="wait")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("interrupted", err)
+        self.assertEqual(len(glob.glob(self.p("traces/a-base/*-run/no-result/*/trace.jsonl"))), 1, err)
+
+    def test_terminated_run_lets_claude_write_its_result(self):
+        self.build("a-base")
+        self.pilot()
+        rc, err = self.terminate("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_DIE="graceful")
+        self.assertEqual(rc, 130, err)
+        self.assertEqual(json.loads(read(self.p("o.json")))["claudeVersion"], "x")
+        self.assertTrue(os.path.isfile(os.path.join(self.kept("run"), "trace.jsonl")))
+
+    def test_unreadable_result_keeps_traces(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.run_arm("--runs", "1", "--expect-runs", "1", STUB_CUT="1")
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertNotIn("Traceback", r.stderr)
+        self.assertEqual(len(glob.glob(self.p("traces/a-base/*-run/no-result/*/trace.jsonl"))), 1, r.stderr)
+
+    def test_run_keeps_a_trace_its_result_does_not_name(self):
+        self.build("a-base")
+        self.pilot()
+        self.run_arm("--runs", "1", "--expect-runs", "1", STUB_NO_PATH="1")
+        self.assertEqual(len(glob.glob(self.p("traces/a-base/*-run/not-in-result/*/trace.jsonl"))), 1)
+
+    def test_partial_result_keeps_the_traces_it_leaves_out(self):
+        self.build("a-base")
+        self.pilot()
+        write(os.path.join(self.tmp, "claude-eval-older/out/trace.jsonl"), "{}\n")
+        self.run_arm("--runs", "2", "--expect-runs", "2", STUB_RUNS="1", STUB_EXTRA="1")
+        (d,) = os.listdir(glob.glob(self.p("traces/a-base/*-run/not-in-result"))[0])
+        self.assertTrue(d.startswith("claude-eval-extra-"), d)
+
+    def test_odd_trace_events_do_not_lose_the_run(self):
+        self.build("a-base")
+        self.pilot()
+        for i, odd in enumerate((
+                {"type": "assistant", "message": None},
+                {"type": "result", "permission_denials": None},
+                {"type": "user", "message": {"content": ["text"]}},
+                {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": None}]}},
+                {"type": "assistant", "message": {"content": [
+                    {"type": "tool_use", "name": "Bash", "input": {"command": "echo \ud83d > f"}}]}})):
+            write(self.p("odd.jsonl"), json.dumps(odd) + "\n")
+            self.ok("run", self.p("a-base"), self.p(f"odd{i}.json"), *ONE_RUN, STUB_EVENTS=self.p("odd.jsonl"))
+            (row,) = [json.loads(l) for l in read(self.p(f"odd{i}.runs.jsonl")).splitlines()]
+            self.assertTrue(os.path.exists(row["trace"]))
+        write(self.p("cut.jsonl"), read(self.p("pilot.jsonl"))
+              + json.dumps({"type": "result", "result": "cut \ud83d"}) + "\n")
+        r = self.ok("preflight", self.p("a-base"), "c1", STUB_EVENTS=self.p("cut.jsonl"))
+        self.assertIn("cut ", r.stdout)
+
+    def test_kept_files_name_what_is_left_out(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN)
+        self.assertIn("not kept (name of a secret, or special file): .credentials.json", r.stderr)
+        for name in ("prod.env", ".envrc", ".npmrc", ".pypirc", "token.txt", "service-account.json"):
+            self.assertTrue(cli.CREDENTIALS.search(name), name)
+        for name in ("token-file-ops", "report.md", "environment.md"):
+            self.assertFalse(cli.CREDENTIALS.search(name), name)
+
+    # compare
+
+    def test_compare(self):
+        result(self.p("old.json"), [1, 3])
+        result(self.p("new.json"), [2, 3])
+        self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        table = read(self.p("cmp.md"))
+        self.assertIn("| c0 | fired | 1/3 | 2/3 |", table)
+        self.assertIn("**4/6** | **5/6**", table)
+        self.assertIn("| old | 6 | 0 | n/a | 0.67 | 0.06 |", table)
+        self.refused("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        result(self.p("short.json"), [1])
+        self.refused("compare", self.p("cmp2.md"), self.p("old.json"), self.p("short.json"))
+
+    def test_compare_counts_denials(self):
+        result(self.p("old.json"), [1])
+        result(self.p("new.json"), [1])
+        write(self.p("new.runs.jsonl"), "\n".join(json.dumps(r) for r in (
+            {"denials": ["Bash"], "ungranted": []}, {"denials": [], "ungranted": ["Bash"]},
+            {"denials": [], "ungranted": []})) + "\n")
+        self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        self.assertIn("| new | 3 | 0 | 2 |", read(self.p("cmp.md")))
+
+    def test_compare_counts_split_votes(self):
+        result(self.p("a.json"), [3])
+        result(self.p("b.json"), [3])
+        result(self.p("c.json"), [3])
+        d = json.loads(read(self.p("a.json")))
+        votes = [[True] * 3, [True, False, True], [False, False, True]]
+        for r, v in zip(d["cases"][0]["arms"]["with"], votes):
+            r["graders"][0]["judgeVotes"] = v
+        write(self.p("a.json"), json.dumps(d))
+        d = json.loads(read(self.p("b.json")))  # a trimmed result keeps the votes as text
+        for r in d["cases"][0]["arms"]["with"]:
+            r["graders"][0]["explanation"] = "judge votes: PASS PASS FAIL"
+        write(self.p("b.json"), json.dumps(d))
+        self.ok("compare", self.p("t.md"), self.p("a.json"), self.p("b.json"), self.p("c.json"))
+        rows = {l.split("|")[1].strip(): [c.strip() for c in l.split("|")[1:-1]]
+                for l in read(self.p("t.md")).split("| Arm |")[1].splitlines()}
+        self.assertEqual([rows[a][6] for a in "abc"], ["2/3", "3/3", "n/a"])
+
+    def test_compare_none_score(self):
+        result(self.p("old.json"), [1])
+        result(self.p("new.json"), [2], score=False)
+        self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        self.assertIn("| new | 3 | 0 | n/a | 0.00 |", read(self.p("cmp.md")))
+
+    def edit_result(self, name, change):
+        d = json.loads(read(self.p(name)))
+        change(d)
+        write(self.p(name), json.dumps(d))
+
+    def assert_compare_refused(self, *texts):
+        r = self.refused("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        for text in texts:
+            self.assertIn(text, r.stderr)
+        self.assertFalse(os.path.exists(self.p("cmp.md")))
+
+    def test_compare_refuses_other_grader_names(self):
+        result(self.p("old.json"), [1])
+        result(self.p("new.json"), [2], graders=("fired", "extra"))
+        self.assert_compare_refused("graders differ", "c0", "extra")
+
+    def test_compare_refuses_reworded_grader(self):
+        for name, text in (("old", "PASS if short."), ("new", "PASS if brief.")):
+            result(self.p(f"{name}.json"), [1])
+            self.edit_result(f"{name}.json", lambda d: d["cases"][0].update(
+                graders=[{"name": "fired", "type": "llm", "graderMarkdown": text}]))
+        self.assert_compare_refused("graders differ", "c0", "fired")
+
+    def with_definitions(self, name, *configs):
+        """A result with one case per config, its grader text stored."""
+        result(self.p(f"{name}.json"), [1] * len(configs))
+        def define(d):
+            for case, config in zip(d["cases"], configs):
+                case["graders"] = [{"name": "fired", "type": "regex", "config": {"pattern": config}}]
+        self.edit_result(f"{name}.json", define)
+
+    def test_compare_refuses_other_grader_config_in_a_later_case(self):
+        self.with_definitions("old", "a", "b")
+        self.with_definitions("new", "a", "changed")
+        self.assert_compare_refused("graders differ", "c1", "fired")
+
+    def test_compare_checks_a_third_arm(self):
+        self.with_definitions("old", "a")
+        self.with_definitions("new", "a")
+        self.with_definitions("third", "changed")
+        r = self.refused("compare", self.p("cmp.md"), *(self.p(f"{n}.json") for n in ("old", "new", "third")))
+        self.assertIn("third", r.stderr)
+
+    def test_compare_warns_when_grader_texts_are_not_stored(self):
+        self.with_definitions("old", "a")
+        result(self.p("new.json"), [1])
+        r = self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        for out in (r.stderr, read(self.p("cmp.md"))):
+            self.assertIn("grader texts not stored in new: only their names were compared", out)
+
+    def test_compare_does_not_warn_when_texts_are_stored(self):
+        self.with_definitions("old", "a")
+        self.with_definitions("new", "a")
+        r = self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        self.assertNotIn("not stored", r.stderr + read(self.p("cmp.md")))
+
+    def test_compare_refuses_other_ablation(self):
+        for name, mode in (("old", "none"), ("new", "with-without")):
+            result(self.p(f"{name}.json"), [1])
+            self.edit_result(f"{name}.json", lambda d: d.update(suite={"ablation": mode}))
+        self.assert_compare_refused("--ablation", "old: none", "new: with-without")
+
+    def test_compare_reads_ablation_from_arms_without_suite(self):
+        result(self.p("old.json"), [1])
+        result(self.p("new.json"), [1])
+        self.edit_result("new.json", lambda d: d["cases"][0]["arms"].update(without=[]))
+        self.assert_compare_refused("--ablation", "old: none", "new: with-without")
+
+    def test_compare_accepts_arm_whose_runs_all_errored(self):
+        result(self.p("old.json"), [1])
+        result(self.p("new.json"), [1])
+        def errored(d):
+            for r in d["cases"][0]["arms"]["with"]:
+                r.update(graders=[], error="boom", score=0.0)
+        self.edit_result("new.json", errored)
+        self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        self.assertIn("| new | 3 | 3 |", read(self.p("cmp.md")))
+
+    def test_compare_refuses_duplicate_label(self):
+        os.makedirs(self.p("out1"))
+        os.makedirs(self.p("out2"))
+        result(self.p("out1/new.json"), [1])
+        result(self.p("out2/new.json"), [2])
+        r = self.refused("compare", self.p("cmp.md"), self.p("out1/new.json"), self.p("out2/new.json"))
+        self.assertIn("same arm label", r.stderr)
+        self.assertFalse(os.path.exists(self.p("cmp.md")))
+
+    def test_compare_errored_run_counts_as_fail(self):
+        result(self.p("old.json"), [1])
+        result(self.p("new.json"), [2])
+        d = json.loads(read(self.p("new.json")))
+        d["cases"][0]["arms"]["with"][0].update(graders=[], error="boom", score=0.0)
+        write(self.p("new.json"), json.dumps(d))
+        self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        table = read(self.p("cmp.md"))
+        self.assertIn("| c0 | fired | 1/3 | 1/3 |", table)
+        self.assertIn("| new | 3 | 1 |", table)
+
+    def test_compare_reads_summary_of_any_result_name(self):
+        result(self.p("old.json"), [1])
+        result(self.p("new.result"), [1])
+        write(self.p("new.result.runs.jsonl"), json.dumps({"denials": ["Bash"]}) + "\n")
+        self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.result"))
+        self.assertIn("| new | 3 | 0 | 1 |", read(self.p("cmp.md")))
+
+    def test_skill_md_test_command_from_repo_root(self):
+        root = os.path.abspath(os.path.join(HERE, *[".."] * 5))
+        rel = os.path.relpath(HERE, root)
+        skill = read(os.path.join(HERE, "..", "SKILL.md"))
+        self.assertIn(f"python3 -m unittest discover -s {rel}", " ".join(skill.split()))
+        self.assertTrue(os.path.isdir(os.path.join(root, ".git")) or os.path.isfile(
+            os.path.join(root, "README.md")), root)
+
+
+class PreflightTest(Base):
+    def setUp(self):
+        super().setUp()
+        self.build("a-base")
+        self.arm = self.p("a-base")
+        self.rules = read(self.p("a-base/hooks/claude-md.txt"))
+        self.reply = "\n".join(f"line {i}." for i in range(1, 21))
+
+    def events(self, hook=None, skills=("alpha", "beta"), memory="@ROOT@/memory",
+               denials=(), ungranted=False, readonly=False):
+        ev = [{"type": "system", "subtype": "hook_response",
+               "output": self.rules if hook is None else hook},
+              {"type": "system", "subtype": "init",
+               "skills": [f"a-base:{s}" for s in skills] + ["other:x"],
+               "memory_paths": {"auto": memory}, "cwd": "@ROOT@/home/cwd"}]
+        if ungranted:
+            ev += [{"type": "assistant", "message": {"content": [
+                       {"type": "tool_use", "id": "w", "name": "WebFetch", "input": {}}]}},
+                   {"type": "user", "message": {"content": [
+                       {"type": "tool_result", "tool_use_id": "w",
+                        "content": "No such tool available: WebFetch"}]}}]
+        if readonly:
+            ev.append({"type": "user", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": "b", "is_error": True,
+                 "content": "Exit code 1\n/bin/bash: @ROOT@/tmp/cwd-1: Read-only file system"}]}})
+        ev.append({"type": "result", "result": self.reply, "permission_denials": [{"tool_name": d} for d in denials]})
+        path = self.p("events.jsonl")
+        write(path, "".join(json.dumps(e) + "\n" for e in ev))
+        return path
+
+    def preflight(self, *flags, events=None, **env):
+        return self.cli("preflight", self.arm, "c1", *flags,
+                       STUB_EVENTS=events or self.events(), **env)
+
+    def assert_fails(self, r, text):
+        self.assertNotEqual(r.returncode, 0, r.stdout)
+        self.assertIn(text, r.stderr)
+
+    def test_happy_path(self):
+        write(self.p("a-base/evals/c1/case.yaml"), 'name: "c1"\nscaffold_script: "setup.sh"\n')
+        write(self.p("a-base/evals/c1/setup.sh"), "touch ready\n")
+        write(self.p("a-base/evals/c1/check.sh"), "test -f ready\n")
+        r = self.preflight("--model", "m", STUB_LOAD="⚠ cost ceiling $0: no run")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("1 scaffolds green", r.stdout)
+        self.assertIn("all checks passed", r.stdout)
+        load, pilot = self.claude_calls()
+        self.assertIn("--max-cost-usd", load)
+        self.assertEqual(pilot[pilot.index("--case") + 1], "c1")
+        self.assertIn("--keep-temp", pilot)
+        self.assert_pilot_kept(r)
+
+    def test_arm_given_as_the_current_dir(self):
+        r = subprocess.run([sys.executable, CLI, "preflight", ".", "c1"], cwd=self.arm, capture_output=True,
+                           text=True, env=dict(self.env, STUB_EVENTS=self.events()), stdin=subprocess.DEVNULL)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def assert_pilot_kept(self, r):
+        d = self.kept("pilot")
+        result_json = os.path.join(os.path.dirname(os.path.dirname(d)), "pilot.json")
+        self.assertEqual(json.loads(read(result_json))["claudeVersion"], "x")
+        self.assertTrue(os.path.isfile(os.path.join(d, "files", "report.md")))
+        self.assertIn(result_json, r.stdout)
+        self.assertIn(os.path.join(d, "trace.jsonl"), r.stdout)
+        self.assertEqual(os.listdir(self.tmp), [], "kept temp dir not removed")
+
+    def test_failed_pilot_kept(self):
+        r = self.preflight(events=self.events(denials=["Edit"]))
+        self.assert_fails(r, "permission denials")
+        self.assert_pilot_kept(r)
+        self.assertIn("line 6.", r.stdout)
+        self.assertNotIn("line 5.", r.stdout)
+
+    def test_errored_pilot_kept(self):
+        r = self.preflight(STUB_ERROR="timeout")
+        self.assert_fails(r, "pilot run error: timeout")
+        self.assert_pilot_kept(r)
+
+    def test_pilot_reply_without_result_event(self):
+        write(self.p("ev.jsonl"), json.dumps({"type": "assistant", "message": {"content": [
+            {"type": "text", "text": "cut short"}]}}) + "\n")
+        r = self.preflight(events=self.p("ev.jsonl"))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("cut short", r.stdout)
+
+    def assert_unscored_pilot_kept(self, err):
+        (trace,) = glob.glob(self.p("traces/a-base/*-pilot/no-result/*/trace.jsonl"))
+        (receipt,) = glob.glob(self.p("traces/a-base/receipts/*.json"))
+        self.assertTrue(json.loads(read(receipt))["failed"], err)
+
+    def test_pilot_without_result_keeps_trace(self):
+        r = self.preflight(STUB_DIE="1")
+        self.assert_fails(r, "no result")
+        self.assertIn("stub: died", r.stderr)
+        self.assert_unscored_pilot_kept(r.stderr)
+
+    def test_pilot_with_unreadable_result_keeps_trace(self):
+        r = self.preflight(STUB_CUT="1")
+        self.assert_fails(r, "no result")
+        self.assert_unscored_pilot_kept(r.stderr)
+
+    def test_terminated_pilot_keeps_trace(self):
+        rc, err = AbTest.terminate(self, "preflight", self.arm, "c1", STUB_EVENTS=self.events(), STUB_DIE="wait")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("interrupted", err)
+        self.assert_unscored_pilot_kept(err)
+
+    def assert_failed_receipt(self):
+        (receipt,) = glob.glob(self.p("traces/a-base/receipts/*.json"))
+        self.assertTrue(json.loads(read(receipt))["failed"])
+
+    def test_capped_pilot_is_no_success(self):
+        r = self.preflight(STUB_RUNS="1", STUB_RC="2")
+        self.assert_fails(r, "partial result")
+        self.assertTrue(os.path.isfile(os.path.join(self.kept("pilot"), "trace.jsonl")))
+        self.assert_failed_receipt()
+
+    def test_pilot_trace_the_result_leaves_out_is_kept(self):
+        for env in ({"STUB_RUNS": "0"}, {"STUB_NO_PATH": "1"}):
+            with self.subTest(env):
+                shutil.rmtree(self.p("traces"), True)
+                self.assertNotEqual(self.preflight(**env).returncode, 0)
+                self.assertEqual(len(glob.glob(self.p("traces/a-base/*-pilot/not-in-result/*/trace.jsonl"))), 1)
+                self.assert_failed_receipt()
+                for d in os.listdir(self.tmp):
+                    shutil.rmtree(os.path.join(self.tmp, d))
+
+    def test_terminated_pilot_with_result_is_no_success(self):
+        rc, err = AbTest.terminate(self, "preflight", self.arm, "c1", STUB_EVENTS=self.events(),
+                                   STUB_DIE="graceful")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("pilot interrupted", err)
+        self.assert_failed_receipt()
+
+    def test_crashed_check_writes_failed_receipt(self):
+        self.assertEqual(self.preflight().returncode, 0)
+        write(self.p("odd.jsonl"), read(self.events()).replace('"skills": [', '"skills": null, "x": ['))
+        self.assertNotEqual(self.preflight(events=self.p("odd.jsonl")).returncode, 0)
+        r = self.refused("run", self.arm, self.p("o.json"), *ONE_RUN)
+        self.assertIn("last pilot of c1 failed", r.stderr)
+
+    def test_no_pilot_leaves_no_trace_dir(self):
+        self.refused("preflight", self.arm, "c1", STUB_LOAD="⚠ c1: x")
+        self.assertFalse(os.path.exists(self.p("traces")))
+
+    def test_refuses_set_flags(self):
+        for bad in ("--runs", "--case", "--max-cost-usd", "--runs=3"):
+            self.refused("preflight", self.arm, "c1", bad, "1")
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_bash_without_sandbox(self):
+        r = self.preflight("--allow-tools", "Bash", PATH=self.bin)
+        self.assert_fails(r, "apt-get install -y bubblewrap socat")
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_red_scaffold(self):
+        write(self.p("a-base/evals/c1/case.yaml"), 'name: "c1"\nscaffold_script: "setup.sh"\n')
+        write(self.p("a-base/evals/c1/setup.sh"), "echo broken >&2; exit 4\n")
+        self.assert_fails(self.preflight(), "setup.sh exit 4: broken")
+
+    def test_load_warning(self):
+        self.assert_fails(self.preflight(STUB_LOAD="⚠ c1: tool Bash not granted"), "load check")
+
+    def test_claude_md_not_whole(self):
+        r = self.preflight(events=self.events(hook=self.rules.splitlines()[0]))
+        self.assert_fails(r, "not in SessionStart hook output")
+
+    def test_skill_missing(self):
+        self.assert_fails(self.preflight(events=self.events(skills=["alpha"])), "['beta']")
+
+    def test_unloadable_case(self):
+        self.assert_fails(self.preflight(STUB_LOAD="✗ evals/c1/case.yaml: name: Required"), "load check")
+
+    def test_foreign_memory(self):
+        r = self.preflight(events=self.events(memory="/home/someone/.claude/memory"))
+        self.assert_fails(r, "foreign context loaded (memory_paths)")
+
+    def test_permission_denial(self):
+        self.assert_fails(self.preflight(events=self.events(denials=["Edit"])),
+                          "permission denials: ['Edit']")
+
+    def test_readonly_workspace(self):
+        # anthropics/claude-code#104631: the run is scored, not errored.
+        self.assert_fails(self.preflight(events=self.events(readonly=True)),
+                          "pilot hit 'Read-only file system'")
+
+    def test_ungranted_warns(self):
+        r = self.preflight(events=self.events(ungranted=True))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("WARN pilot called ungranted tools ['WebFetch']", r.stdout)
+
+
+    def test_missing_scaffold_script(self):
+        write(self.p("a-base/evals/c1/case.yaml"),
+              'name: "c1"\nscaffold_script: setup.sh  # builds the fixture\n')
+        self.assert_fails(self.preflight(), "setup.sh named in case.yaml does not exist")
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_bash_grant_by_token(self):
+        # "Bash" outside an --allow-tools value is no grant: no sandbox needed.
+        r = self.preflight("--allow-tools", "BashOutput", "--model", "Bash", PATH=self.bin)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("no Bash grant", r.stdout)
+        r = self.preflight("--allow-tools", "Write", "Bash(git:*)", PATH=self.bin)
+        self.assert_fails(r, "Bash granted")
+
+
+class CaseCountTest(unittest.TestCase):
+    """Which cases `claude plugin eval` 2.1.357 loads, seen with free $0 loads."""
+
+    def setUp(self):
+        self.arm = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.arm, True)
+
+    def case(self, rel, yaml=None, prompt=None):
+        if yaml is not None:
+            write(os.path.join(self.arm, rel, "case.yaml"), yaml)
+        if prompt is not None:
+            write(os.path.join(self.arm, rel, "prompt.md"), prompt)
+
+    def names(self):
+        return sorted(cli.case_names(self.arm))
+
+    def test_every_evals_dir_at_any_depth(self):
+        for i, d in enumerate(("evals/a", "evals/group/deep/b", "evals/.hidden/c", "skills/s/evals/d",
+                               "skills/s/references/evals/e", "other/evals/f")):
+            self.case(d, f"name: n{i}\n")
+        self.assertEqual(self.names(), [f"n{i}" for i in range(6)])
+
+    def test_dirs_plugin_eval_skips(self):
+        self.case("evals/a", "name: a\n")
+        for d in ("evals/results/r", "evals/g/results/r", "evals/node_modules/n", "evals/mocks/m",
+                  "skills/s/.git/evals/g", "node_modules/p/evals/x", "skills/s/not-evals/c",
+                  "evals/a/files/evals/in-case", "evals/a/inner"):
+            self.case(d, "name: skipped\n")
+        self.assertEqual(self.names(), ["a"])
+
+    def test_name_sources(self):
+        self.case("evals/yaml", 'name: "quoted name"  # c\n')
+        self.case("evals/single", "schema_version: '1.0'\nname: 'it'\n")
+        self.case("evals/from-dir", prompt="hi\n")
+        self.case("evals/front", prompt="---\r\nname: front-name\r\nruns: 2\r\n---\r\nname: body\r\n")
+        self.case("evals/both", "name: yaml-name\n", "---\nname: prompt-name\n---\nhi\n")
+        self.case("evals/both-yaml", "name: only-yaml\n", "hi\n")
+        self.assertEqual(self.names(), ["from-dir", "front-name", "it", "only-yaml", "prompt-name",
+                                        "quoted name"])
+
+    def test_unreadable_name_refused(self):
+        for text in ("schema_version: '1.0'\n", "name: >-\n  folded\n", "name: ab\n  cd\n",
+                     'name: "a\\tb"\n', "name: {a: b}\n", "name:\n"):
+            self.case("evals/x", text)
+            with self.assertRaises(SystemExit, msg=text) as e:
+                self.names()
+            self.assertIn("evals/x", str(e.exception))
+
+    def test_links_followed_once(self):
+        ext = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, ext, True)
+        write(os.path.join(ext, "evals", "l", "case.yaml"), "name: linked\n")
+        os.makedirs(os.path.join(self.arm, "skills"))
+        os.symlink(ext, os.path.join(self.arm, "skills", "one"))
+        os.symlink(ext, os.path.join(self.arm, "skills", "two"))
+        self.case("evals/a", "name: a\n")
+        os.symlink("a", os.path.join(self.arm, "evals", "again"))
+        os.symlink(".", os.path.join(self.arm, "evals", "loop"))
+        self.assertEqual(self.names(), ["a", "linked"])
+
+    def test_glob(self):
+        for glob, name, want in (("top-*", "top-one", True), ("top-?ne", "top-one", True),
+                                 ("*", "grp/x", True), ("top", "top-one", False),
+                                 ("{a,b}", "a", False), ("[ab]", "a", False), ("a[1]", "a[1]", True),
+                                 ("A", "a", False), ("", "a", True)):
+            self.assertEqual(cli.case_matches(glob, name), want, (glob, name))
+
+
+class SummarizeTest(unittest.TestCase):
+    def test_trace(self):
+        events = [
+            {"type": "system", "subtype": "init", "skills": ["a:alpha"]},
+            {"type": "assistant", "message": {"content": [
+                {"type": "text", "text": "hi"},
+                {"type": "tool_use", "id": "t1", "name": "Skill", "input": {"skill": "a:alpha"}},
+                {"type": "tool_use", "id": "t2", "name": "Write", "input": {"file_path": "/w/a.md"}},
+                {"type": "tool_use", "id": "t3", "name": "Bash", "input": {"command": "echo x > b.md"}},
+                {"type": "tool_use", "id": "t4", "name": "Bash", "input": {"command": "ls 2>&1"}},
+                {"type": "tool_use", "id": "t5", "name": "WebFetch", "input": {"url": "u"}},
+            ]}},
+            {"type": "user", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": "t5",
+                 "content": "<tool_use_error>Error: No such tool available: WebFetch</tool_use_error>"},
+            ]}},
+            {"type": "result", "permission_denials": [{"tool_name": "Edit", "tool_input": {}}]},
+        ]
+        with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
+            f.write("".join(json.dumps(e) + "\n" for e in events))
+        self.addCleanup(os.remove, f.name)
+        s = cli.summarize(f.name)
+        self.assertEqual(s["skills"], ["a:alpha"])
+        self.assertEqual(s["tools"], ["Skill", "Write", "Bash", "Bash", "WebFetch"])
+        self.assertEqual(s["files"], ["/w/a.md"])
+        self.assertEqual(s["bash_writes"], ["echo x > b.md"])
+        self.assertEqual(s["ungranted"], ["WebFetch"])
+        self.assertEqual(s["denials"], ["Edit"])
+
+    def test_bash_write_pattern(self):
+        writes = ["a >> f", "sed -i s/a/b/ f", "x | tee f", "mv a b", "cp a b"]
+        reads = ["ls 2>&1", "cat f", "grep -n x f"]
+        for c in writes:
+            self.assertTrue(cli.BASH_WRITE.search(c), c)
+        for c in reads:
+            self.assertFalse(cli.BASH_WRITE.search(c), c)
+
+    def test_scaffold_script_parse(self):
+        cases = {'scaffold_script: setup.sh\n': "setup.sh",
+                 'scaffold_script: "s p.sh"  # quoted\n': "s p.sh",
+                 "scaffold_script: 'a#b.sh'\n": "a#b.sh",
+                 'scaffold_script: setup.sh   # comment\n': "setup.sh",
+                 'name: x\n': None}
+        for text, want in cases.items():
+            self.assertEqual(cli.scaffold_script(text), want, text)
+
+    def test_granted(self):
+        self.assertEqual(cli.granted(["--model", "m", "--allow-tools", "Write", "Bash", "--runs", "3"]),
+                         ["Write", "Bash"])
+        self.assertEqual(cli.granted(["--allow-tools=Read,Bash(git:*)"]), ["Read", "Bash(git:*)"])
+        self.assertEqual(cli.granted(["--model", "Bash"]), [])
+
+    def test_take_traces(self):
+        with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": "/c"}):
+            os.environ.pop("BENCH_RULES_TRACES", None)
+            self.assertEqual(cli.take_traces(["--model", "m"]),
+                             ("/c/claude-eval-traces", ["--model", "m"]))
+            os.environ["BENCH_RULES_TRACES"] = "/e"
+            self.assertEqual(cli.take_traces([]), ("/e", []))
+            for flags in (["--traces", "/d", "--runs", "3"], ["--runs", "3", "--traces=/d"]):
+                self.assertEqual(cli.take_traces(flags), ("/d", ["--runs", "3"]))
+        for bad in (["--traces"], ["--traces="], ["--traces", "--runs", "3"]):
+            self.assertRaises(SystemExit, cli.take_traces, bad)
+
+    def test_credential_names(self):
+        for n in (".credentials.json", "credentials", ".git-credentials", ".env", ".env.local",
+                  "id_rsa", "server.pem", ".netrc", ".claude.json", "client_secret.json",
+                  "api_token", "github-token.txt", ".vault-token", ".pgpass"):
+            self.assertTrue(cli.CREDENTIALS.search(n), n)
+        for n in ("report.md", "token-file-ops", "environment.md", "secretary.md", "keys.md", "tokens.css"):
+            self.assertFalse(cli.CREDENTIALS.search(n), n)
+
+    def test_launch_kills_what_ignores_sigterm(self):
+        """claude and the agents it started are gone when `launch` returns."""
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            self.addCleanup(signal.signal, sig, signal.getsignal(sig))
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d, True)
+        pids = os.path.join(d, "pids")
+        script = f"trap '' TERM; sleep 30 & echo $$ $! > {pids}.new; mv {pids}.new {pids}; wait; sleep 30"
+
+        def stop():
+            while not os.path.exists(pids):
+                time.sleep(0.02)
+            os.kill(os.getpid(), signal.SIGTERM)
+
+        threading.Thread(target=stop, daemon=True).start()
+        with mock.patch.object(cli, "GRACE_S", 0.3), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cli.launch("run", ["bash", "-c", script]), 130)
+        for pid in read(pids).split():
+            for _ in range(100):  # a killed orphan may wait to be reaped
+                state = subprocess.run(["ps", "-o", "stat=", "-p", pid], capture_output=True, text=True).stdout
+                if not state.strip() or state.startswith("Z"):
+                    break
+                time.sleep(0.02)
+            else:
+                self.fail(f"{pid} still runs")
+
+    def move_tmpdir(self, tmpdir, **env):
+        """move_tmpdir() in-process from TMPDIR=tmpdir; returns the TMPDIR it leaves."""
+        saved = dict(os.environ)
+        self.addCleanup(lambda: (os.environ.clear(), os.environ.update(saved),
+                                 setattr(tempfile, "tempdir", None)))
+        os.environ.pop("BENCH_RULES_TMPDIR", None)
+        os.environ.update(TMPDIR=tmpdir, **env)
+        tempfile.tempdir = None
+        cli.move_tmpdir()
+        self.assertEqual(tempfile.gettempdir(), os.environ["TMPDIR"])
+        return os.environ["TMPDIR"]
+
+    def test_move_tmpdir_leaves_tmp(self):
+        # Under /tmp: the sandbox's //tmp write deny would make the run read-only.
+        t = tempfile.mkdtemp(dir="/tmp")
+        self.addCleanup(shutil.rmtree, t, True)
+        moved = self.move_tmpdir(t, XDG_CACHE_HOME=os.path.join(t, "cache"))
+        self.assertEqual(moved, os.path.realpath(os.path.join(t, "cache", "claude-eval-tmp")))
+        self.assertTrue(os.path.isdir(moved))
+        self.assertEqual(self.move_tmpdir(t, BENCH_RULES_TMPDIR=os.path.join(t, "x")),
+                         os.path.realpath(os.path.join(t, "x")))
+
+    def test_move_tmpdir_keeps_tmpdir_outside_tmp(self):
+        here = os.path.realpath(HERE)
+        self.assertEqual(self.move_tmpdir(here), here)
+
+    def test_remove_kept_only_eval_dirs_in_tempdir(self):
+        tmp = tempfile.gettempdir()
+        eval_dir = tempfile.mkdtemp(prefix="claude-eval-")
+        nested = tempfile.mkdtemp()
+        inner = os.path.join(nested, "claude-eval-x")
+        other = tempfile.mkdtemp(prefix="keep-")
+        os.makedirs(inner)
+        os.makedirs(os.path.join(eval_dir, "ro"))
+        write(os.path.join(eval_dir, "ro", "f"), "x")
+        os.chmod(os.path.join(eval_dir, "ro"), 0o500)  # read-only tree still removed
+        self.addCleanup(shutil.rmtree, nested, True)
+        self.addCleanup(shutil.rmtree, other, True)
+        self.assertTrue(cli.remove_kept(os.path.join(tmp, os.path.basename(eval_dir))))
+        self.assertFalse(os.path.exists(eval_dir))
+        self.assertFalse(cli.remove_kept(inner))
+        self.assertFalse(cli.remove_kept(other))
+        self.assertTrue(os.path.isdir(inner) and os.path.isdir(other))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -11,6 +11,6 @@
 - **Done when:**
   - [ ] each of the three additions is in `write-prompt`, or rejected with its reason in the `casebook/provenance.md` row
   - [ ] link or integration of `prevent-drift` decided by the owner
-  - [ ] a rule-to-case list covers each rule added, with evidence per `test-rule-change`; one case starts from a draft that copies another file's rule, as PR #70's did
+  - [ ] a rule-to-case list covers each rule added, with evidence per `bench-rules`; one case starts from a draft that copies another file's rule, as PR #70's did
   - [ ] plugin version bumped, with its `CHANGELOG.md` lines, as the plan's versioning choice says
 - **Out of scope:** the persuasion advice (`reconcile-persuasion-unhobbling`).

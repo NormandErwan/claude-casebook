@@ -1,0 +1,19 @@
+# publish-eval-bench: Publish the eval bench with its study
+- **Objective:** 1-ship-skills
+- **Goal:** someone who writes skills or `CLAUDE.md` rules and does not know this repository sees in a minute what the eval bench (`bench-rules`, which A/B tests a rule or a skill) does, installs it in one command to test their own rule, and can check why to trust it.
+- **Done when:**
+  - [ ] the bench (the `bench-rules` skill, its script and the hook that blocks paid evals typed by hand) installs from the marketplace and works alone: with only this plugin installed, no step needs another skill of this repository
+  - [ ] each rule of the skill has an eval case or `uncovered: <reason>`, and the cases pass on Opus 5.6 with the number of runs of NormandErwan/Claude `docs/publication-threshold.md`, results in its `casebook/provenance.md` row
+  - [x] the detection of a removed rule is measured on Opus 5.6, on the three `backlog` cases of the [Sonnet report](../../docs/evidence/2026-12-25-weak-skill-detection/README.md), and published whatever the result
+  - [ ] the README's text above "Why" is unchanged, and a bench section right after "Why" gives the problem, a results table, the install command and a link to the study; it replaces the section "A/B test a `CLAUDE.md` rule or a skill", whose detailed usage moves to the plugin
+  - [ ] a study in `docs/README.md` covers the problem, method, experiments, results, discussion, limits and future work; each term is defined at its first use, and each number links to its report
+- **Tasks:**
+  - [x] extract-eval-bench-plugin
+  - [ ] eval-bench-spec
+  - [x] detect-removed-rule-opus
+  - [ ] run-eval-bench-evals
+  - [ ] write-bench-study
+  - [ ] release-eval-bench
+  - [ ] install-bench-in-claude
+- **Decisions:** owner, 2026-12-25: the README leads to installing the bench, and the study is its proof. The README section and the study reach `main` only once the evals pass, together with the marketplace entry. The bench is a section of the README, not its headline. Each paid launch waits for the owner's go-ahead on an estimate. One name for the plugin, the skill and the script: `bench-rules`. The study is `docs/README.md`, with subfolders only if it grows too long; `docs/evidence/` and `docs/research/` stay its sources. At least one session per task. The removed-rule runs on Opus come before the bench's own evals. Everything about the bench is in this plan: `ship-casebook` keeps only `log-rule-incident` and the `casebook` hook.
+- **Out of scope:** new real sessions, other skills or models for the study, publishing the full traces (the study says they are private), the evals of `log-rule-incident` and the release of `casebook` (`ship-casebook`), any promotion outside the repository.

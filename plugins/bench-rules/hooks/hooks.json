@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.md\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -f \"${CLAUDE_PLUGIN_ROOT}/skills/bench-rules/scripts/check-eval-launch.py\" ] && command -v python3 >/dev/null; then python3 \"${CLAUDE_PLUGIN_ROOT}/skills/bench-rules/scripts/check-eval-launch.py\"; fi"
+          }
+        ]
+      }
+    ]
+  }
+}
