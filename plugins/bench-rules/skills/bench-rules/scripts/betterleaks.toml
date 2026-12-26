@@ -6,7 +6,7 @@
 # True drops the finding: ids that Claude Code writes in each event, and values that hold no secret.
 filter = '''
 matchesAny(finding["match"], [`^\W*api_message_id\b`]) ||
-matchesAny(finding["secret"], [`^proxy-injected$`, `^[*xX.]+$`, `(?i)^(your|my|example|changeme|placeholder|redacted)\b`, `(?i)^\[?redacted`])
+matchesAny(finding["secret"], [`^proxy-injected$`, `^[*xX.]+$`, `(?i)^(changeme|placeholder|\[?redacted\]?)$`, `(?i)^<?(your|my|example)[-_ ]?(api[-_ ]?)?(key|token|secret|password)>?$`])
 '''
 
 [extend]
@@ -33,7 +33,7 @@ expect = []
 id = "bench-password-option"
 description = "Password given on a command line"
 confidence = "medium"
-regex = '''(?i)(?:\s--(?:password|passwd|token|secret|api-key)[ =]|\bmysql(?:dump)?\b[^\n]*\s-p)["']?([^\s"'\\$<{\[-][^\s"'\\]{7,})'''
+regex = '''(?i)(?:\s--(?:password|passwd|token|secret|api-key)[ =]|\bmysql(?:dump)?\b[^\n]*\s-p|\bsshpass\s+-p\s*)["']?([^\s"'\\$<{\[-][^\s"'\\]{7,})'''
 
 [[rules.tests]]
 name = "long option"
@@ -54,12 +54,17 @@ expect = []
 id = "bench-secret-variable"
 description = "Variable named like a secret"
 confidence = "medium"
-regex = '''\b[A-Z0-9_]*(?:TOKEN|SECRET|SECRET_KEY|PASSWORD|PASSWD|API_KEY|ACCESS_KEY|PRIVATE_KEY)=["']?([^\s"'\\$<{(]{8,})'''
+regex = '''\b[A-Z0-9_]*(?:TOKEN|SECRET|SECRET_KEY|PASSWORD|PASSWD|PASS|API_KEY|ACCESS_KEY|PRIVATE_KEY)(?:=|: )["']?([^\s"'\\$<{(][^\s"'\\<]{7,})'''
 
 [[rules.tests]]
 name = "printed environment"
 input = "APP_SECRET=Marseille42!"
 expect = [{ secret = "Marseille42!" }]
+
+[[rules.tests]]
+name = "environment in JSON, once its text is extracted"
+input = "APP_SECRET: Tr$ng9xKq2zz"
+expect = [{ secret = "Tr$ng9xKq2zz" }]
 
 [[rules.tests]]
 name = "container option"

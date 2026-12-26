@@ -105,7 +105,7 @@ dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
 | 3 | `bench-rules.py diff arms/<a> arms/<b> <path>...` | identical arms; any difference outside the named paths |
 | 4 | `bench-rules.py preflight arms/<name> <case> <case flags>`: free checks, then a 1-run pilot; keeps its result and trace, also when the pilot is stopped or a check on it fails; a success writes the receipt `run` needs | Bash granted without `bwrap`/`socat`; a red scaffold or `check.sh`; a load warning; the arm's `CLAUDE.md` or a skill missing from the session; foreign memory; a pilot that hit `Read-only file system`; a permission denial; a name that is not exactly one case; a traces dir inside the repository under test. Warns on a call to an ungranted tool |
 | 5 | `bench-rules.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X`: prints the pilot's trace path before launching; also writes `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, FAILs of the judge and kept trace per run), then lists those FAILs | an existing result file; no cost cap; a count other than TOTAL; a repeated `--case`, or one matching no case; `--tag`, `--eval-dir` or a manifest evals dir (not countable); an arm with no successful pilot since its last edit, under the same model, tool grants and scaffold; a case whose last pilot failed; a traces dir inside the repository under test. Warns when the pilot ran on another Claude Code version. Reports a gap between TOTAL and the result. Stopped -> gives `claude` 10 s to write its result, then ends it; traces of runs without a result go under `no-result/` or `not-in-result/` |
-| 4-6 | `bench-rules.py scan DIR`: looks for secrets with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn | a possible secret; Betterleaks missing, or a scan that did not finish |
+| 4-6 | `bench-rules.py scan DIR`: looks for secrets with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn | a possible secret; Betterleaks missing, a file it cannot read, or a scan that did not finish |
 | 6 | `bench-rules.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | an existing table; a case missing from an arm; arms whose graders (names or texts) or `--ablation` mode differ: run both arms again with the same graders and mode. Warns when a result does not store the grader texts. Warns, without refusing, when the arms ran on different models (the gap then includes the effect of the model) or when it cannot tell. The last table gives each arm's split judge votes, model and Claude Code version; `(requested)` marks a model asked for but not read in a trace |
 
 - Run every arm with the same case flags, model and runs. `bench-rules.py` self-tests at no
@@ -119,10 +119,11 @@ dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
   - Before committing traces -> `bench-rules.py scan DIR` must pass. A possible secret -> read the
     place it names and tell the owner, without copying the value: a real one is replaced where it was
     issued, then removed from the traces.
-  - `scan` covers the traces, the results and the kept files, git history included. It misses: a
-    password quoted in a sentence ("the password is ..."), a readable password in an `api_key` field,
-    and what Betterleaks skips (images, lock files, `node_modules`). Files named like credentials are
-    never kept.
+  - `scan` covers the traces, the results and the kept files, with the git history of each run
+    (`dot-git`). A pass is not a proof. It misses, among others: a password quoted in a sentence
+    ("the password is ..."), a readable password in an `api_key` field or a lowercase variable, text
+    not in UTF-8, a broken archive, what Betterleaks skips (images, lock files, `node_modules`), and
+    the history of the traces repository itself. Files named like credentials are never kept.
 - A tool without an `--allow-tools` grant is removed, not denied: the call fails as "No such
   tool available". Read the "ungranted tool" column of the comparison before trusting a score.
 - `scripts/check-eval-launch.py` is the hook that blocks a paid `claude plugin eval` typed by hand.

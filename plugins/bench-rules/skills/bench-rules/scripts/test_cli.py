@@ -1353,8 +1353,20 @@ class ScanRefusalTest(Base):
             for rc in ("0", "1", "2"):
                 r = self.refused("scan", self.p("kept"), FAKE_REPORT=report, FAKE_RC=rc)
                 self.assertIn("NOT checked for secrets", r.stderr, (report, rc))
-                self.assertIn("went wrong", r.stderr)
+                self.assertIn(f"exit {rc}", r.stderr)
+                self.assertNotIn("went wrong", r.stderr)  # its message could quote a value
                 self.assertNotIn("Traceback", r.stderr)
+
+    def test_scan_refuses_what_it_cannot_read(self):
+        self.fake_scanner()
+        done = json.dumps({"findings": [], "scan": {"state": "complete"}})
+        write(self.p("kept/files/a.txt"), "x")
+        with mock.patch.dict(os.environ, dict(self.env, FAKE_REPORT=done)):
+            self.assertEqual(cli.find_secrets([self.p("kept")]), [])
+            with mock.patch.object(cli.os, "access", lambda p, mode: not p.endswith("a.txt")):
+                self.assertRaisesRegex(ValueError, "a.txt", cli.find_secrets, [self.p("kept")])
+            write(self.p("kept/files/dot-git/objects/pack/p.pack"), "not a pack")
+            self.assertRaisesRegex(ValueError, "p.pack", cli.find_secrets, [self.p("kept")])
 
     def test_scan_never_sends_a_secret_out(self):
         self.fake_scanner()
@@ -1453,6 +1465,47 @@ class ScanTest(Base):
     def test_secret_left_in_git_history(self):
         shutil.copytree(self.git_repo(f"token = '{self.TOKEN}'\n"), self.p("kept/files/dot-git"))
         self.assertIn("dot-git", self.found())
+
+    def test_secret_left_in_packed_git_history(self):
+        git = self.git_repo(f"token = '{self.TOKEN}'\n")
+        subprocess.run(["git", "-C", os.path.dirname(git), "gc", "-q"], check=True, capture_output=True)
+        shutil.copytree(git, self.p("kept/files/dot-git"))
+        self.assertIn(".pack", self.found())
+
+    def test_history_of_the_traces_repository_is_left_out(self):
+        git = self.git_repo(f"token = '{self.TOKEN}'\n")
+        shutil.copytree(git, self.p("kept/.git"))
+        self.ok("scan", self.p("kept"))
+        subprocess.run(["git", "-C", self.p("repo"), "gc", "-q"], check=True, capture_output=True)
+        shutil.rmtree(self.p("kept/.git"))
+        shutil.copytree(git, self.p("kept/.git"))
+        self.ok("scan", self.p("kept"))
+
+    def test_symlink_given_as_dir(self):
+        write(self.p("real/a.py"), f"token = '{self.TOKEN}'\n")
+        os.symlink(self.p("real"), self.p("kept"))
+        self.found()
+
+    def test_json_in_odd_shapes(self):
+        said = f'password = "{self.PASSWORD}"'
+        for i, (name, text) in enumerate((
+                ("bom.json", "\ufeff" + json.dumps({"c": said})),
+                ("two.json", json.dumps({"c": said}) + "\n" + json.dumps({"c": "x"})),
+                ("nested.jsonl", json.dumps({"c": json.dumps({"stdout": said})})),
+                ("list.json", json.dumps({"password": [self.PASSWORD]})),
+                ("env.json", json.dumps({"env": {"APP_SECRET": self.PASSWORD}})))):
+            with self.subTest(name):
+                write(self.p(f"j{i}/{name}"), text)
+                self.found(f"j{i}")
+
+    def test_secret_used_as_a_key_beside_another(self):
+        write(self.p("kept/trace.jsonl"), json.dumps({"a": f'DB_PASSWORD="{self.PASSWORD}"', self.TOKEN: 3}) + "\n")
+        self.assertIn("2 possible secrets", self.found())
+
+    def test_filter_drops_only_whole_placeholders(self):
+        for i, value in enumerate(("my-Str0ngPass99", "example.Str0ng99")):
+            write(self.p(f"f{i}/a.txt"), f'password = "{value}"\n')
+            self.found(f"f{i}", value)
 
     def git_repo(self, text):
         """The .git of a repository whose only commit holds `text`."""
