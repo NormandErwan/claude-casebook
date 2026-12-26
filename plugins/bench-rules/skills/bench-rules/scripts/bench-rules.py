@@ -1246,10 +1246,11 @@ def compare(args):
         mean = sum(scores) / len(scores) if scores else 0
         votes = [v for r in runs for v in map(judge_votes, r.get("graders") or []) if v]
         split = f"{sum(len(set(v)) > 1 for v in votes)}/{len(votes)}" if votes else "n/a"
-        # Denials live in the traces: read `run`'s summary when present.
+        # Denials live in the traces: read `run`'s summary when present. Its rows
+        # cover both arms of a with-without result; `Runs` counts `with` alone.
         denied = "n/a"
         if rows is not None:
-            denied = sum(1 for r in rows if r.get("denials") or r.get("ungranted"))
+            denied = sum(1 for r in rows if r.get("arm") == "with" and (r.get("denials") or r.get("ungranted")))
         model = ", ".join(sorted({model_label(*m) for m in models.values()}))
         lines.append(f"| {l} | {len(runs)} | {errs} | {denied} | {mean:.2f} | {d['costUsd']:.2f} | {split} "
                      f"| {model} | {d.get('claudeVersion') or 'unknown'} |")

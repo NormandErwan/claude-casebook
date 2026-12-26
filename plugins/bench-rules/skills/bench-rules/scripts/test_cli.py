@@ -819,10 +819,25 @@ class AbTest(Base):
         result(self.p("old.json"), [1])
         result(self.p("new.json"), [1])
         write(self.p("new.runs.jsonl"), "\n".join(json.dumps(r) for r in (
-            {"denials": ["Bash"], "ungranted": []}, {"denials": [], "ungranted": ["Bash"]},
-            {"denials": [], "ungranted": []})) + "\n")
+            {"arm": "with", "denials": ["Bash"], "ungranted": []},
+            {"arm": "with", "denials": [], "ungranted": ["Bash"]},
+            {"arm": "with", "denials": [], "ungranted": []})) + "\n")
         self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
         self.assertIn("| new | 3 | 0 | 2 |", read(self.p("cmp.md")))
+
+    def test_compare_counts_denials_of_the_with_arm_only(self):
+        for name, with_denials in (("old", []), ("new", ["Bash"])):
+            result(self.p(f"{name}.json"), [1])
+            self.edit_result(f"{name}.json", lambda d: d["cases"][0]["arms"].update(
+                without=d["cases"][0]["arms"]["with"]))
+            write(self.p(f"{name}.runs.jsonl"), "\n".join(json.dumps(r) for r in (
+                {"arm": "with", "denials": with_denials, "ungranted": []},
+                {"arm": "without", "denials": ["Bash"], "ungranted": []},
+                {"arm": "without", "denials": [], "ungranted": ["Bash"]})) + "\n")
+        self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        table = read(self.p("cmp.md"))
+        self.assertIn("| old | 3 | 0 | 0 |", table)
+        self.assertIn("| new | 3 | 0 | 1 |", table)
 
     def test_compare_counts_split_votes(self):
         result(self.p("a.json"), [3])
@@ -1074,7 +1089,7 @@ class AbTest(Base):
     def test_compare_reads_summary_of_any_result_name(self):
         result(self.p("old.json"), [1])
         result(self.p("new.result"), [1])
-        write(self.p("new.result.runs.jsonl"), json.dumps({"denials": ["Bash"]}) + "\n")
+        write(self.p("new.result.runs.jsonl"), json.dumps({"arm": "with", "denials": ["Bash"]}) + "\n")
         self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.result"))
         self.assertIn("| new | 3 | 0 | 1 |", read(self.p("cmp.md")))
 
