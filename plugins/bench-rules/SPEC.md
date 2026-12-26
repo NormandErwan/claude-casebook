@@ -12,8 +12,8 @@ does, and is never led to believe a proof that does not exist.
 
 - **Users:** people who write skills or `CLAUDE.md` rules and do not know this repository, its owner,
   and the agents that run the tests for them.
-- **Why now:** the plugin is about to be published, and no eval case checks that an agent follows its
-  method. Only its scripts have tests.
+- **Why now:** the plugin is about to be published, and its evals must first show that an agent follows its
+  method.
 - **When two qualities conflict:** a right conclusion first, then cost, then simplicity (owner,
   2026-12-26). A check that prevents a false proof stays, even if it adds a step.
 
@@ -40,12 +40,12 @@ is named).
 
 | Id | Name | The plugin guarantees that... | Where | Evidence | Status |
 |---|---|---|---|---|---|
-| R1 | Test or waiver before merge | An always-on rule (loaded in every session), or one that gates a push, a pull request or a deletion, is not merged without a test of its reviewed wording or a written waiver | Overview, A/B test plan | case 1 | `met` |
+| R1 | Test or waiver before merge | An always-on rule (loaded in every session), or one that gates a push, a pull request or a deletion, is not merged without a test of its reviewed wording or a written waiver | Overview, A/B test plan | case 1. Without the plugin, only the reason for skipping the test is missing | `met` |
 | R2 | No over-testing | A narrower rule gets an observation the owner can judge, not a paid test | Overview | case 2 | `met` |
 | R3 | Honest reading of a pass | A passing case is credited only with what its arms prove, and the owner sees which rules have no case | Rule-to-case list | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R4 | Clean pilot | A pilot (one trial run) whose reply was shaped by the setup or by another rule stops the full run | A/B test plan, Common Mistakes | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
-| R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; the refusal: [`test_run_refuses_count_mismatch`][cli] | `met` |
-| R6 | FAILs read, result recorded | A failed run is read before it is counted, and the measure, result and cost are recorded | A/B test plan | case 6 | `met` |
+| R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; the refusal: [`test_run_refuses_count_mismatch`][cli] | `met`: without the plugin, only the shared usage limit is missing, which this text does not name |
+| R6 | FAILs read, result recorded | A failed run is read before it is counted, and the measure, result and cost are recorded | A/B test plan | case 6. Without the plugin, only the cost is missing | `met` |
 | R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R9 | Baseline that fails | A case whose baseline (the arm without the change) passes its pilots is fixed, not scored | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R10 | Arms alike but for the change | The arms differ only by the tested change | Scripts | [`test_edit`][cli], [`test_build_*`][cli], [`test_diff*`][cli] | `met` for the commands; `unverified` for the agent's part: `run` does not check that `diff` was called |
