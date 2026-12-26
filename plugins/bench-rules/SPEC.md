@@ -52,14 +52,14 @@ is named).
 | R10 | Arms alike but for the change | The arms differ only by the tested change | Scripts | [`test_edit`][cli], [`test_build_*`][cli], [`test_diff*`][cli] | `met` for the commands; `unverified` for the agent's part: `run` does not check that `diff` was called |
 | R11 | Checked paid runs | A paid run goes through the script's checks, after a successful pilot of the same arm in which the tested text was loaded | A/B test plan, Scripts, `hooks/hooks.json` | [`PreflightTest`][cli], [`test_run_refuses_*`][cli], [`test_check_eval_launch.py`][launch] | `met`; the forms the hook misses are in its header |
 | R12 | Like with like | Two results are compared only when their scores count the same thing, and the comparison shows the model and the Claude Code version of each arm | Scripts | [`test_compare_*`][cli] | `met` |
-| R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts | [`test_run_keeps_*`][cli], [`test_credential_names`][cli] | `gap`: file contents are not checked (`scan-traces-secrets`) |
+| R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts | [`test_run_keeps_*`][cli], [`test_kept_files_name_what_is_left_out`][cli], [`ScanTest`][cli], [`ScanRefusalTest`][cli] | `met` for the script; what `scan` misses is in `SKILL.md`, "Scripts" |
 | R14 | Standalone on Linux | The plugin works on Linux with no other plugin installed | whole plugin | installed alone at no cost on 2026-12-25 (`casebook/provenance.md`, row 0.14.0): session-start line, hook, `edit`, `build`, `diff` | `unverified` for a full test, from pilot to comparison |
 | R15 | Loads when needed | The skill loads when a request calls for it, and stays closed otherwise | the `description` of `SKILL.md` | trigger cases | `unverified` |
 
 ## Rule-to-case list
 
 The 43 rules of the plugin, each numbered after its requirement: 19 in nine cases, 1 in the trigger
-cases, 10 checked by the script or the hook, 13 `uncovered` (owner, 2026-12-26). A label names a rule and
+cases, 11 checked by the script or the hook, 12 `uncovered` (owner, 2026-12-26). A label names a rule and
 does not replace its text. A `Common Mistakes` line that repeats a rule counts with it. R14 has no rule: it is
 about the plugin as a whole.
 
@@ -96,7 +96,8 @@ of the second load it, the rates of `write-skill` ("Track 3"). With 5 requests, 
 
 Unit tests are their evidence. No paid case. Each link opens the test file: search it for the name.
 R10.1 to R10.3 hold only when the agent calls the command:
-nothing refuses an arm built by hand.
+nothing refuses an arm built by hand. For R13.2, `preflight` and `run` scan by themselves, but nothing
+stops a commit.
 
 | Id | Rule | Tests |
 |---|---|---|
@@ -110,6 +111,7 @@ nothing refuses an arm built by hand.
 | R11.4 | each arm has its own pilot | [`test_run_refuses_arm_without_pilot`][cli], [`test_receipt_names_what_differs`][cli] |
 | R11.5 | set a cost cap | [`test_run_guards`][cli] |
 | R12.1 | compare like results only | [`test_compare_refuses_*`][cli] |
+| R13.2 | look for secrets before committing traces | [`ScanTest`][cli], [`ScanRefusalTest`][cli] |
 
 ### Uncovered
 
@@ -127,7 +129,6 @@ nothing refuses an arm built by hand.
 | R10.5 | same settings for every arm | the script compares each arm with its pilot, not the arms with each other | the warning of `compare`, for the model ([`test_compare_warns_when_models_differ`][cli]) |
 | R11.6 | pilot each case with a new setup | the script warns | the warning of `run` |
 | R13.1 | keep the traces of a temporary machine | the script keeps them, by default in a cache lost with the machine; choosing another place and committing are left to the agent | the traces repository, after each series |
-| R13.2 | look for secrets before committing traces | a case would show that the agent thinks of it once, not that no secret passes | the agent, until `scan-traces-secrets` |
 
 ## Known incidents
 
@@ -159,8 +160,11 @@ of NormandErwan/Claude (NC), and a [note on 15 avoidable errors](https://github.
 ## Tech stack and commands
 
 - A Claude Code plugin: `SKILL.md`, two hooks, and Python 3 scripts that use the standard library only.
+  Optional tool: Betterleaks 2 (`pip install betterleaks-cli`), which `scan` calls. Without it the
+  traces are kept, with a warning that they were not checked.
 - Validate: `claude plugin validate --strict plugins/bench-rules`
 - Test the scripts, at no cost: `python3 -m unittest discover -s plugins/bench-rules/skills/bench-rules/scripts`
+- Test the secret rules: `betterleaks config check plugins/bench-rules/skills/bench-rules/scripts/betterleaks.toml`
 - Evals: `bench-rules.py preflight`, then `run` (`SKILL.md`, "Scripts").
 
 ## Project structure
@@ -172,7 +176,8 @@ plugins/bench-rules/
   CHANGELOG.md                 what a user notices in each version
   hooks/                       the session-start line, and the entry of the hook that blocks paid evals
   skills/bench-rules/SKILL.md  the method the agent follows
-  skills/bench-rules/scripts/  bench-rules.py, check-eval-launch.py and their tests
+  skills/bench-rules/scripts/  bench-rules.py, check-eval-launch.py and their tests; betterleaks.toml,
+                               the secret rules added to those of Betterleaks
   evals/<case>/                the nine cases and the trigger cases, once written
 ```
 
@@ -238,7 +243,7 @@ Before publication:
 
 - [ ] The nine cases fail without the plugin and pass with it on Opus 5.6 at the publication threshold, or
       the owner has accepted a named limit. The trigger cases reach their rates.
-- [ ] R12 and R13 no longer read `gap`.
+- [x] R12 and R13 no longer read `gap`.
 - [ ] R14 is checked by a full test, from pilot to comparison, with this plugin alone.
 - [ ] The README says "Linux only" before the install command.
 

@@ -22,6 +22,11 @@ jobs:
         with:
           node-version: 22
       - run: npm install -g "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+      - name: Betterleaks, for the scan tests of bench-rules
+        # Pinned: its rules change between releases. Bump on purpose.
+        run: |
+          pipx install betterleaks-cli==2.0.3
+          betterleaks config check plugins/bench-rules/skills/bench-rules/scripts/betterleaks.toml
       - name: bench-rules script tests
         run: python3 -m unittest discover -s plugins/bench-rules/skills/bench-rules/scripts
       - name: Each plugin, warnings as errors

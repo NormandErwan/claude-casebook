@@ -17,6 +17,9 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   arms ran on different models, or when it cannot tell. It still writes the table. The model is read
   in the traces by `run`; for a result of an earlier version, the table shows the model asked for,
   marked `(requested)`.
+- `bench-rules.py scan DIR` looks for secrets in kept traces, results and files, and prints where
+  without showing the value. `preflight` and `run` do the same on what they keep, and warn. It needs
+  Betterleaks (`pip install betterleaks-cli`); without it, both say that nothing was checked.
 
 ### Fixed
 
