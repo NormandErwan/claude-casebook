@@ -67,7 +67,8 @@ NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or
   of tasks that ships together.
 - Two plans changing the same plugin -> one plan branch at a time.
 - Any other task -> PR to `main`, squash merge.
-- One task, one PR: its closing, results and cost go in that PR, never in a follow-up one.
+- One task, one PR: its closing, results and cost go in that PR, never in a follow-up one. Only a
+  task left at `owner steps pending` is closed later.
 - The PR title and description become the commit message on merge; the messages of the branch's
   commits are lost -> what must stay (reason, measure, `Test waived:`) goes in the description.
 
