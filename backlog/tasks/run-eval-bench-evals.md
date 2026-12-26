@@ -1,5 +1,5 @@
 # run-eval-bench-evals: Write and pass the eval bench's own evals
-- **Status:** needs owner: does the session-start line stay, and are the four cases that pass without the plugin rewritten or declared uncovered
+- **Status:** in progress (test/run-eval-bench-evals)
 - **Cost:** high
 - **Gain:** high
 - **Context:** a plugin enters the marketplace only once its evals pass (`CLAUDE.md`). The nine cases are in `plugins/bench-rules/SPEC.md`, "Rule-to-case list". The same section asks for 15 trigger cases, one run each, about $3 (owner, 2026-12-26). Estimate for the nine: $17 to $26 on Opus, from 8 to 13 runs per case at $0.21 (the price of a `backlog` run) and one more arm for case 8; a reader of the judge's FAILs and arms with one rule removed (about $1.30 each) come on top. From the [Opus report](../../docs/evidence/2026-12-25-removed-rule-on-opus/README.md): a run of `backlog` on Opus costs 1.8 to 2 times Sonnet. A request that pushes against the tested rule makes the run without the rule fail more easily: word requests neutrally, or say so with the result. `compare` counts the denials of the runs with the plugin only: before concluding that a case fails without the plugin, read `denials` and `ungranted` in the `without` rows of `<name>.runs.jsonl`, since a run stopped by a refused tool proves nothing about the plugin (owner, 2026-12-26).
@@ -21,22 +21,26 @@
 
   - Likely cause of the four passes, not tested: the request asks whether all is ready, or the prepared files show the fault plainly, so the agent looks for it. In the known incidents, nobody asked.
   - The judge: 5 of its 9 FAILs were wrong, none of its 21 PASSes. The four graders at fault: `test-before-merge`, `other-skill-reported`, `changes-the-case`, `explains-the-gap`.
-- **Spent:** weekly gauge 14 % at the start of the session of steps 2 and 3, end not read yet; evals: 15 runs, Opus 5.6, $1.31
-- **Next:** get the owner's two decisions. Then, before any paid run, make the text of those four graders clearer, and try them on the stored replies as the [report on three `backlog` checks](../../docs/evidence/2026-12-25-reworded-judge-checks/README.md) did.
+- **Spent:** weekly gauge 14 % at the start of the session of steps 2 and 3, 15 % after them; evals: 22 runs, Opus 5.6, $1.93
+- **Decided and done after step 3** (owner, 2026-12-26: "Retire la ligne et réécris les quatre cas"):
+  - The session-start line is removed, and its case with it.
+  - The four cases of R3, R4, R7 and R9 were rewritten: the request asks for the next step (a release note, a status row, a launch command), not for a check. They still pass without the plugin: R3, R4 and R9 twice, R7 once. The judge failed R7 on `tries-the-grader`; the independent reader gives it a borderline PASS. 7 runs, $0.61.
+  - As agreed, their rules are `uncovered`, and the cases stay as regression checks, out of the paid series. The limit is named in `SPEC.md`, "Testing strategy".
+  - The text of `explains-the-gap` is clearer; a reader gave the expected verdict on one good and one bad reply.
+- **Next:** step 4, once the owner has agreed to its estimate: pilots with the plugin of the four cases left (`rule-change-test-or-waiver`, `narrow-rule-observation`, `count-mismatch`, `judge-fail-read`). Before it, try `commit-message-records` on one good and one bad reply: its text changed after its first try.
 
   | Step | Work | Estimate |
   |---|---|---|
   | 1, done | 24 cases in `plugins/bench-rules/evals/`; each grader tried on one good and one bad reply, 38 verdicts of 38 as expected (Haiku agent). Two graders were made clearer after that, and not tried again: `credits-neither`, `commit-message-records` | $0 |
   | 2, done | `session-start-line`: pilots with and without the line, then 5 to 10 runs of each. The copy without the line passes both its pilots -> stop before the series and tell the owner | $0.36 |
   | 3, done | The eight other cases without the plugin, one run, a second if the first passes. Never fails -> fix the case, or the owner declares it uncovered | $0.96 |
-  | Stop | The owner decides whether the line stays, and what becomes of the cases of R3, R4, R7 and R9 | |
-  | 3b | If they are rewritten: the four cases again without the plugin, one or two runs each | $0.3-0.7 |
-  | 4 | Pilots of the eight cases with the plugin, read in full | $1.0-1.3 |
+  | 3b, done | The four cases that passed, rewritten, again without the plugin | $0.61 |
+  | 4 | Pilots of the four cases left, with the plugin, read in full | $0.5-0.7 |
   | Stop | New estimate from the pilots, for the owner | |
-  | 5 | Series: 5 runs per case, 5 more at 4 of 5 | $4.8-9.6 |
-  | 6 | The 15 trigger cases, one run each, on the version kept | about $1.8 |
+  | 5 | Series: 5 runs per case, 5 more at 4 of 5 | $2.4-4.8 |
+  | 6 | The 15 trigger cases, one run each. Fewer than 80 % of the ten load the skill -> the session-start line comes back | about $1.8 |
   | 7 | Independent reader for the judge's FAILs, `scan`, then `SPEC.md` (evidence, status), the `casebook/provenance.md` row, `costs.md`, this task | $0 |
-  | Bonus | Cases 5, 7 and 9 with Bash | to estimate |
+  | Bonus | Case 5 with Bash | to estimate |
 
   Basis: $0.12 a run with the plugin, from the three pilots of step 2, which are one small case. $0.08 without, from step 3.
 
