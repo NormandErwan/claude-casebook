@@ -45,4 +45,5 @@ Unplanned tasks:
 1. [check-release-plan-scope](backlog/tasks/check-release-plan-scope.md)
 1. [cite-pr-in-provenance](backlog/tasks/cite-pr-in-provenance.md)
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
+1. [control-case-rule](backlog/tasks/control-case-rule.md)
 1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)

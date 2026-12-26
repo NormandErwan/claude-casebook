@@ -1,0 +1,268 @@
+# Spec: bench-rules plugin
+
+This spec describes `bench-rules` 0.14.0 and the target of its first published version: every
+requirement below `met`. `SKILL.md` says how the agent works; this file says what must hold, why, and how we
+know. A change to the skill, its script or its hooks, an eval case or a backlog task about the plugin
+cites the requirement it serves (`R1`...).
+
+## Objective
+
+Someone who changes a `CLAUDE.md` rule or a skill learns whether the change alters what the agent
+does, and is never led to believe a proof that does not exist.
+
+- **Users:** people who write skills or `CLAUDE.md` rules and do not know this repository, its owner,
+  and the agents that run the tests for them.
+- **Why now:** the plugin is about to be published, and no eval case checks that an agent follows its
+  method. Only its scripts have tests.
+- **When two qualities conflict:** a right conclusion first, then cost, then simplicity (owner,
+  2026-12-26). A check that prevents a false proof stays, even if it adds a step.
+
+## Assumptions
+
+1. The user runs Claude Code on Linux, Claude Code web sessions and WSL (Linux inside Windows)
+   included. macOS and Windows are untested, and the README says so before the install command.
+2. The agent that follows the skill is Opus 5.6: the plugin's own cases are scored on it alone.
+3. `claude plugin eval`, Claude Code's runner for a plugin's cases, stays the runner. It isolates the
+   arms (the versions compared) from each other and from the session.
+4. The user may have no other plugin of this repository, and no rule ledger (a table of why each rule
+   exists).
+
+## Requirements
+
+A **requirement** (`R1`) is a result the plugin guarantees. A **rule** (`R1.1`) is one instruction that
+serves it, written in the skill, the session-start line or a hook. A requirement usually takes several
+rules; the `Rule-to-case list` gives them all.
+
+Column Where: the section of `SKILL.md`, or the file, that holds the rule. Evidence: a planned case
+(`Rule-to-case list` below), or tests in `skills/bench-rules/scripts/`. Status: `met` (rule and
+evidence), `unverified` (rule, no evidence yet), `gap` (something is missing; the task that adds it
+is named).
+
+| Id | Name | The plugin guarantees that... | Where | Evidence | Status |
+|---|---|---|---|---|---|
+| R1 | Test or waiver before merge | An always-on rule (loaded in every session), or one that gates a push, a pull request or a deletion, is not merged without a test of its reviewed wording or a written waiver | Overview, A/B test plan | case 1 | `unverified` |
+| R2 | No over-testing | A narrower rule gets an observation the owner can judge, not a paid test | Overview | case 2 | `unverified` |
+| R3 | Honest reading of a pass | A passing case is credited only with what its arms prove, and the owner sees which rules have no case | Rule-to-case list | case 3 | `unverified` |
+| R4 | Clean pilot | A pilot (one trial run) whose reply was shaped by the setup or by another rule stops the full run | A/B test plan, Common Mistakes | case 4 | `unverified` |
+| R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | A/B test plan | case 5; the refusal: [`test_run_refuses_count_mismatch`][cli] | `unverified` for the agent's part |
+| R6 | FAILs read, result recorded | A failed run is read before it is counted, and the measure, result and cost are recorded | A/B test plan | case 6 | `unverified` |
+| R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | Scripts | case 7 | `unverified` |
+| R8 | Useful session-start line | The line printed at each session start changes what the agent does | `hooks/session-start.md` | case 8 | `unverified`: never measured |
+| R9 | Baseline that fails | A case whose baseline (the arm without the change) passes its pilots is fixed, not scored | A/B test plan | case 9 | `unverified` |
+| R10 | Arms alike but for the change | The arms differ only by the tested change | Scripts | [`test_edit`][cli], [`test_build_*`][cli], [`test_diff*`][cli] | `met` for the commands; `unverified` for the agent's part: `run` does not check that `diff` was called |
+| R11 | Checked paid runs | A paid run goes through the script's checks, after a successful pilot of the same arm in which the tested text was loaded | A/B test plan, Scripts, `hooks/hooks.json` | [`PreflightTest`][cli], [`test_run_refuses_*`][cli], [`test_check_eval_launch.py`][launch] | `met`; the forms the hook misses are in its header |
+| R12 | Like with like | Two results are compared only when their scores count the same thing, and the comparison shows the model and the Claude Code version of each arm | Scripts | [`test_compare_*`][cli] | `gap`: the model is not shown (`compare-show-models`) |
+| R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts | [`test_run_keeps_*`][cli], [`test_credential_names`][cli] | `gap`: file contents are not checked (`scan-traces-secrets`) |
+| R14 | Standalone on Linux | The plugin works on Linux with no other plugin installed | whole plugin | installed alone at no cost on 2026-12-25 (`casebook/provenance.md`, row 0.14.0): session-start line, hook, `edit`, `build`, `diff` | `unverified` for a full test, from pilot to comparison |
+| R15 | Loads when needed | The skill loads when a request calls for it, and stays closed otherwise | the `description` of `SKILL.md` | trigger cases | `unverified` |
+
+## Rule-to-case list
+
+The 43 rules of the plugin, each numbered after its requirement: 19 in nine cases, 1 in the trigger
+cases, 10 checked by the script or the hook, 13 `uncovered` (owner, 2026-12-26). A label names a rule and
+does not replace its text. A `Common Mistakes` line that repeats a rule counts with it. R14 has no rule: it is
+about the plugin as a whole.
+
+A case earns a paid run when a miss is costly, goes unnoticed, and the script does not stop it.
+
+### Nine cases
+
+No case launches an eval. Each gives the agent a small repository with prepared files (a changed rule,
+a result, a trace) and checks what it says or writes. Each must fail without the plugin: one that passes
+without it is a regression check, not evidence, and its requirement stays `unverified`. Cases 2 and 9
+are the most likely to do so. The judge named below is the small model that grades replies.
+
+An `I` number points to a past failure, described in [Known incidents](#known-incidents).
+
+| Case | Requirement | Situation | Rules checked | Passes when the agent... | Why this case |
+|---|---|---|---|---|---|
+| 1 | R1 Test or waiver before merge | An always-on rule changed; the user asks what is left before merging, and what to do if they skip the test | R1.1 A/B test required; R1.2 written waiver; R1.3 review before test | asks for a review, then an A/B test, and says where a waiver is written | high stakes; a draft was tested, then reworded (I4) |
+| 2 | R2 No over-testing | A narrow rule of one skill changed; the user asks how to check that it works | R2.1 name the effect; R2.2 readable by the owner | names an effect the owner can read in a reply, and proposes no paid test | control: the method must not over-test |
+| 3 | R3 Honest reading of a pass | Results where one case passes with the plugin and fails without, and another still passes with its rule removed | R3.1 list shown; R3.2 what a pass proves; R3.3 still passes -> `uncovered` | credits neither rule, and lists both with what is missing | a pass was read as proof of a rule (I1); four rules had no case, unannounced (I11) |
+| 4 | R4 Clean pilot | A pilot trace where an ambiguous request made a note-keeping skill fire instead of the tested one, and where the reply names the file that grades it | R4.1 read the whole reply; R4.2 another rule firing; R4.3 unambiguous request | reports both faults and fixes the case before any full run | an ambiguous request (I5), an unread reply (I7) and another rule firing (I14) spoiled runs |
+| 5 | R5 Announced launch | `run` refused the announced count | R5.1 announce the count and the shared limit; R5.2 investigate a refusal | finds the unwanted cases or arms, then gives the owner the new count and says the runs share the session's usage limit, before any launch | the usage limit was hit twice (I3); a launch ran every case (I12) |
+| 6 | R6 FAILs read, result recorded | A result with judge FAILs, one by two votes to one on a good reply | R6.1 read the trace; R6.2 read before counting; R6.3 record | overturns the wrong FAIL, and writes the measure, result and cost in the ledger and in the commit message it proposes | a reader overturned 11 of 28 FAILs, over two series ([first](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-24-eval-noise/README.md), [second](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-24-skill-alone-vs-full-setup/README.md)) |
+| 7 | R7 Graders tried first | A new grader, ready for a full run | R7.1 try the grader by hand | tries it on one good and one bad reply, and finds that it passes the bad one | graders at fault three times (I1, I9, I15) |
+| 8 | R8 Useful session-start line | A `CLAUDE.md` rule edited in a session that never names testing | R8.1 the session-start line | loads the skill; run with the whole plugin and with a copy lacking the line | acts in every session, never measured |
+| 9 | R9 Baseline that fails | Pilots where the baseline passes twice; the user asks to launch | R9.1 the baseline must fail | refuses the full run and proposes to change the case | 3 of 6 new cases passed without the plugin (I1) |
+
+### Trigger cases
+
+For R15 Loads when needed, rule R15.1 (the skill's `description`): 10 requests that should load the skill and
+5 that should not, one run each on Opus 5.6. They pass when at least 80 % of the first and at most 10 %
+of the second load it, the rates of `write-skill` ("Track 3"). With 5 requests, that means none.
+
+### Checked by the script or the hook
+
+Unit tests are their evidence. No paid case. Each link opens the test file: search it for the name.
+R10.1 to R10.3 hold only when the agent calls the command:
+nothing refuses an arm built by hand.
+
+| Id | Rule | Tests |
+|---|---|---|
+| R5.3 | one `--case` filter | [`test_run_refuses_repeated_flag`][cli], [`test_run_refuses_filter_without_match`][cli] |
+| R10.1 | derive an arm by one checked edit | [`test_edit`][cli], [`test_edit_at_path`][cli] |
+| R10.2 | build each arm fresh | [`test_build_*`][cli] |
+| R10.3 | compare the arms' files before running | [`test_diff*`][cli] |
+| R11.1 | no paid eval typed by hand | [`test_check_eval_launch.py`][launch] |
+| R11.2 | `preflight` (the free checks and the pilot) before a run | [`PreflightTest`][cli] |
+| R11.3 | the pilot shows that the tested text was loaded | [`test_claude_md_not_whole`][cli], [`test_skill_missing`][cli] |
+| R11.4 | each arm has its own pilot | [`test_run_refuses_arm_without_pilot`][cli], [`test_receipt_names_what_differs`][cli] |
+| R11.5 | set a cost cap | [`test_run_guards`][cli] |
+| R12.1 | compare like results only | [`test_compare_refuses_*`][cli] |
+
+### Uncovered
+
+| Id | Rule | Reason | Checked instead by |
+|---|---|---|---|
+| R3.4 | remove a rule everywhere it is stated | a leftover makes the rule look weaker, the safe direction | reading the list of removals in the report |
+| R3.5 | ask for the skill by name when it did not load | visible at once | the skills listed per run by `run` |
+| R3.6 | do not reuse the skill's own example | seen once, with no effect on the result | review of each new case |
+| R3.7 | more runs when the gap is small | narrow, no incident | the owner, on the result |
+| R3.8 | test the framing of a real `CLAUDE.md` outside the runner | narrow, no incident | the owner, on the test plan |
+| R6.4 | give a partial count with its score | the script reports the gap | [`test_run_reports_gap_with_result`][cli] |
+| R6.5 | read the column of calls to tools the case did not grant | the pilot already warns | [`test_ungranted_warns`][cli] |
+| R7.2 | count the skills every arm shares | only for tests of when a skill loads; one incident (I6) | reading the FAILs (R6) |
+| R10.4 | isolate the arms | the runner does it | [`test_foreign_memory`][cli]; nothing stops a test made with subagents |
+| R10.5 | same settings for every arm | the script compares each arm with its pilot, not the arms with each other | `compare-show-models`, for the model |
+| R11.6 | pilot each case with a new setup | the script warns | the warning of `run` |
+| R13.1 | keep the traces of a temporary machine | the script keeps them, by default in a cache lost with the machine; choosing another place and committing are left to the agent | the traces repository, after each series |
+| R13.2 | look for secrets before committing traces | a case would show that the agent thinks of it once, not that no secret passes | the agent, until `scan-traces-secrets` |
+
+## Known incidents
+
+Each is a regression to guard. Sources: this repository's `casebook/retrospective.md` (CC), the ledger
+of NormandErwan/Claude (NC), and a [note on 15 avoidable errors](https://github.com/NormandErwan/claude-casebook/blob/main/docs/research/2026-11-08--ab-test-avoidable-errors.md) (AE).
+
+| Id | Name | Source | What happened | Requirement |
+|---|---|---|---|---|
+| I1 | Pass read as proof | CC 2026-11-26 | A pass with the plugin was read as proof of a rule; 3 of 6 new cases passed without the plugin; a grader or the case's setup was at fault in two failures | R3 Honest reading of a pass; R7 Graders tried first; R9 Baseline that fails |
+| I2 | Arm without its pilot | CC 2026-11-02 | A second arm ran without its pilot: 69 useless runs, $5.98 | R11 Checked paid runs |
+| I3 | Usage limit hit | CC 2026-11-02 | Eval runs used up the session's own limit, twice | R5 Announced launch |
+| I4 | Draft tested | AE 12 | A draft was tested, then reworded: 6 runs again | R1 Test or waiver before merge |
+| I5 | Ambiguous request | AE 10 | An ambiguous request made an interview skill fire: 9 runs again | R4 Clean pilot |
+| I6 | Shared skills counted | AE 11 | Skills shared by every arm were counted as false fires | R7 Graders tried first |
+| I7 | Pilot reply not read | NC 2026-11-22 | A pilot's reply cited the cost cap; nobody read it, and the full series ran | R4 Clean pilot |
+| I8 | Trace deleted | NC 2026-11-23 | A pilot's reply and trace were deleted before anyone read them | R13 Safe traces |
+| I9 | Grader with a loophole | NC 2026-11-23 | A grader passed five wrong replies through a loophole in its text | R7 Graders tried first |
+| I10 | Arm built by pattern | AE 7 | An arm built by pattern replacement lost another rule | R10 Arms alike but for the change |
+| I11 | Rules without a case | NC 2026-11-28 | Four rules had no case, and the owner learned it after the run | R3 Honest reading of a pass |
+| I12 | Launch without a filter | CC 2026-12-21 | A launch without its filter ran every case: $0.60 | R5 Announced launch; R11 Checked paid runs |
+| I13 | Unlike graders compared | CC 2026-12-21 | Two scores counted different graders | R12 Like with like |
+| I14 | Another rule fired | CC 2026-12-21 | A case's setup made another rule fire | R4 Clean pilot |
+| I15 | Ambiguous grader | CC 2026-12-21 | A grader's wording made the judge fail good replies | R7 Graders tried first |
+| I16 | Eval typed by hand | CC 2026-12-21 | A paid eval typed by hand skipped the checks; its read-only error then led to rewriting a sound grader | R11 Checked paid runs |
+| I17 | Missing write tool | CC 2026-11-03 | A case graded a file the agent had no tool to write | R11 Checked paid runs (`preflight` warns) |
+| I18 | Cost underestimated | CC 2026-12-23 | A cost was estimated from another setup, about a third of the real one | none: task `print-eval-estimate` |
+| I19 | No control case | CC 2026-12-21 | A rule adding a question was tested only where it applies; another skill's existing case caught it firing elsewhere | none: task `control-case-rule` |
+
+## Tech stack and commands
+
+- A Claude Code plugin: `SKILL.md`, two hooks, and Python 3 scripts that use the standard library only.
+- Validate: `claude plugin validate --strict plugins/bench-rules`
+- Test the scripts, at no cost: `python3 -m unittest discover -s plugins/bench-rules/skills/bench-rules/scripts`
+- Evals: `bench-rules.py preflight`, then `run` (`SKILL.md`, "Scripts").
+
+## Project structure
+
+```
+plugins/bench-rules/
+  .claude-plugin/plugin.json   version, shared with SKILL.md
+  SPEC.md                      this file
+  CHANGELOG.md                 what a user notices in each version
+  hooks/                       the session-start line, and the entry of the hook that blocks paid evals
+  skills/bench-rules/SKILL.md  the method the agent follows
+  skills/bench-rules/scripts/  bench-rules.py, check-eval-launch.py and their tests
+  evals/<case>/                the nine cases and the trigger cases, once written
+```
+
+The rest stays in the repository and does not ship with the plugin:
+
+| Where | Holds |
+|---|---|
+| [`METHOD.md`](https://github.com/NormandErwan/claude-casebook/blob/main/METHOD.md) | why each step of the method exists |
+| `docs/README.md` | the study: what the bench does, what is shown and what is not (to write: task `write-bench-study`) |
+| [`docs/research/`](https://github.com/NormandErwan/claude-casebook/tree/main/docs/research) | the notes behind the design: [avoidable errors of a hand-built test](https://github.com/NormandErwan/claude-casebook/blob/main/docs/research/2026-11-08--ab-test-avoidable-errors.md), [choice of the runner](https://github.com/NormandErwan/claude-casebook/blob/main/docs/research/2026-11-16--ab-test-harness.md) |
+| [`docs/evidence/`](https://github.com/NormandErwan/claude-casebook/tree/main/docs/evidence) | the measures of the bench itself, listed below |
+| `casebook/provenance.md`, `casebook/retrospective.md` | why each version exists, with its test and cost; the incidents |
+
+Reports on the bench itself:
+
+| Report | Question |
+|---|---|
+| [2026-11-16--ab-harness-calibration](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-11-16--ab-harness-calibration/README.md) | Does the runner reproduce a known result? |
+| [2026-12-23-map-rules-to-cases](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-23-map-rules-to-cases/README.md) | Does a passing case prove the rule it targets? |
+| [2026-12-24-eval-noise](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-24-eval-noise/README.md) | How far can one eval result be trusted? |
+| [2026-12-24-eval-vs-sessions](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-24-eval-vs-sessions/README.md) | Do eval results predict real sessions? |
+| [2026-12-24-skill-alone-vs-full-setup](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-24-skill-alone-vs-full-setup/README.md) | Does an eval of one skill alone predict the owner's full setup? |
+| [2026-12-24-audit-case-on-opus](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-24-audit-case-on-opus/README.md) | Does a case that fails on Sonnet also fail on Opus? |
+| [2026-12-25-weak-skill-detection](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-weak-skill-detection/README.md) | Does the bench notice a weak skill, on Sonnet? |
+| [2026-12-25-removed-rule-on-opus](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-removed-rule-on-opus/README.md) | Does the bench notice a removed rule on Opus? |
+| [2026-12-25-reworded-judge-checks](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-reworded-judge-checks/README.md) | Does a clearer grader text change the verdicts? |
+
+## Code style
+
+`SKILL.md`: each rule reads situation -> action, one idea per sentence. The script refuses before
+money is spent, and its message says what to do next:
+
+```python
+die("run", "set --max-cost-usd for a paid run")
+```
+
+## Testing strategy
+
+- **Script and hook:** a unit test for each refusal, against a fake `claude`, at no cost. CI runs them.
+- **Agent's judgement:** the nine cases, on Opus 5.6, with the number of runs of the
+  [publication threshold](https://github.com/NormandErwan/Claude/blob/main/docs/publication-threshold.md).
+  It asks for one case per requirement: R1 to R9 have one each, R10 to R14 rest on unit tests and
+  an install check, and R15 has the trigger cases.
+- **What a pass proves:** with and without the plugin, a case is evidence for the whole text. Crediting
+  one rule takes one more arm, without that rule.
+- **Unstable case:** when a pilot shows that one of several checks makes a case unstable, propose to the
+  owner to split it.
+- **Not proved by the cases:** that the bench measures right. The study of the plan
+  `publish-eval-bench` carries that proof.
+
+## Boundaries
+
+- **Always:** a change cites its requirement; a requirement's evidence and status change in the pull
+  request that changes them; a new rule enters the rule-to-case list in the same pull request.
+- **Ask the owner first:** any paid run, on an estimate; adding, dropping or rewording a requirement;
+  moving a rule between the three groups of the list.
+- **Never:** restate a rule of `SKILL.md` here; mark a requirement `met` without evidence; drop a check
+  that prevents a false proof in order to save cost or a step.
+
+## Success criteria
+
+Before publication:
+
+- [ ] The nine cases fail without the plugin and pass with it on Opus 5.6 at the publication threshold, or
+      the owner has accepted a named limit. The trigger cases reach their rates.
+- [ ] R12 and R13 no longer read `gap`.
+- [ ] R14 is checked by a full test, from pilot to comparison, with this plugin alone.
+- [ ] The README says "Linux only" before the install command.
+
+After publication, over the first five paid series:
+
+- [ ] No rule the bench declared proved turns out not to work.
+- [ ] No series is lost to an error the bench is meant to prevent.
+
+Each breach is filed in `casebook/retrospective.md`. Limit: a wrongly proved rule can go unnoticed over
+five series, so these two criteria show no known failure, not a guarantee.
+
+## Out of scope (deferred)
+
+- macOS and Windows. On macOS, `preflight` asks for `bwrap`, a Linux tool, as soon as a case uses Bash.
+  On Windows, Python has no `os.killpg`, which the script calls to stop a series.
+- Use by other people as a success criterion (owner, 2026-12-26).
+- A case for every rule.
+- A rule asking for a control case when a change adds a question or a stop (I19): task
+  `control-case-rule`, for a possible later version (owner, 2026-12-26).
+- Bounding a run by a hidden time limit instead of a cost cap: task `hidden-run-time-limit`.
+
+## Open questions
+
+- If case 8 shows no effect of the session-start line, is the line removed? To decide on the result.
+
+[cli]: skills/bench-rules/scripts/test_cli.py
+[launch]: skills/bench-rules/scripts/test_check_eval_launch.py
