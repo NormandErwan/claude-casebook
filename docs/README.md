@@ -217,7 +217,6 @@ Within these limits, the bench did one job well in our tests: showing that a beh
 The open tasks are in [`backlog/`](../backlog/), under these names:
 
 - `try-stronger-judge`: would a larger judge model give fewer wrong FAILs, and at what price?
-- `measure-false-alarms`: is a paid series on two identical texts worth its cost?
 - `outcome-labelled-cases`: are cases drawn from real failures better evidence than cases written from the rule?
 - `hidden-run-time-limit`: can a run be capped without the agent seeing the cap, which may change its reply?
 

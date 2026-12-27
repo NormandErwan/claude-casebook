@@ -7,6 +7,9 @@ new run was made.
 **Answer: rarely for a clear gap, often for a small one.** With 5 runs per version, luck puts the new version clearly ahead (at least 4 passes against at most 1) in 3.5 % of
 comparisons at worst. It puts it ahead by 2 passes or more in up to 17 %. Counting a gap in either direction doubles these figures: 7 % and 34 %.
 
+Example: a case passes half the time, like a coin that lands on heads. Toss the coin 5 times, then 5 times again. The second five often hold two heads more or two fewer, and nothing about the
+coin has changed. Four heads against one is much rarer.
+
 ## By calculation
 
 Both versions have the same true rate: the share of runs that would pass if the case ran endlessly. The table gives the chance that the new version comes out ahead by luck. "Worst case" is the
@@ -57,7 +60,7 @@ highest chance over all true rates.
 
 ## Is a paid series worth it?
 
-**Not now.** It would test what the calculation takes for granted: independent runs and equal setups. It needs a case that passes about half the time, and none of the six above does.
+**No** (owner, 2026-12-27). It would test what the calculation takes for granted: independent runs and equal setups. It needs a case that passes about half the time, and none of the six above does.
 On such a case, counting both directions, about 90 runs ($10) would show three gaps of 2 passes or more on average, and about 430 runs ($47) three clear ones. The price is
 $0.11 per run, that of the [removed-rule runs](../2026-12-25-weak-skill-detection/README.md) on Sonnet. A cheaper occasion: launch the same version twice in a series that is planned anyway.
 
