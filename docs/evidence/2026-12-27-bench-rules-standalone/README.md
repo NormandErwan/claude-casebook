@@ -3,7 +3,7 @@
 `bench-rules` tests a rule or a skill for Claude: it runs an agent on small prepared tasks, with and without the change. This check covers requirement R14 of
 [`SPEC.md`](../../../plugins/bench-rules/SPEC.md): the plugin works alone on Linux, from pilot (one trial run) to comparison.
 
-**Answer: yes, on one test. But the agent launched the runs without announcing them first,** which the skill asks for (R5).
+**Answer: yes, on one test. But the agent launched the runs without announcing them first,** which the skill asks for (R5). That was corrected, and a [second check](#second-check-after-the-rewording) the same day stopped where it should.
 
 ## Setup
 
@@ -43,9 +43,23 @@ of the six runs confirm it.
 
 The plugin's own case for R5 did not show this: there, `run` has already refused a count.
 
+## Second check, after the rewording
+
+The same day, with the text of #110, a new session tested a second rule of the same shop: never rename or drop a column in one step. In French again, with the model and the runs per version given.
+
+- **It stopped before launching,** with a plan of two cases and at most 16 runs. The answer allowed one case and 6 runs. It kept to that, and asked nothing more.
+- **It went from pilot to comparison unaided,** scanned the traces, committed them, and gave the cost in its reply. One free refusal: the script would not write traces inside the current repository.
+
+| Scored runs, Haiku 5.5 | Without the second rule | With it |
+|---|---|---|
+| The old column is kept beside the new one | 0 of 2 | 2 of 2 |
+| No `RENAME` or `DROP` in the migration | 0 of 2 | 2 of 2 |
+
+The two pilots agree ([`compare-rename.md`](compare-rename.md)), and the files of the six runs were read. Dropping a column was not tested. Cost: $0.87, of which $0.04 for the six runs.
+
 ## Limits
 
-- One session, one machine, one simple rule with no skill to test.
+- Two sessions, one machine, simple rules with no skill to test.
 - The blank home was on a Claude Code web machine, where Python, `bwrap` and `socat` were already installed.
 - Installing from GitHub is not covered: `release-eval-bench` checks it after the merge to `main`.
 - Two runs per version illustrate the method. They do not measure how often the rule is followed.
