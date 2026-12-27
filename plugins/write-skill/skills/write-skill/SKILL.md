@@ -153,7 +153,7 @@ Concrete results
 
 **Naming:** Verb-noun, e.g. `write-skill`, `guide-decision`, `find-cause`. Not a vague category
 (`skill-utils`, `helpers`). A newcomer can tell from the name alone what the skill does: use a term
-they already know, and prefer clear over short (`ab-test-instructions`, not `bench-rules`).
+they already know, and prefer clear over short (`ab-test-instructions`).
 
 **Keyword coverage:** Include error messages, symptoms, tool names so Claude can find the skill.
 

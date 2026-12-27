@@ -6,4 +6,5 @@
 - **Next:** count, over the merged plans of both repositories: the conflicts resolved, the sessions misled by a stale backlog, and the plans that reached `main` as one merge commit.
 - **Done when:**
   - [ ] the owner has kept the rule, or limited the branch to tasks that ship together (recommended if there was any conflict or misled session)
-  - [ ] a change is made in both repositories, and the `test-run` row of NormandErwan/Claude has its outcome
+  - [ ] rule changed -> in both repositories
+  - [ ] the `test-run` row of NormandErwan/Claude has its outcome
