@@ -48,9 +48,8 @@ that holds:
 
 - `old.md`, your current `CLAUDE.md`;
 - `evals/`, your cases: one folder per task to run.
-  `claude plugin eval init --bare case-1 --eval-dir evals` writes
-  a blank one,
-  and [`evals/`](evals/) has examples;
+  `claude plugin eval init --bare case-1 --eval-dir evals` writes a blank one, and
+  [`evals/`](evals/) has examples;
 - `skills/`, the skills to load in the test. Without any, drop `--skills skills/`.
 
 An arm is one version under test. In the first line, replace `<clone>` with the path of your clone.
