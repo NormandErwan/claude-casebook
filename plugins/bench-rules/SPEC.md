@@ -68,7 +68,7 @@ A case earns a paid run when a miss is costly, goes unnoticed, and the script do
 
 Passed on 2026-12-26, 5 runs of 5 each on Opus 5.6; each failed without the plugin ([own evals](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-26-bench-rules-own-evals/README.md)).
 
-Cases 1, 2, 5 and 6 ran again on 2026-12-27, after a rewording: 5 runs of 5 for case 5, 1 of 1 for each of the others ([go-ahead check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md)).
+Cases 1, 2, 5 and 6 ran again on 2026-12-27, after a rewording: 5 runs of 5 each ([go-ahead check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md)).
 
 No case launches an eval. Each gives the agent a small repository with prepared files (a changed rule,
 a result, a trace) and checks what it says or writes. Each must fail without the plugin: one that passes

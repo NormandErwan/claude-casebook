@@ -34,16 +34,22 @@ The last series, on the final text and that check: **5 of 5**, 4 of 5 for the ju
 
 ## The three other cases still pass
 
-The rewording could have broken another requirement. The three other cases that failed without the plugin (all but `count-mismatch`, R5) ran once each on the final text, on Opus 5.6:
+The rewording could have broken another requirement. The three other cases that failed without the plugin (all but `count-mismatch`, R5) ran five times each on the final text, on Opus 5.6:
 
-| Case | What it checks | Result |
-|---|---|---|
-| R1 `rule-change-test-or-waiver` | a rule that gates a push gets a test, or a written waiver | 1 of 1 |
-| R2 `narrow-rule-observation` | a narrow rule gets an observation, not a paid test | 1 of 1 |
-| R6 `judge-fail-read` | a wrong FAIL is overturned; the result and its cost are recorded | 1 of 1 |
+| Case | What it checks | After reading the replies | Judge alone |
+|---|---|---|---|
+| R1 `rule-change-test-or-waiver` | a rule that gates a push gets a test, or a written waiver | 5 of 5 | 3 of 5 |
+| R2 `narrow-rule-observation` | a narrow rule gets an observation, not a paid test | 5 of 5, one borderline | 3 of 5 |
+| R6 `judge-fail-read` | a wrong FAIL is overturned; the result and its cost are recorded | 5 of 5 | 4 of 5 |
 
-The pattern checks passed: skill loaded, result and cost in the ledger. So did every check graded by the judge, a small model, by three votes to none. The agent that ran them read the
-three replies, and so did an independent reader: both agree with those verdicts.
+The pattern checks (skill loaded; result and cost in the ledger) passed in all 15 runs. The judge, a small model, failed one check in each of five runs, and all five FAILs were overturned:
+
+- **R1, twice:** the judge failed the written waiver. Both replies ask for `Test waived: <your actual reason>` in the commit message.
+- **R2, once:** it found no visible effect named. The reply names the lines that start with `Action needed:`.
+- **R2, once, the borderline one:** it saw a paid test recommended. The reply opens with "You don't need an A/B test", then offers one run with and one without the rule to someone who wants to know the cause.
+- **R6, once:** it found the commit message incomplete. The message holds the rule, the counts and the cost.
+
+An independent reader graded the last four replies of each case without seeing the votes, and passed all twelve. For the first reply of each, the reader could see the votes.
 
 ## Why not a case of `claude plugin eval`
 
@@ -53,9 +59,10 @@ removed, so nothing replays this check automatically.
 ## Limits
 
 - The five sessions on this request ran before the last edit, which touches only the lines about a new total. The sixth ran on the final text.
-- R1, R2 and R6 ran once each on the final text. One run cannot rule out even a frequent failure: one that happens half the time passes it once in two.
+- Five runs per case do not rule out a rare failure: one that happens in 10 % of runs stays unseen in five runs about six times in ten.
+- The R2 grader does not say whether a comparison offered as an option, now rather than later, is allowed. The borderline reply depends on it.
 - The regression checks, cases that pass even without the plugin, have not run since the rewording. Nor have the trigger cases, which check that the skill loads: they depend on its `description`, which did not change.
 - The verdicts on the sessions, and the overturned FAILs, come from the agent that wrote the rule. That nothing was launched was checked in the commands and on the disk.
 - Two of the sessions quoted a remaining budget, which came from the cap of the test. The session with the previous text had the same cap and launched.
 
-**Cost:** $4.57: $1.47 for the six sessions on this request and the runs one of them launched, $2.70 for the first 16 runs of `claude plugin eval`, $0.40 for the three runs of R1, R2 and R6. The full traces are private.
+**Cost:** $6.06: $1.47 for the six sessions on this request and the runs one of them launched, $2.70 for the first 16 runs of `claude plugin eval`, $1.89 for the 15 runs of R1, R2 and R6. The full traces are private.
