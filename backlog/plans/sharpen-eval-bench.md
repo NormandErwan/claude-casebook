@@ -15,5 +15,5 @@
   - [ ] detect-badly-worded-rule
   - [ ] compare-real-claude-md
   - [ ] outcome-labelled-cases
-- **Decisions:** owner, 2026-12-27: these seven tasks make the next version of the bench. The plan starts once `publish-eval-bench` is done. Its branch is `feat/sharpen-eval-bench`. `outcome-labelled-cases` is also in `reliable-eval-evidence`.
+- **Decisions:** owner, 2026-12-27: these seven tasks make the next version of the bench. Its branch is `feat/sharpen-eval-bench`. `outcome-labelled-cases` is also in `reliable-eval-evidence`.
 - **Out of scope:** more runs per case everywhere, which does not fix a judge that is wrong; macOS and Windows, until someone asks.
