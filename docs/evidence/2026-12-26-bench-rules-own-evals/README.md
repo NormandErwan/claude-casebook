@@ -2,7 +2,7 @@
 
 `bench-rules` is the plugin that tests a rule or a skill for Claude: it runs an agent on small prepared tasks, the cases, with and without the change. A small
 model, the judge (Haiku, three votes), grades each reply. This report puts the plugin through its own method, on Opus 5.6. Its requirements, R1 to R15, are in
-[`SPEC.md`](../../../plugins/bench-rules/SPEC.md).
+[`SPEC.md`](../../../plugins/ab-test-instructions/SPEC.md).
 
 **Answer: yes on four requirements, mostly on one point each, and not on four others.** Opus 5.6 already does what those four ask on a short task. The skill also
 loads when it should.

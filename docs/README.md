@@ -3,7 +3,7 @@
 You add a rule to `CLAUDE.md`, the file of instructions Claude Code reads in every session. Or you write a skill, a set of instructions Claude loads when a task calls for it.
 Does Claude now act differently, or do you only hope so?
 
-`bench-rules`, the test bench of this repository, answers by experiment. It gives an agent the same small task several times, with your text and without it. Then it compares.
+`ab-test-instructions`, the test bench of this repository, answers by experiment. It gives an agent the same small task several times, with your text and without it. Then it compares.
 
 **Short answer: you can trust it for one precise question: does this text change what the agent does on this task?**
 
@@ -167,7 +167,7 @@ Do without it in three situations:
 
 For scale, the [Opus test of three removed rules](evidence/2026-12-25-removed-rule-on-opus/README.md) took 36 runs and cost $7.54, about $0.21 per run. The six shop runs, on the smaller Haiku, cost about half a cent each.
 
-**To try it** on Linux, clone this repository and start Claude Code in your own project with `claude --plugin-dir <clone>/plugins/bench-rules`. Then ask, for example: "I added a rule to
+**To try it** on Linux, clone this repository and start Claude Code in your own project with `claude --plugin-dir <clone>/plugins/ab-test-instructions`. Then ask, for example: "I added a rule to
 `CLAUDE.md`. Check that it works before I merge it." Cases that run shell commands also need `bubblewrap` and `socat`, two Linux tools that isolate commands.
 
 ## Discussion

@@ -4,7 +4,7 @@
 - **Done when:**
   - [ ] `plugins/write-prompt/SPEC.md` written, each open requirement covered by a task below
   - [ ] the tasks below are done or dropped with the owner's reason, then a review and simplification pass is applied
-  - [ ] its evals pass on Opus, each passing case labelled per `bench-rules` "Rule-to-case list", results in its `casebook/provenance.md` row
+  - [ ] its evals pass on Opus, each passing case labelled per `ab-test-instructions` "Rule-to-case list", results in its `casebook/provenance.md` row
   - [ ] `write-prompt`'s persuasion advice agrees with harness unhobbling, or states why it differs
   - [ ] the new version is merged with its `CHANGELOG.md` section, and tagged
 - **Tasks:**

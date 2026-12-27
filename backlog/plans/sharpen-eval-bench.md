@@ -1,7 +1,7 @@
 # sharpen-eval-bench: Make the next version of the eval bench give surer, finer verdicts
 - **Source:** [study of the bench](../../docs/README.md), "Limits" and "Future work"
 - **Objective:** 4-rule-testing
-- **Goal:** someone who changes a rule with `bench-rules` and decides whether to keep it can rely on its verdict with less rereading, and knows how small a gap it can see and how often it shows one that does not exist.
+- **Goal:** someone who changes a rule with `ab-test-instructions` and decides whether to keep it can rely on its verdict with less rereading, and knows how small a gap it can see and how often it shows one that does not exist.
 - **Done when:**
   - [ ] the judge's wrong PASSes in the arm without the rule are looked for, as its wrong FAILs already are
   - [ ] the judge of the next series is chosen on measured errors and cost
