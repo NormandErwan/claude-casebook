@@ -17,51 +17,27 @@ earn its place.
 ## Test a rule before you trust it
 
 You add a rule to `CLAUDE.md`, and Claude does what it says. Was it the rule, or would Claude have
-done it anyway? The `ab-test-instructions` plugin answers by experiment. It gives an agent the same
-small task several times, with your text and without it, then compares.
+done it anyway? The `ab-test-instructions` plugin gives an agent the same small task several times, with
+your text and without it, then compares. What we found by testing the plugin itself:
 
-**An example.** In a made-up shop, renaming a database column broke the accounting export. A new
-`CLAUDE.md` rule asks Claude to log such changes. An agent using the plugin wrote the task "rename this
-column" and ran it: the change was logged in 2 runs of 2 with the rule, and 0 of 2 without it. It also
-saw what the rule did not fix: the column was still renamed in one step, so the export would break
-anyway ([report](docs/evidence/2026-12-27-bench-rules-standalone/README.md)).
+| Question | Result |
+|---|---|
+| Does it notice a missing rule? | Yes, on three rules removed one at a time from a skill: 5 passes of 5 with the rule, 0 of 5 without, on both Sonnet and Opus |
+| Can it test a `CLAUDE.md`? | Yes. `claude plugin eval`, Claude Code's own test command, never loads that file; the plugin shows its text at session start. On a sample rule: 2 of 2 with it, 0 of 2 without |
+| Does it match real sessions? | Mostly, in a coarse check: on eight tasks, 22 real sessions of 24 gave the plugin's usual result. On two of them, about a `CLAUDE.md` rule, `claude -p` (Claude Code run from a script) failed every time, while real sessions and the plugin passed |
 
-**Does it notice when a rule is missing?** We removed three rules, one at a time, from the `backlog`
-skill, which keeps a project's deferred tasks. Each time, the task written for that rule went from
-5 passes in 5 runs to none:
+[The study](docs/README.md) gives the evidence, the limits, and when to do without a test. Most of the
+evidence is on skills.
 
-| Rule removed | With the rule | Without it |
-|---|---|---|
-| Ask for the settings before creating the task file | 5 of 5 | 0 of 5 |
-| When a task's first step contradicts its success criteria, follow the criteria | 5 of 5 | 0 of 5 |
-| One branch and one pull request per task | 5 of 5 | 0 of 5 |
-
-A small model grades each run, and a stronger one corrected its errors in these counts. They are the same
-on two Claude models, [Sonnet 5.6](docs/evidence/2026-12-25-weak-skill-detection/README.md)
-and [Opus 5.6](docs/evidence/2026-12-25-removed-rule-on-opus/README.md).
-
-**What it changed for us:**
-
-- It caught a rewording that had [lost an instruction](docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md#a-clause-lost-then-restored).
-- It let us delete a reminder that [every session was loading](docs/evidence/2026-12-26-bench-rules-own-evals/README.md).
-- It showed that two of our own tests [proved nothing](docs/evidence/2026-12-23-map-rules-to-cases/README.md) about their rule.
-
-Most of this evidence is on skills; for `CLAUDE.md` rules, we have two small tests, both in that shop.
-A test shows Claude your `CLAUDE.md` as a message at session start, not as the real file, which may change
-its effect.
-[The study](docs/README.md) explains the method, how far to trust a result, and when to do without a test.
-
-**Try it.** The plugin is tested on Linux only. In Claude Code:
+The plugin is tested on Linux only. To install it, in Claude Code:
 
 ```
 /plugin install ab-test-instructions --marketplace NormandErwan/claude-casebook
 ```
 
-Then ask, for example: "I added a rule to `CLAUDE.md`. Check that it works before I merge it." Test runs
-count toward your Claude usage, so Claude is told to show you its plan and wait for your go-ahead first.
-For scale, a first test of the shop rule cost $0.03 for its six runs on Haiku, a small model, and $0.75 for
-the agent that wrote and led it.
-Requirements and use by hand: [the plugin's README](plugins/ab-test-instructions/README.md).
+Then ask: "I added a rule to `CLAUDE.md`. Check that it works before I merge it." Test runs count toward
+your Claude usage, so Claude is told to show you its plan and wait for your go-ahead first. Requirements,
+cost and use by hand: [the plugin's README](plugins/ab-test-instructions/README.md).
 
 ## What you get
 
