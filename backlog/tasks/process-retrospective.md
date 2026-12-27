@@ -1,5 +1,5 @@
 # process-retrospective: Process the proposed rows of the retrospective
-- **Status:** ready
+- **Status:** in progress (docs/process-retrospective)
 - **Cost:** low
 - **Gain:** medium
 - **Context:** on 2026-12-27, 21 rows of `casebook/retrospective.md` are `proposed`, the oldest from 2026-12-20. Nine date from the work on `backlog` 0.6.0 (2026-12-20 and 2026-12-21), and eleven from 2026-12-26 and 2026-12-27, during the work on `ab-test-instructions` 0.15.0. Some may already be covered by a later version (the launch without a filter by 0.10.0, a rule other than the tested one by 0.10.0). Five of 2026-12-27 ask for a change in `write-documents`, which lives in NormandErwan/Claude. One asks `write-skill` for names a newcomer understands, which matters to the next plugins published.
