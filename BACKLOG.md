@@ -34,15 +34,14 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 1. [write-skill-current-models](backlog/plans/write-skill-current-models.md)
 1. [list-evaluated-plugins](backlog/plans/list-evaluated-plugins.md)
 1. [make-visible](backlog/plans/make-visible.md)
+1. [sharpen-eval-bench](backlog/plans/sharpen-eval-bench.md)
 
 Unplanned tasks:
 
 1. [backlog-slicing-from-incremental](backlog/tasks/backlog-slicing-from-incremental.md)
 1. [list-write-skill-rules](backlog/tasks/list-write-skill-rules.md)
-1. [try-stronger-judge](backlog/tasks/try-stronger-judge.md)
 1. [print-eval-estimate](backlog/tasks/print-eval-estimate.md)
 1. [check-case-git-repository](backlog/tasks/check-case-git-repository.md)
-1. [measure-false-alarms](backlog/tasks/measure-false-alarms.md)
 1. [automate-changelogs](backlog/tasks/automate-changelogs.md)
 1. [check-release-plan-scope](backlog/tasks/check-release-plan-scope.md)
 1. [cite-pr-in-provenance](backlog/tasks/cite-pr-in-provenance.md)
