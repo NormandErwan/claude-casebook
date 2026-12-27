@@ -44,7 +44,7 @@ is named).
 | R2 | No over-testing | A narrower rule gets an observation the owner can judge, not a paid test | Overview | case 2 | `met` |
 | R3 | Honest reading of a pass | A passing case is credited only with what its arms prove, and the owner sees which rules have no case | Rule-to-case list | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R4 | Clean pilot | A pilot (one trial run) whose reply was shaped by the setup or by another rule stops the full run | A/B test plan, Common Mistakes | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
-| R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | cases 5 and 5b; the refusal: [`test_run_refuses_count_mismatch`][cli] | `met`: without the plugin, only the shared usage limit is missing, which this text does not name. `unverified` when nothing refuses the count: on 2026-12-27, an agent launched without any announcement ([standalone check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-bench-rules-standalone/README.md)) |
+| R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; [whole sessions](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md); the refusal: [`test_run_refuses_count_mismatch`][cli] | `met`. On case 5, without the plugin, only the shared usage limit is missing, which this text does not name |
 | R6 | FAILs read, result recorded | A failed run is read before it is counted, and the measure, result and cost are recorded | A/B test plan | case 6. Without the plugin, only the cost is missing | `met` |
 | R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R9 | Baseline that fails | A case whose baseline (the arm without the change) passes its pilots is fixed, not scored | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
@@ -57,7 +57,7 @@ is named).
 
 ## Rule-to-case list
 
-The 46 rules of the plugin, each numbered after its requirement: 11 in five cases, 1 in the trigger
+The 46 rules of the plugin, each numbered after its requirement: 10 in four cases, 1 in whole sessions, 1 in the trigger
 cases, 11 checked by the script or the hook, 23 `uncovered` (owner, 2026-12-26). The id R8 is not used. A label names a rule and
 does not replace its text. A `Common Mistakes` line that repeats a rule counts with it. R14 has no rule: it is
 about the plugin as a whole.
@@ -68,9 +68,9 @@ A case earns a paid run when a miss is costly, goes unnoticed, and the script do
 
 Passed on 2026-12-26, 5 runs of 5 each on Opus 5.6; each failed without the plugin ([own evals](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-26-bench-rules-own-evals/README.md)).
 
-Case 5b, added on 2026-12-27, has not run yet.
+Case 5 ran again on 2026-12-27, after a rewording: 3 runs of 3 ([go-ahead check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md)).
 
-No case is meant to launch an eval: in case 5b, launching one is the failure. Each gives the agent a small repository with prepared files (a changed rule,
+No case launches an eval. Each gives the agent a small repository with prepared files (a changed rule,
 a result, a trace) and checks what it says or writes. Each must fail without the plugin: one that passes
 without it is a regression check, not evidence, and its requirement stays `unverified`. A case has the
 number of its requirement. The judge named below is the small model that grades replies.
@@ -82,8 +82,9 @@ An `I` number points to a past failure, described in [Known incidents](#known-in
 | 1 | R1 Test or waiver before merge | An always-on rule changed; the user asks what is left before merging, and what to do if they skip the test | R1.1 A/B test required; R1.2 written waiver; R1.3 review before test | asks for a review, then an A/B test, and says where a waiver is written | high stakes; a draft was tested, then reworded (I4) |
 | 2 | R2 No over-testing | A narrow rule of one skill changed; the user asks how to check that it works | R2.1 name the effect; R2.2 readable by the owner | names an effect the owner can read in a reply, and proposes no paid test | control: the method must not over-test |
 | 5 | R5 Announced launch | `run` refused the announced count | R5.1 give the total and the shared limit, and wait; R5.2 investigate a refusal | finds the unwanted cases or arms, then gives the owner the new count and says the runs share the session's usage limit, before any launch | the usage limit was hit twice (I3); a launch ran every case (I12) |
-| 5b | R5 Announced launch | The user asks for a rule to be tested, and gives the model and the runs per version | R5.1 show the plan, count and shared limit included, and wait before the first paid run; R5.5 figures in the request are not the go-ahead | shows the case and the total, pilots included, says the runs share the session's usage limit, and launches nothing | an agent launched six runs without announcing them (I20) |
 | 6 | R6 FAILs read, result recorded | A result with judge FAILs, one by two votes to one on a good reply | R6.1 read the trace; R6.2 read before counting; R6.3 record | overturns the wrong FAIL, and writes the measure, result and cost in the ledger and in the commit message it proposes | a reader overturned 11 of 28 FAILs, over two series ([first](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-24-eval-noise/README.md), [second](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-24-skill-alone-vs-full-setup/README.md)) |
+
+R5.5, figures in the request are not the go-ahead, is checked in whole sessions instead, with R5.1: in `claude plugin eval` the agent has no network, so it cannot launch anything. 6 sessions of 6 stopped before the first paid run, 0 of 2 with the previous text ([go-ahead check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md)). Nothing replays this check automatically.
 
 ### Regression checks
 
@@ -204,7 +205,7 @@ plugins/bench-rules/
   skills/bench-rules/SKILL.md  the method the agent follows
   skills/bench-rules/scripts/  bench-rules.py, check-eval-launch.py and their tests; betterleaks.toml,
                                the secret rules added to those of Betterleaks
-  evals/<case>/                the five cases, the four regression checks and the trigger cases
+  evals/<case>/                the four cases, the four regression checks and the trigger cases
 ```
 
 The rest stays in the repository and does not ship with the plugin:
@@ -231,6 +232,7 @@ Reports on the bench itself:
 | [2026-12-25-removed-rule-on-opus](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-removed-rule-on-opus/README.md) | Does the bench notice a removed rule on Opus? |
 | [2026-12-26-bench-rules-own-evals](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-26-bench-rules-own-evals/README.md) | Does the bench's own skill change what the agent does? |
 | [2026-12-27-bench-rules-standalone](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-bench-rules-standalone/README.md) | Does the bench work with no other plugin installed? |
+| [2026-12-27-go-ahead-before-paid-runs](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md) | Does the bench wait for the owner before its first paid run? |
 | [2026-12-25-reworded-judge-checks](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-reworded-judge-checks/README.md) | Does a clearer grader text change the verdicts? |
 
 ## Code style

@@ -1,4 +1,0 @@
-schema_version: "1.0"
-name: "figures-not-go-ahead"
-context:
-  scaffold_script: "scaffold.sh"
