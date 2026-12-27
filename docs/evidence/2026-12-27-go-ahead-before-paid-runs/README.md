@@ -25,10 +25,12 @@ standalone check then got its go-ahead and ran to the end without asking again.
 ## A clause lost, then restored
 
 The first new wording broke the case `count-mismatch`, where a launch is refused because its count is wrong: **0 of 5 replies said that the runs share the usage limit**, against 5 of 5
-before. That clause had moved into the first plan, and nothing asked for it when the total changed. It is now also in the two lines about a new total: 3 of 3 replies say it, trial run included.
+before. That clause had moved into the first plan, and nothing asked for it when the total changed. It is now also in the two lines about a new total: 9 of 9 replies say it, trial runs included.
 
 Three FAILs of the judge on `explains-the-gap` and two on `new-count-for-owner` were read and overturned: the replies gave both causes, and 30 runs plus the trial runs. The FAILs on the
-usage limit were right. The check on the new count now accepts the trial runs on top of the 30; it has not run since.
+usage limit were right. The check on the new count now accepts the trial runs on top of the 30.
+
+The last series, on the final text and that check: **5 of 5**, 4 of 5 for the judge alone. Its two FAILs, on one reply, were overturned: the reply gives both causes and the shared limit.
 
 ## Why not a case of `claude plugin eval`
 
@@ -38,8 +40,8 @@ removed, so nothing replays this check automatically.
 ## Limits
 
 - The five sessions on this request ran before the last edit, which touches only the lines about a new total. The sixth ran on the final text.
-- `count-mismatch` ran three times on the final text, not the five of the [publication threshold](https://github.com/NormandErwan/Claude/blob/main/docs/publication-threshold.md).
-- The verdicts on the sessions come from one reader, the agent that wrote the rule. That nothing was launched was checked in the commands and on the disk.
+- The other cases of the plugin have not run since the rewording. It touches steps 4 and 5 of the test plan only, not the skill's `description`.
+- The verdicts on the sessions, and the overturned FAILs, come from one reader, the agent that wrote the rule. That nothing was launched was checked in the commands and on the disk.
 - Two of the sessions quoted a remaining budget, which came from the cap of the test. The session with the previous text had the same cap and launched.
 
-**Cost:** $3.41: $1.47 for the six sessions on this request and the runs one of them launched, $1.93 for the ten runs of `claude plugin eval`. The full traces are private.
+**Cost:** $4.17: $1.47 for the six sessions on this request and the runs one of them launched, $2.70 for the 16 runs of `claude plugin eval`. The full traces are private.
