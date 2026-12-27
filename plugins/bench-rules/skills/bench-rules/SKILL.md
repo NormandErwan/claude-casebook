@@ -75,6 +75,15 @@ Run the steps in this order:
 4. **Pilot before the full run.** One run per treatment arm, including an arm built after the
    first pilot (a rebuilt treatment, a second model). One pilot unlocks the arm's other cases, with a
    warning: pilot each case whose fixture or grader is new.
+   - **Before the first paid run of the test, pilot or not, show the owner the test plan, then stop and
+     wait for the go-ahead.** Besides the rule-to-case list and the described cases, the plan gives the
+     maximum number of agent runs: pilots, second baseline runs and a margin for repeated pilots
+     included. One go-ahead covers them all. The plan also says that the runs share the session's rate
+     limit (each runs on your own credential): the owner decides whether to launch from a fresh session.
+   - The request already gives a model, a number of runs or a budget -> put it in the plan. It is not the
+     go-ahead: the owner has not seen the cases or the total yet.
+   - The owner said to launch without asking -> show the plan, then launch.
+   - A run would exceed that maximum, or a case or an arm is added -> give the new total and wait again.
    - **A test whose result may change the tested text goes first**, to its end (like whether to keep a
      line): changing the text voids the pilots of every arm that holds it.
    - **Then the baseline of every case**, before any other run with the change: one run each, a second
@@ -93,11 +102,11 @@ Run the steps in this order:
 5. **Run** with `bench-rules.py run`, never `claude plugin eval` typed by hand: that skips every check
    below, and this plugin's hook blocks it. Cases sit in the tested plugin's `evals/`
    (format: `claude plugin eval --help`).
-   - Before launching, state the number of agent runs and that they share the session's rate limit
-     (each runs on your own credential): the owner decides whether to launch from a fresh session.
-   - Give that announced number as `--expect-runs` (cases x runs x arms), and set `--max-cost-usd`.
+   - Give the announced number of this launch as `--expect-runs` (cases x runs x arms), and set
+     `--max-cost-usd`.
    - `run` refuses the number -> find which cases or arms you did not mean to launch. Never copy
-     its count into the flag without telling the owner the new number.
+     its count into the flag without telling the owner the new number; above the agreed maximum, wait
+     for the go-ahead.
    - Several cases -> one `--case` glob (`'top-*'`): only `*` and `?` are wildcards.
    - `run` reports fewer runs than expected -> give the partial count with any score.
    - Failed run -> read its trace (`trace` in its `<name>.runs.jsonl` row) before explaining it.
