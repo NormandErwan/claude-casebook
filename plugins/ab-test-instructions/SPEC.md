@@ -53,7 +53,7 @@ is named).
 | R12 | Like with like | Two results are compared only when their scores count the same thing, and the comparison shows the model and the Claude Code version of each arm | Scripts | [`test_compare_*`][cli] | `met` |
 | R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts | [`test_run_keeps_*`][cli], [`test_kept_files_name_what_is_left_out`][cli], [`ScanTest`][cli], [`ScanRefusalTest`][cli] | `met` for the script; what `scan` misses is in `SKILL.md`, "Scripts" |
 | R14 | Standalone on Linux | The plugin works on Linux with no other plugin installed | whole plugin | a full test on 2026-12-27, from pilot to comparison, by an agent with this plugin alone ([standalone check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-bench-rules-standalone/README.md)); hook and `edit`: installed alone on 2026-12-25 (`casebook/provenance.md`, row 0.14.0) | `met` |
-| R15 | Loads when needed | The skill loads when a request calls for it, and stays closed otherwise | the `description` of `SKILL.md` | trigger cases | `unverified` under the current name: the trigger cases passed under the name `bench-rules` (`release-eval-bench`) |
+| R15 | Loads when needed | The skill loads when a request calls for it, and stays closed otherwise | the `description` of `SKILL.md` | trigger cases | `met` |
 
 ## Rule-to-case list
 
@@ -105,7 +105,7 @@ For R15 Loads when needed, rule R15.1 (the skill's `description`): 10 requests t
 5 that should not, one run each on Opus 5.6. They pass when at least 80 % of the first and at most 10 %
 of the second load it, the rates of `write-skill` ("Track 3"). With 5 requests, that means none.
 
-Result on 2026-12-26, under the name `bench-rules`: 10 of 10 and 0 of 5 ([own evals](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-26-bench-rules-own-evals/README.md)).
+Result on 2026-12-27: 10 of 10 and 0 of 5 ([ledger](https://github.com/NormandErwan/claude-casebook/blob/main/casebook/provenance.md), row of #115). Same on 2026-12-26, under the name `bench-rules` ([own evals](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-26-bench-rules-own-evals/README.md)).
 
 ### Checked by the script or the hook
 
