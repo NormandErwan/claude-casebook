@@ -24,6 +24,8 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   preconditions, inputs and expected result, four fields of a test case in ISO/IEC/IEEE 29119-3:2021.
 - The skill orders the runs: first a test whose result may change the tested text, then every case
   without the change.
+- The skill shows its test plan and waits for your go-ahead before the first paid run, pilots included.
+  Giving a model or a number of runs in the request no longer counts as that go-ahead.
 
 ### Changed
 
