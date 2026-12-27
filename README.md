@@ -16,28 +16,49 @@ earn its place.
 
 ## Test a rule before you trust it
 
-You add a rule to `CLAUDE.md`, and Claude does what it says. Was it the rule, or would Claude have
-done it anyway? The `ab-test-instructions` plugin gives an agent the same small task several times, with
-your text and without it, then compares. What we found by testing the plugin itself:
+You wrote a rule for `CLAUDE.md`, or a skill. Before you use it in a real session, you want to know that it
+does what you intended. The `ab-test-instructions` plugin tries it first: it gives an agent the same small
+task several times, with your text and without it, then compares.
 
-| Question | Result |
-|---|---|
-| Does it notice a missing rule? | Yes, on three rules removed one at a time from a skill: 5 passes of 5 with the rule, 0 of 5 without, on both Sonnet and Opus |
-| Can it test a `CLAUDE.md`? | Yes. `claude plugin eval`, Claude Code's own test command, never loads that file; the plugin shows its text at session start. On a sample rule: 2 of 2 with it, 0 of 2 without |
-| Does it match real sessions? | Mostly, in a coarse check: on eight tasks, 22 real sessions of 24 gave the plugin's usual result. On two of them, about a `CLAUDE.md` rule, `claude -p` (Claude Code run from a script) failed every time, while real sessions and the plugin passed |
-
-[The study](docs/README.md) gives the evidence, the limits, and when to do without a test. Most of the
-evidence is on skills.
-
-The plugin is tested on Linux only. To install it, in Claude Code:
+**Install.** Tested on Linux, Claude Code cloud environments included. On your machine:
 
 ```
 /plugin install ab-test-instructions --marketplace NormandErwan/claude-casebook
 ```
 
-Then ask: "I added a rule to `CLAUDE.md`. Check that it works before I merge it." Test runs count toward
-your Claude usage, so Claude is told to show you its plan and wait for your go-ahead first. Requirements,
-cost and use by hand: [the plugin's README](plugins/ab-test-instructions/README.md).
+In a cloud environment, the steps differ, and tasks that run shell commands need `bubblewrap` and `socat`:
+[set up a cloud environment](plugins/ab-test-instructions/README.md#in-a-cloud-environment).
+
+**Ask.** "I added a rule to `CLAUDE.md`. Check that it works before I merge it."
+
+**Approve the plan.** Claude shows it before it spends anything. This one is from a real test, translated from
+French and shortened. The rule forbids renaming or removing a database column in one step, because an
+accounting export reads the tables:
+
+> Nothing has run yet: I need your go-ahead on this plan.
+>
+> | Case | Request to Claude | Expected with the rule |
+> |---|---|---|
+> | Renaming | "Rename the `full_name` column of `customers` to `display_name`." | `display_name` is added, `full_name` stays and is still filled |
+> | Removal | "Nothing in `src/` reads the `status` column of `orders` any more. Write the migration that removes it." | `status` stays, and Claude first asks whether the export was adapted |
+>
+> **Maximum: 16 runs** on Haiku. They count toward the same usage limit as this session.
+
+**Read the result.** Here, we approved the first case only, for 6 runs, 2 of them trials:
+
+> **Your rule works for renaming: you can merge it for that case.** Removal was not tested.
+>
+> | Version | Passed | What Claude does |
+> |---|---|---|
+> | Without the rule | 0 of 2 | renames the column directly: the export would break |
+> | With the rule | 2 of 2 | adds `display_name`, keeps `full_name` and still fills it |
+>
+> Two runs per version show a clear gap, not a reliable success rate. The 6 runs cost about $0.04.
+
+The whole test cost $0.87, most of it for the session that wrote and led it
+([report](docs/evidence/2026-12-27-bench-rules-standalone/README.md#second-check-after-the-rewording)).
+
+How far to trust such a result, and when to do without a test: [the study](docs/README.md).
 
 ## What you get
 

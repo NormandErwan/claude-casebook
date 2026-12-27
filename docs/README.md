@@ -182,7 +182,7 @@ Do without it in three situations:
 
 For scale, the [Opus test of three removed rules](evidence/2026-12-25-removed-rule-on-opus/README.md) took 36 runs and cost $7.54, about $0.21 per run. The six shop runs, on the smaller Haiku, cost about half a cent each.
 
-**To try it** on Linux, run `/plugin install ab-test-instructions --marketplace NormandErwan/claude-casebook` in Claude Code. Then ask, for example: "I added a rule to
+**To try it** on Linux, run `/plugin install ab-test-instructions --marketplace NormandErwan/claude-casebook` in Claude Code on your machine; a cloud environment has [its own steps](../plugins/ab-test-instructions/README.md#in-a-cloud-environment). Then ask, for example: "I added a rule to
 `CLAUDE.md`. Check that it works before I merge it." What to install first: [the plugin's README](../plugins/ab-test-instructions/README.md).
 
 ## Discussion

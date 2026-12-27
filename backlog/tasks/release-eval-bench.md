@@ -10,3 +10,4 @@
   - [x] the README has the bench section right after "Why", in place of "A/B test a `CLAUDE.md` rule or a skill", and its "Install" section names every listed plugin
   - [x] the README says, before the install command, that the bench is tested on Linux only (owner, 2026-12-26)
   - [ ] the README's install command works in a session that has no clone of this repository
+  - [ ] the cloud steps of the plugin's README work: the plugin added from claude.ai loads in a new cloud session, with its hook, and `bwrap` and `socat` are there

@@ -5,7 +5,7 @@
   - [ ] the bench (the `ab-test-instructions` skill, its script and the hook that blocks paid evals typed by hand) installs from the marketplace and works alone: with only this plugin installed, no step needs another skill of this repository
   - [x] each rule of the skill has an eval case or `uncovered: <reason>`, and the cases pass on Opus 5.6 with the number of runs of NormandErwan/Claude `docs/publication-threshold.md`, results in its `casebook/provenance.md` row
   - [x] the detection of a removed rule is measured on Opus 5.6, on the three `backlog` cases of the [Sonnet report](../../docs/evidence/2026-12-25-weak-skill-detection/README.md), and published whatever the result
-  - [x] the README's text above "Why" is unchanged, and a bench section right after "Why" gives the problem, a results table, the install command and a link to the study; it replaces the section "A/B test a `CLAUDE.md` rule or a skill", whose detailed usage moves to the plugin
+  - [x] the README's text above "Why" is unchanged, and a bench section right after "Why" gives the problem, the install command, a preview of a real test (its plan and its results) and a link to the study (owner, 2026-12-27); it replaces the section "A/B test a `CLAUDE.md` rule or a skill", whose detailed usage moves to the plugin
   - [x] a study in `docs/README.md` covers the problem, method, experiments, results, discussion, limits and future work; each term is defined at its first use, and each number links to its report
 - **Tasks:**
   - [x] extract-eval-bench-plugin

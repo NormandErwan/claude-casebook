@@ -8,16 +8,18 @@ test: [the study](https://github.com/NormandErwan/claude-casebook/blob/main/docs
 
 ## Before you install
 
-- **Linux only.** macOS and Windows are untested.
+- **Linux only**, Claude Code cloud environments included. macOS and Windows are untested.
 - **Claude Code 2.1.269 or later**, and git 2.31 or later if git is installed.
 - **Python 3** must be installed.
 - **`bubblewrap` and `socat`**, two tools that isolate commands, are needed when the task lets the agent run
-  shell commands. On Debian or Ubuntu, as root: `apt-get update && apt-get install -y bubblewrap socat`. In
-  a cloud environment, put that line in its setup script.
+  shell commands. On Debian or Ubuntu, as root: `apt-get update && apt-get install -y bubblewrap socat`.
+  In a cloud environment, see [below](#in-a-cloud-environment).
 - **Betterleaks 2** is optional. It looks for secrets in the kept records of the runs:
   `pip install betterleaks-cli`.
 
 ## Install
+
+### On your machine
 
 In Claude Code:
 
@@ -27,6 +29,37 @@ In Claude Code:
 
 On Claude Code before 2.1.275, run `/plugin marketplace add NormandErwan/claude-casebook`, then
 `/plugin install ab-test-instructions@claude-casebook`.
+
+### In a cloud environment
+
+A plugin installed on your machine is not available in cloud sessions, so add it to your claude.ai account:
+
+1. Open [claude.ai/customize/plugins](https://claude.ai/customize/plugins).
+2. Select **Add**, then **Add marketplace**.
+3. Enter `NormandErwan/claude-casebook`.
+4. Select `ab-test-instructions`, then **Add**.
+
+On a Team or Enterprise plan, an Owner may have to allow it.
+
+Then have `bubblewrap` and `socat` installed in each new session:
+
+1. On the new-session screen of [claude.ai/code](https://claude.ai/code), open the environment selector, the first
+   control under the message box.
+2. Find your environment, in the **Environments** submenu or under **Cloud**. Hover over it and select its
+   settings icon. In a session already open, use the **⋯** menu after
+   its title, then **Edit environment**.
+3. Select **Setup script** and add this line:
+
+   ```bash
+   apt-get update && apt-get install -y bubblewrap socat
+   ```
+
+4. Select **Save changes**.
+5. Start a new session, and ask Claude to run `which bwrap socat`. It should print two paths.
+
+The install needs network access to the Ubuntu packages. The default access level, **Limited** with **Allow package
+managers** checked, is meant for that; **None** blocks it. More on these screens:
+[cloud environments](https://code.claude.com/docs/en/cloud-environments).
 
 ## Test a rule
 
