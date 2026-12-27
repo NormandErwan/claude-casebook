@@ -257,8 +257,8 @@ die("run", "set --max-cost-usd for a paid run")
   one rule takes one more arm, without that rule.
 - **Unstable case:** when a pilot shows that one of several checks makes a case unstable, propose to the
   owner to split it.
-- **Not proved by the cases:** that the bench measures right. The study of the plan
-  `publish-eval-bench` carries that proof.
+- **Not proved by the cases:** that the bench measures right.
+  [The study](https://github.com/NormandErwan/claude-casebook/blob/main/docs/README.md) carries that proof.
 
 ## Boundaries
 
