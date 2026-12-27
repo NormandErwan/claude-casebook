@@ -44,7 +44,7 @@ is named).
 | R2 | No over-testing | A narrower rule gets an observation the owner can judge, not a paid test | Overview | case 2 | `met` |
 | R3 | Honest reading of a pass | A passing case is credited only with what its arms prove, and the owner sees which rules have no case | Rule-to-case list | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R4 | Clean pilot | A pilot (one trial run) whose reply was shaped by the setup or by another rule stops the full run | A/B test plan, Common Mistakes | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
-| R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; the refusal: [`test_run_refuses_count_mismatch`][cli] | `met`: without the plugin, only the shared usage limit is missing, which this text does not name |
+| R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; the refusal: [`test_run_refuses_count_mismatch`][cli] | `met`: without the plugin, only the shared usage limit is missing, which this text does not name. `unverified` when nothing refuses the count: on 2026-12-27, an agent launched without any announcement ([standalone check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-bench-rules-standalone/README.md)) |
 | R6 | FAILs read, result recorded | A failed run is read before it is counted, and the measure, result and cost are recorded | A/B test plan | case 6. Without the plugin, only the cost is missing | `met` |
 | R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R9 | Baseline that fails | A case whose baseline (the arm without the change) passes its pilots is fixed, not scored | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
@@ -52,7 +52,7 @@ is named).
 | R11 | Checked paid runs | A paid run goes through the script's checks, after a successful pilot of the same arm in which the tested text was loaded | A/B test plan, Scripts, `hooks/hooks.json` | [`PreflightTest`][cli], [`test_run_refuses_*`][cli], [`test_check_eval_launch.py`][launch] | `met`; the forms the hook misses are in its header |
 | R12 | Like with like | Two results are compared only when their scores count the same thing, and the comparison shows the model and the Claude Code version of each arm | Scripts | [`test_compare_*`][cli] | `met` |
 | R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts | [`test_run_keeps_*`][cli], [`test_kept_files_name_what_is_left_out`][cli], [`ScanTest`][cli], [`ScanRefusalTest`][cli] | `met` for the script; what `scan` misses is in `SKILL.md`, "Scripts" |
-| R14 | Standalone on Linux | The plugin works on Linux with no other plugin installed | whole plugin | installed alone at no cost on 2026-12-25 (`casebook/provenance.md`, row 0.14.0): hook, `edit`, `build`, `diff` | `unverified` for a full test, from pilot to comparison |
+| R14 | Standalone on Linux | The plugin works on Linux with no other plugin installed | whole plugin | a full test on 2026-12-27, from pilot to comparison, by an agent with this plugin alone ([standalone check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-bench-rules-standalone/README.md)); hook and `edit`: installed alone on 2026-12-25 (`casebook/provenance.md`, row 0.14.0) | `met` |
 | R15 | Loads when needed | The skill loads when a request calls for it, and stays closed otherwise | the `description` of `SKILL.md` | trigger cases | `met` |
 
 ## Rule-to-case list
@@ -226,6 +226,7 @@ Reports on the bench itself:
 | [2026-12-25-weak-skill-detection](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-weak-skill-detection/README.md) | Does the bench notice a weak skill, on Sonnet? |
 | [2026-12-25-removed-rule-on-opus](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-removed-rule-on-opus/README.md) | Does the bench notice a removed rule on Opus? |
 | [2026-12-26-bench-rules-own-evals](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-26-bench-rules-own-evals/README.md) | Does the bench's own skill change what the agent does? |
+| [2026-12-27-bench-rules-standalone](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-bench-rules-standalone/README.md) | Does the bench work with no other plugin installed? |
 | [2026-12-25-reworded-judge-checks](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-reworded-judge-checks/README.md) | Does a clearer grader text change the verdicts? |
 
 ## Code style
@@ -267,7 +268,7 @@ Before publication:
 - [x] The four cases fail without the plugin and pass with it on Opus 5.6 at the publication threshold, or
       the owner has accepted a named limit. The trigger cases reach their rates.
 - [x] R12 and R13 no longer read `gap`.
-- [ ] R14 is checked by a full test, from pilot to comparison, with this plugin alone.
+- [x] R14 is checked by a full test, from pilot to comparison, with this plugin alone.
 - [ ] The README says "Linux only" before the install command.
 
 After publication, over the first five paid series:
