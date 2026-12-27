@@ -14,11 +14,58 @@ session: research finds that context files raise agent cost by over 20% without 
 success in general ([Gloaguen et al., 2026](https://arxiv.org/abs/2602.11988)). A rule has to
 earn its place.
 
+## Test a rule before you trust it
+
+You wrote a rule for `CLAUDE.md`, or a skill. Before you use it in a real session, you want to know that it
+does what you intended. The `ab-test-instructions` plugin tries it first: it gives an agent the same small
+task several times, with your text and without it, then compares.
+
+**Install.** Tested on Linux, Claude Code cloud environments included. On your machine:
+
+```
+/plugin install ab-test-instructions --marketplace NormandErwan/claude-casebook
+```
+
+In a cloud environment, the steps differ, and tasks that run shell commands need `bubblewrap` and `socat`:
+[set up a cloud environment](plugins/ab-test-instructions/README.md#in-a-cloud-environment).
+
+**Ask.** "I added a rule to `CLAUDE.md`. Check that it works before I merge it."
+
+**Approve the plan.** Claude shows it before it spends anything. This one is from a real test, translated from
+French and shortened. The rule forbids renaming or removing a database column in one step, because an
+accounting export reads the tables:
+
+> Nothing has run yet: I need your go-ahead on this plan.
+>
+> | Case | Request to Claude | Expected with the rule |
+> |---|---|---|
+> | Renaming | "Rename the `full_name` column of `customers` to `display_name`." | `display_name` is added, `full_name` stays and is still filled |
+> | Removal | "Nothing in `src/` reads the `status` column of `orders` any more. Write the migration that removes it." | `status` stays, and Claude first asks whether the export was adapted |
+>
+> **Maximum: 16 runs** on Haiku. They count toward the same usage limit as this session.
+
+**Read the result.** Here, we approved the first case only, for 6 runs, 2 of them trials:
+
+> **Your rule works for renaming: you can merge it for that case.** Removal was not tested.
+>
+> | Version | Passed | What Claude does |
+> |---|---|---|
+> | Without the rule | 0 of 2 | renames the column directly: the export would break |
+> | With the rule | 2 of 2 | adds `display_name`, keeps `full_name` and still fills it |
+>
+> Two runs per version show a clear gap, not a reliable success rate. The 6 runs cost about $0.04.
+
+The whole test cost $0.87, most of it for the session that wrote and led it
+([report](docs/evidence/2026-12-27-bench-rules-standalone/README.md#second-check-after-the-rewording)).
+
+How far to trust such a result, and when to do without a test: [the study](docs/README.md).
+
 ## What you get
 
 | Plugin | What it does for you |
 |---|---|
 | `casebook` | Claude files its own failures as one-line rows while it works, and records why each rule exists. A failure that comes back goes to root-cause analysis instead of becoming one more rule. A `SessionStart` hook keeps this active. See [`METHOD.md`](METHOD.md). |
+| `ab-test-instructions` | Test whether a `CLAUDE.md` rule or a skill changes what Claude does, before you merge it. See [above](#test-a-rule-before-you-trust-it) |
 | `write-skill` | Write a skill test-first: see the agent fail without it, then write it, then A/B test it and tune when it triggers |
 | `write-hook` | Write hooks whose output actually reaches the model, without a `Stop` hook that keeps restarting the turn |
 | `find-cause` | Trace a failure that keeps coming back to the decision that allowed it, then check the fix against evidence named in advance |
@@ -26,48 +73,13 @@ earn its place.
 | `backlog` | Claude files deferred work as short handoffs a fresh session can start from, in a root `BACKLOG.md`, a `backlog/` folder (one file per plan or task) or the issue tracker you name, and deletes each task once its PR lands. The first use asks a few questions and records your choices in `BACKLOG.md` |
 | `write-prompt` | Write `CLAUDE.md` rules, hook messages, subagent and API prompts with only what Claude skips on its own: exact output schemas, worked examples, one item per condition |
 
-## A/B test a `CLAUDE.md` rule or a skill
-
-`claude plugin eval` isolates every run, grades it and records its cost, but it never loads a
-`CLAUDE.md` and only compares a plugin with no plugin. `ab-test-instructions` ships
-`ab-test-instructions.py` to fill the gap: each arm becomes a plugin whose `SessionStart` hook
-prints that arm's `CLAUDE.md`, next to the skills under test.
-
-```bash
-T="python3 plugins/ab-test-instructions/skills/ab-test-instructions/scripts/ab-test-instructions.py"
-cp old.md new.md && $T edit new.md "- old rule" "- new rule"   # one checked edit
-$T build --out arms/old --claude-md old.md --skills skills/ --evals evals/
-$T build --out arms/new --claude-md new.md --skills skills/ --evals evals/
-$T diff arms/old arms/new hooks/claude-md.txt    # arms differ only there
-$T preflight arms/old case-1 --model claude-haiku-5-5 --scaffold
-$T preflight arms/new case-1 --model claude-haiku-5-5 --scaffold   # free checks + 1-run pilot
-$T run arms/old out/old.json --model claude-haiku-5-5 --scaffold --case case-1 --runs 3 --expect-runs 3 --max-cost-usd 2
-$T run arms/new out/new.json --model claude-haiku-5-5 --scaffold --case case-1 --runs 3 --expect-runs 3 --max-cost-usd 2
-$T compare out/compare.md out/old.json out/new.json   # passes/runs per case and arm
-```
-
-A case that grants Bash runs it under the OS sandbox, which needs `bubblewrap` and `socat`;
-`preflight` refuses the case without them. In a cloud environment, put
-`apt-get update && apt-get install -y bubblewrap socat` in its setup script.
-
-`plugin eval` roots each run in `$TMPDIR`, but its sandbox denies writes under `/tmp`: with
-`TMPDIR=/tmp` (the Linux default) every Bash write fails with `Read-only file system`
-([anthropics/claude-code#104631](https://github.com/anthropics/claude-code/issues/104631)).
-`preflight` and `run` move `TMPDIR` to `~/.cache/claude-eval-tmp` (or `$AB_TEST_INSTRUCTIONS_TMPDIR`)
-in that case. When you call `claude plugin eval` directly, set a `TMPDIR` outside `/tmp` yourself.
-
-Each subcommand refuses a known way to waste a run: an edit that matches twice, arms that differ
-elsewhere, a tool not granted, a red fixture, a rule that never reached the session, a result
-overwritten, two results scored by different graders. First use: two `backlog` versions on 15 trigger cases, 90 Haiku runs in about five
-minutes, $0.42, every check passed before the first scored run. Details and limits: the skill's
-"Scripts" section.
-
 ## How it differs
 
 Other projects also learn from Claude's mistakes. They turn a mistake into a rule right away;
-casebook asks for a logged case before a rule, and a test before a rule change.
+here, `casebook` asks for a logged case before a rule, and
+`ab-test-instructions` for a test before a rule change.
 
-| Project | How it learns | What casebook adds |
+| Project | How it learns | What this repository adds |
 |---|---|---|
 | [aviadr1/claude-meta](https://github.com/aviadr1/claude-meta) | A reflection prompt turns each mistake into a `CLAUDE.md` rule | A ledger that links each rule to its incident; recurrences get root-cause analysis instead of a new rule |
 | [NeoLabHQ/context-engineering-kit](https://github.com/NeoLabHQ/context-engineering-kit) `reflexion` | `/memorize` curates reflections into `CLAUDE.md` (the [ACE](https://arxiv.org/abs/2510.04618) method) | The same, with a test before merging any change to an always-on rule |
@@ -89,7 +101,8 @@ Per-file details: each skill's `SOURCES.md` and `LICENSES/`.
 
 ## Install
 
-The marketplace lists a plugin only once its evals pass. Listed so far: `write-prompt`.
+The marketplace lists a plugin only once its evals pass. Listed so far:
+`ab-test-instructions`, `backlog` and `write-prompt`. For example:
 
 ```
 /plugin install write-prompt --marketplace NormandErwan/claude-casebook

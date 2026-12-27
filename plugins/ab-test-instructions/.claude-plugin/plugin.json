@@ -1,6 +1,6 @@
 {
   "name": "ab-test-instructions",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "A/B tests a CLAUDE.md rule or a skill before you merge it: pilots each arm, keeps every trace, compares the results, and blocks paid evals typed by hand.",
   "author": { "name": "Erwan Normand" },
   "homepage": "https://github.com/NormandErwan/claude-casebook",

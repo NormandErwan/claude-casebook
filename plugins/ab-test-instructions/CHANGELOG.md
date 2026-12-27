@@ -11,7 +11,13 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-27
+
+First version listed in the marketplace.
+
 ### Added
+
+- A README for the plugin: what to install first, a first test, and the script run by hand.
 
 - `ab-test-instructions.py compare` shows the model and the Claude Code version of each arm, and warns when the
   arms ran on different models, or when it cannot tell. It still writes the table. The model is read
