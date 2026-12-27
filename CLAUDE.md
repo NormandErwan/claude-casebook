@@ -32,6 +32,8 @@ NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or
   go in `docs/evidence/<date>-<topic>/`. Neither ships with a plugin install: a skill links them
   by GitHub URL. `plugins/{write-skill,write-hook}/skills/*/evals/` are pre-casebook history
   (`EVALS.md`), kept in place.
+- `docs/README.md` is the study of the eval bench, for readers outside the repository. It ends with an
+  index of the notes of `docs/research/` that are not about the bench.
 
 ## Changing a skill
 
