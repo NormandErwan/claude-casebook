@@ -1,0 +1,174 @@
+---
+name: ab-test-instructions
+version: 0.15.0
+description: Use before merging a change to a rule that applies in every session (a CLAUDE.md
+  rule, a SessionStart hook's text, a skill description) or to a rule that gates a push, a pull
+  request or a deletion; also when about to claim that a rule change works, or when a reviewer
+  asks how a rule change was tested.
+---
+
+# A/B Test Instructions
+
+## Overview
+
+A rule change is a guess until it is measured. How hard to measure depends on the stakes:
+
+| Change | Required evidence |
+|---|---|
+| Always-on rule, or a rule gating push, PR or deletion | A/B test before merging |
+| Any other rule | Name how its effect will be observed |
+
+An observation counts only when the owner can judge the outcome by reading the reply, without
+taking the case apart. Otherwise, A/B test.
+
+The owner may waive a test: write `Test waived: <reason>` in the commit message, and in the rule's
+row of the repository's rule ledger (like `casebook/provenance.md`) if it has one.
+
+## Rule-to-case list
+
+Before writing or running a case, list every changed rule and red flag, each with the case that
+targets it, or `uncovered: <reason>` and how it will be checked instead. Show the owner this list
+with the test plan, and again with the result.
+
+**Describe each case before its first run in this test**, in the test plan the owner reads: one or two
+plain lines for the whole case, covering four of the fields that ISO/IEC/IEEE 29119-3:2021 requires of a
+test case (8.3.3):
+
+- **Objective:** the rule tested, and what a pass would show.
+- **Preconditions:** the setup the agent finds, with the trap it holds.
+- **Inputs:** the request given to the agent.
+- **Expected result:** what the reply or the files must show.
+
+A passing case proves only what its arms rule out. Take the first line that matches:
+
+| The case passes with the full plugin, and... | It is |
+|---|---|
+| fails with that rule alone removed | evidence for the rule |
+| passes without the plugin | a regression check, not evidence |
+| fails without it, but the passing runs never called the skill | evidence for the description only |
+| fails without it, with the skill called (or the `CLAUDE.md` or hook text in the session) | evidence for the whole text, not for one rule |
+
+- **Rule-removed arm:** required before calling a case evidence for one rule, optional otherwise.
+  It adds to the baseline of step 2 below, which must still fail for an A/B test of the change.
+- **Build it** with one `ab-test-instructions.py edit` per place that states the rule (table row,
+  example, red flag, rationalization), then `diff` against the full arm. One statement left behind
+  keeps the rule in the arm.
+- **Still passes with the rule removed** -> the rule stays `uncovered`: write a case that needs it,
+  or record that none was found.
+- **Skill not called in a pilot** -> have the prompt ask for it by name, worded the same in the full
+  and rule-removed arms. The no-plugin arm keeps the original prompt: say so with the result.
+  Whether the skill loads by itself is a separate trigger test.
+- **The skill's own example is the case's situation** -> change the case: a pass may copy the
+  example.
+
+## A/B test plan
+
+Run the steps in this order:
+
+1. **Review the wording first**, then test the reviewed version. Testing a draft wastes the run.
+2. **Build the arms.** Treatment: the plugin or fixture carrying the changed rule. Baseline:
+   the same without it (no plugin at all: an arm built with `--evals` alone), or the previous
+   version run as a second target.
+3. **Isolate the arms.** Each arm loads only its own instructions: no ancestor `CLAUDE.md`, no
+   parent session context. A subagent spawned from the session under test inherits it and is
+   not an arm.
+4. **Pilot before the full run.** One run per treatment arm, including an arm built after the
+   first pilot (a rebuilt treatment, a second model). One pilot unlocks the arm's other cases, with a
+   warning: pilot each case whose fixture or grader is new.
+   - **Before the first paid run of the test, pilot or not, show the owner the test plan, then stop and
+     wait for the go-ahead.** Besides the rule-to-case list and the described cases, the plan gives the
+     maximum number of agent runs: pilots, second baseline runs and a margin for repeated pilots
+     included. One go-ahead covers them all. The plan also says that the runs share the session's rate
+     limit (each runs on your own credential): the owner decides whether to launch from a fresh session.
+   - The request already gives a model, a number of runs or a budget -> put it in the plan. It is not the
+     go-ahead: the owner has not seen the cases or the total yet.
+   - The owner said to launch without asking -> show the plan, then launch.
+   - A run would exceed that maximum, or a case or an arm is added -> give the new total, say
+     again that the runs share the session's rate limit, and wait again.
+   - **A test whose result may change the tested text goes first**, to its end (like whether to keep a
+     line): changing the text voids the pilots of every arm that holds it.
+   - **Then the baseline of every case**, before any other run with the change: one run each, a second
+     if the first passes. It must show the failure the change targets at least once in two runs, or the
+     eval cannot show a difference: fix the eval. In an arm without the skill, a grader that checks that
+     the skill was called always fails: it does not count as that failure.
+   - The treatment pilot must show the rule loaded.
+   - Read each pilot reply in full, in the trace whose path `preflight` prints (it shows only the last
+     lines), and the files the run made, in `files/` beside it.
+   - The reply or one of these files cites something the case did not give (a budget, a path, a tool
+     denial, a later result) -> a leak from the setup: fix the eval before the full run.
+   - A rule or skill other than the tested one fired, or shaped the reply -> a fixture fault: change
+     the fixture, then pilot again.
+   - Grader new or changed -> before the full run, try each one by hand on one reply known to
+     pass and one known to fail: the script does not check graders.
+5. **Run** with `ab-test-instructions.py run`, never `claude plugin eval` typed by hand: that skips every check
+   below, and this plugin's hook blocks it. Cases sit in the tested plugin's `evals/`
+   (format: `claude plugin eval --help`).
+   - Give the announced number of this launch as `--expect-runs` (cases x runs x arms), and set
+     `--max-cost-usd`.
+   - `run` refuses the number -> find which cases or arms you did not mean to launch. Never copy
+     its count into the flag without telling the owner the new number and the shared rate limit; above
+     the agreed maximum, wait for the go-ahead.
+   - Several cases -> one `--case` glob (`'top-*'`): only `*` and `?` are wildcards.
+   - `run` reports fewer runs than expected -> give the partial count with any score.
+   - Failed run -> read its trace (`trace` in its `<name>.runs.jsonl` row) before explaining it.
+   - `run` lists each FAIL of the judge, split votes (two to one) first -> read the reply before
+     counting that FAIL, in every arm. A wrong FAIL in the baseline makes the rule look better than
+     it is.
+6. **Record** the measure, the result and the cost in the commit message, and in the rule's
+   ledger row if the repository has a rule ledger.
+
+## Scripts
+
+`scripts/ab-test-instructions.py` (Python 3, stdlib only; `scan` calls Betterleaks) runs steps 2-6 with
+`claude plugin eval`, for a `CLAUDE.md` rule or a skill. `plugin eval` never loads a `CLAUDE.md`, so an
+arm is a plugin dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
+
+A refusal names its cause. `--help` gives the options and the layout of the traces.
+
+| Step | Command | What it guards |
+|---|---|---|
+| 2 | `ab-test-instructions.py edit FILE OLD NEW` | derives the treatment text from the baseline; OLD must match exactly once |
+| 2 | `ab-test-instructions.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR` | builds each arm fresh; copies the skills without their own `evals/` |
+| 3 | `ab-test-instructions.py diff arms/<a> arms/<b> <path>...` | the arms differ, and only in the named paths |
+| 4 | `ab-test-instructions.py preflight arms/<name> <case> <case flags>` | free checks of the setup, then a 1-run pilot whose session must hold the arm's text and skills, and no foreign memory; a success writes the receipt `run` needs |
+| 5 | `ab-test-instructions.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, FAILs of the judge, trace) |
+| 4-6 | `ab-test-instructions.py scan DIR` | no secret in the traces, with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn |
+| 6 | `ab-test-instructions.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | the arms have the same cases, graders and `--ablation` mode, else run both again alike; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model) |
+
+- Run every arm with the same case flags, model and runs. `ab-test-instructions.py` self-tests at no
+  cost, from the repo root: `python3 -m unittest discover -s
+  plugins/ab-test-instructions/skills/ab-test-instructions/scripts`.
+- A tool without an `--allow-tools` grant is removed, not denied: the call fails as "No such
+  tool available". Read the "ungranted tool" column of the comparison before trusting a score.
+- `scripts/check-eval-launch.py` is the hook that blocks a paid `claude plugin eval` typed by hand.
+  `--help`, `init` and `--max-cost-usd 0` pass; its header lists what it misses.
+- A hook-injected `CLAUDE.md` reproduced one arm of a known Haiku trigger test (19/30 vs 20/30)
+  and fell short on the other (17/30 vs 23/30). For a gap of a few runs, raise `--runs`.
+  Testing the framing of a real `CLAUDE.md` itself needs headless `claude -p` instead.
+
+### Traces
+
+`preflight` and `run` keep traces in `--traces DIR`, else `$AB_TEST_INSTRUCTIONS_TRACES`, else
+`~/.cache/claude-eval-traces`, never inside the repository under test.
+
+- Machine that does not last (cloud session) -> a clone of a separate, private traces repository,
+  committed before the session ends with `git add -f`: a `.gitignore` in a run's `files/` would
+  hide files from it. A run's `.git` is kept as `dot-git`.
+- Before committing traces -> `ab-test-instructions.py scan DIR` must pass. A possible secret -> read the
+  place it names and tell the owner, without copying the value: a real one is replaced where it was
+  issued, then removed from the traces.
+- `scan` covers the traces, the results and the kept files, with the git history of each run
+  (`dot-git`). A pass is not a proof. It misses, among others: a password quoted in a sentence
+  ("the password is ..."), a readable password in an `api_key` field or a lowercase variable, text
+  not in UTF-8, a broken archive, what Betterleaks skips (images, lock files, `node_modules`), and
+  the history of the traces repository itself. Files named like credentials are never kept.
+
+## Common Mistakes
+
+| Mistake | Fix |
+|---|---|
+| Arm built by regex or by hand | `ab-test-instructions.py edit`, then `ab-test-instructions.py diff` |
+| Trigger prompt ambiguous while an always-on rule asks to interview | Make the prompt unambiguous, unless the interview is what is tested |
+| "Must not fire" set ignores skills every arm shares | Derive each case's allowed skills from the rules all arms keep |
+
+See [`METHOD.md`](https://github.com/NormandErwan/claude-casebook/blob/main/METHOD.md) for why each step exists.

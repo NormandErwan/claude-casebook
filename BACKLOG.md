@@ -34,6 +34,7 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 1. [write-skill-current-models](backlog/plans/write-skill-current-models.md)
 1. [list-evaluated-plugins](backlog/plans/list-evaluated-plugins.md)
 1. [make-visible](backlog/plans/make-visible.md)
+1. [sharpen-eval-bench](backlog/plans/sharpen-eval-bench.md)
 
 Unplanned tasks:
 
@@ -45,4 +46,7 @@ Unplanned tasks:
 1. [check-release-plan-scope](backlog/tasks/check-release-plan-scope.md)
 1. [cite-pr-in-provenance](backlog/tasks/cite-pr-in-provenance.md)
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
+1. [control-case-rule](backlog/tasks/control-case-rule.md)
 1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)
+1. [check-arm-name-before-pilot](backlog/tasks/check-arm-name-before-pilot.md)
+1. [scan-ignore-message-ids](backlog/tasks/scan-ignore-message-ids.md)

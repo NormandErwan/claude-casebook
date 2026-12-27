@@ -16,4 +16,4 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 ### Removed
 
 - The `test-rule-change` skill, its script, its session-start reminder and the hook that blocks a paid
-  `claude plugin eval` typed by hand. They are now the `bench-rules` plugin: install it to keep them.
+  `claude plugin eval` typed by hand. They are now the `ab-test-instructions` plugin: install it to keep them.

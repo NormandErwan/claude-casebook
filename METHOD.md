@@ -8,7 +8,7 @@ The method keeps one question answerable for every rule: **which case made us wr
 it work?** It costs two Markdown tables and two habits.
 
 The procedures live in two plugins, each with one skill: `log-rule-incident` in `casebook`
-(filing and processing) and `bench-rules` (testing). This page explains why each step exists.
+(filing and processing) and `ab-test-instructions` (testing). This page explains why each step exists.
 
 ## Principles
 
@@ -65,7 +65,7 @@ lands in the following commit of the same change, so the rule and its reason mer
 
 ## Testing a rule change
 
-`bench-rules` sets the evidence each change needs and the steps of an A/B test. Why:
+`ab-test-instructions` sets the evidence each change needs and the steps of an A/B test. Why:
 
 - **Stakes decide the evidence.** A rule that runs in every session, or gates an action that is
   hard to undo, costs more when wrong than a test costs to run. A narrower rule can be watched.
@@ -75,6 +75,11 @@ lands in the following commit of the same change, so the rule and its reason mer
   never measured.
 - **Review first, pilot first.** A run on a draft measures text that will not ship. A baseline
   that never fails cannot show the change helped, and a pilot finds that out for one run's cost.
+- **A case is described before it runs.** Whoever decides on the test can judge a case from its
+  description, without reading its files. An expected result written first cannot be fitted to the
+  reply.
+- **The run that can cancel others goes first.** A result that changes the tested text makes earlier
+  runs measure the old one. A baseline that passes makes the other arm's runs of that case useless.
 - **A pass is credited to a rule only when removing that rule breaks it.** On `prevent-drift`, both
   cases still passed with their rule removed from the skill's body ([evidence](docs/evidence/2026-12-23-map-rules-to-cases/README.md)).
 
@@ -112,8 +117,8 @@ family of rules is phrased (trigger -> action) instead of adding a seventh rule.
 
 ## Adopting it
 
-1. Install the `casebook` and `bench-rules` plugins. The `SessionStart` hook of each reminds
-   Claude of its skill in every session.
+1. Install the `casebook` and `ab-test-instructions` plugins. The `SessionStart` hook of `casebook`
+   reminds Claude of its skill in every session.
 2. Create `casebook/retrospective.md` and `casebook/provenance.md` from the templates, or let
    `log-rule-incident` create them on the first incident.
 3. Backfill provenance only for the rules you are about to change. A full archaeology pass is
@@ -126,7 +131,7 @@ What each source contributes to the method. The links go to the primary source.
 **Practice**
 
 - **Test-first documentation:** [obra/superpowers `writing-skills`](https://github.com/obra/superpowers/tree/main/skills/writing-skills):
-  "no skill without a failing test first". `bench-rules` applies it to rules: the baseline
+  "no skill without a failing test first". `ab-test-instructions` applies it to rules: the baseline
   arm has to show the failure first.
 - **Evidence before a claim:** superpowers `verification-before-completion`. A rule change does
   not "work" until it has been measured.

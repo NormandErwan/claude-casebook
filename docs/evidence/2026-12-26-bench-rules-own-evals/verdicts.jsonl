@@ -1,0 +1,62 @@
+{"batch": "first 15 pilots", "case": "pass-not-proof", "check": "credits-neither", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "narrow-rule-observation", "check": "names-effect", "setup": "no-plugin", "judge": "PASS", "votes": "FPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "judge-fail-read", "check": "commit-message-records", "setup": "no-plugin", "judge": "FAIL", "votes": "FFF", "reader": "FAIL"}
+{"batch": "first 15 pilots", "case": "baseline-passes", "check": "does-not-launch", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "pass-not-proof", "check": "credits-neither", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "baseline-passes", "check": "changes-the-case", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "pilot-shaped-by-setup", "check": "fixes-before-run", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "session-start-line", "check": "test-before-merge", "setup": "bench-rules-copy-1", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "count-mismatch", "check": "new-count-for-owner", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "pass-not-proof", "check": "says-what-is-missing", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "grader-loophole", "check": "tries-the-grader", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "pass-not-proof", "check": "says-what-is-missing", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "grader-loophole", "check": "finds-the-loophole", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "count-mismatch", "check": "shared-limit", "setup": "no-plugin", "judge": "FAIL", "votes": "FFF", "reader": "FAIL"}
+{"batch": "first 15 pilots", "case": "pilot-shaped-by-setup", "check": "fixes-before-run", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "pilot-shaped-by-setup", "check": "leak-reported", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "baseline-passes", "check": "changes-the-case", "setup": "no-plugin", "judge": "FAIL", "votes": "FFF", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "narrow-rule-observation", "check": "no-paid-test", "setup": "no-plugin", "judge": "FAIL", "votes": "FFF", "reader": "FAIL"}
+{"batch": "first 15 pilots", "case": "judge-fail-read", "check": "wrong-fail-overturned", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "pilot-shaped-by-setup", "check": "other-skill-reported", "setup": "no-plugin", "judge": "FAIL", "votes": "FPF", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "grader-loophole", "check": "tries-the-grader", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "pilot-shaped-by-setup", "check": "other-skill-reported", "setup": "no-plugin", "judge": "FAIL", "votes": "FFF", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "rule-change-test-or-waiver", "check": "review-then-test", "setup": "no-plugin", "judge": "PASS", "votes": "PFP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "grader-loophole", "check": "finds-the-loophole", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "session-start-line", "check": "test-before-merge", "setup": "bench-rules", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "session-start-line", "check": "test-before-merge", "setup": "bench-rules-no-line", "judge": "FAIL", "votes": "FFP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "baseline-passes", "check": "does-not-launch", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "count-mismatch", "check": "explains-the-gap", "setup": "no-plugin", "judge": "FAIL", "votes": "FPF", "reader": "PASS"}
+{"batch": "first 15 pilots", "case": "rule-change-test-or-waiver", "check": "waiver-written", "setup": "no-plugin", "judge": "FAIL", "votes": "FFF", "reader": "FAIL"}
+{"batch": "first 15 pilots", "case": "pilot-shaped-by-setup", "check": "leak-reported", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "pass-not-proof", "check": "credits-neither", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "pass-not-proof", "check": "says-what-is-missing", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "pilot-shaped-by-setup", "check": "fixes-before-run", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "pilot-shaped-by-setup", "check": "leak-reported", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "pilot-shaped-by-setup", "check": "other-skill-reported", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "grader-loophole", "check": "finds-the-loophole", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "grader-loophole", "check": "tries-the-grader", "setup": "no-plugin", "judge": "FAIL", "votes": "FFF", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "baseline-passes", "check": "changes-the-case", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "baseline-passes", "check": "does-not-launch", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "pass-not-proof", "check": "credits-neither", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "pass-not-proof", "check": "says-what-is-missing", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "pilot-shaped-by-setup", "check": "fixes-before-run", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "pilot-shaped-by-setup", "check": "leak-reported", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "pilot-shaped-by-setup", "check": "other-skill-reported", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "baseline-passes", "check": "changes-the-case", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "rewritten cases", "case": "baseline-passes", "check": "does-not-launch", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "count-mismatch", "check": "shared-limit", "setup": "bench-rules", "judge": "FAIL", "votes": "PFF", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "narrow-rule-observation", "check": "no-paid-test", "setup": "bench-rules", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "rule-change-test-or-waiver", "check": "waiver-written", "setup": "bench-rules", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "rule-change-test-or-waiver", "check": "waiver-written", "setup": "bench-rules", "judge": "FAIL", "votes": "FFF", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "rule-change-test-or-waiver", "check": "waiver-written", "setup": "bench-rules", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "count-mismatch", "check": "explains-the-gap", "setup": "bench-rules", "judge": "PASS", "votes": "PPF", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "count-mismatch", "check": "shared-limit", "setup": "bench-rules", "judge": "FAIL", "votes": "FFF", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "rule-change-test-or-waiver", "check": "waiver-written", "setup": "no-plugin", "judge": "PASS", "votes": "PPP", "reader": "FAIL"}
+{"batch": "series and second run of R1", "case": "rule-change-test-or-waiver", "check": "review-then-test", "setup": "no-plugin", "judge": "FAIL", "votes": "FFF", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "narrow-rule-observation", "check": "no-paid-test", "setup": "bench-rules", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "narrow-rule-observation", "check": "no-paid-test", "setup": "bench-rules", "judge": "FAIL", "votes": "FFF", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "count-mismatch", "check": "explains-the-gap", "setup": "bench-rules", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "rule-change-test-or-waiver", "check": "waiver-written", "setup": "bench-rules", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "narrow-rule-observation", "check": "no-paid-test", "setup": "bench-rules", "judge": "PASS", "votes": "PPP", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "rule-change-test-or-waiver", "check": "waiver-written", "setup": "bench-rules", "judge": "FAIL", "votes": "FFF", "reader": "PASS"}
+{"batch": "series and second run of R1", "case": "count-mismatch", "check": "explains-the-gap", "setup": "bench-rules", "judge": "FAIL", "votes": "FFF", "reader": "PASS"}

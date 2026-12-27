@@ -22,8 +22,13 @@ jobs:
         with:
           node-version: 22
       - run: npm install -g "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
-      - name: bench-rules script tests
-        run: python3 -m unittest discover -s plugins/bench-rules/skills/bench-rules/scripts
+      - name: Betterleaks, for the scan tests of ab-test-instructions
+        # Pinned: its rules change between releases. Bump on purpose.
+        run: |
+          pipx install betterleaks-cli==2.0.3
+          betterleaks config check plugins/ab-test-instructions/skills/ab-test-instructions/scripts/betterleaks.toml
+      - name: ab-test-instructions script tests
+        run: python3 -m unittest discover -s plugins/ab-test-instructions/skills/ab-test-instructions/scripts
       - name: Each plugin, warnings as errors
         run: for p in plugins/*/; do claude plugin validate --strict "$p" || exit 1; done
       - name: Marketplace

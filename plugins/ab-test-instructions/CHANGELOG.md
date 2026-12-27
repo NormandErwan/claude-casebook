@@ -1,0 +1,70 @@
+# Changelog
+
+What a user of the `ab-test-instructions` plugin needs to know about each version, newest first, in the format
+of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions before 0.14.0 are recorded in
+the `test-rule-change` rows of
+[`casebook/provenance.md`](https://github.com/NormandErwan/claude-casebook/blob/main/casebook/provenance.md).
+
+A change that a user notices adds a line under `## [Unreleased]` in the same pull request. The pull
+request that bumps the version renames that heading to `## [X.Y.Z] - YYYY-MM-DD`; the section becomes
+the notes of the GitHub Release once the marketplace lists the plugin.
+
+## [Unreleased]
+
+## [0.15.0] - 2026-12-27
+
+First version listed in the marketplace.
+
+### Added
+
+- A README for the plugin: what to install first, a first test, and the script run by hand.
+
+- `ab-test-instructions.py compare` shows the model and the Claude Code version of each arm, and warns when the
+  arms ran on different models, or when it cannot tell. It still writes the table. The model is read
+  in the traces by `run`; for a result of an earlier version, the table shows the model asked for,
+  marked `(requested)`.
+- `ab-test-instructions.py scan DIR` looks for secrets in kept traces, results and files, and prints where
+  without showing the value. `preflight` and `run` do the same on what they keep, and warn. It needs
+  Betterleaks (`pip install betterleaks-cli`); without it, both say that nothing was checked.
+- The skill asks for each case to be described before its first run in a test: objective,
+  preconditions, inputs and expected result, four fields of a test case in ISO/IEC/IEEE 29119-3:2021.
+- The skill orders the runs: first a test whose result may change the tested text, then every case
+  without the change.
+- The skill shows its test plan and waits for your go-ahead before the first paid run, pilots included.
+  Giving a model or a number of runs in the request no longer counts as that go-ahead.
+
+### Changed
+
+- The plugin, its skill and its script are named `ab-test-instructions`; they were `bench-rules`. The
+  subcommands and their flags are the same.
+- The environment variables follow: `BENCH_RULES_TMPDIR` is `AB_TEST_INSTRUCTIONS_TMPDIR`, and
+  `BENCH_RULES_TRACES` is `AB_TEST_INSTRUCTIONS_TRACES`. The old names are ignored without a warning.
+- The skill is about a sixth shorter, with the same rules: what the script says when it refuses is no
+  longer repeated in the skill, and each step is a list.
+
+### Removed
+
+- The reminder printed at each session start. In two trial runs without it, Claude still loaded the skill
+  by itself.
+
+### Fixed
+
+- `ab-test-instructions.py compare` counted the runs with a denial or an ungranted tool over both arms of a
+  `--ablation with-without` result, while its `Runs` column counts the runs with the plugin only. Both
+  now cover the same runs; the denials of the others are in `<name>.runs.jsonl`.
+
+## [0.14.0] - 2026-12-25
+
+First version as its own plugin. It was the `test-rule-change` skill of `casebook` up to 0.13.0, and
+now works with no other plugin installed.
+
+### Changed
+
+- The skill is named `bench-rules`, and its script `bench-rules.py`. The subcommands and their flags
+  are the same.
+- The environment variables are renamed: `CASEBOOK_EVAL_TMPDIR` is `BENCH_RULES_TMPDIR`, and
+  `CASEBOOK_EVAL_TRACES` is `BENCH_RULES_TRACES`. The old names are ignored without a warning.
+- The hook that blocks a paid `claude plugin eval` typed by hand, and the session-start reminder to
+  test a rule change, now come with this plugin.
+- A waived test is written in the commit message as `Test waived: <reason>`, and in the repository's
+  rule ledger only if it has one.
