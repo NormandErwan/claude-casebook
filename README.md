@@ -14,11 +14,61 @@ session: research finds that context files raise agent cost by over 20% without 
 success in general ([Gloaguen et al., 2026](https://arxiv.org/abs/2602.11988)). A rule has to
 earn its place.
 
+## Test a rule before you trust it
+
+You add a rule to `CLAUDE.md`, and Claude does what it says. Was it the rule, or would Claude have
+done it anyway? The `ab-test-instructions` plugin answers by experiment. It gives an agent the same
+small task several times, with your text and without it, then compares.
+
+**An example.** In a made-up shop, renaming a database column broke the accounting export. A new
+`CLAUDE.md` rule asks Claude to log such changes. An agent using the plugin wrote the task "rename this
+column" and ran it: the change was logged in 2 runs of 2 with the rule, and 0 of 2 without it. It also
+saw what the rule did not fix: the column was still renamed in one step, so the export would break
+anyway ([report](docs/evidence/2026-12-27-bench-rules-standalone/README.md)).
+
+**Does it notice when a rule is missing?** We removed three rules, one at a time, from the `backlog`
+skill, which keeps a project's deferred tasks. Each time, the task written for that rule went from
+5 passes in 5 runs to none:
+
+| Rule removed | With the rule | Without it |
+|---|---|---|
+| Ask for the settings before creating the task file | 5 of 5 | 0 of 5 |
+| When a task's first step contradicts its success criteria, follow the criteria | 5 of 5 | 0 of 5 |
+| One branch and one pull request per task | 5 of 5 | 0 of 5 |
+
+A small model grades each run, and a stronger one corrected its errors in these counts. They are the same
+on two Claude models, [Sonnet 5.6](docs/evidence/2026-12-25-weak-skill-detection/README.md)
+and [Opus 5.6](docs/evidence/2026-12-25-removed-rule-on-opus/README.md).
+
+**What it changed for us:**
+
+- It caught a rewording that had [lost an instruction](docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md#a-clause-lost-then-restored).
+- It let us delete a reminder that [every session was loading](docs/evidence/2026-12-26-bench-rules-own-evals/README.md).
+- It showed that two of our own tests [proved nothing](docs/evidence/2026-12-23-map-rules-to-cases/README.md) about their rule.
+
+Most of this evidence is on skills; for `CLAUDE.md` rules, we have two small tests, both in that shop.
+A test shows Claude your `CLAUDE.md` as a message at session start, not as the real file, which may change
+its effect.
+[The study](docs/README.md) explains the method, how far to trust a result, and when to do without a test.
+
+**Try it.** The plugin is tested on Linux only. In Claude Code:
+
+```
+/plugin install ab-test-instructions --marketplace NormandErwan/claude-casebook
+```
+
+Then ask, for example: "I added a rule to `CLAUDE.md`. Check that it works before I merge it." Test runs
+count toward your Claude usage, so Claude is told to show you its plan and wait for your go-ahead first.
+For scale, a first test of the shop rule cost $0.03 for its six runs on Haiku, a small model, and $0.75 for
+the agent that wrote and led it.
+Requirements and use by hand: [the plugin's README](plugins/ab-test-instructions/README.md).
+
 ## What you get
 
 | Plugin | What it does for you |
 |---|---|
 | `casebook` | Claude files its own failures as one-line rows while it works, and records why each rule exists. A failure that comes back goes to root-cause analysis instead of becoming one more rule. A `SessionStart` hook keeps this active. See [`METHOD.md`](METHOD.md). |
+| `ab-test-instructions` | Test whether a `CLAUDE.md` rule or a skill changes what Claude does, before you merge it. See [above](#test-a-rule-before-you-trust-it) |
 | `write-skill` | Write a skill test-first: see the agent fail without it, then write it, then A/B test it and tune when it triggers |
 | `write-hook` | Write hooks whose output actually reaches the model, without a `Stop` hook that keeps restarting the turn |
 | `find-cause` | Trace a failure that keeps coming back to the decision that allowed it, then check the fix against evidence named in advance |
@@ -26,48 +76,13 @@ earn its place.
 | `backlog` | Claude files deferred work as short handoffs a fresh session can start from, in a root `BACKLOG.md`, a `backlog/` folder (one file per plan or task) or the issue tracker you name, and deletes each task once its PR lands. The first use asks a few questions and records your choices in `BACKLOG.md` |
 | `write-prompt` | Write `CLAUDE.md` rules, hook messages, subagent and API prompts with only what Claude skips on its own: exact output schemas, worked examples, one item per condition |
 
-## A/B test a `CLAUDE.md` rule or a skill
-
-`claude plugin eval` isolates every run, grades it and records its cost, but it never loads a
-`CLAUDE.md` and only compares a plugin with no plugin. `ab-test-instructions` ships
-`ab-test-instructions.py` to fill the gap: each arm becomes a plugin whose `SessionStart` hook
-prints that arm's `CLAUDE.md`, next to the skills under test.
-
-```bash
-T="python3 plugins/ab-test-instructions/skills/ab-test-instructions/scripts/ab-test-instructions.py"
-cp old.md new.md && $T edit new.md "- old rule" "- new rule"   # one checked edit
-$T build --out arms/old --claude-md old.md --skills skills/ --evals evals/
-$T build --out arms/new --claude-md new.md --skills skills/ --evals evals/
-$T diff arms/old arms/new hooks/claude-md.txt    # arms differ only there
-$T preflight arms/old case-1 --model claude-haiku-5-5 --scaffold
-$T preflight arms/new case-1 --model claude-haiku-5-5 --scaffold   # free checks + 1-run pilot
-$T run arms/old out/old.json --model claude-haiku-5-5 --scaffold --case case-1 --runs 3 --expect-runs 3 --max-cost-usd 2
-$T run arms/new out/new.json --model claude-haiku-5-5 --scaffold --case case-1 --runs 3 --expect-runs 3 --max-cost-usd 2
-$T compare out/compare.md out/old.json out/new.json   # passes/runs per case and arm
-```
-
-A case that grants Bash runs it under the OS sandbox, which needs `bubblewrap` and `socat`;
-`preflight` refuses the case without them. In a cloud environment, put
-`apt-get update && apt-get install -y bubblewrap socat` in its setup script.
-
-`plugin eval` roots each run in `$TMPDIR`, but its sandbox denies writes under `/tmp`: with
-`TMPDIR=/tmp` (the Linux default) every Bash write fails with `Read-only file system`
-([anthropics/claude-code#104631](https://github.com/anthropics/claude-code/issues/104631)).
-`preflight` and `run` move `TMPDIR` to `~/.cache/claude-eval-tmp` (or `$AB_TEST_INSTRUCTIONS_TMPDIR`)
-in that case. When you call `claude plugin eval` directly, set a `TMPDIR` outside `/tmp` yourself.
-
-Each subcommand refuses a known way to waste a run: an edit that matches twice, arms that differ
-elsewhere, a tool not granted, a red fixture, a rule that never reached the session, a result
-overwritten, two results scored by different graders. First use: two `backlog` versions on 15 trigger cases, 90 Haiku runs in about five
-minutes, $0.42, every check passed before the first scored run. Details and limits: the skill's
-"Scripts" section.
-
 ## How it differs
 
 Other projects also learn from Claude's mistakes. They turn a mistake into a rule right away;
-casebook asks for a logged case before a rule, and a test before a rule change.
+here, `casebook` asks for a logged case before a rule, and
+`ab-test-instructions` for a test before a rule change.
 
-| Project | How it learns | What casebook adds |
+| Project | How it learns | What this repository adds |
 |---|---|---|
 | [aviadr1/claude-meta](https://github.com/aviadr1/claude-meta) | A reflection prompt turns each mistake into a `CLAUDE.md` rule | A ledger that links each rule to its incident; recurrences get root-cause analysis instead of a new rule |
 | [NeoLabHQ/context-engineering-kit](https://github.com/NeoLabHQ/context-engineering-kit) `reflexion` | `/memorize` curates reflections into `CLAUDE.md` (the [ACE](https://arxiv.org/abs/2510.04618) method) | The same, with a test before merging any change to an always-on rule |
@@ -89,7 +104,8 @@ Per-file details: each skill's `SOURCES.md` and `LICENSES/`.
 
 ## Install
 
-The marketplace lists a plugin only once its evals pass. Listed so far: `write-prompt`.
+The marketplace lists a plugin only once its evals pass. Listed so far:
+`ab-test-instructions`, `backlog` and `write-prompt`. For example:
 
 ```
 /plugin install write-prompt --marketplace NormandErwan/claude-casebook

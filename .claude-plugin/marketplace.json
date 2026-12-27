@@ -16,6 +16,11 @@
       "name": "backlog",
       "source": "./plugins/backlog",
       "description": "Keeps work not done yet as short handoffs a fresh session can start from: one section per task in the repo's BACKLOG.md, or issues in the tracker you name."
+    },
+    {
+      "name": "ab-test-instructions",
+      "source": "./plugins/ab-test-instructions",
+      "description": "Tests whether a CLAUDE.md rule or a skill changes what Claude does, by running the same tasks with and without it before you merge."
     }
   ]
 }

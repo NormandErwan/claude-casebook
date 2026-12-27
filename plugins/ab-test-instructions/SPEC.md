@@ -1,6 +1,6 @@
 # Spec: ab-test-instructions plugin
 
-This spec describes `ab-test-instructions` 0.14.0 and the target of its first published version: every
+This spec describes `ab-test-instructions` 0.15.0 and the target of its first published version: every
 requirement below `met`. `SKILL.md` says how the agent works; this file says what must hold, why, and how we
 know. A change to the skill, its script or its hooks, an eval case or a backlog task about the plugin
 cites the requirement it serves (`R1`...).
@@ -199,6 +199,7 @@ of NormandErwan/Claude (NC), and a [note on 15 avoidable errors](https://github.
 ```
 plugins/ab-test-instructions/
   .claude-plugin/plugin.json            version, shared with SKILL.md
+  README.md                             what a user installs, a first test, the script run by hand
   SPEC.md                               this file
   CHANGELOG.md                          what a user notices in each version
   hooks/                                the entry of the hook that blocks paid evals
@@ -276,7 +277,7 @@ Before publication:
       the owner has accepted a named limit. The trigger cases reach their rates.
 - [x] R12 and R13 no longer read `gap`.
 - [x] R14 is checked by a full test, from pilot to comparison, with this plugin alone.
-- [ ] The README says "Linux only" before the install command.
+- [x] The README says "Linux only" before the install command.
 
 After publication, over the first five paid series:
 

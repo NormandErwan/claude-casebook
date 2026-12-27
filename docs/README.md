@@ -12,7 +12,7 @@ Does Claude now act differently, or do you only hope so?
 - **Most of our evidence is on skills.** For `CLAUDE.md` rules, we have two small tests.
 - **It does not decide alone.** Someone must read each failure before counting it, and repeat a small difference before believing it.
 
-This study covers the bench up to version 0.14.0, on 2026-12-27. The main text explains; the [appendix](#appendix-the-figures-in-detail) holds the detailed figures.
+This study covers the bench up to version 0.15.0, on 2026-12-27. Older reports call it `bench-rules` or `test-rule-change`, its earlier names. The main text explains; the [appendix](#appendix-the-figures-in-detail) holds the detailed figures.
 
 ## The problem
 
@@ -167,8 +167,8 @@ Do without it in three situations:
 
 For scale, the [Opus test of three removed rules](evidence/2026-12-25-removed-rule-on-opus/README.md) took 36 runs and cost $7.54, about $0.21 per run. The six shop runs, on the smaller Haiku, cost about half a cent each.
 
-**To try it** on Linux, clone this repository and start Claude Code in your own project with `claude --plugin-dir <clone>/plugins/ab-test-instructions`. Then ask, for example: "I added a rule to
-`CLAUDE.md`. Check that it works before I merge it." Cases that run shell commands also need `bubblewrap` and `socat`, two Linux tools that isolate commands.
+**To try it** on Linux, run `/plugin install ab-test-instructions --marketplace NormandErwan/claude-casebook` in Claude Code. Then ask, for example: "I added a rule to
+`CLAUDE.md`. Check that it works before I merge it." What to install first: [the plugin's README](../plugins/ab-test-instructions/README.md).
 
 ## Discussion
 

@@ -1,11 +1,12 @@
 # release-eval-bench: Publish the eval bench and show it in the README
-- **Status:** ready
+- **Status:** blocked: the merge of `feat/publish-eval-bench` into `main`
 - **Cost:** low
 - **Gain:** high
-- **Context:** `ab-test-instructions` starts at 0.14.0, the continuation of `casebook` 0.13.0; moving to 1.0.0 once its evals pass was suggested, not decided. The README's "What you get" table has no `ab-test-instructions` row yet, and "How it differs" credits the test before a rule change to casebook alone. Owner, 2026-12-25: the marketplace entry, the README section and the study reach `main` together. The plan `publish-eval-bench` says what the section holds. R14 of `plugins/ab-test-instructions/SPEC.md`, the full test with this plugin alone, passed on 2026-12-27 (`docs/evidence/2026-12-27-bench-rules-standalone/`); the install from GitHub stays to check here. The README's "Install" section still names `write-prompt` as the only listed plugin, while the marketplace also lists `backlog`.
-- **Next:** draft the README section from the study (`docs/README.md`), on a branch cut from `feat/publish-eval-bench`.
+- **Context:** the marketplace entry, version 0.15.0, the README section and the plugin's README are on the plan's branch. What is left can only be checked on `main`: CI tags there, and the install command reads the published repository. The owner's decisions are in the plan `publish-eval-bench`.
+- **Next:** after the merge, check the tag and the GitHub Release, then run the README's install command with an empty home folder and no clone; close this task in a PR to `main`.
 - **Done when:**
-  - [ ] the plugin is in `.claude-plugin/marketplace.json`, with a `CHANGELOG.md` section for its version, and CI has tagged it after the merge
-  - [ ] the README has the bench section right after "Why", in place of "A/B test a `CLAUDE.md` rule or a skill", and its "Install" section names every listed plugin
-  - [ ] the README says, before the install command, that the bench is tested on Linux only (owner, 2026-12-26)
+  - [x] the plugin is in `.claude-plugin/marketplace.json`, with a `CHANGELOG.md` section for its version
+  - [ ] CI has tagged that version after the merge
+  - [x] the README has the bench section right after "Why", in place of "A/B test a `CLAUDE.md` rule or a skill", and its "Install" section names every listed plugin
+  - [x] the README says, before the install command, that the bench is tested on Linux only (owner, 2026-12-26)
   - [ ] the README's install command works in a session that has no clone of this repository
