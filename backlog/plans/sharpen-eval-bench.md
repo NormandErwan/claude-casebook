@@ -6,14 +6,16 @@
   - [ ] the judge's wrong PASSes in the arm without the rule are looked for, as its wrong FAILs already are
   - [ ] the judge of the next series is chosen on measured errors and cost
   - [ ] the study says what was found on false alarms, on a badly worded rule and on a real `CLAUDE.md`, whatever the results
+  - [ ] the skill asks to run the cases again after a rewording, and to check that the agent could do what a case forbids
   - [ ] the version is released, and the four cases of the bench that fail without it pass on its final text
 - **Tasks:**
   - [ ] read-baseline-passes
   - [x] measure-false-alarms
   - [ ] prefer-script-checks
+  - [ ] adopt-eval-lessons
   - [ ] try-stronger-judge
   - [ ] detect-badly-worded-rule
   - [ ] compare-real-claude-md
   - [ ] outcome-labelled-cases
-- **Decisions:** owner, 2026-12-27: these seven tasks make the next version of the bench. Its branch is `feat/sharpen-eval-bench`. `outcome-labelled-cases` is also in `reliable-eval-evidence`.
+- **Decisions:** owner, 2026-12-27: these seven tasks make the next version of the bench. Its branch is `feat/sharpen-eval-bench`. `outcome-labelled-cases` is also in `reliable-eval-evidence`. The same day, the owner added `adopt-eval-lessons` and its criterion.
 - **Out of scope:** more runs per case everywhere, which does not fix a judge that is wrong; macOS and Windows, until someone asks.
