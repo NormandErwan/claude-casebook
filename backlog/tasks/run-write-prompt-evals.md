@@ -4,7 +4,7 @@
 - **Cost:** high
 - **Gain:** high
 - **Context:** the reviewed text is the one to test (`ab-test-instructions`, step 1). `plugins/write-prompt/evals/` has 7 behaviour and 28 trigger cases, set to `claude-opus-5-5`. Last scores on Opus 5.5, for 2.1.0: behaviour 13/21 without the skill, 19/21 with it; triggers 28/28. The scope rule added in 2.2.0 has no eval (`casebook/provenance.md`, row 2026-11-24).
-- **Next:** review and simplify the skill, then check which Opus model the cases should name, and pilot one run per arm.
+- **Next:** review and simplify the skill, then follow the order of [`EVALS.md`](../../EVALS.md#before-a-scored-run) "Before a scored run". The cases name Opus 5.5: pass `--model claude-opus-5-6`. Run the 7 behaviour cases without the skill first: on Opus 5.5, 13 runs of 21 already passed that way, so several may prove nothing.
 - **Done when:**
   - [ ] review and simplification pass applied before the scored run
   - [ ] every rule has its case or `uncovered: <reason>`, the 2.2.0 scope rule included; each passing case is labelled

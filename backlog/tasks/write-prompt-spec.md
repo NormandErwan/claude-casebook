@@ -3,7 +3,7 @@
 - **Blocked by:** write-prompt-history
 - **Cost:** low
 - **Gain:** high
-- **Context:** one plan per skill, starting from its spec (owner, 2026-12-21). `CONTRIBUTING.md` "Writing a plugin's spec" gives the template and the example. Evals target Opus only (owner, 2026-12-23).
+- **Context:** one plan per skill, starting from its spec (owner, 2026-12-21). `CONTRIBUTING.md` "Writing a plugin's spec" gives the template and the example. Evals target Opus only (owner, 2026-12-23). The spec also prepares the evals: read [`EVALS.md`](../../EVALS.md#before-a-scored-run) "Before a scored run" first.
 - **Next:** draft `plugins/write-prompt/SPEC.md` from the rebuilt history, the skill and its 35 eval cases, with each requirement's case or `uncovered: <reason>` (`ab-test-instructions`, "Rule-to-case list").
 - **Done when:**
   - [ ] `plugins/write-prompt/SPEC.md` written and reviewed by the owner

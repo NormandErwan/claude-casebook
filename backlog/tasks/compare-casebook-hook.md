@@ -4,7 +4,7 @@
 - **Cost:** high
 - **Gain:** high
 - **Context:** `EVALS.md` section "D1" describes the run: the `d1` cases against a copy of `plugins/casebook` without `hooks/`. It answers whether the hook earns its context cost in every session (`METHOD.md` principles). Since 0.14.0 the hook only holds the `log-rule-incident` line. `ab-test-instructions` lost its own line on 2026-12-26: without it, the skill loaded in two pilots of two on Opus 5.6 (#107). Two pilots of the copy without the hook may settle this question too, before any series.
-- **Next:** build the no-hook copy and run the `d1` tag with the `EVALS.md` commands, pilot first.
+- **Next:** build the no-hook copy and run the `d1` cases with the `EVALS.md` commands, pilot first. `run` refuses `--tag`: other cases have joined the plugin -> pick these with `--case`.
 - **Done when:**
   - [ ] Both arms scored at 5 runs per arm, results and cost in the `casebook` hook's provenance row
   - [ ] Hook kept, changed or removed according to the result, through `ab-test-instructions`
