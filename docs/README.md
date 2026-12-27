@@ -200,7 +200,9 @@ Within these limits, the bench did one job well in our tests: showing that a beh
 **How it was measured**
 
 - **Few runs.** After 5 passes of 5, the true rate [may be as low as 55 %](evidence/2026-12-25-removed-rule-on-opus/README.md#limits). After 0 of 5, it may be as high as 45 %.
-- **False alarms were not measured.** No test was designed to count how often the bench shows a gap between two identical texts.
+- **Luck can create a gap between two identical texts.** By calculation, with 5 runs per version, it puts the new version clearly ahead (at least 4 passes against at most 1) in
+  [3.5 % of comparisons at worst](evidence/2026-12-27-false-alarms/README.md), and ahead by 2 passes or more in up to 17 %. Counting both directions doubles this, and testing several cases raises it further. So repeat a small
+  gap before acting on it. Stored runs test this poorly, and no series was run to measure it.
 - **Agent, judge and reader are all Claude models.** They may share a blind spot. The checks made by script do not depend on it.
 - **Some checks were reworded after reading the replies they grade.** They may do less well on new replies.
 
@@ -215,7 +217,6 @@ Within these limits, the bench did one job well in our tests: showing that a beh
 The open tasks are in [`backlog/`](../backlog/), under these names:
 
 - `try-stronger-judge`: would a larger judge model give fewer wrong FAILs, and at what price?
-- `measure-false-alarms`: how often does the bench show a gap between two identical texts?
 - `outcome-labelled-cases`: are cases drawn from real failures better evidence than cases written from the rule?
 - `hidden-run-time-limit`: can a run be capped without the agent seeing the cap, which may change its reply?
 

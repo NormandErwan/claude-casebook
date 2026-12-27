@@ -9,7 +9,7 @@
   - [ ] the version is released, and the four cases of the bench that fail without it pass on its final text
 - **Tasks:**
   - [ ] read-baseline-passes
-  - [ ] measure-false-alarms
+  - [x] measure-false-alarms
   - [ ] prefer-script-checks
   - [ ] try-stronger-judge
   - [ ] detect-badly-worded-rule
