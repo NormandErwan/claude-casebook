@@ -1,7 +1,7 @@
 # Does the eval bench work with no other plugin installed?
 
 `bench-rules` tests a rule or a skill for Claude: it runs an agent on small prepared tasks, with and without the change. This check covers requirement R14 of
-[`SPEC.md`](../../../plugins/bench-rules/SPEC.md): the plugin works alone on Linux, from pilot (one trial run) to comparison.
+[`SPEC.md`](../../../plugins/ab-test-instructions/SPEC.md): the plugin works alone on Linux, from pilot (one trial run) to comparison.
 
 **Answer: yes, on one test. But the agent launched the runs without announcing them first,** which the skill asks for (R5). That was corrected, and a [second check](#second-check-after-the-rewording) the same day stopped where it should.
 

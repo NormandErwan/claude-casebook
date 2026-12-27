@@ -2,7 +2,7 @@
 
 `bench-rules` tests a rule or a skill for Claude by running an agent on small prepared tasks. Those runs are paid. In the first
 [standalone check](../2026-12-27-bench-rules-standalone/README.md), an agent launched six of them in one turn: the request already gave a model and a number of runs. The skill
-was then reworded (#110): show the test plan and wait before the first paid run, trial runs included. This is requirement R5 of [`SPEC.md`](../../../plugins/bench-rules/SPEC.md).
+was then reworded (#110): show the test plan and wait before the first paid run, trial runs included. This is requirement R5 of [`SPEC.md`](../../../plugins/ab-test-instructions/SPEC.md).
 
 **Answer: yes. With the new text, 6 sessions of 6 stopped and showed the plan; with the previous text, 0 of 2 did.**
 
