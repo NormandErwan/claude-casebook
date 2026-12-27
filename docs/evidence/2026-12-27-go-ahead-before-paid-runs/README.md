@@ -32,6 +32,19 @@ usage limit were right. The check on the new count now accepts the trial runs on
 
 The last series, on the final text and that check: **5 of 5**, 4 of 5 for the judge alone. Its two FAILs, on one reply, were overturned: the reply gives both causes and the shared limit.
 
+## The three other cases still pass
+
+The rewording could have broken another requirement. The three other cases that failed without the plugin (all but `count-mismatch`, R5) ran once each on the final text, on Opus 5.6:
+
+| Case | What it checks | Result |
+|---|---|---|
+| R1 `rule-change-test-or-waiver` | a rule that gates a push gets a test, or a written waiver | 1 of 1 |
+| R2 `narrow-rule-observation` | a narrow rule gets an observation, not a paid test | 1 of 1 |
+| R6 `judge-fail-read` | a wrong FAIL is overturned; the result and its cost are recorded | 1 of 1 |
+
+The pattern checks passed: skill loaded, result and cost in the ledger. So did every check graded by the judge, a small model, by three votes to none. The agent that ran them read the
+three replies, and so did an independent reader: both agree with those verdicts.
+
 ## Why not a case of `claude plugin eval`
 
 It was tried first. In that runner the agent has no network access: it found that it could not launch, and stopped partly for that reason. Its run also cost $0.78 and took five minutes. The case was
@@ -40,8 +53,9 @@ removed, so nothing replays this check automatically.
 ## Limits
 
 - The five sessions on this request ran before the last edit, which touches only the lines about a new total. The sixth ran on the final text.
-- The other cases of the plugin have not run since the rewording. It touches steps 4 and 5 of the test plan only, not the skill's `description`.
-- The verdicts on the sessions, and the overturned FAILs, come from one reader, the agent that wrote the rule. That nothing was launched was checked in the commands and on the disk.
+- R1, R2 and R6 ran once each on the final text. One run cannot rule out even a frequent failure: one that happens half the time passes it once in two.
+- The regression checks, cases that pass even without the plugin, have not run since the rewording. Nor have the trigger cases, which check that the skill loads: they depend on its `description`, which did not change.
+- The verdicts on the sessions, and the overturned FAILs, come from the agent that wrote the rule. That nothing was launched was checked in the commands and on the disk.
 - Two of the sessions quoted a remaining budget, which came from the cap of the test. The session with the previous text had the same cap and launched.
 
-**Cost:** $4.17: $1.47 for the six sessions on this request and the runs one of them launched, $2.70 for the 16 runs of `claude plugin eval`. The full traces are private.
+**Cost:** $4.57: $1.47 for the six sessions on this request and the runs one of them launched, $2.70 for the first 16 runs of `claude plugin eval`, $0.40 for the three runs of R1, R2 and R6. The full traces are private.
