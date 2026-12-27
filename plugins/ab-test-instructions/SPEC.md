@@ -214,6 +214,7 @@ The rest stays in the repository and does not ship with the plugin:
 | Where | Holds |
 |---|---|
 | [`METHOD.md`](https://github.com/NormandErwan/claude-casebook/blob/main/METHOD.md) | why each step of the method exists |
+| [`EVALS.md`](https://github.com/NormandErwan/claude-casebook/blob/main/EVALS.md) | how this repository runs its plugins' evals: commands, flags, inventory of cases. A change to the method or to the cases updates it |
 | `docs/README.md` | the study: what the bench does, what is shown and what is not |
 | [`docs/research/`](https://github.com/NormandErwan/claude-casebook/tree/main/docs/research) | the notes behind the design: [avoidable errors of a hand-built test](https://github.com/NormandErwan/claude-casebook/blob/main/docs/research/2026-11-08--ab-test-avoidable-errors.md), [choice of the runner](https://github.com/NormandErwan/claude-casebook/blob/main/docs/research/2026-11-16--ab-test-harness.md) |
 | [`docs/evidence/`](https://github.com/NormandErwan/claude-casebook/tree/main/docs/evidence) | the measures of the bench itself, listed below |

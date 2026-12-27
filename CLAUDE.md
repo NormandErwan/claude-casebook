@@ -67,6 +67,8 @@ NormandErwan/Claude) and `.claude/skills/` at every session start. Never edit or
 ## Before pushing
 
 - `claude plugin validate --strict plugins/<name>` passes for every changed plugin.
+- A changed plugin's own tests pass, even when only its text changed: a test may read that text
+  (commands: `.github/workflows/validate.yml`).
 - A plugin enters `.claude-plugin/marketplace.json` only once its evals pass.
 
 ## Releasing
