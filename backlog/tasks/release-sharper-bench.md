@@ -9,10 +9,10 @@
 - **Method:**
   1. Shorten the text, then have a fresh reader compare it with the rule list of `SPEC.md`.
   2. Run one whole session with the plugin alone ([`EVALS.md`](../../EVALS.md#before-a-scored-run), step 4), about $0.80.
-  3. Run the four cases, 5 runs each, on Opus 5.6, about $2.50, with the judge chosen in `try-stronger-judge`. Add the 15 trigger cases ($1.40) only if the description changed.
+  3. Run the four cases, 5 runs each, on Opus 5.6, about $2.50, with the judge chosen in `try-stronger-judge`. Add every case that the plan created, its baseline first (about $0.75 each). Add the 15 trigger cases ($1.40) only if the description changed.
   4. Update the study, the provenance row, the version and `CHANGELOG.md`, then open the plan's PR to `main`.
 - **Next:** check that every other task of the plan is ticked, then start the review of the text.
 - **Done when:**
-  - [ ] the four cases pass on the final text, with the cost in the `casebook/provenance.md` row
+  - [ ] the four cases and those the plan created pass on the final text, with the cost in the `casebook/provenance.md` row
   - [ ] the study holds the results of the plan's measures, whatever they are
   - [ ] the version is merged to `main` and tagged by CI

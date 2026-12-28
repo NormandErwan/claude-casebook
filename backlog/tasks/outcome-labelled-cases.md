@@ -10,7 +10,7 @@
   1. List the outcomes, and the case that would have caught each one, if any.
   2. The owner picks one that no case covers.
   3. Write the case, then run it without the rule: it must fail at least once in two runs.
-  4. Run 5 with and 5 without on Opus 5.6. Only 5 against 0, 5 against 1 or 4 against 0 pass p < 0.05.
+  4. Run 5 with and 5 without on Opus 5.6. Only 5 against 0, 5 against 1 or 4 against 0 pass p < 0.05. Otherwise, report the counts as inconclusive and add no run; the case still counts for `Done when`.
   5. Cost: $1 to $2, a weak estimate until the case is written.
 - **Next:** list the outcomes recorded since 2026-11-01 (retrospective rows, reverted or fixed-forward commits) and check which existing cases, if any, would have caught each one.
 - **Done when:**

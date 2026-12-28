@@ -14,6 +14,6 @@
   5. Do both on the independent reader's verdicts, then on the judge's.
 - **Next:** once the series of `detect-badly-worded-rule` is read, check that one of its versions passes 6 to 14 runs of 20, then show the owner the test plan (20 runs, about $2.20 on Sonnet 5.6).
 - **Done when:**
-  - [ ] a report gives the spread between batches, what it could not detect, and the gap between the two halves
-  - [ ] the study says what was found
+  - [ ] a report gives the spread between batches, what it could not detect, and the gap between the two halves; or, if no version passes 6 to 14 runs of 20, says that independence was not tested, and why
+  - [ ] the study says what was found, or that nothing was tested
   - [ ] the skill says how to split a series into batches, if the result or the simulation supports it

@@ -28,5 +28,5 @@
   - This plan goes first until the weekly limit resets on 2026-12-31, then returns to its rank by `Objective`.
   - `grade-stored-replies` joins the plan. Four tasks were created for the missing steps: `set-evidence-threshold`, `print-p-value`, `check-runs-independent`, `release-sharper-bench`.
   - Aim at p < 0.05, or 0.01. `set-evidence-threshold` settles the exact rule. Each test plan fixes its main check, its number of runs and its threshold before launch.
-  - Expected cost of the evals: $15 to $28, or 7 to 13 points of the weekly gauge as displayed while usage counts half (until 2027-01-04, 1 am Paris time). The basis is one rounded reading: $6.54 of evals and their session took 3 points on 2026-12-26. No paid run starts before the owner approves its test plan.
+  - Expected cost of the evals: $17 to $31, or 8 to 14 points of the weekly gauge as displayed while usage counts half (until 2027-01-04, 1 am Paris time). The basis is one rounded reading: $6.54 of evals and their session took 3 points on 2026-12-26. No paid run starts before the owner approves its test plan.
 - **Out of scope:** more runs per case everywhere, which does not fix a judge that is wrong; macOS and Windows, until someone asks.

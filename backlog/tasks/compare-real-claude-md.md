@@ -8,12 +8,12 @@
 - **Hypothesis:** with the rule, the agent passes as often on the bench as in real sessions; without it, it fails on both. `claude -p` may differ, as on the two earlier cases.
 - **Method:**
   1. Settle where the shop repository of the standalone check lives, so that real sessions can open it.
-  2. One case, one model (Haiku 5.5, half a cent per run in the standalone check), the same tools everywhere, with and without the rule.
+  2. One case, one model (Haiku 5.5, half a cent per run in the standalone check), the same tools everywhere, with and without the rule. The main check is a script (is the change logged?), so the choice of the judge does not matter.
   3. Bench and `claude -p`: 20 runs per version each, in 4 batches of 5 (80 runs).
-  4. Real sessions: 4 with the rule and 4 without. That is a coarse check: it sees only a near-total disagreement.
+  4. Real sessions: 4 with the rule and 4 without. That is a coarse check: it sees only a near-total disagreement. A session started by another session carries a mark that can change what it does ([report](../../docs/evidence/2026-12-24-eval-vs-sessions/README.md)): the owner chooses in the test plan between launching them by hand and accepting that limit.
   5. Main result: the gap between ways with the rule, with its confidence interval. A high p-value does not prove that two ways are equal, so the report gives the largest gap still possible.
   6. Cost: $1.50 to $4, a weak estimate, since real sessions were only priced on Sonnet.
 - **Next:** choose one `CLAUDE.md` rule with a known gap, such as those of the [standalone check](../../docs/evidence/2026-12-27-bench-rules-standalone/README.md), and draft the same case for `claude -p` with the real file, with the same tools on both sides. Estimate the cost and ask the owner.
 - **Done when:**
-  - [ ] a report compares both ways on the same rule, model, tools and number of runs
+  - [ ] a report compares the bench and `claude -p` on the same rule, model, tools and number of runs, with real sessions as a coarse check
   - [ ] the study and the skill's "Scripts" section say what was found

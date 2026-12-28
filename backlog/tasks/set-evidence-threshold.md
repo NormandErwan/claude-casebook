@@ -18,7 +18,8 @@
   1. Extend `false-alarms.py` with the p-value, the false alarms and the missed gaps, by number of runs and true rates. No paid run.
   2. Add the case of runs that vary together within a batch, and of several cases tested at once (Holm's correction).
   3. Propose the rule to the owner. Starting point: threshold, main check and number of runs fixed before launch; 0.05 to report a gap, 0.01 to remove a rule or change the skill because of it; no run added after seeing the result, unless the plan said so.
-  4. Write the chosen rule in the skill.
+  4. Settle what the skill's baseline of one or two runs is for. It shows that a case can fail, but 5 of 5 against 0 of 1 gives p = 0.17, and against 0 of 2, 0.048. Say when a full series of the baseline is needed.
+  5. Write the chosen rule in the skill, its passage on the baseline included.
 - **Next:** write the failing test of the function that gives the p-value, with the four values above.
 - **Done when:**
   - [ ] a report gives, for 5 to 60 runs per version, the false alarms and the missed gaps, with its script
