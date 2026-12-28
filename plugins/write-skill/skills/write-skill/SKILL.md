@@ -1,6 +1,6 @@
 ---
 name: write-skill
-version: 2.4.5
+version: 2.5.0
 description: Use when creating a new skill, editing an existing one, verifying a skill works
   before deployment, benchmarking whether it improves task quality, fixing unreliable
   triggering, or when an agent rationalizes around a skill's rules.
@@ -152,7 +152,8 @@ Concrete results
 **Cross-references:** Use backticks only — never `@`-syntax (force-loads, burns context).
 
 **Naming:** Verb-noun, e.g. `write-skill`, `guide-decision`, `find-cause`. Not a vague category
-(`skill-utils`, `helpers`).
+(`skill-utils`, `helpers`). A newcomer can tell from the name alone what the skill does: use a term
+they already know, and prefer clear over short (`ab-test-instructions`).
 
 **Keyword coverage:** Include error messages, symptoms, tool names so Claude can find the skill.
 
