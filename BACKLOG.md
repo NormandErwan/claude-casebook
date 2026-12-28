@@ -9,7 +9,7 @@ Work not done yet, one file per plan or task under `backlog/`. Format and rules:
 - Finished task: delete its section
 - Finished plan: delete its section
 - Owner steps: on
-- Extra fields: Cost: low|medium|high (low: no eval run; medium: eval runs of about $3 or less; high: an A/B test, eval runs over $3 or an open-ended investigation), Gain: low|medium|high (high: a situation met often, or a rule or skill that acts in every session; medium: an occasional situation, one repository or one skill; low: a narrow case), Spent: text (see `Budget`), Objective: 1-ship-skills|2-make-visible|3-rules-in-casebook|4-rule-testing (plans only; defined in `## Objectives`)
+- Extra fields: Cost: low|medium|high (low: no eval run; medium: eval runs of about $3 or less; high: an A/B test, eval runs over $3 or an open-ended investigation), Gain: low|medium|high (high: a situation met often, or a rule or skill that acts in every session; medium: an occasional situation, one repository or one skill; low: a narrow case), Spent: text (see `Budget`), Purpose: text, Hypothesis: text (what the task expects to find, or why there is nothing to measure), Method: text (these three for the tasks of `sharpen-eval-bench`), Objective: 1-ship-skills|2-make-visible|3-rules-in-casebook|4-rule-testing (plans only; defined in `## Objectives`)
 - Ids: slug
 - Plan fields: Decisions, Out of scope, Open questions
 - Order: `## Order` is a numbered list of links, every line starting with `1.` (GitHub numbers them), so a rank change moves one line. It lists the plans by `Objective` (1 first), then by their best-ranked `ready` task, a plan whose tasks block another plan's coming first; then the unplanned tasks. In a plan's `Tasks` list, a task comes after the tasks it is blocked by; Gain/Cost (low 1, medium 2, high 3) orders the rest, highest first; ties by higher Gain, then `ready` before other statuses, then the previous order. Recompute both when a task is added, finished or dropped.
@@ -26,6 +26,7 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 
 ## Order
 
+1. [sharpen-eval-bench](backlog/plans/sharpen-eval-bench.md)
 1. [backlog-meets-spec](backlog/plans/backlog-meets-spec.md)
 1. [ship-casebook](backlog/plans/ship-casebook.md)
 1. [reliable-eval-evidence](backlog/plans/reliable-eval-evidence.md)
@@ -33,7 +34,6 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 1. [write-skill-current-models](backlog/plans/write-skill-current-models.md)
 1. [list-evaluated-plugins](backlog/plans/list-evaluated-plugins.md)
 1. [make-visible](backlog/plans/make-visible.md)
-1. [sharpen-eval-bench](backlog/plans/sharpen-eval-bench.md)
 
 Unplanned tasks:
 
@@ -44,7 +44,6 @@ Unplanned tasks:
 1. [automate-changelogs](backlog/tasks/automate-changelogs.md)
 1. [check-release-plan-scope](backlog/tasks/check-release-plan-scope.md)
 1. [cite-pr-in-provenance](backlog/tasks/cite-pr-in-provenance.md)
-1. [grade-stored-replies](backlog/tasks/grade-stored-replies.md)
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
 1. [session-before-series](backlog/tasks/session-before-series.md)
 1. [review-plan-branches](backlog/tasks/review-plan-branches.md)

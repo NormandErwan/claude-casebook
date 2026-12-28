@@ -1,0 +1,19 @@
+# check-runs-independent: Check whether runs of one batch vary together
+- **Status:** ready
+- **Blocked by:** detect-badly-worded-rule
+- **Cost:** medium
+- **Gain:** high
+- **Context:** every p-value of the bench assumes independent runs. If runs launched together pass or fail together, false alarms rise. Simulation of 2026-12-28, 20 runs per version, true rate 50 %, Fisher at 0.05, correlation of 0.1 within a batch: false alarms in 20 % of comparisons with one batch per version, in 5 % with four batches of 5. Stored runs cannot tell: nearly all their cases pass always or never. On 2026-12-27 the owner declined a separate paid series ([report](../../docs/evidence/2026-12-27-false-alarms/README.md#is-a-paid-series-worth-it)) and kept the cheaper occasion: launch one version twice in a series planned anyway. This task builds on such a series and adds 20 paid runs to it (about $2.20), which the owner approves with the test plan.
+- **Purpose:** know whether the p-values can be believed, which is what matters here, rather than whether the counts follow a normal law.
+- **Hypothesis:** the passes per batch vary as a binomial law predicts. Finding no excess does not prove independence: 8 batches of 5 detect a correlation of 0.3 in 62 % of cases, and of 0.1 in 16 %.
+- **Method:**
+  1. Take the case and the vague wording of `detect-badly-worded-rule` that pass about half the time. None does -> stop, record it, spend nothing.
+  2. Add 4 batches of 5 runs of that same version to its first 4, launched at other times.
+  3. Compare the spread of the 8 batches with the binomial law, by permutation.
+  4. Compare the first 20 runs with the last 20: same text, so a gap is a false alarm. This is one observation, not a rate.
+  5. Do both on the independent reader's verdicts, then on the judge's.
+- **Next:** once the series of `detect-badly-worded-rule` is read, check that one of its versions passes 6 to 14 runs of 20, then show the owner the test plan (20 runs, about $2.20 on Sonnet 5.6).
+- **Done when:**
+  - [ ] a report gives the spread between batches, what it could not detect, and the gap between the two halves
+  - [ ] the study says what was found
+  - [ ] the skill says how to split a series into batches, if the result or the simulation supports it

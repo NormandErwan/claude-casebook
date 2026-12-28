@@ -9,13 +9,24 @@
   - [ ] the skill asks to run the cases again after a rewording, and to check that the agent could do what a case forbids
   - [ ] the version is released, and the four cases of the bench that fail without it pass on its final text
 - **Tasks:**
-  - [ ] read-baseline-passes
   - [x] measure-false-alarms
+  - [ ] grade-stored-replies
+  - [ ] set-evidence-threshold
+  - [ ] try-stronger-judge
+  - [ ] print-p-value
+  - [ ] read-baseline-passes
   - [ ] prefer-script-checks
   - [ ] adopt-eval-lessons
-  - [ ] try-stronger-judge
   - [ ] detect-badly-worded-rule
+  - [ ] check-runs-independent
   - [ ] compare-real-claude-md
   - [ ] outcome-labelled-cases
+  - [ ] release-sharper-bench
 - **Decisions:** owner, 2026-12-27: these seven tasks make the next version of the bench. Its branch is `feat/sharpen-eval-bench`. `outcome-labelled-cases` is also in `reliable-eval-evidence`. The same day, the owner added `adopt-eval-lessons` and its criterion.
+  Owner, 2026-12-28:
+  - The measures come before the final text, the judge first. The text tasks can run in parallel. `release-sharper-bench` closes the plan, since any change of text voids its series.
+  - This plan goes first until the weekly limit resets on 2026-12-31, then returns to its rank by `Objective`.
+  - `grade-stored-replies` joins the plan. Four tasks were created for the missing steps: `set-evidence-threshold`, `print-p-value`, `check-runs-independent`, `release-sharper-bench`.
+  - Aim at p < 0.05, or 0.01. `set-evidence-threshold` settles the exact rule. Each test plan fixes its main check, its number of runs and its threshold before launch.
+  - Expected cost of the evals: $15 to $28, or 7 to 13 points of the weekly gauge as displayed while usage counts half (until 2027-01-04, 1 am Paris time). The basis is one rounded reading: $6.54 of evals and their session took 3 points on 2026-12-26. No paid run starts before the owner approves its test plan.
 - **Out of scope:** more runs per case everywhere, which does not fix a judge that is wrong; macOS and Windows, until someone asks.
