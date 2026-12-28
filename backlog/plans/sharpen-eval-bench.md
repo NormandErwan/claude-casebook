@@ -22,7 +22,7 @@
   - [ ] compare-real-claude-md
   - [ ] outcome-labelled-cases
   - [ ] release-sharper-bench
-- **Decisions:** owner, 2026-12-27: these seven tasks make the next version of the bench. Its branch is `feat/sharpen-eval-bench`. `outcome-labelled-cases` is also in `reliable-eval-evidence`. The same day, the owner added `adopt-eval-lessons` and its criterion.
+- **Decisions:** owner, 2026-12-27: these seven tasks make the next version of the bench. Its branch is `docs/plan-bench-trials`, its PR #122 (owner, 2026-12-28): sessions read the backlog there. `outcome-labelled-cases` is also in `reliable-eval-evidence`. The same day, the owner added `adopt-eval-lessons` and its criterion.
   Owner, 2026-12-28:
   - The measures come before the final text, the judge first. The text tasks can run in parallel. `release-sharper-bench` closes the plan, since any change of text voids its series.
   - This plan goes first until the weekly limit resets on 2026-12-31, then returns to its rank by `Objective`.
