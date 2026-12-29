@@ -237,6 +237,7 @@ Reports on the bench itself:
 | [2026-12-27-go-ahead-before-paid-runs](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md) | Does the bench wait for the owner before its first paid run? |
 | [2026-12-25-reworded-judge-checks](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-reworded-judge-checks/README.md) | Does a clearer grader text change the verdicts? |
 | [2026-12-27-false-alarms](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-false-alarms/README.md) | How often does the bench show a gap between two identical texts? |
+| [2026-12-29-grade-trial](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-grade-trial/README.md) | Does the judge give back its stored verdicts when it reads a reply again? |
 
 ## Code style
 

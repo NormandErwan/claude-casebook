@@ -1846,6 +1846,32 @@ class GradeTest(Base):
         self.assertIn("no result", r.stderr)
         self.assertFalse(os.path.exists(self.p("out.json")))
 
+    def test_grade_reports_run_error_beside_verdicts(self):
+        r = self.grade("--pass", self.p("yes"), STUB_ERROR="scaffold failed")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("scaffold failed", r.stderr)
+        self.assertEqual(json.loads(read(self.p("out.json")))["run_errors"], ["scaffold failed"])
+
+    def test_grade_passes_cost_cap(self):
+        self.grade("--pass", self.p("yes"), "--max-cost-usd", "0.1")
+        self.assertEqual(cli.parse_flags(self.claude_calls()[0])["--max-cost-usd"], ["0.1"])
+
+    def test_grade_interrupted_does_not_promise_traces(self):
+        p = subprocess.Popen([sys.executable, CLI, "grade", self.p("check.md"), self.p("out.json"), "--pass", self.p("yes")],
+                             env=dict(self.env, STUB_DIE="graceful", STUB_JUDGE=self.p("arm")),
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        for _ in range(100):
+            if self.claude_calls():
+                break
+            time.sleep(0.1)
+        time.sleep(0.5)
+        p.terminate()
+        _, err = p.communicate(timeout=20)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("interrupted", err)
+        self.assertNotIn("keeping the traces", err)
+        self.assertEqual(len(json.loads(read(self.p("out.json")))["verdicts"]), 2)
+
     def test_grade_refuses_before_paying(self):
         write(self.p("script.md"), "---\ntype: regex\n---\nx\n")
         write(self.p("blank.md"), "---\ntype: llm\n---\n\n")
@@ -1862,7 +1888,11 @@ class GradeTest(Base):
                 ("check.md", "o.json", ("--pass", self.p("absent")), "not a directory"),
                 ("check.md", "o.json", ("--pass", self.p("images")), "x.png"),
                 ("check.md", "o.json", (*yes, "--runs", "0"), "--runs"),
-                ("check.md", "o.json", (*yes, "--modle", "x"), "--modle")):
+                ("check.md", "o.json", (*yes, "--modle", "x"), "--modle"),
+                # An empty shell variable: half of the trial would be skipped in silence.
+                ("check.md", "o.json", ("--pass", "--fail", self.p("no")), "--pass needs a folder"),
+                ("check.md", "o.json", (self.p("no"), *yes), "before the first flag"),
+                ("check.md", "o.json", (*yes, "--max-cost-usd"), "--max-cost-usd")):
             r = self.refused("grade", self.p(check), self.p(out), *flags)
             self.assertIn(why, r.stderr, (check, flags))
         self.assertEqual(self.claude_calls(), [])

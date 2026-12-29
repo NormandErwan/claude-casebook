@@ -30,12 +30,14 @@ usage:
       texts, and when the arms ran, or may have run, on different models. The
       model comes from OUT.runs.jsonl, else the one asked for, "(requested)"
   ab-test-instructions.py grade GRADER.md OUT.json [--pass DIR] [--fail DIR] [--replies DIR]
-                            [--judge-model M] [--runs N]
+                            [--judge-model M] [--runs N] [--max-cost-usd X]
       have the judge grade stored replies with one check, to try a new text of it, or
       another judge (default: haiku), without paying for the agent again. DIR holds one
       .md or .txt file per reply: those known to deserve a PASS, a FAIL, or neither
       known. Prints each verdict with its votes, then the wrong ones; exit 1 when a
-      reply got no verdict. --runs: readings of each reply. Paid: the judge's price,
+      reply got no verdict or a run failed. The judge sees the reply and the check, not the
+      request: the text of the check must stand without it. --runs: readings of each reply;
+      --max-cost-usd stops between two readings, not inside one. Paid: the judge's price,
       about $0.0005 per reply and reading on Haiku 5.5, $0.002 on Haiku 4.5, $0.012 on
       Sonnet, plus one short Haiku reply per reading. To compare judges, give full
       model ids: the model behind a short name can change
@@ -777,7 +779,7 @@ def read_result(path):
 GRACE_S = 10  # for claude to write its partial result once told to stop
 
 
-def launch(cmd, argv, output=None):
+def launch(cmd, argv, output=None, kept="keeping the traces"):
     """Exit code of the paid `argv`, 130 when interrupted; its output goes to the
     file `output` if given. A tool's time limit sends SIGTERM: claude gets it too,
     then GRACE_S to finish, and its process group ends with it. The caller then
@@ -792,7 +794,7 @@ def launch(cmd, argv, output=None):
             return p.wait(0.2)
         except subprocess.TimeoutExpired:
             pass
-    print(f"ab-test-instructions {cmd}: interrupted, keeping the traces", file=sys.stderr)
+    print(f"ab-test-instructions {cmd}: interrupted, {kept}", file=sys.stderr)
     p.terminate()
     try:
         p.wait(GRACE_S)
@@ -1498,9 +1500,10 @@ def compare(args):
 
 # grade: the judge alone, on stored replies. `claude plugin eval` has no such mode, so
 # a one-case arm copies the replies in its workspace, each read by its own copy of the
-# check, and its agent only answers "ok". The judge is then the one of a real run.
+# check, and its agent only answers "ok". Same judge as a real run, called on a file: a
+# verdict may still differ from the one a real run would get.
 
-GRADE_FLAGS = ("--pass", "--fail", "--replies", "--judge-model", "--runs")
+GRADE_FLAGS = ("--pass", "--fail", "--replies", "--judge-model", "--runs", "--max-cost-usd")
 
 
 def read_check(path):
@@ -1613,6 +1616,14 @@ def grade(args):
     unknown = [f for f in opts if f not in GRADE_FLAGS]
     if unknown:
         die("grade", f"unknown flag {', '.join(unknown)}")
+    if flags and not flags[0].startswith("-"):
+        die("grade", f"{flags[0]} before the first flag: give each folder with --pass, --fail or --replies")
+    for name in ("--pass", "--fail", "--replies"):
+        if name in opts and not all(opts[name] or [""]):
+            die("grade", f"{name} needs a folder")
+    cap = opts.get("--max-cost-usd")
+    if cap is not None and len(cap) != 1:
+        die("grade", "--max-cost-usd takes one value")
     judge, runs = opts.get("--judge-model", ["haiku"]), opts.get("--runs", ["1"])
     if len(judge) != 1 or not judge[0]:
         die("grade", "--judge-model takes one value")
@@ -1631,20 +1642,25 @@ def grade(args):
         # --threshold 0: a FAIL is a verdict here, not an error of the command.
         rc = launch("grade", ["claude", "plugin", "eval", arm, "--scaffold", "--model", "haiku",
                               "--judge-model", judge[0], "--runs", runs[0], "--ablation", "none", "--threshold", "0",
-                              "--trust-plugin", "--no-publish", "--json", raw], output=sys.stderr)
+                              *(["--max-cost-usd", cap[0]] if cap else []),
+                              "--trust-plugin", "--no-publish", "--json", raw],
+                    output=sys.stderr, kept="keeping only the verdicts claude has written")
         res = read_result(raw)
     if res is None:
         die("grade", f"no result from claude plugin eval (exit {rc}): see its output above")
     rows, missing = read_verdicts(res, checks, readings)
+    errors = sorted({str(r["error"]) for c in res["cases"] for r in c["arms"].get("with", []) if r.get("error")})
     with open(out, "w", encoding="utf-8") as f:
         json.dump({"judge": judge[0], "claude_version": res.get("claudeVersion"), "cost_usd": res.get("costUsd"),
-                   "check": check, "verdicts": rows}, f, ensure_ascii=False, indent=1)
+                   "check": check, "run_errors": errors, "verdicts": rows}, f, ensure_ascii=False, indent=1)
     print_verdicts(rows)
     print(f"ab-test-instructions grade: ${res.get('costUsd') or 0:.3f} -> {out}")
-    if missing:
-        errors = {r["error"] for c in res["cases"] for r in c["arms"].get("with", []) if r.get("error")}
-        sys.exit(f"ab-test-instructions grade: no verdict for {len(missing)}{'; run error: ' if errors else ''}"
-                 f"{'; '.join(map(str, errors))}:\n  " + "\n  ".join(f"{p} (reading {i + 1})" for p, i in missing))
+    problems = [f"run error, do not trust these verdicts: {e}" for e in errors]
+    problems += [f"no verdict for {p} (reading {i + 1})" for p, i in missing]
+    if problems:
+        sys.exit("\n".join(f"ab-test-instructions grade: {p}" for p in problems))
+    if rc == 130:  # interrupted, though every verdict was written
+        sys.exit(rc)
 
 
 COMMANDS = {"edit": edit, "build": build, "diff": diff, "preflight": preflight,

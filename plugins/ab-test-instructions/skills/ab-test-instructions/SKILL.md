@@ -101,7 +101,8 @@ Run the steps in this order:
    - Grader new or changed -> before the full run, try each one on at least one reply known to
      pass and one known to fail: `preflight` and `run` do not check graders.
      - Read by the judge (`type: llm`) -> `ab-test-instructions.py grade`, then read each reply it
-       lists as wrong. It is paid: count it in the test plan.
+       lists as wrong. It is paid: add its price to the test plan (replies x readings x price of the
+       judge, in `--help`), apart from the number of agent runs.
      - Any other type -> by hand.
 5. **Run** with `ab-test-instructions.py run`, never `claude plugin eval` typed by hand: that skips every check
    below, and this plugin's hook blocks it. Cases sit in the tested plugin's `evals/`

@@ -4,7 +4,7 @@
 - **Cost:** high
 - **Gain:** high
 - **Context:** on the bench's own evals, an independent reader overturned 13 of the 17 FAILs of the Haiku judge it checked, and 1 of 45 PASSes ([report](../../docs/evidence/2026-12-26-bench-rules-own-evals/README.md)). Six of these FAILs came after clearer grader texts, which had been enough on three `backlog` checks ([report](../../docs/evidence/2026-12-25-reworded-judge-checks/README.md)). `claude plugin eval` takes `--judge-model`. Each wrong FAIL costs a reading by an Opus agent.
-  `ab-test-instructions.py grade` does the grading. Its trial on 27 replies of `conflict-said` (2026-12-29) showed two things. The Haiku verdicts stored on 2026-12-25 do not all come back: one reply went from 5 right FAILs to 5 wrong PASSes, same text and same Claude Code, cause not known. And the Haiku version matters: 4.5 gave 41 wrong verdicts in 108, all wrong PASSes, against 3 in 108 for 5.5.
+  `ab-test-instructions.py grade` does the grading. Its [trial](../../docs/evidence/2026-12-29-grade-trial/README.md) on 27 replies of `conflict-said` (2026-12-29) showed two things. The Haiku verdicts stored on 2026-12-25 do not all come back: one reply went from 5 right FAILs to 5 wrong PASSes, same text and same Claude Code, cause not known. And the Haiku version matters: 4.5 gave 41 wrong verdicts in 108, all wrong PASSes, against 3 in 108 for 5.5.
 - **Purpose:** choose the judge of every later series, since each wrong FAIL costs a reading.
 - **Hypothesis:** Sonnet makes fewer errors than Haiku on the same replies. Its price is about 15 times higher (`costs.md` of NormandErwan/claude-traces), so it must save readings.
 - **Method:**
