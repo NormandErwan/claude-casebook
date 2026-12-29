@@ -55,6 +55,10 @@ A passing case proves only what its arms rule out. Take the first line that matc
   keeps the rule in the arm.
 - **Still passes with the rule removed** -> the rule stays `uncovered`: write a case that needs it,
   or record that none was found.
+- **The change may make something else worse** (such as a new question or stop that fires where it should not) ->
+  add a regression check: a case that passes without the change and that the change may disturb. It runs
+  in the same stages as the other cases (step 5), in both arms. The cases chosen because they fail without
+  the change have little or no room to show harm.
 - **Skill not called in a pilot** -> have the prompt ask for it by name, worded the same in the full
   and rule-removed arms. The no-plugin arm keeps the original prompt: say so with the result.
   Whether the skill loads by itself is a separate trigger test.
@@ -77,8 +81,8 @@ Run the steps in this order:
    warning: pilot each case whose fixture or grader is new.
    - **Before the first paid run of the test, pilot or not, show the owner the test plan, then stop and
      wait for the go-ahead.** Besides the rule-to-case list and the described cases, the plan gives the
-     maximum number of agent runs: pilots, second baseline runs and a margin for repeated pilots
-     included. One go-ahead covers them all. The plan also says that the runs share the session's rate
+     maximum number of agent runs: every stage of step 5, pilots, second baseline runs and a margin for
+     repeated pilots included. One go-ahead covers them all. The plan also says that the runs share the session's rate
      limit (each runs on your own credential): the owner decides whether to launch from a fresh session.
    - The request already gives a model, a number of runs or a budget -> put it in the plan. It is not the
      go-ahead: the owner has not seen the cases or the total yet.
@@ -91,6 +95,9 @@ Run the steps in this order:
      if the first passes. It must show the failure the change targets at least once in two runs, or the
      eval cannot show a difference: fix the eval. In an arm without the skill, a grader that checks that
      the skill was called always fails: it does not count as that failure.
+     - A regression check is the exception: its one run must pass.
+     - These one or two runs show that the case can fail, not how often. Never report them as a measured
+       gap, and leave them out of the series of step 5.
    - The treatment pilot must show the rule loaded.
    - Read each pilot reply in full, in the trace whose path `preflight` prints (it shows only the last
      lines), and the files the run made, in `files/` beside it.
@@ -107,6 +114,24 @@ Run the steps in this order:
 5. **Run** with `ab-test-instructions.py run`, never `claude plugin eval` typed by hand: that skips every check
    below, and this plugin's hook blocks it. Cases sit in the tested plugin's `evals/`
    (format: `claude plugin eval --help`).
+   - **Series:** 5 runs of every case in each arm. Read the FAILs, then compare the two arms on the main check
+     of the deciding case. Clear gap -> stop. Otherwise 5 more runs of every case in each arm, up to 15.
+     Each stage is one `run` per arm with its own result file: add up the passes of the stages by hand.
+     - The test plan fixes, before the first run: the deciding case, its main check, the two arms
+       compared, 5 runs per stage, 3 stages at most, p < 0.05. Never add a run beyond them after seeing a result.
+     - Clear gap, one deciding case, all stages added up (Fisher's exact test, two-sided):
+
+       | Runs per arm | Passes of the better arm -> most passes of the other |
+       |---|---|
+       | 5 | 5 -> 1, 4 -> 0 |
+       | 10 | 10 -> 5, 9 -> 3, 8 -> 2, 7 -> 1, 6 or 5 -> 0 |
+       | 15 | 15 -> 10, 14 -> 8, 13 -> 6, 12 -> 5, 11 -> 4, 10 -> 3, 9 -> 2, 8 or 7 -> 1, 6 or 5 -> 0 |
+     - Several cases may each decide, regression checks included -> the table no longer holds:
+       compute the same test, with 0.05 divided by their number as the threshold.
+     - Clear gap in favour of the arm without the change -> the change harms: do not merge it as it is.
+     - No clear gap after 15 runs -> say "no gap seen" and what the series could see, never that the texts
+       are the same. A rule that prevents one failure in five goes unseen 84 % of the time
+       ([figures](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-evidence-threshold/README.md)).
    - Give the announced number of this launch as `--expect-runs` (cases x runs x arms), and set
      `--max-cost-usd`.
    - `run` refuses the number -> find which cases or arms you did not mean to launch. Never copy
@@ -148,7 +173,8 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 - `scripts/check-eval-launch.py` is the hook that blocks a paid `claude plugin eval` typed by hand.
   `--help`, `init` and `--max-cost-usd 0` pass; its header lists what it misses.
 - A hook-injected `CLAUDE.md` reproduced one arm of a known Haiku trigger test (19/30 vs 20/30)
-  and fell short on the other (17/30 vs 23/30). For a gap of a few runs, raise `--runs`.
+  and fell short on the other (17/30 vs 23/30). For a gap of a few runs, go on to the next stage of step 5,
+  up to 15 runs per arm.
   Testing the framing of a real `CLAUDE.md` itself needs headless `claude -p` instead.
 
 ### Traces

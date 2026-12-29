@@ -1,9 +1,8 @@
 # print-p-value: Print the p-value of each gap in compare
 - **Status:** ready
-- **Blocked by:** set-evidence-threshold
 - **Cost:** low
 - **Gain:** medium
-- **Context:** `ab-test-instructions.py compare` shows the passes of each arm. The reader must work out alone whether luck explains the gap.
+- **Context:** `ab-test-instructions.py compare` shows the passes of each arm. The reader must work out alone whether luck explains the gap. It takes one result file per arm: since a series runs in stages (owner, 2026-12-29, [report](../../docs/evidence/2026-12-29-evidence-threshold/README.md#the-rule-to-choose)), it must also add up the files of one arm, one per stage.
 - **Purpose:** the person who decides sees the strength of the evidence beside the counts.
 - **Hypothesis:** none to measure: this is a change of the script, checked by its tests.
 - **Method:**

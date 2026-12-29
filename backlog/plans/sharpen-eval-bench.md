@@ -11,7 +11,7 @@
 - **Tasks:**
   - [x] measure-false-alarms
   - [x] grade-stored-replies
-  - [ ] set-evidence-threshold
+  - [x] set-evidence-threshold
   - [ ] try-stronger-judge
   - [ ] print-p-value
   - [ ] read-baseline-passes
@@ -27,6 +27,6 @@
   - The measures come before the final text, the judge first. The text tasks can run in parallel. `release-sharper-bench` closes the plan, since any change of text voids its series.
   - This plan goes first until the weekly limit resets on 2026-12-31, then returns to its rank by `Objective`.
   - `grade-stored-replies` joins the plan. Four tasks were created for the missing steps: `set-evidence-threshold`, `print-p-value`, `check-runs-independent`, `release-sharper-bench`.
-  - Aim at p < 0.05, or 0.01. `set-evidence-threshold` settles the exact rule. Each test plan fixes its main check, its number of runs and its threshold before launch.
+  - Aim at p < 0.05, or 0.01. The exact rule (owner, 2026-12-29, #125): 5 runs per version, then 5 more until the gap is clear, up to 15, at p < 0.05. Each test plan fixes its main check, its number of runs and its threshold before launch.
   - Expected cost of the evals: $17 to $31, or 8 to 14 points of the weekly gauge as displayed while usage counts half (until 2027-01-04, 1 am Paris time). The basis is one rounded reading: $6.54 of evals and their session took 3 points on 2026-12-26. No paid run starts before the owner approves its test plan.
 - **Out of scope:** more runs per case everywhere, which does not fix a judge that is wrong; macOS and Windows, until someone asks.

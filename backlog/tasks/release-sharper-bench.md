@@ -1,6 +1,6 @@
 # release-sharper-bench: Release the next version of the bench
 - **Status:** ready
-- **Blocked by:** set-evidence-threshold, print-p-value, try-stronger-judge, detect-badly-worded-rule, check-runs-independent, compare-real-claude-md, outcome-labelled-cases, read-baseline-passes, prefer-script-checks, adopt-eval-lessons
+- **Blocked by:** print-p-value, try-stronger-judge, detect-badly-worded-rule, check-runs-independent, compare-real-claude-md, outcome-labelled-cases, read-baseline-passes, prefer-script-checks, adopt-eval-lessons
 - **Cost:** high
 - **Gain:** high
 - **Context:** any change of text voids the pilots, so the four cases that fail without the plugin (R1, R2, R5, R6) run once, on the final text. The measures of the plan may change that text: they come first.

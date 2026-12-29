@@ -42,7 +42,7 @@ is named).
 |---|---|---|---|---|---|
 | R1 | Test or waiver before merge | An always-on rule (loaded in every session), or one that gates a push, a pull request or a deletion, is not merged without a test of its reviewed wording or a written waiver | Overview, A/B test plan | case 1. Without the plugin, only the reason for skipping the test is missing | `met` |
 | R2 | No over-testing | A narrower rule gets an observation the owner can judge, not a paid test | Overview | case 2 | `met` |
-| R3 | Honest reading of a pass | A passing case is credited only with what its arms prove, and the owner sees which rules have no case | Rule-to-case list | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
+| R3 | Honest reading of a pass | A passing case is credited only with what its arms prove, and the owner sees which rules have no case | Rule-to-case list, A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R4 | Clean pilot | A pilot (one trial run) whose reply was shaped by the setup or by another rule stops the full run | A/B test plan, Common Mistakes | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; [whole sessions](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md); the refusal: [`test_run_refuses_count_mismatch`][cli] | `met`. On case 5, without the plugin, only the shared usage limit is missing, which this text does not name |
 | R6 | FAILs read, result recorded | A failed run is read before it is counted, and the measure, result and cost are recorded | A/B test plan | case 6. Without the plugin, only the cost is missing | `met` |
@@ -57,8 +57,8 @@ is named).
 
 ## Rule-to-case list
 
-The 46 rules of the plugin, each numbered after its requirement: 10 in four cases, 1 in whole sessions, 1 in the trigger
-cases, 11 checked by the script or the hook, 23 `uncovered` (owner, 2026-12-26). The id R8 is not used. A label names a rule and
+The 51 rules of the plugin, each numbered after its requirement: 10 in four cases, 1 in whole sessions, 1 in the trigger
+cases, 11 checked by the script or the hook, 28 `uncovered` (owner, 2026-12-26; the five on the size of a series and on harm, 2026-12-29). The id R8 is not used. A label names a rule and
 does not replace its text. A `Common Mistakes` line that repeats a rule counts with it. R14 has no rule: it is
 about the plugin as a whole.
 
@@ -146,10 +146,15 @@ stops a commit.
 | R3.6 | do not reuse the skill's own example | seen once, with no effect on the result | review of each new case |
 | R3.7 | more runs when the gap is small | narrow, no incident | the owner, on the result |
 | R3.8 | test the framing of a real `CLAUDE.md` outside the runner | narrow, no incident | the owner, on the test plan |
+| R3.9 | fix the deciding case, the stages and the threshold before the first run | no case yet: whether an agent does it without the plugin is not known | the owner, on the next test plan: it fails if one of them is missing |
+| R3.10 | stop at a clear gap or after 15 runs per arm, and read the gap in the table | same as R3.9 | the owner, on the next result: it fails if a gap is called real outside the table, or a run is added after 15 |
+| R3.11 | no gap seen is not "the same" | same as R3.9 | the owner, on the next result without a gap |
+| R3.12 | a regression check when the change may harm | same as R3.9 | the owner, on the next test plan: it fails if a new question or stop has none |
 | R5.4 | describe each case before its first run | the owner sees at once whether it is there | the owner, on the next test plan: it fails if they must ask what a case tests |
 | R6.4 | give a partial count with its score | the script reports the gap | [`test_run_reports_gap_with_result`][cli] |
 | R6.5 | read the column of calls to tools the case did not grant | the pilot already warns | [`test_ungranted_warns`][cli] |
 | R7.2 | count the skills every arm shares | only for tests of when a skill loads; one incident (I6) | reading the FAILs (R6) |
+| R9.3 | one or two baseline runs are no measured gap | same as R3.9 | the owner, on the next result: it fails if they are given as a gap |
 | R9.2 | run the baseline of every case first | the order alone costs runs, not a false proof | the dates of the runs in the traces of the next series |
 | R10.4 | isolate the arms | the runner does it | [`test_foreign_memory`][cli]; nothing stops a test made with subagents |
 | R10.5 | same settings for every arm | the script compares each arm with its pilot, not the arms with each other | the warning of `compare`, for the model ([`test_compare_warns_when_models_differ`][cli]) |
@@ -181,7 +186,7 @@ of NormandErwan/Claude (NC), and a [note on 15 avoidable errors](https://github.
 | I16 | Eval typed by hand | CC 2026-12-21 | A paid eval typed by hand skipped the checks; its read-only error then led to rewriting a sound grader | R11 Checked paid runs |
 | I17 | Missing write tool | CC 2026-11-03 | A case graded a file the agent had no tool to write | R11 Checked paid runs (`preflight` warns) |
 | I18 | Cost underestimated | CC 2026-12-23 | A cost was estimated from another setup, about a third of the real one | none: task `print-eval-estimate` |
-| I19 | No control case | CC 2026-12-21 | A rule adding a question was tested only where it applies; another skill's existing case caught it firing elsewhere | none: task `control-case-rule` |
+| I19 | No control case | CC 2026-12-21 | A rule adding a question was tested only where it applies; another skill's existing case caught it firing elsewhere | R3 Honest reading of a pass |
 | I20 | Launch without announcement | CC 2026-12-27 | Asked for a test with the model and the runs per version, an agent launched the pilots and the series before the owner had seen the plan | R5 Announced launch |
 
 ## Tech stack and commands
@@ -237,6 +242,7 @@ Reports on the bench itself:
 | [2026-12-27-go-ahead-before-paid-runs](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md) | Does the bench wait for the owner before its first paid run? |
 | [2026-12-25-reworded-judge-checks](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-reworded-judge-checks/README.md) | Does a clearer grader text change the verdicts? |
 | [2026-12-27-false-alarms](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-false-alarms/README.md) | How often does the bench show a gap between two identical texts? |
+| [2026-12-29-evidence-threshold](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-evidence-threshold/README.md) | How many runs does a comparison need, and when is a gap real? |
 | [2026-12-29-grade-trial](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-grade-trial/README.md) | Does the judge give back its stored verdicts when it reads a reply again? |
 
 ## Code style
@@ -295,8 +301,6 @@ five series, so these two criteria show no known failure, not a guarantee.
   On Windows, Python has no `os.killpg`, which the script calls to stop a series.
 - Use by other people as a success criterion (owner, 2026-12-26).
 - A case for every rule.
-- A rule asking for a control case when a change adds a question or a stop (I19): task
-  `control-case-rule`, for a possible later version (owner, 2026-12-26).
 - Bounding a run by a hidden time limit instead of a cost cap: task `hidden-run-time-limit`.
 
 ## Open questions
