@@ -47,7 +47,6 @@ Unplanned tasks:
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
 1. [session-before-series](backlog/tasks/session-before-series.md)
 1. [review-plan-branches](backlog/tasks/review-plan-branches.md)
-1. [control-case-rule](backlog/tasks/control-case-rule.md)
 1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)
 1. [check-arm-name-before-pilot](backlog/tasks/check-arm-name-before-pilot.md)
 1. [scan-ignore-message-ids](backlog/tasks/scan-ignore-message-ids.md)

@@ -1,6 +1,5 @@
 # try-stronger-judge: Compare a stronger judge with Haiku on the stored verdicts
 - **Status:** ready
-- **Blocked by:** set-evidence-threshold
 - **Cost:** high
 - **Gain:** high
 - **Context:** on the bench's own evals, an independent reader overturned 13 of the 17 FAILs of the Haiku judge it checked, and 1 of 45 PASSes ([report](../../docs/evidence/2026-12-26-bench-rules-own-evals/README.md)). Six of these FAILs came after clearer grader texts, which had been enough on three `backlog` checks ([report](../../docs/evidence/2026-12-25-reworded-judge-checks/README.md)). `claude plugin eval` takes `--judge-model`. Each wrong FAIL costs a reading by an Opus agent.

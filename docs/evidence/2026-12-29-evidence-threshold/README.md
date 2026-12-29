@@ -6,7 +6,7 @@ of gap a series can show, and how often it misses one. It is calculation only: n
 **Answer: five runs per version show a rule that changes everything, and miss most smaller effects.** If a rule takes a case from half of the runs passing to all of them, 5 runs per version show it 19 % of the
 time, and 15 runs 94 %. Even 15 runs miss most small effects. The 15 runs need not all be paid: in stages of 5 that stop at the first clear gap, such a rule takes 11 runs per version on average, and a rule that changes everything takes 5.
 
-**Proposed rule, for the owner to decide:** up to three stages of 5 runs per version, and a gap counts when p < 0.05 (option C). See [the options](#the-rule-to-choose).
+**Rule chosen by the owner (2026-12-29):** up to three stages of 5 runs per version, and a gap counts when p < 0.05 (option C). See [the options](#the-rule-to-choose).
 
 ## Two ways to be wrong
 
@@ -84,7 +84,7 @@ One case, with runs taken as independent, which nobody has measured yet. The las
 |---|---|---|---|---|---|---|
 | A. 5 runs, p < 0.05 | 2.1 % | 19 % | 12 % | 1 % | $1 | 6 % |
 | B. Up to 2 stages of 5, p < 0.05 | 3.0 % | 63 % | 32 % | 3 % | $1 to $2 | 8 % |
-| **C. Up to 3 stages of 5, p < 0.05 (recommended)** | 4.0 % | 94 % | 57 % | 16 % | $1 to $3 | 10 % |
+| **C. Up to 3 stages of 5, p < 0.05 (chosen)** | 4.0 % | 94 % | 57 % | 16 % | $1 to $3 | 10 % |
 | D. Up to 4 stages of 5, p < 0.01 | 1.1 % | 94 % | 52 % | 9 % | $1 to $4 | 4 % |
 
 Prices count $0.08 for a run without the skill and $0.12 with it: a small case on Opus 5.6 ([`EVALS.md`](../../../EVALS.md#what-it-costs)). Longer cases cost more. A series that finds no gap costs the full price.
@@ -114,7 +114,7 @@ A rule can also make a case pass less often. The test counts gaps in both direct
 From 100 % without the rule to 70 % with it, the chance is 49 %. The grey areas of the curves show such cases.
 
 **The case must leave room for harm.** The skill keeps only cases that failed at least once in two runs without the rule. A case that always fails without it cannot get worse. To look for harm, take a case that passes without the rule and that the rule might disturb,
-and run both versions as many times. The skill already calls such a case a regression check, but does not say how many times to run it.
+and run both versions as many times. The skill calls such a case a regression check, and now asks for it when a change may harm (owner, 2026-12-29).
 
 ## What one or two baseline runs are for
 
@@ -126,7 +126,7 @@ The skill asks for one run of each case without the change, and a second if the 
 | 5 of 5 against 0 of 2 | 0.048 |
 | 10 of 10 against 0 of 1 | 0.09 |
 
-**Proposed:** to say that a text changes the pass rate, give the version without it as many runs as the other. Otherwise, say only that the case failed without it. The 0.048 does not count as a proof
+**Chosen (owner, 2026-12-29):** to say that a text changes the pass rate, give the version without it as many runs as the other. Otherwise, say only that the case failed without it. The 0.048 does not count as a proof
 either, because the case was kept precisely because it failed those runs.
 
 The bench's own evals stand on one or two runs without the plugin per case ([report](../2026-12-26-bench-rules-own-evals/README.md)). By this rule they show that the cases can fail, not a measured gap.

@@ -16,6 +16,13 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 - `ab-test-instructions.py grade` has the judge grade stored replies with one check, and lists the verdicts that
   differ from the ones you expect. Use it to try a new text of a check, or another judge, without paying for
   the agent again. The skill asks for it before a full run.
+- The skill says how many runs a comparison takes and when a gap is real: 5 runs per arm, then 5 more until
+  the gap is clear, up to 15, at p < 0.05. A test can take up to three times as many runs as one stage of 5.
+- The skill asks for a case that passes without the change when the change may make something else worse.
+
+### Changed
+
+- One or two runs without the change no longer count as a measured gap: they only show that the case can fail.
 
 ## [0.15.0] - 2026-12-27
 
