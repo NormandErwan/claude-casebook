@@ -52,7 +52,7 @@ no test compared it with another order.
 
 - **The text of a check changes** -> compare the old and new text on many stored replies, not only the two the skill asks for, before paying for agents.
   Add replies altered to deserve a FAIL: a first rewording [accepted some](docs/evidence/2026-12-25-reworded-judge-checks/README.md). One reading of 83 replies cost
-  about $0.03. Method: [noise report](docs/evidence/2026-12-24-eval-noise/README.md#method), last paragraph.
+  about $0.03. Command: `ab-test-instructions.py grade`.
 - **A tool fails in the trace** -> look for the cause in the setup before changing the case or the check. A "Read-only file system" error was taken
   for a limit of the runner, and a sound check was reworded. The cause was [`TMPDIR=/tmp`](docs/evidence/2026-12-20-backlog-0-6-0-scored-run/summary.md), which
   `ab-test-instructions.py` now moves.

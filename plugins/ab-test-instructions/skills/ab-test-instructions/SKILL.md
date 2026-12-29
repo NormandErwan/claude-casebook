@@ -98,8 +98,12 @@ Run the steps in this order:
      denial, a later result) -> a leak from the setup: fix the eval before the full run.
    - A rule or skill other than the tested one fired, or shaped the reply -> a fixture fault: change
      the fixture, then pilot again.
-   - Grader new or changed -> before the full run, try each one by hand on one reply known to
-     pass and one known to fail: the script does not check graders.
+   - Grader new or changed -> before the full run, try each one on at least one reply known to
+     pass and one known to fail: `preflight` and `run` do not check graders.
+     - Read by the judge (`type: llm`) -> `ab-test-instructions.py grade`, then read each reply it
+       lists as wrong. It is paid: add its price to the test plan (replies x readings x price of the
+       judge, in `--help`), apart from the number of agent runs.
+     - Any other type -> by hand.
 5. **Run** with `ab-test-instructions.py run`, never `claude plugin eval` typed by hand: that skips every check
    below, and this plugin's hook blocks it. Cases sit in the tested plugin's `evals/`
    (format: `claude plugin eval --help`).
@@ -131,6 +135,7 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 | 2 | `ab-test-instructions.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR` | builds each arm fresh; copies the skills without their own `evals/` |
 | 3 | `ab-test-instructions.py diff arms/<a> arms/<b> <path>...` | the arms differ, and only in the named paths |
 | 4 | `ab-test-instructions.py preflight arms/<name> <case> <case flags>` | free checks of the setup, then a 1-run pilot whose session must hold the arm's text and skills, and no foreign memory; a success writes the receipt `run` needs |
+| 4 | `ab-test-instructions.py grade GRADER.md OUT.json --pass DIR --fail DIR` | a check read by the judge, tried on stored replies whose verdict is known, one `.md` or `.txt` file each; lists the wrong verdicts, with no agent to pay for. `--judge-model` tries another judge |
 | 5 | `ab-test-instructions.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, FAILs of the judge, trace) |
 | 4-6 | `ab-test-instructions.py scan DIR` | no secret in the traces, with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn |
 | 6 | `ab-test-instructions.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | the arms have the same cases, graders and `--ablation` mode, else run both again alike; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model) |
