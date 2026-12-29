@@ -10,7 +10,7 @@
   - [ ] the version is released, and the four cases of the bench that fail without it pass on its final text
 - **Tasks:**
   - [x] measure-false-alarms
-  - [ ] grade-stored-replies
+  - [x] grade-stored-replies
   - [ ] set-evidence-threshold
   - [ ] try-stronger-judge
   - [ ] print-p-value

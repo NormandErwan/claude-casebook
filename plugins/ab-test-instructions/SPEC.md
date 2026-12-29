@@ -46,7 +46,7 @@ is named).
 | R4 | Clean pilot | A pilot (one trial run) whose reply was shaped by the setup or by another rule stops the full run | A/B test plan, Common Mistakes | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; [whole sessions](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md); the refusal: [`test_run_refuses_count_mismatch`][cli] | `met`. On case 5, without the plugin, only the shared usage limit is missing, which this text does not name |
 | R6 | FAILs read, result recorded | A failed run is read before it is counted, and the measure, result and cost are recorded | A/B test plan | case 6. Without the plugin, only the cost is missing | `met` |
-| R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
+| R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | A/B test plan, Scripts | the `grade` command: [`GradeTest`][cli]. The agent's part: none, it does it without the plugin (`Uncovered`) | `met` for the command; `unverified` for the agent's part |
 | R9 | Baseline that fails | A case whose baseline (the arm without the change) passes its pilots is fixed, not scored | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R10 | Arms alike but for the change | The arms differ only by the tested change | Scripts | [`test_edit`][cli], [`test_build_*`][cli], [`test_diff*`][cli] | `met` for the commands; `unverified` for the agent's part: `run` does not check that `diff` was called |
 | R11 | Checked paid runs | A paid run goes through the script's checks, after a successful pilot of the same arm in which the tested text was loaded | A/B test plan, Scripts, `hooks/hooks.json` | [`PreflightTest`][cli], [`test_run_refuses_*`][cli], [`test_check_eval_launch.py`][launch] | `met`; the forms the hook misses are in its header |
@@ -139,7 +139,7 @@ stops a commit.
 | R4.1 | read the whole pilot reply | the agent does it without the plugin, for a pilot it is pointed to | the report of the next pilots, which quotes their replies |
 | R4.2 | notice another rule firing | the agent does it without the plugin | the skills listed per run by `run` |
 | R4.3 | unambiguous request | the agent does it without the plugin | review of each new case |
-| R7.1 | try the grader by hand | the agent finds the fault without the plugin | an independent reader of the judge's FAILs (R6) |
+| R7.1 | try each grader on a known pass and a known fail | the agent finds the fault without the plugin | an independent reader of the judge's FAILs (R6) |
 | R9.1 | the baseline must fail | the agent does it without the plugin | the runs without the plugin, in the traces of the next series |
 | R3.4 | remove a rule everywhere it is stated | a leftover makes the rule look weaker, the safe direction | reading the list of removals in the report |
 | R3.5 | ask for the skill by name when it did not load | visible at once | the skills listed per run by `run` |
@@ -237,6 +237,7 @@ Reports on the bench itself:
 | [2026-12-27-go-ahead-before-paid-runs](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md) | Does the bench wait for the owner before its first paid run? |
 | [2026-12-25-reworded-judge-checks](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-25-reworded-judge-checks/README.md) | Does a clearer grader text change the verdicts? |
 | [2026-12-27-false-alarms](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-false-alarms/README.md) | How often does the bench show a gap between two identical texts? |
+| [2026-12-29-grade-trial](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-grade-trial/README.md) | Does the judge give back its stored verdicts when it reads a reply again? |
 
 ## Code style
 
