@@ -11,6 +11,12 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 
 ## [Unreleased]
 
+### Added
+
+- `ab-test-instructions.py grade` has the judge grade stored replies with one check, and lists the verdicts that
+  differ from the ones you expect. Use it to try a new text of a check, or another judge, without paying for
+  the agent again. The skill asks for it before a full run.
+
 ## [0.15.0] - 2026-12-27
 
 First version listed in the marketplace.

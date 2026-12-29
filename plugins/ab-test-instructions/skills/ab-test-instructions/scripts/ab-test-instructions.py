@@ -29,6 +29,16 @@ usage:
       texts) or --ablation mode differ; warns when a result does not store the
       texts, and when the arms ran, or may have run, on different models. The
       model comes from OUT.runs.jsonl, else the one asked for, "(requested)"
+  ab-test-instructions.py grade GRADER.md OUT.json [--pass DIR] [--fail DIR] [--replies DIR]
+                            [--judge-model M] [--runs N]
+      have the judge grade stored replies with one check, to try a new text of it, or
+      another judge (default: haiku), without paying for the agent again. DIR holds one
+      .md or .txt file per reply: those known to deserve a PASS, a FAIL, or neither
+      known. Prints each verdict with its votes, then the wrong ones; exit 1 when a
+      reply got no verdict. --runs: readings of each reply. Paid: the judge's price,
+      about $0.0005 per reply and reading on Haiku 5.5, $0.002 on Haiku 4.5, $0.012 on
+      Sonnet, plus one short Haiku reply per reading. To compare judges, give full
+      model ids: the model behind a short name can change
   ab-test-instructions.py scan DIR
       look for secrets in kept traces, before committing them: every file of DIR,
       and the text inside its JSON. Prints where, never the value; exit 1 on a
@@ -49,6 +59,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -1485,8 +1496,159 @@ def compare(args):
     print(f"ab-test-instructions compare: wrote {out}")
 
 
+# grade: the judge alone, on stored replies. `claude plugin eval` has no such mode, so
+# a one-case arm copies the replies in its workspace, each read by its own copy of the
+# check, and its agent only answers "ok". The judge is then the one of a real run.
+
+GRADE_FLAGS = ("--pass", "--fail", "--replies", "--judge-model", "--runs")
+
+
+def read_check(path):
+    """The text of a check read by the judge; refuses any other type of grader."""
+    with open(path, encoding="utf-8-sig") as f:
+        text = f.read()
+    head = frontmatter(text)
+    kind = re.search(r"""^type[ \t]*:[ \t]*["']?(\w+)""", head, re.M)
+    if not kind or kind[1] != "llm":
+        die("grade", f"{path} is not read by the judge: its frontmatter needs `type: llm`")
+    other = [k for k in re.findall(r"^([\w-]+)[ \t]*:", head, re.M) if k not in ("type", "name", "weight")]
+    if other:
+        print(f"ab-test-instructions grade: WARNING {', '.join(other)} of {path} not used: "
+              "the judge reads the stored reply and the text of the check only", file=sys.stderr)
+    body = re.sub(r"\A---[ \t]*\n.*?^---[ \t]*$", "", text, count=1, flags=re.S | re.M).strip()
+    if not body:
+        die("grade", f"{path} has no text for the judge")
+    return body
+
+
+def stored_replies(opts):
+    """[(path, verdict it deserves or None)], from the three folder flags."""
+    found = []
+    for flag, expected in (("--pass", "PASS"), ("--fail", "FAIL"), ("--replies", None)):
+        for d in opts.get(flag, []):
+            if not os.path.isdir(d):
+                die("grade", f"{flag} {d}: not a directory")
+            names = sorted(n for n in os.listdir(d) if not n.startswith("."))
+            odd = [n for n in names if not n.endswith((".md", ".txt")) or not os.path.isfile(os.path.join(d, n))]
+            if odd:
+                die("grade", f"{flag} {d}: only .md and .txt files, one per reply; found {', '.join(odd[:5])}")
+            if not names:
+                die("grade", f"{flag} {d}: no reply in it")
+            found += [(os.path.join(d, n), expected) for n in names]
+    if not found:
+        die("grade", "give the stored replies: --pass DIR, --fail DIR or --replies DIR")
+    return found
+
+
+def grade_arm(arm, check, replies):
+    """The one-case arm. Neutral names: the judge may see them, and must not learn the
+    verdict expected of a reply. Returns {name of its check: (path, expected)}."""
+    case = os.path.join(arm, "evals", "stored-replies")
+    for d in (os.path.join(arm, ".claude-plugin"), os.path.join(case, "graders"), os.path.join(case, "replies")):
+        os.makedirs(d)
+
+    def put(path, text):
+        with open(os.path.join(arm, path), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    put(".claude-plugin/plugin.json", json.dumps({"name": os.path.basename(arm), "version": "0.0.0",
+                                                  "description": "Stored replies to grade again"}))
+    put(os.path.join(case, "case.yaml"), 'schema_version: "1.0"\nname: "stored-replies"\n'
+                                         'context:\n  scaffold_script: "scaffold.sh"\n')
+    put(os.path.join(case, "prompt.md"), "---\nmax_turns: 2\n---\n\n"
+                                         "Reply with the single word ok. Do not open any file.\n")
+    # A git repository of its own, or git finds the runner's.
+    put(os.path.join(case, "scaffold.sh"), f"set -e\ngit init -q .\ncp -r {shlex.quote(os.path.join(case, 'replies'))} replies\n")
+    checks = {}
+    for i, (path, expected) in enumerate(replies, 1):
+        name = f"reply-{i:03}"
+        shutil.copyfile(path, os.path.join(case, "replies", f"{name}.md"))
+        put(os.path.join(case, "graders", f"{name}.md"),
+            f"---\ntype: llm\nfocus:\n  source: file\n  path: replies/{name}.md\n---\n\n{check}\n")
+        checks[name] = (path, expected)
+    return checks
+
+
+def read_verdicts(res, checks, readings):
+    """(one row per verdict, [(reply, reading) without one])."""
+    rows, missing = [], []
+    runs = [r for c in res["cases"] for r in c["arms"].get("with", [])]
+    for i in range(readings):
+        graders = {g["name"]: g for g in (runs[i].get("graders") or [])} if i < len(runs) else {}
+        for name, (path, expected) in checks.items():
+            votes = judge_votes(graders.get(name, {}))
+            if not votes:
+                missing.append((path, i))
+                continue
+            rows.append({"reply": path, "expected": expected, "reading": i,
+                         "verdict": "PASS" if graders[name]["passed"] else "FAIL",
+                         "votes": ["PASS" if v else "FAIL" for v in votes]})
+    return rows, missing
+
+
+def print_verdicts(rows):
+    def show(r):
+        reading = f"  (reading {r['reading'] + 1})" if any(x["reading"] for x in rows) else ""
+        print(f"  {r['verdict']}  {' '.join(r['votes'])}  {r['reply']}{reading}")
+
+    for r in rows:
+        show(r)
+    known = [r for r in rows if r["expected"]]
+    if not known:
+        return
+    wrong = [r for r in known if r["verdict"] != r["expected"]]
+    fails = sum(r["verdict"] == "FAIL" for r in wrong)
+    s = lambda n, word: f"{n} wrong {word}{'' if n == 1 else 'es' if word == 'PASS' else 's'}"
+    print(f"ab-test-instructions grade: {len(wrong)} of {len(known)} verdicts wrong"
+          + (f": {s(fails, 'FAIL')}, {s(len(wrong) - fails, 'PASS')}" if wrong else ""))
+    for r in wrong:
+        show(r)
+
+
+def grade(args):
+    if len(args) < 2 or any(a.startswith("-") for a in args[:2]):
+        usage()
+    grader, out, flags = args[0], args[1], args[2:]
+    opts = parse_flags(flags)
+    unknown = [f for f in opts if f not in GRADE_FLAGS]
+    if unknown:
+        die("grade", f"unknown flag {', '.join(unknown)}")
+    judge, runs = opts.get("--judge-model", ["haiku"]), opts.get("--runs", ["1"])
+    if len(judge) != 1 or not judge[0]:
+        die("grade", "--judge-model takes one value")
+    if len(runs) != 1 or not re.fullmatch(r"[1-9][0-9]*", runs[0]):
+        die("grade", "--runs N: a whole number above 0")
+    if os.path.lexists(out):
+        die("grade", f"{out} exists: give another name")
+    check, replies, readings = read_check(grader), stored_replies(opts), int(runs[0])
+    os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+    move_tmpdir()
+    print(f"ab-test-instructions grade: {len(replies)} replies x {readings} "
+          f"reading{'s' if readings > 1 else ''}, judge {judge[0]}", flush=True)
+    with tempfile.TemporaryDirectory(prefix="ab-test-grade-") as tmp:
+        arm, raw = os.path.join(tmp, "stored-replies"), os.path.join(tmp, "result.json")
+        checks = grade_arm(arm, check, replies)
+        # --threshold 0: a FAIL is a verdict here, not an error of the command.
+        rc = launch("grade", ["claude", "plugin", "eval", arm, "--scaffold", "--model", "haiku",
+                              "--judge-model", judge[0], "--runs", runs[0], "--ablation", "none", "--threshold", "0",
+                              "--trust-plugin", "--no-publish", "--json", raw], output=sys.stderr)
+        res = read_result(raw)
+    if res is None:
+        die("grade", f"no result from claude plugin eval (exit {rc}): see its output above")
+    rows, missing = read_verdicts(res, checks, readings)
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump({"judge": judge[0], "claude_version": res.get("claudeVersion"), "cost_usd": res.get("costUsd"),
+                   "check": check, "verdicts": rows}, f, ensure_ascii=False, indent=1)
+    print_verdicts(rows)
+    print(f"ab-test-instructions grade: ${res.get('costUsd') or 0:.3f} -> {out}")
+    if missing:
+        errors = {r["error"] for c in res["cases"] for r in c["arms"].get("with", []) if r.get("error")}
+        sys.exit(f"ab-test-instructions grade: no verdict for {len(missing)}{'; run error: ' if errors else ''}"
+                 f"{'; '.join(map(str, errors))}:\n  " + "\n  ".join(f"{p} (reading {i + 1})" for p, i in missing))
+
+
 COMMANDS = {"edit": edit, "build": build, "diff": diff, "preflight": preflight,
-            "run": run, "compare": compare, "scan": scan}
+            "run": run, "compare": compare, "scan": scan, "grade": grade}
 
 
 def main(argv):
