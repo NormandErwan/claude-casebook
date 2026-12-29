@@ -124,6 +124,8 @@ if __name__ == "__main__":
                          f"{staged(.5, .5, alpha, stages, .1)[0]:.1%}".replace("%", " %"), *(f"{pct(f)}, {r:.1f} runs" for f, r in cells)))
         print(f"p < {alpha}\n")
         table(["Stages", "False alarm, worst rate", "at 50 %, runs of a stage correlated by 0.1", *map(name, DROPS)], rows)
+    print("## Several deciding cases, threshold divided by their number: chance of seeing 100 % to 50 % on one of them\n")
+    table(["Cases", "3 stages, 0.05", "4 stages, 0.01"], [(k, pct(staged(1, .5, .05 / k, 3)[0]), pct(staged(1, .5, .01 / k, 4)[0])) for k in (1, 2, 3, 6)])
     print("## Runs of one batch that vary together: false alarms at p < 0.05 and 0.01, true rate 50 %, 20 runs per version\n")
     table(["Correlation", "1 batch of 20", "2 of 10", "4 of 5", "10 of 2"],
           [(r, *(" / ".join(pct(seen(20, 20, .5, .5, a, r, k)) for a in (.05, .01)) for k in (1, 2, 4, 10))) for r in (0, .1, .3)])

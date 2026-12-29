@@ -4,7 +4,7 @@ The test bench runs an agent on a small prepared task (a case) several times wit
 of gap a series can show, and how often it misses one. It is calculation only: no run was made.
 
 **Answer: five runs per version show a rule that changes everything, and miss most smaller effects.** If a rule takes a case from half of the runs passing to all of them, 5 runs per version show it 19 % of the
-time, and 15 runs 94 %. The 15 runs need not all be paid: in stages of 5 that stop at the first clear gap, such a rule takes 11 runs per version on average, and a rule that changes everything takes 5.
+time, and 15 runs 94 %. Even 15 runs miss most small effects. The 15 runs need not all be paid: in stages of 5 that stop at the first clear gap, such a rule takes 11 runs per version on average, and a rule that changes everything takes 5.
 
 **Proposed rule, for the owner to decide:** up to three stages of 5 runs per version, and a gap counts when p < 0.05. See [the options](#the-rule-to-choose).
 
@@ -26,7 +26,7 @@ time in 20. It comes here from Fisher's exact test, which suits small counts. It
 | 10 of 10 against 5 of 10 | 0.033 |
 | 10 of 10 against 4 of 10 | 0.011 |
 
-Only more runs reduce the second error.
+At a given threshold, only more runs reduce the second error.
 
 ## What a fixed number of runs shows
 
@@ -64,37 +64,41 @@ No affordable series shows a small drop: 90 % to 70 % takes about 70 runs per ve
 A stage is 5 more runs per version. After each one, the p-value is computed on all the runs so far. Under the threshold, the test stops. Otherwise it goes on, up to a maximum fixed before the first run.
 Each look gives luck one more chance, which the false alarms below include.
 
-| Threshold | Most stages | False alarm | 100 % to 0 % | 100 % to 50 % | 90 % to 50 % |
-|---|---|---|---|---|---|
-| 0.05 | 1 | 2.1 % | 100 %, 5 runs | 19 %, 5 runs | 12 %, 5 runs |
-| 0.05 | 2 | 3.0 % | 100 %, 5 runs | 63 %, 9 runs | 32 %, 9 runs |
-| **0.05** | **3** | **4.0 %** | **100 %, 5 runs** | **94 %, 11 runs** | **57 %, 13 runs** |
-| 0.05 | 4 | 5.1 % | 100 %, 5 runs | 99 %, 11 runs | 77 %, 15 runs |
-| 0.01 | 3 | 0.8 % | 100 %, 5 runs | 70 %, 14 runs | 31 %, 15 runs |
-| 0.01 | 4 | 1.1 % | 100 %, 5 runs | 94 %, 16 runs | 52 %, 18 runs |
+| Threshold | Most stages | False alarm | 100 % to 0 % | 100 % to 50 % | 90 % to 50 % | 100 % to 80 % |
+|---|---|---|---|---|---|---|
+| 0.05 | 1 | 2.1 % | 100 %, 5 runs | 19 %, 5 runs | 12 %, 5 runs | 1 %, 5 runs |
+| 0.05 | 2 | 3.0 % | 100 %, 5 runs | 63 %, 9 runs | 32 %, 9 runs | 3 %, 10 runs |
+| **0.05** | **3** | **4.0 %** | **100 %, 5 runs** | **94 %, 11 runs** | **57 %, 13 runs** | **16 %, 15 runs** |
+| 0.05 | 4 | 5.1 % | 100 %, 5 runs | 99 %, 11 runs | 77 %, 15 runs | 37 %, 19 runs |
+| 0.01 | 3 | 0.8 % | 100 %, 5 runs | 70 %, 14 runs | 31 %, 15 runs | 2 %, 15 runs |
+| 0.01 | 4 | 1.1 % | 100 %, 5 runs | 94 %, 16 runs | 52 %, 18 runs | 9 %, 20 runs |
 
-The runs are the mean number paid per version. At 0.05, three stages is the most that keeps false alarms under 5 %.
+The runs are the mean number paid per version. At 0.05, three stages is the most that keeps false alarms under 5 %. At 0.01, four stages go slightly over 1 %.
 
 ## The rule to choose
 
-| Option | False alarm | Sees a rule that doubles the pass rate, 50 % to 100 % | Price of one case, both versions |
-|---|---|---|---|
-| A. 5 runs, p < 0.05 | 2.1 % | 19 % | $1 |
-| **B. Up to 3 stages of 5, p < 0.05 (recommended)** | 4.0 % | 94 % | $1 to $3 |
-| C. Up to 4 stages of 5, p < 0.01 | 1.1 % | 94 % | $1 to $4 |
+One case, with runs taken as independent, which nobody has measured yet. The last column shows what happens if the runs of one stage tend slightly to pass or fail together
+(a correlation of 0.1) on a case that passes half the time.
 
-Prices count $0.08 for a run without the skill and $0.12 with it: a small case on Opus 5.6 ([`EVALS.md`](../../../EVALS.md#what-it-costs)). Longer cases cost more.
+| Option | False alarm | Sees 100 % to 50 % | Sees 90 % to 50 % | Sees 100 % to 80 % | Price of the case, both versions | False alarm if runs vary together |
+|---|---|---|---|---|---|---|
+| A. 5 runs, p < 0.05 | 2.1 % | 19 % | 12 % | 1 % | $1 | 6 % |
+| **B. Up to 3 stages of 5, p < 0.05 (recommended)** | 4.0 % | 94 % | 57 % | 16 % | $1 to $3 | 10 % |
+| C. Up to 4 stages of 5, p < 0.01 | 1.1 % | 94 % | 52 % | 9 % | $1 to $4 | 4 % |
 
-B is recommended because A misses four such rules in five, and C pays up to a third more to avoid an error that costs little here: a useless rule kept, which a later test can remove. C suits a rule whose
-wrong adoption would be expensive.
+Prices count $0.08 for a run without the skill and $0.12 with it: a small case on Opus 5.6 ([`EVALS.md`](../../../EVALS.md#what-it-costs)). Longer cases cost more. A series that finds no gap costs the full price.
+
+B rather than A is clear: A misses four times out of five a rule that takes a case from 50 % to 100 %. B rather than C is closer. C costs about 40 % more on average when there is a gap to find, and a third more at
+most, for about the same chance of seeing it. In return, it gives four times fewer false alarms. A false alarm keeps a useless rule, which a later test can remove, so B is enough here. C suits a rule whose wrong
+adoption would be expensive.
 
 With any option:
 
-- **Before launch, the plan fixes** the main check, the runs per stage, the most stages and the threshold. No run is added after seeing the result unless the plan said so.
-- **Several cases:** name the one that decides. If any of them may decide, correct their p-values with Holm's method: the smallest is multiplied by the number of cases, the next by one less, and so on. With
-  5 runs, 5 of 5 against 0 of 5 stays under 0.05 for up to 6 cases (0.048), not for 7 (0.056).
+- **Before launch, the plan fixes** the main check (the one whose passes are compared), the runs per stage, the most stages and the threshold. No run is added after seeing the result unless the plan said so.
+- **Several cases:** name the one that decides. If any of them may decide, each gives luck one more chance: divide the threshold by the number of cases, and stop a case only below that. The figures
+  above are for one case. With option B, a drop from 100 % to 50 % is then seen 85 % of the time with 2 cases, and 70 % with 3 or 6. With 5 runs, 5 of 5 against 0 of 5 passes for up to 6 cases, not for 7.
 - **No gap found is not "the texts are the same".** Say what would have been seen: "a drop from 100 % to 50 % would have shown 94 % of the time". This matters most before **removing a rule because it seems
-  useless**: a low threshold does not protect that decision, only enough runs do. Run all the stages first.
+  useless**: a low threshold does not protect that decision, only enough runs do. Run all the stages first, and even then a small effect is missed: with option B, a rule that prevents one failure in five goes unseen 84 % of the time.
 
 ## What one or two baseline runs are for
 
@@ -113,8 +117,8 @@ The bench's own evals stand on one or two runs without the plugin per case ([rep
 
 ## Limits
 
-- **Runs are taken as independent.** If runs launched together tend to pass or fail together, false alarms rise. With a correlation of 0.1 inside each stage, on a case that passes half the time, option B
-  gives 10 % and option C 4 %. Twenty runs per version in one single batch would give 20 %, against 5 % in four batches of 5. Nobody has measured this correlation yet: it is the task `check-runs-independent`.
+- **Runs are taken as independent.** The last column of the options shows what a slight correlation does. A batch is a group of runs launched together. At p < 0.05, 20 runs per version in one batch would give 20 % of false alarms,
+  against 5 % in four batches of 5. The task `check-runs-independent` is to measure this correlation.
 - **It covers luck only.** A check that is wrong or a setup that differs by accident gives false gaps that no number of runs removes.
 - **The true rates are examples.** Before a test, nobody knows whether a rule will move a case from 50 % to 100 % or from 70 % to 90 %.
 
