@@ -61,6 +61,11 @@ class Stages(unittest.TestCase):
     def test_stops_at_the_first_clear_gap(self):
         self.assertEqual(t.staged(1, 0, .01, stages=3), (1, 5))
 
+    def test_harm_is_seen_as_often_as_help(self):
+        for alpha, stages in ((.05, 3), (.01, 4)):
+            for x, y in zip(t.staged(.7, 1, alpha, stages), t.staged(1, .7, alpha, stages)):
+                self.assertAlmostEqual(x, y)
+
     def test_later_stages_add_to_the_first(self):
         # Two stages: found at 5, else at 10; runs = 5 + 5 x the chance of going on.
         first = t.seen(5, 5, 1, .5, .05)
