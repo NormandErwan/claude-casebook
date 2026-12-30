@@ -18,21 +18,25 @@ usage:
       free checks, then a 1-run pilot of CASE; not --runs/--case/--max-cost-usd;
       prints the end of the pilot's reply; a success writes the receipt `run` needs
   ab-test-instructions.py run ARM OUT.json --runs N --expect-runs TOTAL --max-cost-usd X
-                          [--second-judge M] [--traces DIR] [plugin eval flags...]
+                          [--deciding CASE/CHECK]... [--second-judge M] [--traces DIR]
+                          [plugin eval flags...]
       scored run with fixed flags; also writes OUT.runs.jsonl, has a second judge (default:
-      claude-sonnet-5-6 after Haiku, no one after another judge; none: no one) read each FAIL of the judge again, and
-      lists both verdicts, split votes first. Sonnet costs about $0.008 per FAIL, more for a
-      long reply, paid from what the runs left of X. It is not launched when its estimated
+      claude-sonnet-5-6 after Haiku, no one after another judge; none: no one) read again each
+      FAIL of the judge, and each PASS too on the checks named by --deciding, and lists both
+      verdicts, split votes first; a PASS that both give with every vote is only counted.
+      Sonnet costs about $0.008 per verdict, more for a long reply, paid from what the runs left of X. It is not launched when its estimated
       price is above that: an estimate, so X can be passed by a little. TOTAL: the agent
       runs announced, cases x runs x arms. Refuses another count, a repeated
       --case, and an arm not piloted as it is now with the same model and tools
-  ab-test-instructions.py regrade OUT.json --max-cost-usd X [--second-judge M]
-      have the second judge read the FAILs that `run` left: too little budget, or no
-      verdict. Paid. Exit 1 when a FAIL is still without a second verdict
+  ab-test-instructions.py regrade OUT.json --max-cost-usd X [--deciding CASE/CHECK]... [--second-judge M]
+      have the second judge read the verdicts that `run` left: too little budget, no
+      verdict, or a deciding check not named then. Paid. Exit 1 when one is still without
+      a second verdict
   ab-test-instructions.py compare OUT.md A.json B.json [C.json...]
       passes/runs per case, grader and arm, then per-arm totals, split votes of the
       first judge, model and Claude Code version. The second judge's verdict replaces the
-      first one's; warns when a FAIL has none. Refuses arms whose graders (names or
+      first one's; warns when one is missing, or when the arms had other --deciding checks.
+      Refuses arms whose graders (names or
       texts) or --ablation mode differ; warns when a result does not store the
       texts, and when the arms ran, or may have run, on different models. The
       model comes from OUT.runs.jsonl, else the one asked for, "(requested)"
@@ -125,6 +129,22 @@ def take_flag(flags, name):
         if not value or value.startswith("-"):
             sys.exit(f"ab-test-instructions: {name} needs a value")
     return value, rest
+
+
+def take_deciding(cmd, flags):
+    """({(case, check)}, flags without `--deciding CASE/CHECK`), a flag that repeats or takes
+    several values."""
+    given = parse_flags(flags).get("--deciding")
+    bad = [v for v in given or [] if not all(v.rpartition("/"))]
+    if given is not None and (bad or not given):
+        die(cmd, f"--deciding {' '.join(bad)}: write CASE/CHECK, like `my-case/my-check`")
+    rest, taking = [], False
+    for f in flags:
+        if f.startswith("-"):
+            taking = f.split("=")[0] == "--deciding"
+        if not taking:
+            rest.append(f)
+    return {tuple(v.rsplit("/", 1)) for v in given or []}, rest
 
 
 # edit: arm text derived by one checked edit, never by regex.
@@ -702,23 +722,66 @@ def judge_votes(grader):
     return grader.get("judgeVotes") or [v == "PASS" for v in (text[1].split() if text else [])]
 
 
-def print_judge_fails(cmd, rows):
-    """The FAILs of the judge with the second judge's verdict, split votes first."""
-    fails = [(len(set(f["votes"])) == 1, row, f) for row in rows for f in row["judge_fails"]]
+def to_read(row):
+    """What the second judge must read in a row of the summary: each FAIL of the judge,
+    and each PASS on a deciding check."""
+    return row["judge_fails"] + row.get("judge_passes", [])
+
+
+def print_verdicts_read(cmd, rows):
+    """The verdicts `to_read` with those of the second judge, split votes first."""
     errors = sum(bool(row["error"]) for row in rows)
     errors = f" ({errors} run{'s' if errors > 1 else ''} with an error, see `compare`)" if errors else ""
-    if not fails:
-        print(f"ab-test-instructions {cmd}: no FAIL from the judge{errors}")
-        return
-    seconds = [f["second"] for _, _, f in fails if f.get("second")]
-    said = ([f"{sum(x['passed'] for x in seconds)} overturned by {seconds[0]['judge']}"] if seconds else []) + (
-        [f"{len(fails) - len(seconds)} not read again"] if len(seconds) < len(fails) else [])
-    print(f"ab-test-instructions {cmd}: {len(fails)} FAIL{'s' if fails[1:] else ''} from the judge{errors}: "
-          f"{', '.join(said)}. Split votes first; `compare` counts the second verdict")
     words = lambda votes: " ".join("PASS" if v else "FAIL" for v in votes)
-    for _, row, f in sorted(fails, key=lambda x: x[0]):
-        second = f" -> {words(f['second']['votes'])}" if f.get("second") else ""
-        print(f"  {words(f['votes'])}{second}  {row['case']} {row['arm']}-{row['run']}, {f['check']}: {row['trace'] or 'no trace'}")
+
+    def show(found, first, title):
+        seconds = [v["second"] for _, v in found if v.get("second")]
+        said = ([f"{sum(x['passed'] != first for x in seconds)} overturned by {seconds[0]['judge']}"] if seconds else []) + (
+            [f"{len(found) - len(seconds)} not read again"] if len(seconds) < len(found) else [])
+        print(f"ab-test-instructions {cmd}: {title}: {', '.join(said)}. Split votes first; `compare` counts the second verdict")
+        for row, v in sorted(found, key=lambda x: len(set(x[1]["votes"])) == 1):
+            second = v.get("second")
+            # A PASS that both judges give without a doubt needs no look.
+            if first and second and all(v["votes"] + second["votes"]):
+                continue
+            print(f"  {words(v['votes'])}{' -> ' + words(second['votes']) if second else ''}  "
+                  f"{row['case']} {row['arm']}-{row['run']}, {v['check']}: {row['trace'] or 'no trace'}")
+
+    fails = [(row, v) for row in rows for v in row["judge_fails"]]
+    passes = [(row, v) for row in rows for v in row.get("judge_passes", [])]
+    if fails:
+        show(fails, False, f"{len(fails)} FAIL{'s' if fails[1:] else ''} from the judge{errors}")
+    else:
+        print(f"ab-test-instructions {cmd}: no FAIL from the judge{errors}")
+    if passes:
+        show(passes, True, f"{len(passes)} PASS{'es' if passes[1:] else ''} from the judge on the deciding checks")
+
+
+def write_rows(out, rows):
+    """Replace the summary of the result `out`."""
+    path = summary_path(out)
+    with open(path + ".new", "w", errors="backslashreplace") as f:
+        f.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
+    os.replace(path + ".new", path)
+
+
+def mark_deciding(out, deciding):
+    """Note the `deciding` checks in the summary of the result `out`, with the PASSes of the
+    judge on them, for the second judge to read. Returns those the result does not have."""
+    if not deciding:
+        return []
+    cases, rows, seen = {c["name"]: c for c in read_result(out)["cases"]}, read_summary(out), set()
+    for row in rows:
+        mine = {check for case, check in deciding if case == row["case"]}
+        passes = row.setdefault("judge_passes", [])
+        row["deciding"] = sorted(mine | set(row.get("deciding", [])))
+        for g in cases[row["case"]]["arms"][row["arm"]][row["run"]].get("graders") or []:
+            if g["name"] in mine:
+                seen.add((row["case"], g["name"]))
+                if g["passed"] and judge_votes(g) and g["name"] not in [v["check"] for v in passes]:
+                    passes.append({"check": g["name"], "votes": judge_votes(g)})
+    write_rows(out, rows)
+    return sorted("/".join(x) for x in deciding - seen)
 
 
 def write_summaries(src, batch, judge="haiku"):
@@ -1134,7 +1197,7 @@ def preflight(args):
     if len(args) < 2:
         usage()
     arm, case, flags = args[0], args[1], args[2:]
-    for bad in ("--runs", "--case", "--max-cost-usd", "--second-judge"):
+    for bad in ("--runs", "--case", "--max-cost-usd", "--second-judge", "--deciding"):
         if has_flag(flags, bad):
             fail(f"{bad} is not a flag of preflight; pass case flags only")
     traces, flags = take_traces(flags)
@@ -1214,10 +1277,10 @@ def case_name(d):
     return name or os.path.basename(d)
 
 
-def case_names(arm):
-    """Names of the cases plugin eval loads: every evals/ dir at any depth, a
+def find_cases(arm):
+    """[(name, dir)] of the cases plugin eval loads: every evals/ dir at any depth, a
     skill's included. A case dir's own subdirs are not searched."""
-    names, seen = [], set()
+    found, seen = [], set()
 
     def walk(d, in_evals):
         key = (os.path.realpath(d), in_evals)
@@ -1226,14 +1289,39 @@ def case_names(arm):
         seen.add(key)
         entries = sorted(os.listdir(d))
         if in_evals and any(os.path.isfile(os.path.join(d, n)) for n in ("case.yaml", "prompt.md")):
-            names.append(case_name(d))
+            found.append((case_name(d), d))
             return
         for n in entries:
             if n not in SKIPPED_DIRS and os.path.isdir(os.path.join(d, n)):
                 walk(os.path.join(d, n), in_evals or n == "evals")
 
     walk(arm, False)
-    return names
+    return found
+
+
+def case_names(arm):
+    return [name for name, _ in find_cases(arm)]
+
+
+def check_deciding(arm, picked, deciding):
+    """Refuse, before paying, a deciding check that the launched cases do not have."""
+    known = set()
+    for case, d in find_cases(arm):
+        if case in picked:
+            for path in filter(os.path.isfile, glob.glob(os.path.join(glob.escape(d), "graders", "*"))):
+                with open(path, encoding="utf-8-sig", errors="replace") as f:
+                    name = yaml_name(frontmatter(f.read()), path)
+                known.add((case, name or os.path.splitext(os.path.basename(path))[0]))
+            path = os.path.join(d, "case.yaml")  # it may list checks too
+            if os.path.isfile(path):
+                with open(path, encoding="utf-8-sig", errors="replace") as f:
+                    listed = re.split(r"^graders[ \t]*:", f.read(), maxsplit=1, flags=re.M)[1:]
+                known |= {(case, name) for text in listed for _, name in
+                          re.findall(r"""^[ \t-]+name[ \t]*:[ \t]*(["']?)(.+?)\1[ \t]*(?:[ \t]#.*)?$""", text, re.M)}
+    unknown = sorted("/".join(x) for x in deciding - known)
+    if unknown:
+        die("run", f"--deciding {', '.join(unknown)}: no such check in the cases of this launch. "
+                   f"Checks: {', '.join(sorted('/'.join(x) for x in known)) or 'none'}")
 
 
 def case_matches(pattern, name):
@@ -1326,7 +1414,9 @@ def run(args):
     if not has_flag(flags, "--max-cost-usd"):
         die("run", "set --max-cost-usd for a paid run")
     second, flags = take_flag(flags, "--second-judge")
+    deciding, flags = take_deciding("run", flags)
     expected, picked, flags = check_count(arm, flags)
+    check_deciding(arm, picked, deciding)
     if not has_flag(flags, "--ablation"):
         flags += ["--ablation", "none"]  # arm vs arm, compared by `compare`
     cap = dollars("run", flags)
@@ -1353,14 +1443,16 @@ def run(args):
     if not os.listdir(batch):
         os.rmdir(batch)
     if res is not None:
+        for check in mark_deciding(out, deciding):
+            print(f"ab-test-instructions run: WARNING no verdict on the deciding check {check}", file=sys.stderr)
         if second != "none":
-            read_fails_again("run", out, second, cap - (res.get("costUsd") or 0), stopped=rc == 130)
-        print_judge_fails("run", read_summary(out))
+            read_again("run", out, second, cap - (res.get("costUsd") or 0), stopped=rc == 130)
+        print_verdicts_read("run", read_summary(out))
     report_secrets("run", [batch, out, summary_path(out)])
     sys.exit(rc if res is not None and not gap else rc or 1)
 
 
-# The second judge: Haiku fails good replies, and Sonnet corrects most of them
+# The second judge: Haiku fails good replies and passes some bad ones; Sonnet corrects most
 # (docs/evidence/2026-12-30-stronger-judge in the claude-casebook repository).
 
 SECOND_JUDGE = "claude-sonnet-5-6"
@@ -1377,7 +1469,7 @@ def same_model(a, b):
 
 
 def estimate(todo, judge):
-    """The price of reading the FAILs `todo` of `fails_to_read` again, on the high side."""
+    """The price of reading the verdicts `todo` of `verdicts_to_read` again, on the high side."""
     price = next((p for name, p in PRICES.items() if name in judge.split("-")), 4)
     return price * sum(VERDICT_USD + CHARACTER_USD * len(check + text) for _, check, text in todo)
 
@@ -1406,35 +1498,35 @@ def text_judged(trace, focus, evidence):
     return text
 
 
-def fails_to_read(res, rows):
-    """([(FAIL, text of its check, text judged)], [why another cannot be read again]), for
-    the FAILs without a second verdict."""
+def verdicts_to_read(res, rows):
+    """([(verdict, text of its check, text judged)], [why another cannot be read again]), for
+    those of `to_read` without a second verdict."""
     todo, lost = [], []
     cases = {c["name"]: c for c in res["cases"]}
     for row in rows:
-        for fail in row["judge_fails"]:
-            if fail.get("second"):
+        for verdict in to_read(row):
+            if verdict.get("second"):
                 continue
             try:
                 case = cases[row["case"]]
-                config = next(g for g in case.get("graders") or [] if g["name"] == fail["check"])["config"]
-                graded = next(g for g in case["arms"][row["arm"]][row["run"]]["graders"] if g["name"] == fail["check"])
+                config = next(g for g in case.get("graders") or [] if g["name"] == verdict["check"])["config"]
+                graded = next(g for g in case["arms"][row["arm"]][row["run"]]["graders"] if g["name"] == verdict["check"])
                 if not row["trace"] or not os.path.exists(row["trace"]):
                     raise ValueError("its trace is gone")
-                todo.append((fail, config["criteria"], text_judged(row["trace"], config.get("focus"), graded.get("evidence"))))
+                todo.append((verdict, config["criteria"], text_judged(row["trace"], config.get("focus"), graded.get("evidence"))))
             except (LookupError, StopIteration, TypeError, ValueError, OSError) as e:
                 why = str(e) if isinstance(e, ValueError) else "its check or its text cannot be read"
-                lost.append(f"{row['case']} {row['arm']}-{row['run']}, {fail['check']}: {why}")
+                lost.append(f"{row['case']} {row['arm']}-{row['run']}, {verdict['check']}: {why}")
     return todo, lost
 
 
-def read_fails_again(cmd, out, named, left, stopped=False):
-    """Have the second judge, `named` or else SECOND_JUDGE, read the FAILs of the result `out`
-    that have no second verdict, for about `left` dollars at most, and add its verdicts to
+def read_again(cmd, out, named, left, stopped=False):
+    """Have the second judge, `named` or else SECOND_JUDGE, read what `verdicts_to_read` finds
+    in the result `out`, for about `left` dollars at most, and add its verdicts to
     the summary. True when none is left."""
     rows, judge = read_summary(out), named or SECOND_JUDGE
     first = (rows[0].get("judge") if rows else None) or "haiku"
-    todo, lost = fails_to_read(read_result(out), rows)
+    todo, lost = verdicts_to_read(read_result(out), rows)
     again = f"`ab-test-instructions.py regrade {out} --max-cost-usd X"
     again += "`" if judge == SECOND_JUDGE else f" --second-judge {judge}`"
     price = estimate(todo, judge)
@@ -1454,17 +1546,14 @@ def read_fails_again(cmd, out, named, left, stopped=False):
             lost += missing
         except Exception as e:  # the paid run's result must stay usable
             lost.append(f"the second judge failed: {e!r}. {again}")
-        path = summary_path(out)
-        with open(path + ".new", "w", errors="backslashreplace") as f:
-            f.writelines(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
-        os.replace(path + ".new", path)
+        write_rows(out, rows)
     for why in lost:
-        print(f"ab-test-instructions {cmd}: WARNING FAIL not read again: {why}", file=sys.stderr)
+        print(f"ab-test-instructions {cmd}: WARNING verdict not read again: {why}", file=sys.stderr)
     return not lost
 
 
 def second_verdicts(cmd, todo, judge, left, again):
-    """One launch for every FAIL: sets the `second` of each. Returns (its cost, [why some
+    """One launch for all of `todo`: sets the `second` of each. Returns (its cost, [why some
     have none])."""
     with tempfile.TemporaryDirectory(prefix="ab-test-grade-") as tmp:
         items = []
@@ -1473,7 +1562,7 @@ def second_verdicts(cmd, todo, judge, left, again):
             with open(path, "w", encoding="utf-8", errors="replace", newline="") as f:
                 f.write(text)
             items.append((check, path))
-        print(f"ab-test-instructions {cmd}: {judge} reads {len(todo)} FAIL{'s' if todo[1:] else ''} again", flush=True)
+        print(f"ab-test-instructions {cmd}: {judge} reads {len(todo)} verdict{'s' if todo[1:] else ''} again", flush=True)
         rc, res = launch_judge(cmd, tmp, items, judge, 1, f"{left:.4f}")
     if res is None:
         return 0, [f"no result from {judge} (exit {rc}), cost unknown. {again}"]
@@ -1492,6 +1581,7 @@ def regrade(args):
     if not args or args[0].startswith("-"):
         usage()
     out, flags = args[0], args[1:]
+    deciding, flags = take_deciding("regrade", flags)
     opts = parse_flags(flags)
     unknown = [f for f in opts if f not in ("--max-cost-usd", "--second-judge")]
     if unknown:
@@ -1504,45 +1594,63 @@ def regrade(args):
     if not all("judge_fails" in row for row in read_summary(out)):
         die("regrade", f"{summary_path(out)} comes from an older version, which did not list the FAILs of the judge: "
                        "read them yourself, or have `grade` read them")
-    others = {f["second"]["judge"] for row in read_summary(out) for f in row["judge_fails"] if f.get("second")} - {judge}
+    others = {f["second"]["judge"] for row in read_summary(out) for f in to_read(row) if f.get("second")} - {judge}
     if others:
-        die("regrade", f"{', '.join(others)} already read FAILs of {out}: keep the same second judge")
+        die("regrade", f"{', '.join(others)} already read verdicts of {out}: keep the same second judge")
+    known = {(c["name"], g["name"]) for c in read_result(out)["cases"] for runs in c["arms"].values()
+             for r in runs for g in r.get("graders") or []}
+    if deciding - known:
+        die("regrade", f"--deciding {', '.join(sorted('/'.join(x) for x in deciding - known))}: no such check in {out}")
+    mark_deciding(out, deciding)
     move_tmpdir()
-    whole = read_fails_again("regrade", out, named, left)
-    print_judge_fails("regrade", read_summary(out))
+    whole = read_again("regrade", out, named, left)
+    print_verdicts_read("regrade", read_summary(out))
     sys.exit(0 if whole else 1)
 
 
 def count_second_verdicts(d, rows):
-    """Replace, in the result `d`, each FAIL of the judge by the second verdict in `rows`."""
-    seconds = {(row["case"], row["arm"], row["run"], f["check"]): f["second"] for row in rows or []
-               for f in row.get("judge_fails") or [] if f.get("second")}
+    """Replace, in the result `d`, each verdict that the second judge read by its own, in `rows`.
+    Marks each FAIL of the judge, and each PASS on a deciding check: `first`, that verdict."""
+    listed = {(row["case"], row["arm"], row["run"], v["check"]): v.get("second")
+              for row in rows or [] if "judge_fails" in row for v in to_read(row)}
     for c in d["cases"]:
         for arm, runs in c["arms"].items():
             for i, r in enumerate(runs):
-                graders = r.get("graders") or []
+                graders, changed = r.get("graders") or [], False
                 for g in graders:
-                    if judge_votes(g) and not g["passed"]:
-                        g["first_fail"], g["second"] = True, seconds.get((c["name"], arm, i, g["name"]))
-                        g["passed"] = bool(g["second"] and g["second"]["passed"])
+                    key = (c["name"], arm, i, g["name"])
+                    if judge_votes(g) and (not g["passed"] or key in listed):
+                        g["first"], g["second"] = g["passed"], listed.get(key)
+                        if g["second"]:
+                            g["passed"] = g["second"]["passed"]
+                        changed |= g["passed"] != g["first"] and g.get("scored", True)
                 scored = [g for g in graders if g.get("scored", True)]
                 total = sum(g.get("weight", 1) for g in scored)
-                if total and r.get("score") is not None and any(g.get("first_fail") and g["passed"] for g in scored):
+                if total and r.get("score") is not None and changed:
                     r["score"] = sum(g.get("weight", 1) for g in scored if g["passed"]) / total
 
 
-def judge_warnings(arms):
-    """Warnings on the FAILs of the judge that the second judge did not read, or not the same one."""
-    fails = {l: [g for case in c.values() for r in case["runs"] for g in r.get("graders") or [] if g.get("first_fail")]
-             for l, _, c in arms}
-    left = {l: sum(not g["second"] for g in gs) for l, gs in fails.items()}
-    judges = {l: {g["second"]["judge"] for g in gs if g["second"]} for l, gs in fails.items()}
+def judge_warnings(arms, summaries):
+    """Warnings on the verdicts that the second judge should have read and did not, on arms
+    that it did not read alike, and on arms read by different second judges."""
+    marked = {l: [g for case in c.values() for r in case["runs"] for g in r.get("graders") or [] if "first" in g]
+              for l, _, c in arms}
+    judges = {l: {g["second"]["judge"] for g in gs if g["second"]} for l, gs in marked.items()}
     out = []
-    if any(left.values()):
-        out.append("WARNING FAILs of the judge not read again by a second judge, counted as they are ("
-                   + ", ".join(f"{l}: {n}" for l, n in left.items() if n) + "): run `regrade` on these results; if the first judge was not Haiku, name a stronger one with `--second-judge`")
+    for first, what in ((False, "FAILs of the judge"), (True, "PASSes of the judge on the deciding checks")):
+        left = {l: sum(g["first"] == first and not g["second"] for g in gs) for l, gs in marked.items()}
+        if any(left.values()):
+            out.append(f"WARNING {what} not read again by a second judge, counted as they are ("
+                       + ", ".join(f"{l}: {n}" for l, n in left.items() if n) + "): run `regrade` on these results; if the first judge was not Haiku, name a stronger one with `--second-judge`")
     if len(set().union(*judges.values())) > 1:
         out.append("WARNING second judges differ: " + ", ".join(f"{l}: {' + '.join(sorted(j))}" for l, j in judges.items() if j))
+    # An arm whose PASSes alone are read again can only lose some: the gap would be biased.
+    named = {l: {f"{row['case']}/{check}" for row in rows or [] for check in row.get("deciding", [])}
+             for (l, _, _), rows in zip(arms, summaries)}
+    if len({frozenset(x) for x in named.values()}) > 1:
+        out.append("WARNING deciding checks differ, so the PASSes were not read again alike ("
+                   + ", ".join(f"{l}: {' + '.join(sorted(x)) or 'none'}" for l, x in named.items())
+                   + "): run `regrade --deciding CASE/CHECK` on the results that lack one")
     return out
 
 
@@ -1659,8 +1767,8 @@ def grader_table(arms, labels, names):
 def arm_table(arms, summaries, arms_models):
     """One row per arm: its errors, denials, score, cost, judge, model and version."""
     lines = ["| Arm | Runs | Errors | Runs with a denial or ungranted tool | Mean score | Cost (USD) | Split judge votes "
-             "| FAILs overturned | Model | Claude Code |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+             "| FAILs overturned | PASSes overturned | Model | Claude Code |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
     for (l, d, c), rows, models in zip(arms, summaries, arms_models):
         runs = [r for v in c.values() for r in v["runs"]]
         errs = sum(1 for r in runs if r.get("error"))
@@ -1668,8 +1776,11 @@ def arm_table(arms, summaries, arms_models):
         mean = sum(scores) / len(scores) if scores else 0
         votes = [v for r in runs for v in map(judge_votes, r.get("graders") or []) if v]
         split = f"{sum(len(set(v)) > 1 for v in votes)}/{len(votes)}" if votes else "n/a"
-        fails = [g for r in runs for g in r.get("graders") or [] if g.get("first_fail")]
-        overturned = f"{sum(g['passed'] for g in fails)}/{len(fails)}" if votes else "n/a"
+        read = [g for r in runs for g in r.get("graders") or [] if "first" in g]
+        turned = lambda first: (f"{sum(g['passed'] != first for g in read if g['first'] == first)}"
+                                f"/{sum(g['first'] == first for g in read)}")
+        fails = turned(False) if votes else "n/a"
+        passes = turned(True) if any(row.get("deciding") for row in rows or []) else "n/a"
         cost = d["costUsd"] + sum(row.get("second_judge_usd", 0) for row in rows or [])
         # Denials live in the traces: read `run`'s summary when present. Its rows
         # cover both arms of a with-without result; `Runs` counts `with` alone.
@@ -1678,7 +1789,7 @@ def arm_table(arms, summaries, arms_models):
             denied = sum(1 for r in rows if r.get("arm") == "with" and (r.get("denials") or r.get("ungranted")))
         model = ", ".join(sorted({model_label(*m) for m in models.values()}))
         lines.append(f"| {l} | {len(runs)} | {errs} | {denied} | {mean:.2f} | {cost:.2f} | {split} "
-                     f"| {overturned} | {model} | {d.get('claudeVersion') or 'unknown'} |")
+                     f"| {fails} | {passes} | {model} | {d.get('claudeVersion') or 'unknown'} |")
     return lines
 
 
@@ -1700,7 +1811,7 @@ def compare(args):
                 if unstored else [])
     summaries = [read_summary(p) for p in paths]
     arms_models = [models_by_case(d, c, rows) for (_, d, c), rows in zip(arms, summaries)]
-    warnings += model_warnings(labels, arms_models, names) + judge_warnings(arms)
+    warnings += model_warnings(labels, arms_models, names) + judge_warnings(arms, summaries)
     for warning in warnings:
         print(f"ab-test-instructions compare: {warning}", file=sys.stderr)
 

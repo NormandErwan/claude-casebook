@@ -45,7 +45,7 @@ is named).
 | R3 | Honest reading of a pass | A passing case is credited only with what its arms prove, and the owner sees which rules have no case | Rule-to-case list, A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R4 | Clean pilot | A pilot (one trial run) whose reply was shaped by the setup or by another rule stops the full run | A/B test plan, Common Mistakes | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; [whole sessions](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md); the refusal: [`test_run_refuses_count_mismatch`][cli] | `met`. On case 5, without the plugin, only the shared usage limit is missing, which this text does not name |
-| R6 | FAILs read, result recorded | A FAIL of the judge is graded again by Sonnet, or read, before it is counted, and the measure, result and cost are recorded | A/B test plan, Scripts | case 6. Without the plugin, only the cost is missing. The second reading: [`SecondJudgeTest`][cli] | `met` |
+| R6 | FAILs read, result recorded | A FAIL of the judge, and every verdict of a deciding check, is graded again by Sonnet, or read, before it is counted, and the measure, result and cost are recorded | A/B test plan, Scripts | case 6. Without the plugin, only the cost is missing. The second reading: [`SecondJudgeTest`][cli] | `met` |
 | R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | A/B test plan, Scripts | the `grade` command: [`GradeTest`][cli]. The agent's part: none, it does it without the plugin (`Uncovered`) | `met` for the command; `unverified` for the agent's part |
 | R9 | Baseline that fails | A case whose baseline (the arm without the change) passes its pilots is fixed, not scored | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R10 | Arms alike but for the change | The arms differ only by the tested change | Scripts | [`test_edit`][cli], [`test_build_*`][cli], [`test_diff*`][cli] | `met` for the commands; `unverified` for the agent's part: `run` does not check that `diff` was called |
@@ -57,8 +57,8 @@ is named).
 
 ## Rule-to-case list
 
-The 51 rules of the plugin, each numbered after its requirement: 10 in four cases, 1 in whole sessions, 1 in the trigger
-cases, 11 checked by the script or the hook, 28 `uncovered` (owner, 2026-12-26; the five on the size of a series and on harm, 2026-12-29). The id R8 is not used. A label names a rule and
+The 52 rules of the plugin, each numbered after its requirement: 10 in four cases, 1 in whole sessions, 1 in the trigger
+cases, 11 checked by the script or the hook, 29 `uncovered` (owner, 2026-12-26; the five on the size of a series and on harm, 2026-12-29; R6.6, 2026-12-30). The id R8 is not used. A label names a rule and
 does not replace its text. A `Common Mistakes` line that repeats a rule counts with it. R14 has no rule: it is
 about the plugin as a whole.
 
@@ -146,13 +146,14 @@ stops a commit.
 | R3.6 | do not reuse the skill's own example | seen once, with no effect on the result | review of each new case |
 | R3.7 | more runs when the gap is small | narrow, no incident | the owner, on the result |
 | R3.8 | test the framing of a real `CLAUDE.md` outside the runner | narrow, no incident | the owner, on the test plan |
-| R3.9 | fix the deciding case, the stages and the threshold before the first run | no case yet: whether an agent does it without the plugin is not known | the owner, on the next test plan: it fails if one of them is missing |
+| R3.9 | fix the deciding checks, the stages and the threshold before the first run | no case yet: whether an agent does it without the plugin is not known | the owner, on the next test plan: it fails if one of them is missing |
 | R3.10 | stop at a clear gap or after 15 runs per arm, and read the gap in the table | same as R3.9 | the owner, on the next result: it fails if a gap is called real outside the table, or a run is added after 15 |
 | R3.11 | no gap seen is not "the same" | same as R3.9 | the owner, on the next result without a gap |
 | R3.12 | a regression check when the change may harm | same as R3.9 | the owner, on the next test plan: it fails if a new question or stop has none |
 | R5.4 | describe each case before its first run | the owner sees at once whether it is there | the owner, on the next test plan: it fails if they must ask what a case tests |
 | R6.4 | give a partial count with its score | the script reports the gap | [`test_run_reports_gap_with_result`][cli] |
 | R6.5 | read the column of calls to tools the case did not grant | the pilot already warns | [`test_ungranted_warns`][cli] |
+| R6.6 | name each deciding check to `run`, so that Sonnet reads its PASSes too, in every arm | same as R3.9; once named, the script does the rest ([`SecondJudgeTest`][cli]) | the warning of `compare` when the arms differ; the owner, on the next result: it fails if the column "PASSes overturned" is `n/a` |
 | R7.2 | count the skills every arm shares | only for tests of when a skill loads; one incident (I6) | reading the FAILs (R6) |
 | R9.3 | one or two baseline runs are no measured gap | same as R3.9 | the owner, on the next result: it fails if they are given as a gap |
 | R9.2 | run the baseline of every case first | the order alone costs runs, not a false proof | the dates of the runs in the traces of the next series |
