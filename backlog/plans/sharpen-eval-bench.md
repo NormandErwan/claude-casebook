@@ -4,7 +4,7 @@
 - **Goal:** someone who changes a rule with `ab-test-instructions` and decides whether to keep it can rely on its verdict with less rereading, and knows how small a gap it can see and how often it shows one that does not exist.
 - **Done when:**
   - [ ] the judge's wrong PASSes in the arm without the rule are looked for, as its wrong FAILs already are
-  - [ ] the judge of the next series is chosen on measured errors and cost
+  - [x] the judge of the next series is chosen on measured errors and cost
   - [ ] the study says what was found on false alarms, on a badly worded rule and on a real `CLAUDE.md`, whatever the results
   - [ ] the skill asks to run the cases again after a rewording, and to check that the agent could do what a case forbids
   - [ ] the version is released, and the four cases of the bench that fail without it pass on its final text
@@ -12,7 +12,7 @@
   - [x] measure-false-alarms
   - [x] grade-stored-replies
   - [x] set-evidence-threshold
-  - [ ] try-stronger-judge
+  - [x] try-stronger-judge
   - [ ] print-p-value
   - [ ] read-baseline-passes
   - [ ] prefer-script-checks
@@ -29,4 +29,5 @@
   - `grade-stored-replies` joins the plan. Four tasks were created for the missing steps: `set-evidence-threshold`, `print-p-value`, `check-runs-independent`, `release-sharper-bench`.
   - Aim at p < 0.05, or 0.01. The exact rule (owner, 2026-12-29, #125): 5 runs per version, then 5 more until the gap is clear, up to 15, at p < 0.05. Each test plan fixes its main check, its number of runs and its threshold before launch.
   - Expected cost of the evals: $17 to $31, or 8 to 14 points of the weekly gauge as displayed while usage counts half (until 2027-01-04, 1 am Paris time). The basis is one rounded reading: $6.54 of evals and their session took 3 points on 2026-12-26. No paid run starts before the owner approves its test plan.
+  Owner, 2026-12-30 (#127): the judge is Haiku, then Sonnet on its FAILs ([report](../../docs/evidence/2026-12-30-stronger-judge/README.md)). The comparison is to be repeated on new replies.
 - **Out of scope:** more runs per case everywhere, which does not fix a judge that is wrong; macOS and Windows, until someone asks.

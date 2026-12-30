@@ -1,0 +1,11 @@
+# regrade-fails-in-run: Have `run` send the judge's FAILs to Sonnet
+- **Status:** ready
+- **Cost:** low
+- **Gain:** medium
+- **Context:** the judge is Haiku, then Sonnet on its FAILs (owner, 2026-12-30, #127, [report](../../docs/evidence/2026-12-30-stronger-judge/README.md)). `run` stops at the list of FAILs: the session copies each reply to a folder and launches `grade` for each check.
+- **Next:** write the failing test: after a run with one FAIL of the judge, `run` grades that reply again and prints both verdicts.
+- **Done when:**
+  - [ ] `run` grades each FAIL of the judge again with a second judge, within `--max-cost-usd`, and keeps both verdicts in its result files
+  - [ ] a check whose `focus` is a file is graded on that file
+  - [ ] `compare` counts the second verdict, and says how many FAILs were overturned
+  - [ ] the skill no longer asks the session to launch `grade` for this

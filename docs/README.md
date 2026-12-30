@@ -114,7 +114,9 @@ How often this happens varies a lot: from none of 29 failures in one experiment 
 
 Clearer checks help, but are not always enough. On three checks of `backlog`, wrong verdicts fell [from 9 in 166 to 0 in 407](evidence/2026-12-25-reworded-judge-checks/README.md). The new texts were written from those same replies, so new replies may show more errors.
 
-**Remember:** read a FAIL before you count it. A PASS is safer, not certain.
+A stronger judge makes fewer mistakes. On the same 332 stored replies, Haiku was wrong [26 times and Sonnet 5 times](evidence/2026-12-30-stronger-judge/README.md). Sonnet costs 15 times more, so the bench now asks it to grade again only the replies that Haiku fails. Nine mistakes are left, eight of them bad replies accepted. These replies come from four skills, so other cases may give other figures.
+
+**Remember:** have a FAIL checked before you count it. A PASS is safer, not certain.
 
 ### Could it be luck?
 
@@ -216,7 +218,7 @@ Some open tasks, in [`backlog/`](../backlog/):
 
 - `detect-badly-worded-rule`: does the bench notice a rule that is badly worded, not missing?
 - `compare-real-claude-md`: does a real `CLAUDE.md` act like the message the bench shows, on more than two tasks, with and without the rule?
-- `try-stronger-judge`: would a larger judge model give fewer wrong FAILs, and at what price?
+- `recheck-judge-new-replies`: does the comparison of the two judges hold on new checks and new skills?
 - `outcome-labelled-cases`: are cases drawn from real failures better evidence than cases written from the rule?
 
 ## Appendix: the figures in detail

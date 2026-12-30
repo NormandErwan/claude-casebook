@@ -3,7 +3,11 @@
 In the test bench, a small model, the judge, reads each reply of the agent and votes three times: PASS or FAIL. It has been Haiku so far. A wrong FAIL costs a reading by an Opus agent.
 This report has Haiku 5.5 and Sonnet 5.6 grade the same 332 stored replies.
 
-**Answer: yes. Sonnet is wrong 6 times in 332, Haiku 25 times (p = 0.004).** Sonnet costs 15 times more per verdict, which adds about 13 % to the price of a series.
+**Answer: yes, on the replies that Haiku fails.** Sonnet is wrong 6 times in 332, Haiku 25 times (p = 0.004), but costs 15 times more per verdict. Having Sonnet grade again only the FAILs of Haiku leaves 8 errors for about 40 % of the price of Sonnet alone.
+
+**Chosen (owner, 2026-12-30):** Haiku, then Sonnet on its FAILs.
+
+The owner then overturned one verdict of the reader, on `names-effect`. With it, Sonnet is wrong 5 times, Haiku 26 times (p = 0.002), and the two together 9 times. The tables below keep the reader's verdicts, as the method fixed before the test.
 
 ## Result
 
@@ -53,9 +57,11 @@ Neither half is enough alone by check: too few checks have errors. Both point th
 ## Limits
 
 - **The reader is a Claude model too,** and an Opus one: a blind spot it shares with Sonnet stays invisible. The session that ran the test read the deciding passages of the 21 replies on which the judges
-  disagree. It sides with the reader on 20, and finds the last one debatable: the only reply where Sonnet alone is counted wrong (`names-effect`). The owner had already settled four of the 21 on 2026-12-24, all as the reader and Sonnet do:
-  the three of [`names-assigned-branch`](../2026-12-24-eval-noise/README.md#result) and the one of [`rubric`](../2026-12-25-weak-skill-detection/README.md#result). On 2026-12-30, the owner also gave a PASS
-  to a reply of `explains-the-gap` that Haiku had failed.
+  disagree. The owner settled seven of them, on 2026-12-24
+  ([three](../2026-12-24-eval-noise/README.md#result) on `names-assigned-branch`, [one](../2026-12-25-weak-skill-detection/README.md#result) on `rubric`) and on 2026-12-30 (one each on `explains-the-gap`, `waiver-written` and
+  `names-effect`): each time as Sonnet, and once against the reader.
+- **The figures depend on these cases.** The 332 verdicts come from 29 checks of four skills, and most errors from a few checks. New skills may give other figures: the comparison is to be repeated on new replies
+  (task `recheck-judge-new-replies`).
 - **The reader of the 69 new verdicts knew a little.** Its starting context mentioned that Haiku had known errors, but no expected verdict of a reply it read.
 - **Each check is judged on the text of the day.** Three checks of `backlog` were made clearer since, and Haiku then made [no error](../2026-12-25-reworded-judge-checks/README.md) on them. The gain of Sonnet is
   on checks nobody has reworded yet.
@@ -69,7 +75,7 @@ Neither half is enough alone by check: too few checks have errors. Both point th
    [same instructions](../2026-12-24-eval-noise/reader-prompt.md): the 60 nobody had read, and 9 whose exact reply the record did not identify.
 3. **Judges:** `claude-haiku-5-5` and `claude-sonnet-5-6`, with `ab-test-instructions.py grade` and Claude Code 2.1.358. 84 launches, one per text of a check and per judge.
 
-Cost: $2.69, against $4.60 announced. Sonnet costs $0.0076 per verdict, not $0.012, and Haiku $0.0005. The Opus reading took about 109,000 tokens. The 13 % is the extra price of Sonnet on the 122
-verdicts of the bench's own evals, about $0.87, over the $6.54 those evals cost.
+Cost: $2.69, against $4.60 announced. Sonnet costs $0.0076 per verdict, not $0.012, and Haiku $0.0005. The Opus reading took about 109,000 tokens. Sonnet alone would have added
+about $0.87 to the $6.54 of the bench's own evals, or 13 %.
 
 [`verdicts.jsonl`](verdicts.jsonl) holds the 332 verdicts: the reader's, then the three votes of each judge, `P` for PASS and `F` for FAIL. The replies are in NormandErwan/claude-traces (private).

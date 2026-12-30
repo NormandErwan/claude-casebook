@@ -22,6 +22,8 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 
 ### Changed
 
+- The FAILs of the judge (Haiku) are graded again by Sonnet before they count, instead of being read by the agent.
+  Expect about $0.008 more per FAIL.
 - One or two runs without the change no longer count as a measured gap: they only show that the case can fail.
 
 ## [0.15.0] - 2026-12-27
