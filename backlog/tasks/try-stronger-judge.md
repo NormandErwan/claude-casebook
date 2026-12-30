@@ -1,5 +1,5 @@
 # try-stronger-judge: Compare a stronger judge with Haiku on the stored verdicts
-- **Status:** in progress (feat/try-stronger-judge)
+- **Status:** needs owner: settle a sample of the disagreements, then choose the judge of the next series
 - **Cost:** high
 - **Gain:** high
 - **Context:** on the bench's own evals, an independent reader overturned 13 of the 17 FAILs of the Haiku judge it checked, and 1 of 45 PASSes ([report](../../docs/evidence/2026-12-26-bench-rules-own-evals/README.md)). Six of these FAILs came after clearer grader texts, which had been enough on three `backlog` checks ([report](../../docs/evidence/2026-12-25-reworded-judge-checks/README.md)). `claude plugin eval` takes `--judge-model`. Each wrong FAIL costs a reading by an Opus agent.
@@ -15,7 +15,8 @@
   6. **Beside it:** McNemar's exact test, the result per check, wrong FAILs and wrong PASSes apart, the same test without the borderline replies, and, computed from the same verdicts, Haiku with its FAILs read again by Sonnet.
   7. **Decision rule:** Haiku stays unless the main test shows a clear gap for Sonnet. The owner settles a sample of the disagreements, since the reader is also a Claude model, then chooses.
   8. **Cost:** about $4.60 (332 x $0.012 + 332 x $0.0008, plus 84 small launches), stop at $6. The Opus reading is apart.
-- **Next:** read the 69 verdicts blind, then the trial on one check.
+  Result (2026-12-30): [report](../../docs/evidence/2026-12-30-stronger-judge/README.md). Sonnet is wrong 6 times in 332, Haiku 25 times (p = 0.004), for 15 times the price per verdict.
+- **Next:** once the owner has chosen, write the judge and its full model id in the skill, `EVALS.md` and the study (`docs/README.md`, "Can the judge be trusted?" and "Future work").
 - **Done when:**
-  - [ ] the wrong FAILs and wrong PASSes of both judges are compared on the same replies, with the cost per verdict
+  - [x] the wrong FAILs and wrong PASSes of both judges are compared on the same replies, with the cost per verdict
   - [ ] the owner has chosen the judge of the next series
