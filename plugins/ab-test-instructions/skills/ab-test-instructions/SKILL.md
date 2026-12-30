@@ -119,8 +119,9 @@ Run the steps in this order:
      `run` per arm with its own result file: add up the passes of the stages by hand.
      - **Deciding check:** the check that observes directly what the changed rule asks for. One per changed
        rule. The other checks never decide: they show that a run is valid, explain a failure or point to a harm.
-     - A regression check passes less often with the change -> no conclusion yet: propose to the owner a new
-       series where it is the deciding check, before merging.
+     - A regression check passes less often with the change, even by one run -> no conclusion yet, luck alone
+       can do it. Before merging, read each reply it fails, then propose to the owner a new series where it is
+       the deciding check, with both scores, the likely cause of each failure and the price of the series.
      - The test plan fixes, before the first run: the deciding checks, each as `CASE/CHECK`, the two arms
        compared, 5 runs per stage, 3 stages at most, p < 0.05. Never add a run beyond them after seeing a result.
      - Clear gap, one deciding check, all stages added up (Fisher's exact test, two-sided):

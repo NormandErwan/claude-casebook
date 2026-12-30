@@ -24,7 +24,8 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   arms had other deciding checks.
 - The skill says how many runs a comparison takes and when a gap is real: 5 runs per arm, then 5 more until
   the gap is clear, up to 15, at p < 0.05. A test can take up to three times as many runs as one stage of 5.
-- The skill asks for a case that passes without the change when the change may make something else worse.
+- The skill asks for a case that passes without the change when the change may make something else worse. If that case
+  passes less often with the change, the agent reads the failed replies, then proposes a new series to you.
 
 ### Changed
 
