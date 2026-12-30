@@ -18,7 +18,8 @@
   1. Compute Fisher's exact test in the script, standard library only.
   2. Show it for the deciding checks named on the command line only, with the thresholds divided by their number.
   3. Replace the procedure in the skill (step 5 and its table), `SPEC.md` (R3.9, R3.10), the report and its table on the mistakes of the judge.
-  4. Say beside the p-value that it covers luck only, not a wrong judge or an unequal setup.
+  4. Say in the skill that the 10 runs of the second stage go in two launches of 5 per version (proposed to the owner on 2026-12-30, to confirm). The 5.1 % above assumes it: in one launch of 10, false alarms reach 7.9 % at the same correlation (recomputed with `threshold.py`, 2026-12-30).
+  5. Say beside the p-value that it covers luck only, not a wrong judge or an unequal setup.
 - **Next:** write the failing test: 5 of 5 against 0 of 5 prints 0.008, and 5 of 5 against 2 of 5 prints 0.17.
 - **Done when:**
   - [ ] `compare` adds up the files of one arm, and prints the p-value of each deciding check named, never of the others

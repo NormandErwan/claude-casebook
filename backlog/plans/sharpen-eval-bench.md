@@ -13,7 +13,7 @@
   - [x] grade-stored-replies
   - [x] set-evidence-threshold
   - [x] try-stronger-judge
-  - [ ] regrade-fails-in-run
+  - [x] regrade-fails-in-run
   - [ ] read-baseline-passes
   - [ ] print-p-value
   - [ ] prefer-script-checks
