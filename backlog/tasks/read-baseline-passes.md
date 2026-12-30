@@ -1,6 +1,5 @@
 # read-baseline-passes: Have Sonnet read every verdict of a deciding check
 - **Status:** ready
-- **Blocked by:** regrade-fails-in-run
 - **Cost:** low
 - **Gain:** high
 - **Context:** after a run, `ab-test-instructions.py run` lists the judge's FAILs, and the skill asks to read them (step 5). Nothing asks to read a PASS. In three series, the independent reader overturned six PASSes, all in arms without the skill or without the rule: four in [skill or rule removed, Sonnet](../../docs/evidence/2026-12-25-weak-skill-detection/README.md), on one ambiguous check, one in [rule removed, Opus](../../docs/evidence/2026-12-25-removed-rule-on-opus/README.md), one in [the bench's own evals](../../docs/evidence/2026-12-26-bench-rules-own-evals/README.md) (recounted from their `verdicts.jsonl`, 2026-12-27). Such a PASS makes a useful rule look useless. When the rule matters, that arm has few PASSes to read. In two earlier reports, wrong PASSes also fell on arms with the skill (three), so reading that arm alone does not catch them all.
@@ -10,7 +9,7 @@
 - **Hypothesis:** none left to measure: the figures above come from the stored verdicts.
 - **Method:**
   1. Name the deciding checks on the command line of `run`, in the form `print-p-value` will reuse in `compare`.
-  2. Write the test, then send all their verdicts to the second judge of `regrade-fails-in-run`.
+  2. Write the test, then send all their verdicts to the second judge: `read_fails_again` in the script, whose verdicts `count_second_verdicts` puts in `compare`.
 - **Next:** write the failing test: a PASS of Haiku on a deciding check is graded again, and a PASS on another check is not.
 - **Done when:**
   - [ ] `run` has the second judge read every verdict of the deciding checks, whatever the arm, and `compare` counts its verdicts

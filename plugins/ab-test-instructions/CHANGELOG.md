@@ -16,14 +16,18 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 - `ab-test-instructions.py grade` has the judge grade stored replies with one check, and lists the verdicts that
   differ from the ones you expect. Use it to try a new text of a check, or another judge, without paying for
   the agent again. The skill asks for it before a full run.
+- `ab-test-instructions.py regrade` reads again the FAILs that `run` could not, for example when its budget ran out.
+- `compare` shows how many FAILs were overturned, and warns when one was not read again.
 - The skill says how many runs a comparison takes and when a gap is real: 5 runs per arm, then 5 more until
   the gap is clear, up to 15, at p < 0.05. A test can take up to three times as many runs as one stage of 5.
 - The skill asks for a case that passes without the change when the change may make something else worse.
 
 ### Changed
 
-- The FAILs of the judge (Haiku) are graded again by Sonnet before they count, instead of being read by the agent.
-  Expect about $0.008 more per FAIL.
+- `ab-test-instructions.py run` has Sonnet read the FAILs of the judge (Haiku) again, and `compare` counts Sonnet's
+  verdict, instead of the agent reading each FAIL. Expect about $0.008 more per FAIL, taken from what the runs
+  left of `--max-cost-usd`. `--second-judge` names another model, or `none`. After another judge than Haiku, nothing is read
+  again unless you name the second one.
 - One or two runs without the change no longer count as a measured gap: they only show that the case can fail.
 
 ## [0.15.0] - 2026-12-27
