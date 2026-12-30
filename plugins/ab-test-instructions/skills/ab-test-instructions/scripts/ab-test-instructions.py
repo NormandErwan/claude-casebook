@@ -38,8 +38,8 @@ usage:
       reply got no verdict or a run failed. The judge sees the reply and the check, not the
       request: the text of the check must stand without it. --runs: readings of each reply;
       --max-cost-usd stops between two readings, not inside one. Paid: the judge's price,
-      about $0.0005 per reply and reading on Haiku 5.5, $0.002 on Haiku 4.5, $0.012 on
-      Sonnet, plus one short Haiku reply per reading. To compare judges, give full
+      about $0.0005 per reply and reading on Haiku 5.5, $0.002 on Haiku 4.5, $0.008 on
+      Sonnet 5.6, plus one short Haiku reply per reading. To compare judges, give full
       model ids: the model behind a short name can change
   ab-test-instructions.py scan DIR
       look for secrets in kept traces, before committing them: every file of DIR,
@@ -704,7 +704,7 @@ def print_judge_fails(rows):
         print(f"ab-test-instructions run: no FAIL from the judge{errors}")
         return
     print(f"ab-test-instructions run: {len(fails)} FAIL{'s' if fails[1:] else ''} from the judge{errors}, split votes first. "
-          "The judge is often wrong here: read each reply before counting it")
+          "The judge is often wrong here: have Sonnet grade each reply again before counting it (skill, step 5)")
     for _, row, f in sorted(fails, key=lambda x: x[0]):
         votes = " ".join("PASS" if v else "FAIL" for v in f["votes"])
         print(f"  {votes}  {row['case']} {row['arm']}-{row['run']}, {f['check']}: {row['trace'] or 'no trace'}")

@@ -145,8 +145,11 @@ Run the steps in this order:
      Haiku failed 18 good replies of 235, and Sonnet corrected 17 of them.
      - `run` lists each FAIL of the judge -> before counting it, in every arm, grade that reply again:
        `ab-test-instructions.py grade GRADER.md OUT.json --replies DIR --judge-model claude-sonnet-5-6`.
-       DIR holds what the judge had read: the final reply, or the file named by the check's `focus`.
-       Sonnet's verdict replaces Haiku's. A wrong FAIL in the baseline makes the rule look better than it is.
+       One call per check and arm, each with its own DIR and a new OUT.json.
+     - DIR holds what the judge had read, one `.md` file per reply: the `result` text of the last `result`
+       event of the trace, or the file named by the check's `focus`, in `files/` beside the trace.
+     - Sonnet's verdict replaces Haiku's. `compare` still counts Haiku's: add each overturned FAIL to the
+       passes of its arm by hand. A wrong FAIL in the baseline makes the rule look better than it is.
      - `grade` cannot run (no go-ahead for its price, reply not kept) -> read the reply yourself before counting the FAIL.
      - Put the price in the test plan: about $0.008 per FAIL.
      - Report how many FAILs Sonnet overturned.

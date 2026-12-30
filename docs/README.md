@@ -11,7 +11,7 @@ Does Claude now act differently, or do you only hope so?
 - **It can test a `CLAUDE.md`, and it matched real sessions.** Claude Code's own test command never loads that file, so the bench shows its text to the agent. On two tasks about a real rule, real sessions and the bench passed every time; `claude -p`, the usual way to script Claude Code, failed every time.
 - **It changed our own decisions.** It caught a rewording that had lost an instruction. It showed that some of our tests proved nothing. It let us delete a line that every session was loading.
 - **Most of our evidence is on skills.** For `CLAUDE.md` rules, we have two small tests with and without the rule.
-- **It does not decide alone.** Someone must read each failure before counting it, and repeat a small difference before believing it.
+- **It does not decide alone.** Each failure must be checked before it counts, and repeat a small difference before believing it.
 
 This study covers the bench up to version 0.15.0, on 2026-12-27. Older reports call it `bench-rules` or `test-rule-change`, its earlier names. The main text explains; the [appendix](#appendix-the-figures-in-detail) holds the detailed figures.
 
@@ -39,14 +39,14 @@ flowchart LR
   B --> P
   P --> S[Series: several runs each]
   S --> J[Checks: scripts and a judge model]
-  J --> R[Each FAIL is read]
+  J --> R[Each FAIL is checked]
   R --> D[Arms compared]
 ```
 
 - **Case:** a small prepared task, with its files, its request, and the checks a good result must pass.
 - **Arm:** one version of the text under test. Every case runs on every arm. Your other instructions are not loaded.
 - **Pilot:** one trial run, read in full, to see that the setup works before you pay for a series.
-- **Checks:** a script checks facts, such as a file written. A **judge**, a small and cheap model (Haiku), checks what only reading can tell. Each check gives PASS or FAIL.
+- **Checks:** a script checks facts, such as a file written. A **judge**, a small and cheap model (Haiku), checks what only reading can tell; since 2026-12-30, a stronger one (Sonnet) grades its FAILs again. Each check gives PASS or FAIL.
 
 The skill tells the agent to show you its plan and the number of runs, then to wait for your go-ahead before it spends anything. [`METHOD.md`](../METHOD.md#testing-a-rule-change) gives the reason for each step.
 
