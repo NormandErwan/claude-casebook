@@ -9,7 +9,7 @@
   1. List the outcomes, and the case that would have caught each one, if any.
   2. The owner picks one that no case covers.
   3. Write the case, then run it without the rule: it must fail at least once in two runs.
-  4. Run the series with and without the rule on Opus 5.6, in the stages of `ab-test-instructions` (step 5: 5 runs per version, up to 15). No clear gap at the end -> report the counts as inconclusive; the case still counts for `Done when`.
+  4. Run the series with and without the rule on Opus 5.6, in the stages of `ab-test-instructions` (step 5: 5 runs per version, then 15 in all if the gap is not clear). No clear gap at the end -> report the counts as inconclusive; the case still counts for `Done when`.
   5. Cost: $1 to $4, a weak estimate until the case is written.
 - **Next:** list the outcomes recorded since 2026-11-01 (retrospective rows, reverted or fixed-forward commits) and check which existing cases, if any, would have caught each one.
 - **Done when:**
