@@ -153,8 +153,9 @@ Run the steps in this order:
        the baseline makes the rule look better than it is, a wrong PASS makes it look useless.
      - Put the price in the test plan: about $0.008 per verdict read again, more for a long reply. That
        is $0.24 per deciding check for 2 x 15 runs; add the FAILs of the other checks. It comes out of what
-       the runs left of `--max-cost-usd`. Leave twice that price there, $0.017 per verdict: `run` launches Sonnet only
-       if its estimate, high on purpose, fits. The rest is not spent.
+       the runs left of `--max-cost-usd`. Leave there $0.017 per verdict, and $0.0035 more
+       per 1,000 characters of reply above 2,500: `run` launches Sonnet only if its estimate, high on purpose,
+       fits. The rest is not spent.
      - `run` or `compare` warns that a verdict was not read again, or that the arms had other deciding checks ->
        `ab-test-instructions.py regrade OUT.json --max-cost-usd X`, with `--deciding` for a check
        that `run` was not given, above the agreed budget only after a new go-ahead. Still not possible (no

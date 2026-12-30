@@ -1310,8 +1310,8 @@ def case_names(arm):
 
 def check_deciding(arm, picked, deciding):
     """Refuse, before paying, a deciding check that the launched cases do not have. A check
-    has the name of its file, or one written there or in case.yaml: YAML has many ways to
-    write it, so a name found in that text is accepted. `run` warns later of one without verdict."""
+    has the name of its file, or one written there or in case.yaml. YAML has many ways to write a
+    name: any found after `name:` is accepted. `run` warns later of one without verdict."""
     if not deciding:
         return
     files, written = set(), []
@@ -1319,18 +1319,23 @@ def check_deciding(arm, picked, deciding):
         if case not in picked:
             continue
         for path in filter(os.path.isfile, glob.glob(os.path.join(glob.escape(d), "graders", "*"))):
-            files.add(f"{case}/{os.path.splitext(os.path.basename(path))[0]}")
             with open(path, encoding="utf-8-sig", errors="replace") as f:
-                written.append((case, re.search(r"""^["']?name["']?[ \t]*:.*(\n[ \t]+.*)*""", frontmatter(f.read()), re.M)))
+                written.append((case, frontmatter(f.read())))
+            files.add(f"{case}/{os.path.splitext(os.path.basename(path))[0]}")
         path = os.path.join(d, "case.yaml")
         if os.path.isfile(path):
             with open(path, encoding="utf-8-sig", errors="replace") as f:
-                written.append((case, re.search(r"^graders[ \t]*:.*(\n([ \t-].*)?)*", f.read(), re.M)))
+                listed = re.split(r"""^["']?graders["']?[ \t]*:""", f.read(), maxsplit=1, flags=re.M)[1:]
+            # Up to the next key of the case: a comment may start its line.
+            written += [(case, re.split(r"^[^\s#-]", text, maxsplit=1, flags=re.M)[0] if text[:1] == "\n" else text)
+                        for text in listed]
+    written = [(case, " ".join(text.replace("''", "'").split())) for case, text in written]
 
     def known(name):
         return name in files or any(
-            name.startswith(case + "/") and re.search(r"(?<![\w-])" + re.escape(name[len(case) + 1:]) + r"(?![\w-])",
-                                                      text[0].replace("''", "'")) for case, text in written if text)
+            name.startswith(case + "/") and re.search(
+                r"""\bname["']?\s*:\s*(?:[>|][+-]?\s*)?["']?""" + re.escape(name[len(case) + 1:]) + r"(?![\w-])", text)
+            for case, text in written)
 
     unknown = sorted(name for name in deciding if not known(name))
     if unknown:
@@ -1669,7 +1674,7 @@ def judge_warnings(arms, summaries):
         out.append("WARNING deciding checks differ, so the PASSes were not read again alike ("
                    + ", ".join(f"{l}: {' + '.join(sorted(x)) or 'none'}" for l, x in named.items())
                    + "): run `regrade --deciding CASE/CHECK` on the results that lack one")
-    elif not any(named.values()) and any(judge_votes(g) and g["passed"] for _, _, c in arms for case in c.values()
+    elif not any(named.values()) and any(judge_votes(g) and g.get("first", g["passed"]) for _, _, c in arms for case in c.values()
                                          for r in case["runs"] for g in r.get("graders") or []):
         out.append("WARNING no deciding check named, so no PASS of the judge was read a second time: if this comparison decides, "
                    "run `regrade --deciding CASE/CHECK` on every result")

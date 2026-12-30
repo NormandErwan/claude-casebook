@@ -2119,14 +2119,18 @@ class SecondJudgeTest(Base):
         for name, case, grader in (("kind", head + "graders:\n  - {type: llm, name: kind, criteria: x}\n", ""),
                                    ("kind", head + 'graders: [{"name": "kind", "type": "llm"}]\n', ""),
                                    ("kind", head + 'graders:\n  - "name": kind\n    type: llm\n', ""),
+                                   ("kind", head + "graders:\n  - name: made\n# this one decides\n  - name: kind\n", ""),
+                                   ("kind", head + '"graders":\n- name: kind\n', ""),
+                                   ("long name", head + "graders:\n  - name: long\n      name\n", ""),
                                    ("a/b", head, "name: a/b\n"), ("it's", head, "name: 'it''s'\n"),
                                    ("long name", head, "name: >-\n  long name\n")):
             with self.subTest(case=case, grader=grader):
                 write(self.p("arm/evals/c1/case.yaml"), case)
                 write(self.p("arm/evals/c1/graders/file.md"), f"---\ntype: llm\n{grader}---\nPASS.\n")
                 cli.check_deciding(self.p("arm"), ["c1"], {f"c1/{name}"})
-                with self.assertRaises(SystemExit):
-                    cli.check_deciding(self.p("arm"), ["c1"], {"c1/other"})
+                for wrong in ("other", "name", "llm"):
+                    with self.assertRaises(SystemExit, msg=wrong):
+                        cli.check_deciding(self.p("arm"), ["c1"], {f"c1/{wrong}"})
                 with self.assertRaises(SystemExit):  # a case of the arm that this launch leaves out
                     cli.check_deciding(self.p("arm"), ["c2"], {f"c1/{name}"})
 
@@ -2180,6 +2184,12 @@ class SecondJudgeTest(Base):
             self.launch(self.fails(self.REPLY, passed=True), out=out)
         r = self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
         self.assertIn("no deciding check named", r.stderr)
+
+    def test_compare_does_not_take_an_overturned_fail_for_a_pass(self):
+        for out in ("old.json", "new.json"):
+            self.launch(self.fails(self.REPLY), out=out)
+        r = self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        self.assertNotIn("no deciding check named", r.stderr)
 
     def test_compare_reports_the_fails_of_a_summary_that_does_not_list_them(self):
         for out in ("old", "new"):

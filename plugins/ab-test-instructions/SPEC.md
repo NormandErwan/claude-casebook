@@ -149,7 +149,7 @@ stops a commit.
 | R3.9 | fix the deciding checks, the stages and the threshold before the first run | no case yet: whether an agent does it without the plugin is not known | the owner, on the next test plan: it fails if one of them is missing |
 | R3.10 | stop at a clear gap or after 15 runs per arm, and read the gap in the table | same as R3.9 | the owner, on the next result: it fails if a gap is called real outside the table, or a run is added after 15 |
 | R3.11 | no gap seen is not "the same" | same as R3.9 | the owner, on the next result without a gap |
-| R3.12 | a regression check when the change may harm | same as R3.9 | the owner, on the next test plan: it fails if a new question or stop has none |
+| R3.12 | a regression check when the change may harm; one that drops leads to a new series, not to a conclusion | same as R3.9 | the owner, on the next test plan: it fails if a new question or stop has none; and on the next result, if a drop is left out or called proof |
 | R5.4 | describe each case before its first run | the owner sees at once whether it is there | the owner, on the next test plan: it fails if they must ask what a case tests |
 | R6.4 | give a partial count with its score | the script reports the gap | [`test_run_reports_gap_with_result`][cli] |
 | R6.5 | read the column of calls to tools the case did not grant | the pilot already warns | [`test_ungranted_warns`][cli] |
