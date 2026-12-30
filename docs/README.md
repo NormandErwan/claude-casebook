@@ -46,7 +46,7 @@ flowchart LR
 - **Case:** a small prepared task, with its files, its request, and the checks a good result must pass.
 - **Arm:** one version of the text under test. Every case runs on every arm. Your other instructions are not loaded.
 - **Pilot:** one trial run, read in full, to see that the setup works before you pay for a series.
-- **Checks:** a script checks facts, such as a file written. A **judge**, a small and cheap model (Haiku), checks what only reading can tell; since 2026-12-30, a stronger one (Sonnet) grades its FAILs again. Each check gives PASS or FAIL.
+- **Checks:** a script checks facts, such as a file written. A **judge**, a small and cheap model (Haiku), checks what only reading can tell; since 2026-12-30, a stronger one (Sonnet) grades again its FAILs, and all its verdicts on the checks that decide. Each check gives PASS or FAIL.
 
 The skill tells the agent to show you its plan and the number of runs, then to wait for your go-ahead before it spends anything. [`METHOD.md`](../METHOD.md#testing-a-rule-change) gives the reason for each step.
 
@@ -114,7 +114,7 @@ How often this happens varies a lot: from none of 29 failures in one experiment 
 
 Clearer checks help, but are not always enough. On three checks of `backlog`, wrong verdicts fell [from 9 in 166 to 0 in 407](evidence/2026-12-25-reworded-judge-checks/README.md). The new texts were written from those same replies, so new replies may show more errors.
 
-A stronger judge makes fewer mistakes. On the same 332 stored replies, Haiku was wrong [26 times and Sonnet 5 times](evidence/2026-12-30-stronger-judge/README.md). Sonnet costs 15 times more, so the bench now asks it to grade again only the replies that Haiku fails. Nine mistakes are left, eight of them bad replies accepted. These replies come from four skills, so other cases may give other figures.
+A stronger judge makes fewer mistakes. On the same 332 stored replies, Haiku was wrong [26 times and Sonnet 5 times](evidence/2026-12-30-stronger-judge/README.md). Sonnet costs 15 times more, so the bench now asks it to grade again only the replies that Haiku fails, and every reply on the checks that decide. With the FAILs alone, nine mistakes are left, eight of them bad replies accepted. These replies come from four skills, so other cases may give other figures.
 
 **Remember:** have a FAIL checked before you count it. A PASS is safer, not certain.
 

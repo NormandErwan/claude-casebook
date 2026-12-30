@@ -3,7 +3,7 @@
 - **Objective:** 4-rule-testing
 - **Goal:** someone who changes a rule with `ab-test-instructions` and decides whether to keep it can rely on its verdict with less rereading, and knows how small a gap it can see and how often it shows one that does not exist.
 - **Done when:**
-  - [ ] the judge's wrong PASSes in the arm without the rule are looked for, as its wrong FAILs already are
+  - [x] the judge's wrong PASSes in the arm without the rule are looked for, as its wrong FAILs already are
   - [x] the judge of the next series is chosen on measured errors and cost
   - [ ] the study says what was found on false alarms, on a badly worded rule and on a real `CLAUDE.md`, whatever the results
   - [ ] the skill asks to run the cases again after a rewording, and to check that the agent could do what a case forbids
@@ -14,7 +14,7 @@
   - [x] set-evidence-threshold
   - [x] try-stronger-judge
   - [x] regrade-fails-in-run
-  - [ ] read-baseline-passes
+  - [x] read-baseline-passes
   - [ ] print-p-value
   - [ ] prefer-script-checks
   - [ ] adopt-eval-lessons

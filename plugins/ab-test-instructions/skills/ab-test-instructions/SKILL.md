@@ -114,19 +114,24 @@ Run the steps in this order:
 5. **Run** with `ab-test-instructions.py run`, never `claude plugin eval` typed by hand: that skips every check
    below, and this plugin's hook blocks it. Cases sit in the tested plugin's `evals/`
    (format: `claude plugin eval --help`).
-   - **Series:** 5 runs of every case in each arm. Compare the two arms on the main check
-     of the deciding case. Clear gap -> stop. Otherwise 5 more runs of every case in each arm, up to 15.
-     Each stage is one `run` per arm with its own result file: add up the passes of the stages by hand.
-     - The test plan fixes, before the first run: the deciding case, its main check, the two arms
+   - **Series:** 5 runs of every case in each arm. Compare the two arms on each deciding check. Clear
+     gap -> stop. Otherwise 5 more runs of every case in each arm, up to 15. Each stage is one
+     `run` per arm with its own result file: add up the passes of the stages by hand.
+     - **Deciding check:** the check that observes directly what the changed rule asks for. One per changed
+       rule. The other checks never decide: they show that a run is valid, explain a failure or point to a harm.
+     - A regression check passes less often with the change, even by one run -> no conclusion yet, luck alone
+       can do it. Before merging, read each reply it fails, then propose to the owner a new series where it is
+       the deciding check, with both scores, the likely cause of each failure and the price of the series.
+     - The test plan fixes, before the first run: the deciding checks, each as `CASE/CHECK`, the two arms
        compared, 5 runs per stage, 3 stages at most, p < 0.05. Never add a run beyond them after seeing a result.
-     - Clear gap, one deciding case, all stages added up (Fisher's exact test, two-sided):
+     - Clear gap, one deciding check, all stages added up (Fisher's exact test, two-sided):
 
        | Runs per arm | Passes of the better arm -> most passes of the other |
        |---|---|
        | 5 | 5 -> 1, 4 -> 0 |
        | 10 | 10 -> 5, 9 -> 3, 8 -> 2, 7 -> 1, 6 or 5 -> 0 |
        | 15 | 15 -> 10, 14 -> 8, 13 -> 6, 12 -> 5, 11 -> 4, 10 -> 3, 9 -> 2, 8 or 7 -> 1, 6 or 5 -> 0 |
-     - Several cases may each decide, regression checks included -> the table no longer holds:
+     - Several deciding checks -> the table no longer holds:
        compute the same test, with 0.05 divided by their number as the threshold.
      - Clear gap in favour of the arm without the change -> the change harms: do not merge it as it is.
      - No clear gap after 15 runs -> say "no gap seen" and what the series could see, never that the texts
@@ -140,18 +145,24 @@ Run the steps in this order:
    - Several cases -> one `--case` glob (`'top-*'`): only `*` and `?` are wildcards.
    - `run` reports fewer runs than expected -> give the partial count with any score.
    - Failed run -> read its trace (`trace` in its `<name>.runs.jsonl` row) before explaining it.
-   - **Judge:** Haiku first (`--judge-model claude-haiku-5-5`), then Sonnet on its FAILs. In
+   - **Judge:** Haiku first (`--judge-model claude-haiku-5-5`), then Sonnet on its FAILs and on every
+     verdict of a deciding check. In
      [one comparison](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-30-stronger-judge/README.md),
      Haiku failed 18 good replies of 235, and Sonnet corrected 17 of them.
-     - `run` has Sonnet read each FAIL again and lists both verdicts. `compare` counts Sonnet's. A wrong
-       FAIL in the baseline makes the rule look better than it is.
-     - Put the price in the test plan: about $0.008 per FAIL, more for a long reply. It comes out of what
-       the runs left of `--max-cost-usd`: leave room for it. `run` checks it on an estimate, before launching.
-     - `run` or `compare` warns that a FAIL was not read again -> `ab-test-instructions.py regrade OUT.json
-       --max-cost-usd X`, above the agreed budget only after a new go-ahead. Still not possible (no go-ahead,
-       reply not kept) -> read the reply yourself, and say in the result which FAILs you counted that way.
-     - Report how many FAILs Sonnet overturned (column "FAILs overturned" of `compare`).
-     - Haiku's PASSes are not read again: a wrong one stays.
+     - Give `run` one `--deciding CASE/CHECK` per deciding check, the same in every arm and every stage. It has
+       Sonnet read these verdicts and each other FAIL again, and `compare` counts Sonnet's. A wrong FAIL in
+       the baseline makes the rule look better than it is, a wrong PASS makes it look useless.
+     - Put the price in the test plan: about $0.008 per verdict read again, more for a long reply. That
+       is $0.24 per deciding check for 2 x 15 runs; add the FAILs of the other checks. It comes out of what
+       the runs left of `--max-cost-usd`. Leave there $0.017 per verdict, and $0.0035 more
+       per 1,000 characters of reply above 2,500: `run` launches Sonnet only if its estimate, high on purpose,
+       fits. The rest is not spent.
+     - `run` or `compare` warns that a verdict was not read again, or that the arms had other deciding checks ->
+       `ab-test-instructions.py regrade OUT.json --max-cost-usd X`, with `--deciding` for a check
+       that `run` was not given, above the agreed budget only after a new go-ahead. Still not possible (no
+       go-ahead, reply not kept) -> read the reply yourself, and say in the result which verdicts you counted that way.
+     - Report how many verdicts Sonnet overturned (columns "FAILs overturned" and "PASSes overturned" of `compare`).
+     - Haiku's PASSes on the other checks are not read again: a wrong one stays.
 6. **Record** the measure, the result and the cost in the commit message, and in the rule's
    ledger row if the repository has a rule ledger.
 
@@ -170,10 +181,10 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 | 3 | `ab-test-instructions.py diff arms/<a> arms/<b> <path>...` | the arms differ, and only in the named paths |
 | 4 | `ab-test-instructions.py preflight arms/<name> <case> <case flags>` | free checks of the setup, then a 1-run pilot whose session must hold the arm's text and skills, and no foreign memory; a success writes the receipt `run` needs |
 | 4 | `ab-test-instructions.py grade GRADER.md OUT.json --pass DIR --fail DIR` | a check read by the judge, tried on stored replies whose verdict is known, one `.md` or `.txt` file each; lists the wrong verdicts, with no agent to pay for. `--judge-model` tries another judge |
-| 5 | `ab-test-instructions.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, FAILs of the judge with Sonnet's verdict, trace) |
-| 5 | `ab-test-instructions.py regrade <batch>/<name>.json --max-cost-usd X` | no FAIL counted on the first judge's word alone: has Sonnet read those that `run` could not |
+| 5 | `ab-test-instructions.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X --deciding CASE/CHECK` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, verdicts read again with Sonnet's, trace) |
+| 5 | `ab-test-instructions.py regrade <batch>/<name>.json --max-cost-usd X` | no FAIL, and no verdict of a deciding check, counted on the first judge's word alone: has Sonnet read those that `run` could not |
 | 4-6 | `ab-test-instructions.py scan DIR` | no secret in the traces, with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn |
-| 6 | `ab-test-instructions.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | the arms have the same cases, graders and `--ablation` mode, else run both again alike; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model), or when a FAIL has no second verdict |
+| 6 | `ab-test-instructions.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | the arms have the same cases, graders and `--ablation` mode, else run both again alike; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model), or when a verdict lacks its second reading |
 
 - Run every arm with the same case flags, model and runs. `ab-test-instructions.py` self-tests at no
   cost, from the repo root: `python3 -m unittest discover -s
