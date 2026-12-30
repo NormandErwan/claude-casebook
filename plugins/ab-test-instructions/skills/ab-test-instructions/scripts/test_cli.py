@@ -65,6 +65,9 @@ if "--json" in a:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w") as f:
             f.write(text)
+    if e.get("STUB_WINDOWS"):  # a kept file with Windows line endings
+        with open(os.path.join(ws, "windows.md"), "wb") as f:
+            f.write(b"made\r\nby the run")
     os.symlink(e["STUB_LOG"], os.path.join(ws, "outside"))
     if e.get("STUB_EVENTS"):
         events = open(e["STUB_EVENTS"]).read().replace("@ROOT@", root)
@@ -1808,7 +1811,7 @@ class SecondJudgeTest(Base):
         self.assertIn("1 overturned by claude-sonnet-5-6", r.stdout)
         (fail,) = self.first_row()["judge_fails"]
         self.assertEqual(fail["votes"], [False] * 3)
-        self.assertEqual(fail["second"], {"judge": "claude-sonnet-5-6", "passed": True, "votes": [True] * 3, "cost_usd": 0.01})
+        self.assertEqual(fail["second"], {"judge": "claude-sonnet-5-6", "passed": True, "votes": [True] * 3})
         self.assertFalse(json.loads(read(self.p("o.json")))["cases"][0]["arms"]["with"][0]["graders"][0]["passed"])
         self.assertEqual(self.judged_texts(), ["a good reply"])
         (grader,) = glob.glob(self.p("arm/evals/*/graders/*.md"))
@@ -1882,6 +1885,66 @@ class SecondJudgeTest(Base):
                 shutil.rmtree(self.p("arm"))
                 os.remove(self.p("x.json"))
                 os.remove(self.p("x.runs.jsonl"))
+
+    def test_budget_grows_with_the_text_and_the_price_of_the_judge(self):
+        for reply, judge, cap, launches in (("good " * 100, "claude-sonnet-5-6", "0.03", 2), ("good " * 100, "claude-opus-5-6", "0.025", 1),
+                                            ("good " * 100_000, "claude-sonnet-5-6", "0.9", 1)):
+            with self.subTest(judge=judge, length=len(reply)):
+                if os.path.exists(self.log):
+                    os.remove(self.log)
+                self.launch(self.fails(("kind", "last_message", reply[:300]), reply=reply), "--expect-runs", "1", "--second-judge", judge, cap=cap, out="x.json")
+                self.assertEqual(len([c for c in self.claude_calls() if "--json" in c]), launches)
+                os.remove(self.p("x.json"))
+                os.remove(self.p("x.runs.jsonl"))
+
+    def test_a_judge_does_not_read_its_own_fails_again(self):
+        # Its FAILs alone would get a second chance: the scores would rise by luck.
+        for judge in ("sonnet", "claude-sonnet-5-6"):
+            with self.subTest(judge=judge):
+                self.pilot("--judge-model", judge)
+                r = self.launch(self.fails(self.REPLY), "--expect-runs", "1", "--judge-model", judge, out=f"{judge}.json")
+                self.assertIn("already the judge", r.stderr)
+                self.assertEqual(self.seconds(judge), [None])
+                self.assertIn("already the judge", self.refused("regrade", self.p(f"{judge}.json"), "--max-cost-usd", "1").stderr)
+
+    def test_fails_of_a_trace_that_cannot_be_summarised_are_read_again(self):
+        env = self.fails(self.REPLY)
+        write(self.p("run.jsonl"), read(self.p("run.jsonl")) + json.dumps({"type": "result", "result": "a good reply", "permission_denials": 5}) + "\n")
+        r = self.launch(env)
+        self.assertIn("not summarised", r.stderr)
+        self.assertTrue(self.seconds()[0]["passed"])
+
+    def test_regrade_refuses_a_summary_of_an_older_version(self):
+        self.launch(self.fails(self.REPLY))
+        row = self.first_row()
+        del row["judge_fails"]
+        write(self.p("o.runs.jsonl"), json.dumps(row) + "\n")
+        self.assertIn("older version", self.refused("regrade", self.p("o.json"), "--max-cost-usd", "1").stderr)
+
+    def test_cost_of_a_second_launch_without_verdict_is_counted(self):
+        for name in ("old", "new"):
+            self.launch({**self.fails(self.REPLY), "STUB_MUTE": "reply-001"}, out=f"{name}.json")
+        self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        rows = [[c.strip() for c in l.split("|")[1:-1]] for l in read(self.p("cmp.md")).split("| Arm |")[1].splitlines()]
+        self.assertEqual({c[0]: c[5] for c in rows if c and c[0] in ("old", "new")}, {"old": "0.02", "new": "0.02"})
+
+    def test_a_stop_between_the_two_launches_stops_the_second(self):
+        self.launch(self.fails(self.REPLY), cap="0.012")
+        with mock.patch.object(cli, "STOPPED", [True]), mock.patch.object(cli, "launch") as launch, \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertFalse(cli.read_fails_again("run", self.p("o.json"), "claude-sonnet-5-6", 1))
+        launch.assert_not_called()
+        self.assertIn("interrupted", err.getvalue())
+
+    def test_the_command_to_go_on_keeps_the_second_judge(self):
+        r = self.launch(self.fails(self.REPLY), "--expect-runs", "1", "--second-judge", "claude-opus-5-6", cap="0.012")
+        self.assertIn("--second-judge claude-opus-5-6", r.stderr)
+
+    def test_windows_line_endings_are_read_as_they_are(self):
+        self.launch({**self.fails(("made", {"source": "file", "path": "windows.md"}, "made\r\nby the run")), "STUB_WINDOWS": "1"})
+        (copy,) = glob.glob(self.p("arm/evals/*/replies/*.md"))
+        with open(copy, "rb") as f:
+            self.assertEqual(f.read(), b"made\r\nby the run")
 
     def test_regrade_reads_what_run_left(self):
         env = self.fails(self.REPLY)

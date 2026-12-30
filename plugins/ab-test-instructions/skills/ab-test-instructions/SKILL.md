@@ -145,8 +145,8 @@ Run the steps in this order:
      Haiku failed 18 good replies of 235, and Sonnet corrected 17 of them.
      - `run` has Sonnet read each FAIL again and lists both verdicts. `compare` counts Sonnet's. A wrong
        FAIL in the baseline makes the rule look better than it is.
-     - Put the price in the test plan: about $0.008 per FAIL. It comes out of what the runs left of
-       `--max-cost-usd`: leave room for it in the cap.
+     - Put the price in the test plan: about $0.008 per FAIL, more for a long reply. It comes out of what
+       the runs left of `--max-cost-usd`: leave room for it. `run` checks it on an estimate, before launching.
      - `run` or `compare` warns that a FAIL was not read again -> `ab-test-instructions.py regrade OUT.json
        --max-cost-usd X`, above the agreed budget only after a new go-ahead. Still not possible (no go-ahead,
        reply not kept) -> read the reply yourself, and say in the result which FAILs you counted that way.

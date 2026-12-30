@@ -41,6 +41,7 @@ Unplanned tasks:
 1. [list-write-skill-rules](backlog/tasks/list-write-skill-rules.md)
 1. [print-eval-estimate](backlog/tasks/print-eval-estimate.md)
 1. [check-case-git-repository](backlog/tasks/check-case-git-repository.md)
+1. [warn-checks-without-verdict](backlog/tasks/warn-checks-without-verdict.md)
 1. [automate-changelogs](backlog/tasks/automate-changelogs.md)
 1. [check-release-plan-scope](backlog/tasks/check-release-plan-scope.md)
 1. [cite-pr-in-provenance](backlog/tasks/cite-pr-in-provenance.md)

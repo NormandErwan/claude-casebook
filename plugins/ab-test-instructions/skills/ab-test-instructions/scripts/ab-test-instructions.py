@@ -21,8 +21,10 @@ usage:
                           [--second-judge M] [--traces DIR] [plugin eval flags...]
       scored run with fixed flags; also writes OUT.runs.jsonl, has a second judge (default:
       claude-sonnet-5-6; none: no second judge) read each FAIL of the judge again, and
-      lists both verdicts, split votes first. The second judge is paid from what the runs
-      left of X, about $0.008 per FAIL. TOTAL: the agent runs announced, cases x runs x arms. Refuses another count, a repeated
+      lists both verdicts, split votes first. Sonnet costs about $0.008 per FAIL, more for a
+      long reply, paid from what the runs left of X. It is not launched when its estimated
+      price is above that: an estimate, so X can be passed by a little. TOTAL: the agent
+      runs announced, cases x runs x arms. Refuses another count, a repeated
       --case, and an arm not piloted as it is now with the same model and tools
   ab-test-instructions.py regrade OUT.json --max-cost-usd X [--second-judge M]
       have the second judge read the FAILs that `run` left: too little budget, or no
@@ -719,7 +721,7 @@ def print_judge_fails(cmd, rows):
         print(f"  {words(f['votes'])}{second}  {row['case']} {row['arm']}-{row['run']}, {f['check']}: {row['trace'] or 'no trace'}")
 
 
-def write_summaries(src, batch):
+def write_summaries(src, batch, judge="haiku"):
     """OUT.json -> OUT.runs.jsonl and the traces under `batch`, then delete the
     eval temp dirs copied there. True when each run has its trace."""
     out = summary_path(src)
@@ -733,7 +735,7 @@ def write_summaries(src, batch):
             for i, r in enumerate(runs):
                 row = {"case": c["name"], "arm": arm, "run": i, "score": r.get("score"),
                        "cost_usd": r.get("costUsd"), "error": r.get("error"), "trace": None,
-                       "judge_fails": []}
+                       "judge": judge, "judge_fails": []}
                 rows.append(row)
                 graders.append(r.get("graders") or [])
                 t = r.get("tracePath")
@@ -746,10 +748,10 @@ def write_summaries(src, batch):
     with open(out, "w", errors="backslashreplace") as f:
         for row, checks in zip(rows, graders):
             try:
-                if row["trace"]:
-                    row.update(summarize(row["trace"]))
                 row["judge_fails"] = [{"check": g["name"], "votes": judge_votes(g)} for g in checks
                                       if not g["passed"] and judge_votes(g)]
+                if row["trace"]:
+                    row.update(summarize(row["trace"]))
             except Exception as e:
                 row["summary_error"] = repr(e)[:300]
                 print(f"ab-test-instructions run: {row['trace']} not summarised: {e!r}", file=sys.stderr)
@@ -785,6 +787,7 @@ def read_result(path):
 # launch: the paid command.
 
 GRACE_S = 10  # for claude to write its partial result once told to stop
+STOPPED = []  # not empty once this script was told to stop: launch nothing more
 
 
 def launch(cmd, argv, output=None, kept="keeping the traces"):
@@ -792,12 +795,11 @@ def launch(cmd, argv, output=None, kept="keeping the traces"):
     file `output` if given. A tool's time limit sends SIGTERM: claude gets it too,
     then GRACE_S to finish, and its process group ends with it. The caller then
     keeps the traces: later signals no longer interrupt this script."""
-    stopped = []
     for sig in (signal.SIGTERM, signal.SIGINT):
-        signal.signal(sig, lambda *_: stopped.append(True))
+        signal.signal(sig, lambda *_: STOPPED.append(True))
     p = subprocess.Popen(argv, stdin=subprocess.DEVNULL, stdout=output, stderr=output,
                          start_new_session=True)
-    while not stopped:
+    while not STOPPED:
         try:
             return p.wait(0.2)
         except subprocess.TimeoutExpired:
@@ -1341,7 +1343,7 @@ def run(args):
     res = read_result(out)
     gap, traced = False, True
     if res is not None:
-        traced = write_summaries(out, batch)
+        traced = write_summaries(out, batch, (parse_flags(flags).get("--judge-model") or ["haiku"])[-1])
         gap = check_gap(expected, res, out)
     else:
         keep_unscored(eval_dirs() - before, batch, "no result file, or an unreadable one: no score", "no-result")
@@ -1351,7 +1353,7 @@ def run(args):
     if not os.listdir(batch):
         os.rmdir(batch)
     if res is not None:
-        if rc != 130 and second != "none":
+        if second != "none":
             read_fails_again("run", out, second or SECOND_JUDGE, cap - (res.get("costUsd") or 0))
         print_judge_fails("run", read_summary(out))
     report_secrets("run", [batch, out, summary_path(out)])
@@ -1362,7 +1364,22 @@ def run(args):
 # (docs/evidence/2026-12-30-stronger-judge in the claude-casebook repository).
 
 SECOND_JUDGE = "claude-sonnet-5-6"
-VERDICT_USD = 0.01  # kept aside per verdict: about $0.008 measured on Sonnet 5.6
+# Kept aside per verdict on Sonnet 5.6, for three votes: $0.0076 measured on ordinary
+# replies, $0.0135 on texts of 3,900 characters (reply and check).
+VERDICT_USD, CHARACTER_USD = 0.008, 0.000002
+PRICES = {"haiku": 1, "sonnet": 1, "opus": 2}  # against Sonnet, 2026-12-10; 4 for any other
+
+
+def same_model(a, b):
+    """True when two names, each a full id or a short name like "sonnet", may be one model."""
+    a, b = bare_id(a), bare_id(b)
+    return a == b or a in b.split("-") or b in a.split("-")
+
+
+def estimate(todo, judge):
+    """The price of reading the FAILs `todo` of `fails_to_read` again, on the high side."""
+    price = next((p for name, p in PRICES.items() if name in judge.split("-")), 4)
+    return price * sum(VERDICT_USD + CHARACTER_USD * len(check + text) for _, check, text in todo)
 
 
 def text_judged(trace, focus, evidence):
@@ -1377,13 +1394,13 @@ def text_judged(trace, focus, evidence):
         path = os.path.realpath(os.path.join(files, str(focus.get("path"))))
         if not under(path, files) or not os.path.isfile(path):
             raise ValueError(f"{focus.get('path')} is not in the kept files")
-        with open(path, encoding="utf-8", errors="replace") as f:
+        with open(path, encoding="utf-8", errors="replace", newline="") as f:
             text = f.read()
     else:
         raise ValueError(f"cannot find what the judge read: focus {focus!r}")
     if not text.strip():
         raise ValueError("the judge read an empty text")
-    if evidence and text.strip()[:300] != evidence.strip()[:300]:
+    if not text.strip().startswith((evidence or "").strip()[:300]):
         raise ValueError("the kept text is not the text the judge read")
     return text
 
@@ -1415,12 +1432,21 @@ def read_fails_again(cmd, out, judge, left):
     most `left` dollars, and add its verdicts to the summary. True when none is left."""
     rows = read_summary(out)
     todo, lost = fails_to_read(read_result(out), rows)
-    again = f"`ab-test-instructions.py regrade {out} --max-cost-usd X`"
-    if todo and left < len(todo) * VERDICT_USD:
-        lost.append(f"{len(todo)} FAILs need about ${len(todo) * VERDICT_USD:.2f}, ${max(left, 0):.2f} left: {again}")
+    again = f"`ab-test-instructions.py regrade {out} --max-cost-usd X"
+    again += "`" if judge == SECOND_JUDGE else f" --second-judge {judge}`"
+    price = estimate(todo, judge)
+    if todo and same_model(judge, rows[0].get("judge") or "haiku"):
+        # Read twice by one judge, a FAIL gets a second chance that a PASS does not get.
+        lost.append(f"{judge} was already the judge; `--second-judge` names a stronger one")
+    elif todo and STOPPED:
+        lost.append(f"interrupted. {again}")
+    elif todo and left < price:
+        lost.append(f"{len(todo)} to read for about ${price:.3f}, ${max(left, 0):.3f} left: {again}")
     elif todo:
         try:
-            lost += second_verdicts(cmd, todo, judge, left, again)
+            cost, missing = second_verdicts(cmd, todo, judge, left, again)
+            rows[0]["second_judge_usd"] = rows[0].get("second_judge_usd", 0) + cost  # one launch for all rows
+            lost += missing
         except Exception as e:  # the paid run's result must stay usable
             lost.append(f"the second judge failed: {e!r}. {again}")
         path = summary_path(out)
@@ -1433,27 +1459,28 @@ def read_fails_again(cmd, out, judge, left):
 
 
 def second_verdicts(cmd, todo, judge, left, again):
-    """One launch for every FAIL: sets the `second` of each, returns why some have none."""
+    """One launch for every FAIL: sets the `second` of each. Returns (its cost, [why some
+    have none])."""
     with tempfile.TemporaryDirectory(prefix="ab-test-grade-") as tmp:
         items = []
         for i, (_, check, text) in enumerate(todo):
             path = os.path.join(tmp, f"{i}.md")
-            with open(path, "w", encoding="utf-8", errors="replace") as f:
+            with open(path, "w", encoding="utf-8", errors="replace", newline="") as f:
                 f.write(text)
             items.append((check, path))
         print(f"ab-test-instructions {cmd}: {judge} reads {len(todo)} FAIL{'s' if todo[1:] else ''} again", flush=True)
         rc, res = launch_judge(cmd, tmp, items, judge, 1, f"{left:.4f}")
     if res is None:
-        return [f"no result from {judge} (exit {rc}). {again}"]
+        return 0, [f"no result from {judge} (exit {rc}), cost unknown. {again}"]
     cost, errors = res.get("costUsd") or 0, run_errors(res)
     verdicts, missing = read_verdicts(res, {reply_name(i): (i, None) for i in range(len(todo))}, 1)
     print(f"ab-test-instructions {cmd}: second judge ${cost:.3f}")
     if errors:
-        return [f"no verdict kept, run error: {'; '.join(errors)}. {again}"]
+        return cost, [f"no verdict kept, run error: {'; '.join(errors)}. {again}"]
     for v in verdicts:
         todo[v["reply"]][0]["second"] = {"judge": judge, "passed": v["verdict"] == "PASS",
-                                         "votes": [x == "PASS" for x in v["votes"]], "cost_usd": cost / len(verdicts)}
-    return [f"no verdict from {judge} for {len(missing)} of {len(todo)}. {again}"] if missing else []
+                                         "votes": [x == "PASS" for x in v["votes"]]}
+    return cost, [f"no verdict from {judge} for {len(missing)} of {len(todo)}. {again}"] if missing else []
 
 
 def regrade(args):
@@ -1468,6 +1495,9 @@ def regrade(args):
     judge = take_flag(flags, "--second-judge")[0] or SECOND_JUDGE
     if read_result(out) is None or not os.path.exists(summary_path(out)):
         die("regrade", f"{out}: no readable result of `run`, or no {summary_path(out)} beside it")
+    if not all("judge_fails" in row for row in read_summary(out)):
+        die("regrade", f"{summary_path(out)} comes from an older version, which did not list the FAILs of the judge: "
+                       "read them yourself, or have `grade` read them")
     others = {f["second"]["judge"] for row in read_summary(out) for f in row["judge_fails"] if f.get("second")} - {judge}
     if others:
         die("regrade", f"{', '.join(others)} already read FAILs of {out}: keep the same second judge")
@@ -1504,7 +1534,7 @@ def judge_warnings(arms):
     out = []
     if any(left.values()):
         out.append("WARNING FAILs of the judge not read again by a second judge, counted as they are ("
-                   + ", ".join(f"{l}: {n}" for l, n in left.items() if n) + "): run `regrade` on these results")
+                   + ", ".join(f"{l}: {n}" for l, n in left.items() if n) + "): run `regrade` on these results, unless the first judge was already the stronger one")
     if len(set().union(*judges.values())) > 1:
         out.append("WARNING second judges differ: " + ", ".join(f"{l}: {' + '.join(sorted(j))}" for l, j in judges.items() if j))
     return out
@@ -1634,8 +1664,7 @@ def arm_table(arms, summaries, arms_models):
         split = f"{sum(len(set(v)) > 1 for v in votes)}/{len(votes)}" if votes else "n/a"
         fails = [g for r in runs for g in r.get("graders") or [] if g.get("first_fail")]
         overturned = f"{sum(g['passed'] for g in fails)}/{len(fails)}" if votes else "n/a"
-        cost = d["costUsd"] + sum(f["second"]["cost_usd"] for row in rows or [] for f in row.get("judge_fails") or []
-                                  if f.get("second"))
+        cost = d["costUsd"] + sum(row.get("second_judge_usd", 0) for row in rows or [])
         # Denials live in the traces: read `run`'s summary when present. Its rows
         # cover both arms of a with-without result; `Runs` counts `with` alone.
         denied = "n/a"
