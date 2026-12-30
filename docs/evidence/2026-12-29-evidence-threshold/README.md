@@ -108,6 +108,25 @@ With any option:
 - **No gap found is not "the texts are the same".** Say what would have been seen: "a drop from 100 % to 50 % would have shown 94 % of the time". This matters most before **removing a rule because it seems
   useless**: a low threshold does not protect that decision, only enough runs do. Run all the stages first, and even then a small effect is missed: with option C, a rule that prevents one failure in five goes unseen 84 % of the time.
 
+## When the judge makes mistakes
+
+The figures above assume that each PASS and FAIL is right. Many checks are read by a model, the judge, which is sometimes wrong. Its mistakes blur the gap between the two versions, so a real drop is seen less often. With option C (up to 3 stages of 5
+runs, p < 0.05):
+
+| Judge | 100 % to 50 % | 90 % to 50 % | 90 % to 70 % |
+|---|---|---|---|
+| Never wrong | 94 % | 57 % | 17 % |
+| Haiku alone | 66 % | 39 % | 12 % |
+| Haiku, its FAILs read again by Sonnet | 89 % | 51 % | 14 % |
+| Sonnet alone | 89 % | 52 % | 15 % |
+| Haiku alone, on one unclear check | 23 % | 16 % | 6 % |
+
+The mistakes are those measured on 332 replies ([report](../2026-12-30-stronger-judge/README.md)): Haiku failed 8 % of the good replies and passed 7 % of the bad ones, Sonnet 1 % and 4 %. The unclear check is `explains-the-gap`, where Haiku failed 5 good replies of 11.
+
+- **Reading the FAILs again recovers most of the loss.** The skill already asks for it.
+- **One unclear check costs more than an average judge.** Try each check on stored replies before the series.
+- **False alarms do not rise if the judge is wrong as often on both versions,** which this table assumes. If one version words its replies in a way the judge misreads, the gap can be false.
+
 ## A rule that harms
 
 A rule can also make a case pass less often. The test counts gaps in both directions, so it sees harm as well as help, at the same threshold: when a case passes half the time with the rule and always without it, the harm is seen 94 % of the time with option C.

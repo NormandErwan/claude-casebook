@@ -114,7 +114,7 @@ Run the steps in this order:
 5. **Run** with `ab-test-instructions.py run`, never `claude plugin eval` typed by hand: that skips every check
    below, and this plugin's hook blocks it. Cases sit in the tested plugin's `evals/`
    (format: `claude plugin eval --help`).
-   - **Series:** 5 runs of every case in each arm. Read the FAILs, then compare the two arms on the main check
+   - **Series:** 5 runs of every case in each arm. Have the judge's FAILs graded again (below), then compare the two arms on the main check
      of the deciding case. Clear gap -> stop. Otherwise 5 more runs of every case in each arm, up to 15.
      Each stage is one `run` per arm with its own result file: add up the passes of the stages by hand.
      - The test plan fixes, before the first run: the deciding case, its main check, the two arms
@@ -140,9 +140,20 @@ Run the steps in this order:
    - Several cases -> one `--case` glob (`'top-*'`): only `*` and `?` are wildcards.
    - `run` reports fewer runs than expected -> give the partial count with any score.
    - Failed run -> read its trace (`trace` in its `<name>.runs.jsonl` row) before explaining it.
-   - `run` lists each FAIL of the judge, split votes (two to one) first -> read the reply before
-     counting that FAIL, in every arm. A wrong FAIL in the baseline makes the rule look better than
-     it is.
+   - **Judge:** Haiku first (`--judge-model claude-haiku-5-5`), then Sonnet on its FAILs. In
+     [one comparison](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-30-stronger-judge/README.md),
+     Haiku failed 18 good replies of 235, and Sonnet corrected 17 of them.
+     - `run` lists each FAIL of the judge -> before counting it, in every arm, grade that reply again:
+       `ab-test-instructions.py grade GRADER.md OUT.json --replies DIR --judge-model claude-sonnet-5-6`.
+       One call per check and arm, each with its own DIR and a new OUT.json.
+     - DIR holds what the judge had read, one `.md` file per reply: the `result` text of the last `result`
+       event of the trace, or the file named by the check's `focus`, in `files/` beside the trace.
+     - Sonnet's verdict replaces Haiku's. `compare` still counts Haiku's: add each overturned FAIL to the
+       passes of its arm by hand. A wrong FAIL in the baseline makes the rule look better than it is.
+     - `grade` cannot run (no go-ahead for its price, reply not kept) -> read the reply yourself before counting the FAIL.
+     - Put the price in the test plan: about $0.008 per FAIL.
+     - Report how many FAILs Sonnet overturned.
+     - Haiku's PASSes are not graded again: a wrong one stays.
 6. **Record** the measure, the result and the cost in the commit message, and in the rule's
    ledger row if the repository has a rule ledger.
 

@@ -96,8 +96,8 @@ Most case files name an old model: `claude-opus-5-5` for `write-prompt`, `claude
 Explore on Sonnet 5.6, decide a release on Opus 5.6
 ([owner's choice](docs/research/2026-12-23-quota-window-plan.md#choices-approved-by-the-owner-2026-12-23)); `write-prompt` runs on Opus only.
 With the skill, 5 runs per case. After exactly one failure, 5 more, of which at least 4 must pass (NormandErwan/Claude
-`docs/publication-threshold.md`). A trigger case ran once or twice for `ab-test-instructions`: enough to see a clear loss, not a small one. `llm` graders use the default judge
-(`haiku`), stated with the results. A `tool_used: Skill` grader (`fired`, `skill-fired`) is a
+`docs/publication-threshold.md`). A trigger case ran once or twice for `ab-test-instructions`: enough to see a clear loss, not a small one. `llm` graders were read by the default judge
+(`haiku`). From 2026-12-30: `claude-haiku-5-5`, then `claude-sonnet-5-6` on its FAILs ([why](docs/evidence/2026-12-30-stronger-judge/README.md)). State the judge with the results. A `tool_used: Skill` grader (`fired`, `skill-fired`) is a
 plugin-fired indicator, not part of the score.
 
 ## Running
