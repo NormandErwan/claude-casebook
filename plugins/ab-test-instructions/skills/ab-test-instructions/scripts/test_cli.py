@@ -2088,6 +2088,7 @@ class SecondJudgeTest(Base):
         self.deciding_case()
         for given, why in ((("--deciding", "c1/kid"), "c1/kid"), (("--deciding", "c2/kind"), "c2/kind"),
                            (("--deciding", "kind"), "CASE/CHECK"), (("--deciding",), "CASE/CHECK"),
+                           (("--deciding", "--deciding", "c1/kind"), "CASE/CHECK"),
                            (("--deciding", "c1/kind", "c1/kid"), "c1/kid")):
             with self.subTest(given=given):
                 r = self.refused("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, *given)
@@ -2111,7 +2112,83 @@ class SecondJudgeTest(Base):
         self.launch(self.fails(self.REPLY, passed=True), *self.DECIDING)
         self.assertEqual(len(self.passes()), 1)
         r = self.refused("run", self.p("a-base"), self.p("x.json"), *ONE_RUN, "--deciding", "c1/kid")
-        self.assertIn("Checks: c1/kind, c1/made", r.stderr)
+        self.assertIn("c1/kid", r.stderr)
+
+    def test_any_way_to_write_a_check_is_accepted(self):
+        head = 'schema_version: "1.0"\nname: "c1"\n'
+        for name, case, grader in (("kind", head + "graders:\n  - {type: llm, name: kind, criteria: x}\n", ""),
+                                   ("kind", head + 'graders: [{"name": "kind", "type": "llm"}]\n', ""),
+                                   ("kind", head + 'graders:\n  - "name": kind\n    type: llm\n', ""),
+                                   ("a/b", head, "name: a/b\n"), ("it's", head, "name: 'it''s'\n"),
+                                   ("long name", head, "name: >-\n  long name\n")):
+            with self.subTest(case=case, grader=grader):
+                write(self.p("arm/evals/c1/case.yaml"), case)
+                write(self.p("arm/evals/c1/graders/file.md"), f"---\ntype: llm\n{grader}---\nPASS.\n")
+                cli.check_deciding(self.p("arm"), ["c1"], {f"c1/{name}"})
+                with self.assertRaises(SystemExit):
+                    cli.check_deciding(self.p("arm"), ["c1"], {"c1/other"})
+                with self.assertRaises(SystemExit):  # a case of the arm that this launch leaves out
+                    cli.check_deciding(self.p("arm"), ["c2"], {f"c1/{name}"})
+
+    def test_a_check_name_may_hold_a_slash(self):
+        write(self.p("evals/c1/graders/file.md"), "---\ntype: llm\nname: a/b\n---\nPASS.\n")
+        shutil.rmtree(self.p("a-base"))
+        self.build("a-base")
+        self.pilot()
+        self.launch(self.fails(("a/b", "last_message", "a good reply"), passed=True), "--expect-runs", "1", "--deciding", "c1/a/b")
+        self.assertTrue(self.passes()[0]["second"]["passed"])
+
+    def test_an_odd_check_entry_does_not_lose_the_second_reading(self):
+        self.deciding_case()
+        env = self.fails(("made", "last_message", "a good reply"))
+        for odd in ({"name": "kind", "passed": True, "explanation": ["?"]}, {"name": "kind"}, {}):
+            with self.subTest(odd=odd):
+                graders = json.dumps([*json.loads(env["STUB_GRADERS"]), odd])
+                r = self.launch({**env, "STUB_GRADERS": graders}, *self.DECIDING, out="x.json")
+                self.assertIn("no verdict on the deciding check c1/kind", r.stderr)
+                self.assertEqual(self.first_row("x")["deciding"], ["kind"])
+                os.remove(self.p("x.json"))
+                os.remove(self.p("x.runs.jsonl"))
+
+    def test_only_a_pass_of_the_judge_is_listed_for_a_deciding_check(self):
+        self.deciding_case()
+        self.launch(self.fails(self.REPLY), *self.DECIDING)  # a FAIL is already in judge_fails
+        self.assertEqual((len(self.first_row()["judge_fails"]), self.passes()), (1, []))
+        script = json.dumps([{"name": "kind", "passed": True, "weight": 1, "scored": True}])
+        r = self.launch({**self.fails(self.REPLY), "STUB_GRADERS": script}, *self.DECIDING, out="script.json")
+        self.assertEqual((self.passes("script"), r.stderr.count("deciding")), ([], 0))
+
+    def test_regrade_keeps_the_deciding_checks_of_before(self):
+        self.deciding_case()
+        env = self.fails(self.REPLY, ("made", "last_message", "a good reply"), passed=True)
+        self.launch(env, *self.DECIDING)
+        self.ok("regrade", self.p("o.json"), "--max-cost-usd", "1", "--deciding", "c1/made", **env)
+        self.assertEqual(self.first_row()["deciding"], ["kind", "made"])
+        self.assertEqual([p["check"] for p in self.passes()], ["kind", "made"])
+
+    def test_a_split_pass_that_is_confirmed_is_listed(self):
+        self.deciding_case()
+        env = self.fails(self.REPLY, passed=True)
+        graders = json.loads(env["STUB_GRADERS"])
+        graders[0]["judgeVotes"] = [True, False, True]
+        r = self.launch({**env, "STUB_GRADERS": json.dumps(graders)}, *self.DECIDING)
+        self.assertIn("PASS FAIL PASS -> PASS PASS PASS", r.stdout)
+
+    def test_compare_warns_when_no_check_was_named_as_deciding(self):
+        self.deciding_case()
+        for out in ("old.json", "new.json"):
+            self.launch(self.fails(self.REPLY, passed=True), out=out)
+        r = self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        self.assertIn("no deciding check named", r.stderr)
+
+    def test_compare_reports_the_fails_of_a_summary_that_does_not_list_them(self):
+        for out in ("old", "new"):
+            self.launch(self.fails(self.REPLY), out=f"{out}.json")
+            row = self.first_row(out)
+            del row["judge_fails"]
+            write(self.p(f"{out}.runs.jsonl"), json.dumps(row) + "\n")
+        r = self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
+        self.assertIn("FAILs of the judge not read again", r.stderr)
 
     def test_regrade_reads_the_deciding_passes_that_run_left_or_did_not_know(self):
         self.deciding_case()

@@ -115,10 +115,12 @@ Run the steps in this order:
    below, and this plugin's hook blocks it. Cases sit in the tested plugin's `evals/`
    (format: `claude plugin eval --help`).
    - **Series:** 5 runs of every case in each arm. Compare the two arms on each deciding check. Clear
-     gap -> stop. Otherwise 5 more runs of every case in each arm, up to 15. Each stage is one `run` per arm with its own result file: add up the passes of the stages by hand.
+     gap -> stop. Otherwise 5 more runs of every case in each arm, up to 15. Each stage is one
+     `run` per arm with its own result file: add up the passes of the stages by hand.
      - **Deciding check:** the check that observes directly what the changed rule asks for. One per changed
-       rule. The other checks show that a run is valid, explain a failure or point to a harm to test: they
-       never decide.
+       rule. The other checks never decide: they show that a run is valid, explain a failure or point to a harm.
+     - A regression check passes less often with the change -> no conclusion yet: propose to the owner a new
+       series where it is the deciding check, before merging.
      - The test plan fixes, before the first run: the deciding checks, each as `CASE/CHECK`, the two arms
        compared, 5 runs per stage, 3 stages at most, p < 0.05. Never add a run beyond them after seeing a result.
      - Clear gap, one deciding check, all stages added up (Fisher's exact test, two-sided):
@@ -128,7 +130,7 @@ Run the steps in this order:
        | 5 | 5 -> 1, 4 -> 0 |
        | 10 | 10 -> 5, 9 -> 3, 8 -> 2, 7 -> 1, 6 or 5 -> 0 |
        | 15 | 15 -> 10, 14 -> 8, 13 -> 6, 12 -> 5, 11 -> 4, 10 -> 3, 9 -> 2, 8 or 7 -> 1, 6 or 5 -> 0 |
-     - Several deciding checks, regression checks included if they decide -> the table no longer holds:
+     - Several deciding checks -> the table no longer holds:
        compute the same test, with 0.05 divided by their number as the threshold.
      - Clear gap in favour of the arm without the change -> the change harms: do not merge it as it is.
      - No clear gap after 15 runs -> say "no gap seen" and what the series could see, never that the texts
@@ -151,7 +153,8 @@ Run the steps in this order:
        the baseline makes the rule look better than it is, a wrong PASS makes it look useless.
      - Put the price in the test plan: about $0.008 per verdict read again, more for a long reply. That
        is $0.24 per deciding check for 2 x 15 runs; add the FAILs of the other checks. It comes out of what
-       the runs left of `--max-cost-usd`: leave room for it. `run` checks it on an estimate, before launching.
+       the runs left of `--max-cost-usd`. Leave twice that price there, $0.017 per verdict: `run` launches Sonnet only
+       if its estimate, high on purpose, fits. The rest is not spent.
      - `run` or `compare` warns that a verdict was not read again, or that the arms had other deciding checks ->
        `ab-test-instructions.py regrade OUT.json --max-cost-usd X`, with `--deciding` for a check
        that `run` was not given, above the agreed budget only after a new go-ahead. Still not possible (no

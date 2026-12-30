@@ -132,19 +132,20 @@ def take_flag(flags, name):
 
 
 def take_deciding(cmd, flags):
-    """({(case, check)}, flags without `--deciding CASE/CHECK`), a flag that repeats or takes
+    """({"CASE/CHECK"}, flags without `--deciding CASE/CHECK`), a flag that repeats or takes
     several values."""
-    given = parse_flags(flags).get("--deciding")
-    bad = [v for v in given or [] if not all(v.rpartition("/"))]
-    if given is not None and (bad or not given):
-        die(cmd, f"--deciding {' '.join(bad)}: write CASE/CHECK, like `my-case/my-check`")
-    rest, taking = [], False
+    found, rest, taking = [], [], False
     for f in flags:
         if f.startswith("-"):
             taking = f.split("=")[0] == "--deciding"
-        if not taking:
-            rest.append(f)
-    return {tuple(v.rsplit("/", 1)) for v in given or []}, rest
+            if taking:
+                found.append([f.partition("=")[2]] if "=" in f else [])
+                continue
+        (found[-1] if taking else rest).append(f)
+    for values in found:
+        if not values or not all(re.fullmatch(r"[^/].*/.*[^/]", v) for v in values):
+            die(cmd, f"--deciding {' '.join(values)}: write CASE/CHECK, like `my-case/my-check`")
+    return {v for values in found for v in values}, rest
 
 
 # edit: arm text derived by one checked edit, never by regex.
@@ -767,21 +768,25 @@ def write_rows(out, rows):
 
 def mark_deciding(out, deciding):
     """Note the `deciding` checks in the summary of the result `out`, with the PASSes of the
-    judge on them, for the second judge to read. Returns those the result does not have."""
+    judge on them, for the second judge to read. Returns those without a verdict there."""
     if not deciding:
         return []
     cases, rows, seen = {c["name"]: c for c in read_result(out)["cases"]}, read_summary(out), set()
     for row in rows:
-        mine = {check for case, check in deciding if case == row["case"]}
+        mine = {name[len(row["case"]) + 1:] for name in deciding if name.startswith(row["case"] + "/")}
         passes = row.setdefault("judge_passes", [])
         row["deciding"] = sorted(mine | set(row.get("deciding", [])))
         for g in cases[row["case"]]["arms"][row["arm"]][row["run"]].get("graders") or []:
-            if g["name"] in mine:
-                seen.add((row["case"], g["name"]))
+            try:
+                if g["name"] not in mine:
+                    continue
                 if g["passed"] and judge_votes(g) and g["name"] not in [v["check"] for v in passes]:
                     passes.append({"check": g["name"], "votes": judge_votes(g)})
+                seen.add(f"{row['case']}/{g['name']}")
+            except (LookupError, TypeError, AttributeError):
+                pass  # an odd entry must not lose the others: a check without verdict is reported
     write_rows(out, rows)
-    return sorted("/".join(x) for x in deciding - seen)
+    return sorted(deciding - seen)
 
 
 def write_summaries(src, batch, judge="haiku"):
@@ -1304,24 +1309,33 @@ def case_names(arm):
 
 
 def check_deciding(arm, picked, deciding):
-    """Refuse, before paying, a deciding check that the launched cases do not have."""
-    known = set()
+    """Refuse, before paying, a deciding check that the launched cases do not have. A check
+    has the name of its file, or one written there or in case.yaml: YAML has many ways to
+    write it, so a name found in that text is accepted. `run` warns later of one without verdict."""
+    if not deciding:
+        return
+    files, written = set(), []
     for case, d in find_cases(arm):
-        if case in picked:
-            for path in filter(os.path.isfile, glob.glob(os.path.join(glob.escape(d), "graders", "*"))):
-                with open(path, encoding="utf-8-sig", errors="replace") as f:
-                    name = yaml_name(frontmatter(f.read()), path)
-                known.add((case, name or os.path.splitext(os.path.basename(path))[0]))
-            path = os.path.join(d, "case.yaml")  # it may list checks too
-            if os.path.isfile(path):
-                with open(path, encoding="utf-8-sig", errors="replace") as f:
-                    listed = re.split(r"^graders[ \t]*:", f.read(), maxsplit=1, flags=re.M)[1:]
-                known |= {(case, name) for text in listed for _, name in
-                          re.findall(r"""^[ \t-]+name[ \t]*:[ \t]*(["']?)(.+?)\1[ \t]*(?:[ \t]#.*)?$""", text, re.M)}
-    unknown = sorted("/".join(x) for x in deciding - known)
+        if case not in picked:
+            continue
+        for path in filter(os.path.isfile, glob.glob(os.path.join(glob.escape(d), "graders", "*"))):
+            files.add(f"{case}/{os.path.splitext(os.path.basename(path))[0]}")
+            with open(path, encoding="utf-8-sig", errors="replace") as f:
+                written.append((case, re.search(r"""^["']?name["']?[ \t]*:.*(\n[ \t]+.*)*""", frontmatter(f.read()), re.M)))
+        path = os.path.join(d, "case.yaml")
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8-sig", errors="replace") as f:
+                written.append((case, re.search(r"^graders[ \t]*:.*(\n([ \t-].*)?)*", f.read(), re.M)))
+
+    def known(name):
+        return name in files or any(
+            name.startswith(case + "/") and re.search(r"(?<![\w-])" + re.escape(name[len(case) + 1:]) + r"(?![\w-])",
+                                                      text[0].replace("''", "'")) for case, text in written if text)
+
+    unknown = sorted(name for name in deciding if not known(name))
     if unknown:
         die("run", f"--deciding {', '.join(unknown)}: no such check in the cases of this launch. "
-                   f"Checks: {', '.join(sorted('/'.join(x) for x in known)) or 'none'}")
+                   f"Check files: {', '.join(sorted(files)) or 'none'}")
 
 
 def case_matches(pattern, name):
@@ -1443,8 +1457,12 @@ def run(args):
     if not os.listdir(batch):
         os.rmdir(batch)
     if res is not None:
-        for check in mark_deciding(out, deciding):
-            print(f"ab-test-instructions run: WARNING no verdict on the deciding check {check}", file=sys.stderr)
+        try:
+            for check in mark_deciding(out, deciding):
+                print(f"ab-test-instructions run: WARNING no verdict on the deciding check {check}", file=sys.stderr)
+        except Exception as e:  # the paid run's result must stay usable
+            print(f"ab-test-instructions run: WARNING deciding checks not noted: {e!r}. "
+                  f"`ab-test-instructions.py regrade {out} --max-cost-usd X --deciding CASE/CHECK`", file=sys.stderr)
         if second != "none":
             read_again("run", out, second, cap - (res.get("costUsd") or 0), stopped=rc == 130)
         print_verdicts_read("run", read_summary(out))
@@ -1597,10 +1615,10 @@ def regrade(args):
     others = {f["second"]["judge"] for row in read_summary(out) for f in to_read(row) if f.get("second")} - {judge}
     if others:
         die("regrade", f"{', '.join(others)} already read verdicts of {out}: keep the same second judge")
-    known = {(c["name"], g["name"]) for c in read_result(out)["cases"] for runs in c["arms"].values()
+    known = {f"{c['name']}/{g.get('name')}" for c in read_result(out)["cases"] for runs in c["arms"].values()
              for r in runs for g in r.get("graders") or []}
     if deciding - known:
-        die("regrade", f"--deciding {', '.join(sorted('/'.join(x) for x in deciding - known))}: no such check in {out}")
+        die("regrade", f"--deciding {', '.join(sorted(deciding - known))}: no such check in {out}")
     mark_deciding(out, deciding)
     move_tmpdir()
     whole = read_again("regrade", out, named, left)
@@ -1651,6 +1669,10 @@ def judge_warnings(arms, summaries):
         out.append("WARNING deciding checks differ, so the PASSes were not read again alike ("
                    + ", ".join(f"{l}: {' + '.join(sorted(x)) or 'none'}" for l, x in named.items())
                    + "): run `regrade --deciding CASE/CHECK` on the results that lack one")
+    elif not any(named.values()) and any(judge_votes(g) and g["passed"] for _, _, c in arms for case in c.values()
+                                         for r in case["runs"] for g in r.get("graders") or []):
+        out.append("WARNING no deciding check named, so no PASS of the judge was read a second time: if this comparison decides, "
+                   "run `regrade --deciding CASE/CHECK` on every result")
     return out
 
 
