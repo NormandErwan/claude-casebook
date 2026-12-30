@@ -51,7 +51,8 @@ Neither half is enough alone by check: too few checks have errors. Both point th
 ## Limits
 
 - **The reader is a Claude model too,** and an Opus one: a blind spot it shares with Sonnet stays invisible. The session that ran the test read the deciding passages of the 21 replies on which the judges
-  disagree. It sides with the reader on 20, and finds the last one debatable: the only reply where Sonnet alone is counted wrong (`names-effect`). The owner has not settled any yet.
+  disagree. It sides with the reader on 20, and finds the last one debatable: the only reply where Sonnet alone is counted wrong (`names-effect`). The owner had already settled four of the 21 on 2026-12-24, all as the reader and Sonnet do:
+  the three of [`names-assigned-branch`](../2026-12-24-eval-noise/README.md#result) and the one of [`rubric`](../2026-12-25-weak-skill-detection/README.md#result).
 - **The reader of the 69 new verdicts knew a little.** Its starting context mentioned that Haiku had known errors, but no expected verdict of a reply it read.
 - **Each check is judged on the text of the day.** Three checks of `backlog` were made clearer since, and Haiku then made [no error](../2026-12-25-reworded-judge-checks/README.md) on them. The gain of Sonnet is
   on checks nobody has reworded yet.
