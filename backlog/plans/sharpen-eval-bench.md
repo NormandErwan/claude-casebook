@@ -15,6 +15,7 @@
   - [x] try-stronger-judge
   - [ ] print-p-value
   - [ ] read-baseline-passes
+  - [ ] regrade-fails-in-run
   - [ ] prefer-script-checks
   - [ ] adopt-eval-lessons
   - [ ] detect-badly-worded-rule
@@ -30,4 +31,5 @@
   - Aim at p < 0.05, or 0.01. The exact rule (owner, 2026-12-29, #125): 5 runs per version, then 5 more until the gap is clear, up to 15, at p < 0.05. Each test plan fixes its main check, its number of runs and its threshold before launch.
   - Expected cost of the evals: $17 to $31, or 8 to 14 points of the weekly gauge as displayed while usage counts half (until 2027-01-04, 1 am Paris time). The basis is one rounded reading: $6.54 of evals and their session took 3 points on 2026-12-26. No paid run starts before the owner approves its test plan.
   Owner, 2026-12-30 (#127): the judge is Haiku, then Sonnet on its FAILs ([report](../../docs/evidence/2026-12-30-stronger-judge/README.md)). The comparison is to be repeated on new replies.
+  The same day, the owner added `regrade-fails-in-run`, to be done before the release: until then, the session grades each FAIL again and corrects the totals of `compare` by hand.
 - **Out of scope:** more runs per case everywhere, which does not fix a judge that is wrong; macOS and Windows, until someone asks.

@@ -79,3 +79,20 @@ Cost: $2.69, against $4.60 announced. Sonnet costs $0.0076 per verdict, not $0.0
 about $0.87 to the $6.54 of the bench's own evals, or 13 %.
 
 [`verdicts.jsonl`](verdicts.jsonl) holds the 332 verdicts: the reader's, then the three votes of each judge, `P` for PASS and `F` for FAIL. The replies are in NormandErwan/claude-traces (private).
+
+## Doing it again
+
+[`compare_judges.py`](compare_judges.py) does all of it but the reading: it finds the replies in the traces, sends them to both judges, and computes the figures. Written after the test, it finds the same 332 replies
+and, from the stored votes, gives the same figures ([tests](test_compare_judges.py)). The task
+`recheck-judge-new-replies` says when to do it again.
+
+From the repository root, with `S=docs/evidence/2026-12-30-stronger-judge`, `W` a new folder outside the repository, and `T` a clone of NormandErwan/claude-traces:
+
+1. `python3 $S/compare_judges.py collect $W --traces $T --known $S/verdicts.jsonl` (add the `verdicts.jsonl` of each later comparison). It prints the new checks and the price. `--max-per-check 20` keeps one check from weighing too much.
+2. Give the owner the number of replies and the price (about $0.008 per reply, and 1,600 tokens per reply for the reader), then wait for the go-ahead.
+3. Start a fresh Opus agent, not a fork, with the text of `$W/reader-prompt.md` as its whole prompt. It writes `$W/reader-verdicts.jsonl`. Do it before the judges, so that nobody knows their votes.
+4. `python3 $S/compare_judges.py grade $W --max-cost-usd X`. If it stops, run the same command again: it goes on where it was.
+5. `python3 $S/compare_judges.py analyse $W --with $S/verdicts.jsonl`. Read the replies on which the judges disagree, and give the owner a few to settle.
+6. Copy `$W/verdicts.jsonl` to a new `docs/evidence/<date>-<topic>/` with a report on the model of the first one. Add the estimate and the actual cost to `costs.md` of claude-traces.
+
+The model of a judge changed -> step 1 with `--again $S/verdicts.jsonl` in place of `--known`: same 332 replies, reader's verdicts kept, so no step 3. Then step 4 with `--haiku MODEL` or `--sonnet MODEL`.

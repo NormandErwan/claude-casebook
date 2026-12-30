@@ -2,7 +2,7 @@
 - **Status:** ready
 - **Cost:** low
 - **Gain:** medium
-- **Context:** the judge is Haiku, then Sonnet on its FAILs (owner, 2026-12-30, #127, [report](../../docs/evidence/2026-12-30-stronger-judge/README.md)). `run` stops at the list of FAILs: the session copies each reply to a folder and launches `grade` for each check.
+- **Context:** the judge is Haiku, then Sonnet on its FAILs (owner, 2026-12-30, #127, [report](../../docs/evidence/2026-12-30-stronger-judge/README.md)). `run` stops at the list of FAILs: the session copies each reply to a folder and launches `grade` for each check, then corrects the totals of `compare` by hand. `text_judged` and `verdicts` of [`compare_judges.py`](../../docs/evidence/2026-12-30-stronger-judge/compare_judges.py) already find the text the judge read and refuse a result that is not whole.
 - **Next:** write the failing test: after a run with one FAIL of the judge, `run` grades that reply again and prints both verdicts.
 - **Done when:**
   - [ ] `run` grades each FAIL of the judge again with a second judge, within `--max-cost-usd`, and keeps both verdicts in its result files
