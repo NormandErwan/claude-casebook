@@ -26,7 +26,8 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 
 - `ab-test-instructions.py run` has Sonnet read the FAILs of the judge (Haiku) again, and `compare` counts Sonnet's
   verdict, instead of the agent reading each FAIL. Expect about $0.008 more per FAIL, taken from what the runs
-  left of `--max-cost-usd`. `--second-judge` names another model, or `none`.
+  left of `--max-cost-usd`. `--second-judge` names another model, or `none`. After another judge than Haiku, nothing is read
+  again unless you name the second one.
 - One or two runs without the change no longer count as a measured gap: they only show that the case can fail.
 
 ## [0.15.0] - 2026-12-27

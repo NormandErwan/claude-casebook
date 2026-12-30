@@ -20,7 +20,7 @@ usage:
   ab-test-instructions.py run ARM OUT.json --runs N --expect-runs TOTAL --max-cost-usd X
                           [--second-judge M] [--traces DIR] [plugin eval flags...]
       scored run with fixed flags; also writes OUT.runs.jsonl, has a second judge (default:
-      claude-sonnet-5-6; none: no second judge) read each FAIL of the judge again, and
+      claude-sonnet-5-6 after Haiku, no one after another judge; none: no one) read each FAIL of the judge again, and
       lists both verdicts, split votes first. Sonnet costs about $0.008 per FAIL, more for a
       long reply, paid from what the runs left of X. It is not launched when its estimated
       price is above that: an estimate, so X can be passed by a little. TOTAL: the agent
@@ -1354,7 +1354,7 @@ def run(args):
         os.rmdir(batch)
     if res is not None:
         if second != "none":
-            read_fails_again("run", out, second or SECOND_JUDGE, cap - (res.get("costUsd") or 0))
+            read_fails_again("run", out, second, cap - (res.get("costUsd") or 0), stopped=rc == 130)
         print_judge_fails("run", read_summary(out))
     report_secrets("run", [batch, out, summary_path(out)])
     sys.exit(rc if res is not None and not gap else rc or 1)
@@ -1365,8 +1365,8 @@ def run(args):
 
 SECOND_JUDGE = "claude-sonnet-5-6"
 # Kept aside per verdict on Sonnet 5.6, for three votes: $0.0076 measured on ordinary
-# replies, $0.0135 on texts of 3,900 characters (reply and check).
-VERDICT_USD, CHARACTER_USD = 0.008, 0.000002
+# replies, up to $3.5 per million characters on texts of 3,900 (reply and check).
+VERDICT_USD, CHARACTER_USD = 0.008, 0.0000035
 PRICES = {"haiku": 1, "sonnet": 1, "opus": 2}  # against Sonnet, 2026-12-10; 4 for any other
 
 
@@ -1400,7 +1400,8 @@ def text_judged(trace, focus, evidence):
         raise ValueError(f"cannot find what the judge read: focus {focus!r}")
     if not text.strip():
         raise ValueError("the judge read an empty text")
-    if not text.strip().startswith((evidence or "").strip()[:300]):
+    start, whole = (evidence or "").strip()[:300], len(evidence or "") < 300
+    if start and not (text.strip() == start if whole else text.strip().startswith(start)):
         raise ValueError("the kept text is not the text the judge read")
     return text
 
@@ -1427,18 +1428,22 @@ def fails_to_read(res, rows):
     return todo, lost
 
 
-def read_fails_again(cmd, out, judge, left):
-    """Have `judge` read the FAILs of the result `out` that have no second verdict, for at
-    most `left` dollars, and add its verdicts to the summary. True when none is left."""
-    rows = read_summary(out)
+def read_fails_again(cmd, out, named, left, stopped=False):
+    """Have the second judge, `named` or else SECOND_JUDGE, read the FAILs of the result `out`
+    that have no second verdict, for about `left` dollars at most, and add its verdicts to
+    the summary. True when none is left."""
+    rows, judge = read_summary(out), named or SECOND_JUDGE
+    first = (rows[0].get("judge") if rows else None) or "haiku"
     todo, lost = fails_to_read(read_result(out), rows)
     again = f"`ab-test-instructions.py regrade {out} --max-cost-usd X"
     again += "`" if judge == SECOND_JUDGE else f" --second-judge {judge}`"
     price = estimate(todo, judge)
-    if todo and same_model(judge, rows[0].get("judge") or "haiku"):
-        # Read twice by one judge, a FAIL gets a second chance that a PASS does not get.
-        lost.append(f"{judge} was already the judge; `--second-judge` names a stronger one")
-    elif todo and STOPPED:
+    # Read again by the same judge or a weaker one, a FAIL gets a second chance by luck.
+    if todo and not named and "haiku" not in first.split("-"):
+        lost.append(f"the judge was {first}, not Haiku: name a stronger one with `--second-judge`")
+    elif todo and same_model(judge, first):
+        lost.append(f"they would be read by the same judge, {first}")
+    elif todo and (stopped or STOPPED):
         lost.append(f"interrupted. {again}")
     elif todo and left < price:
         lost.append(f"{len(todo)} to read for about ${price:.3f}, ${max(left, 0):.3f} left: {again}")
@@ -1492,7 +1497,8 @@ def regrade(args):
     if unknown:
         die("regrade", f"unknown flag {', '.join(unknown)}")
     left = dollars("regrade", flags)
-    judge = take_flag(flags, "--second-judge")[0] or SECOND_JUDGE
+    named = take_flag(flags, "--second-judge")[0]
+    judge = named or SECOND_JUDGE
     if read_result(out) is None or not os.path.exists(summary_path(out)):
         die("regrade", f"{out}: no readable result of `run`, or no {summary_path(out)} beside it")
     if not all("judge_fails" in row for row in read_summary(out)):
@@ -1502,7 +1508,7 @@ def regrade(args):
     if others:
         die("regrade", f"{', '.join(others)} already read FAILs of {out}: keep the same second judge")
     move_tmpdir()
-    whole = read_fails_again("regrade", out, judge, left)
+    whole = read_fails_again("regrade", out, named, left)
     print_judge_fails("regrade", read_summary(out))
     sys.exit(0 if whole else 1)
 
@@ -1534,7 +1540,7 @@ def judge_warnings(arms):
     out = []
     if any(left.values()):
         out.append("WARNING FAILs of the judge not read again by a second judge, counted as they are ("
-                   + ", ".join(f"{l}: {n}" for l, n in left.items() if n) + "): run `regrade` on these results, unless the first judge was already the stronger one")
+                   + ", ".join(f"{l}: {n}" for l, n in left.items() if n) + "): run `regrade` on these results; if the first judge was not Haiku, name a stronger one with `--second-judge`")
     if len(set().union(*judges.values())) > 1:
         out.append("WARNING second judges differ: " + ", ".join(f"{l}: {' + '.join(sorted(j))}" for l, j in judges.items() if j))
     return out

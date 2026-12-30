@@ -1856,6 +1856,7 @@ class SecondJudgeTest(Base):
 
     def test_reply_that_cannot_be_read_again_is_said(self):
         for focus, evidence, why in (("last_message", "another text", "not the text the judge read"),
+                                     ("last_message", "a good", "not the text the judge read"),
                                      ({"source": "file", "path": "gone.md"}, "", "gone.md is not in the kept files"),
                                      # A link the agent made must not send a file of the machine to the judge.
                                      ({"source": "file", "path": "outside"}, "", "outside is not in the kept files"),
@@ -1888,7 +1889,7 @@ class SecondJudgeTest(Base):
 
     def test_budget_grows_with_the_text_and_the_price_of_the_judge(self):
         for reply, judge, cap, launches in (("good " * 100, "claude-sonnet-5-6", "0.03", 2), ("good " * 100, "claude-opus-5-6", "0.025", 1),
-                                            ("good " * 100_000, "claude-sonnet-5-6", "0.9", 1)):
+                                            ("good " * 10_000, "claude-sonnet-5-6", "0.15", 1)):
             with self.subTest(judge=judge, length=len(reply)):
                 if os.path.exists(self.log):
                     os.remove(self.log)
@@ -1899,13 +1900,26 @@ class SecondJudgeTest(Base):
 
     def test_a_judge_does_not_read_its_own_fails_again(self):
         # Its FAILs alone would get a second chance: the scores would rise by luck.
-        for judge in ("sonnet", "claude-sonnet-5-6"):
+        for judge in ("sonnet", "claude-sonnet-5-6", "claude-opus-5-6"):  # nor does a weaker one overrule it
             with self.subTest(judge=judge):
                 self.pilot("--judge-model", judge)
                 r = self.launch(self.fails(self.REPLY), "--expect-runs", "1", "--judge-model", judge, out=f"{judge}.json")
-                self.assertIn("already the judge", r.stderr)
+                self.assertIn("not Haiku", r.stderr)
                 self.assertEqual(self.seconds(judge), [None])
-                self.assertIn("already the judge", self.refused("regrade", self.p(f"{judge}.json"), "--max-cost-usd", "1").stderr)
+                self.assertIn("not Haiku", self.refused("regrade", self.p(f"{judge}.json"), "--max-cost-usd", "1").stderr)
+                self.assertIn("read by the same judge", self.refused("regrade", self.p(f"{judge}.json"), "--max-cost-usd", "1",
+                                                                     "--second-judge", judge).stderr)
+        self.assertFalse(os.path.exists(self.p("arm")))
+
+    def test_a_second_judge_named_reads_the_fails_of_any_first_judge(self):
+        self.pilot("--judge-model", "sonnet")
+        self.launch(self.fails(self.REPLY), "--expect-runs", "1", "--judge-model", "sonnet", "--second-judge", "claude-opus-5-6")
+        self.assertTrue(self.seconds()[0]["passed"])
+
+    def test_an_interrupted_claude_stops_the_second_launch(self):
+        r = self.cli("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_RC="130", **self.fails(self.REPLY))
+        self.assertIn("interrupted", r.stderr)
+        self.assertEqual(self.seconds(), [None])
 
     def test_fails_of_a_trace_that_cannot_be_summarised_are_read_again(self):
         env = self.fails(self.REPLY)
