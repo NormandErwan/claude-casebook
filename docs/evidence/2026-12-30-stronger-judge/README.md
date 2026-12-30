@@ -34,6 +34,8 @@ This report has Haiku 5.5 and Sonnet 5.6 grade the same 332 stored replies.
 | `names-effect` | 8 | 1 | 1 |
 | 19 others | 191 | 0 | 0 |
 
+What these mistakes cost a series, in chances of seeing a real gap: [table](../2026-12-29-evidence-threshold/README.md#when-the-judge-makes-mistakes).
+
 ## How sure is it?
 
 The main test swaps the two judges for a whole check at a time, and counts how often luck alone gives a gap this large. It was fixed before any verdict, with a threshold of 0.05.
@@ -52,7 +54,8 @@ Neither half is enough alone by check: too few checks have errors. Both point th
 
 - **The reader is a Claude model too,** and an Opus one: a blind spot it shares with Sonnet stays invisible. The session that ran the test read the deciding passages of the 21 replies on which the judges
   disagree. It sides with the reader on 20, and finds the last one debatable: the only reply where Sonnet alone is counted wrong (`names-effect`). The owner had already settled four of the 21 on 2026-12-24, all as the reader and Sonnet do:
-  the three of [`names-assigned-branch`](../2026-12-24-eval-noise/README.md#result) and the one of [`rubric`](../2026-12-25-weak-skill-detection/README.md#result).
+  the three of [`names-assigned-branch`](../2026-12-24-eval-noise/README.md#result) and the one of [`rubric`](../2026-12-25-weak-skill-detection/README.md#result). On 2026-12-30, the owner also gave a PASS
+  to a reply of `explains-the-gap` that Haiku had failed.
 - **The reader of the 69 new verdicts knew a little.** Its starting context mentioned that Haiku had known errors, but no expected verdict of a reply it read.
 - **Each check is judged on the text of the day.** Three checks of `backlog` were made clearer since, and Haiku then made [no error](../2026-12-25-reworded-judge-checks/README.md) on them. The gain of Sonnet is
   on checks nobody has reworded yet.

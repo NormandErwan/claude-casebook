@@ -19,6 +19,19 @@ class PValue(unittest.TestCase):
         self.assertAlmostEqual(t.p_value(9, 10, 2, 7), t.p_value(2, 7, 9, 10))
 
 
+class Judged(unittest.TestCase):
+    def test_reported_rate(self):
+        self.assertEqual(t.judged(.7, (0, 0)), .7)
+        self.assertAlmostEqual(t.judged(1, (.1, .3)), .9)
+        self.assertAlmostEqual(t.judged(0, (.1, .3)), .3)
+        self.assertAlmostEqual(t.judged(.5, (.1, .3)), .6)
+
+    def test_mistakes_hide_a_drop(self):
+        see = lambda e: t.staged(t.judged(1, e), t.judged(.5, e), .05, 3)[0]
+        self.assertAlmostEqual(see((0, 0)), .94, delta=.006)
+        self.assertLess(see(t.JUDGES["Haiku"]), see(t.JUDGES["Sonnet"]))
+
+
 class Laws(unittest.TestCase):
     def test_law_sums_to_one_and_keeps_the_rate(self):
         for rho in (0, .1, .3):

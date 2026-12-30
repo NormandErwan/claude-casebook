@@ -10,6 +10,9 @@ from math import comb, exp, lgamma
 RATES = [i / 100 for i in range(101)]
 SIZES = (5, 10, 15, 20, 30, 40, 60)
 DROPS = ((1, 0), (1, .2), (1, .5), (.9, .5), (.9, .7), (1, .8))
+# (share of good replies failed, share of bad replies passed), from docs/evidence/2026-12-30-stronger-judge/
+JUDGES = {"Perfect judge": (0, 0), "Haiku": (18 / 235, 7 / 97), "Haiku, its FAILs read again by Sonnet": (1 / 235, 7 / 97),
+          "Sonnet": (2 / 235, 4 / 97), "Haiku on one unclear check": (5 / 11, 0)}
 
 
 @functools.lru_cache(None)
@@ -71,6 +74,12 @@ def staged(p, q, alpha, stages, rho=0, step=5):
         found += sum(after[k] for k in clear)
         going = {k: w for k, w in after.items() if k not in clear}
     return found, runs
+
+
+def judged(p, judge):
+    """Pass rate the judge reports for a true rate p."""
+    wrong_fail, wrong_pass = judge
+    return p * (1 - wrong_fail) + (1 - p) * wrong_pass
 
 
 def holm(values):
@@ -136,3 +145,6 @@ if __name__ == "__main__":
     table(["Cases", "5 runs, p < 0.05", "10 runs", "20 runs", "corrected p of 5 of 5 against 0 of 5 on one case"],
           [(k, *(pct(1 - (1 - worst_false_alarm(n, n, .05)) ** k) for n in (5, 10, 20)),
             f"{holm([p_value(5, 5, 0, 5)] + [1] * (k - 1))[0]:.3f}") for k in (1, 3, 6, 7, 10)])
+    print("## Judge that makes mistakes, as often on both versions: chance of seeing a drop, p < 0.05, 3 stages of 5\n")
+    table(["Judge", *map(name, DROPS)],
+          [(j, *(pct(staged(judged(p, e), judged(q, e), .05, 3)[0]) for p, q in DROPS)) for j, e in JUDGES.items()])
