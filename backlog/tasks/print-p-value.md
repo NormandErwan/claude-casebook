@@ -22,8 +22,8 @@
 - **Next:** write the failing test: 5 of 5 against 0 of 5 prints 0.008, and 5 of 5 against 2 of 5 prints 0.17.
 - **Done when:**
   - [ ] `compare` adds up the files of one arm, and prints the p-value of each deciding check named, never of the others
-  - [ ] it refuses a look other than 5 or 15 runs per version, or arms with different numbers of runs
-  - [ ] it says which look this is and concludes: clear gap, go on to 15, or no gap seen
+  - [ ] it refuses arms with different numbers of runs
+  - [ ] at 5 and 15 runs per version, it says which look this is and concludes: clear gap, go on to 15, or no gap seen; at any other number, it prints the p-value and says that the procedure gives no conclusion there (`detect-badly-worded-rule` and `compare-real-claude-md` plan 20 runs)
   - [ ] the skill, `SPEC.md` and the report state the new procedure, with the figures above recomputed by a script
   - [ ] below the threshold or not, the output never says that the texts are the same
   - [ ] `scripts/test_cli.py` passes
