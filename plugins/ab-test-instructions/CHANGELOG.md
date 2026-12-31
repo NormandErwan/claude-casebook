@@ -32,6 +32,8 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   passes less often with the change, the agent reads the failed replies, then proposes a new series to you.
 - The skill asks to run the older cases again when a tested text is reworded, not only the case for the new behaviour. This is a new series,
   with its own go-ahead.
+- The skill asks to start both versions side by side in each launch, or less than an hour apart, and to run the old version again
+  instead of reusing the results of an earlier series.
 - The skill asks to check that the agent could do what a case forbids. Otherwise, an agent that holds back proves nothing.
 
 ### Changed

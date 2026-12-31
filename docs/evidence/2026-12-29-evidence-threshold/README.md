@@ -168,7 +168,7 @@ The bench's own evals stand on one or two runs without the plugin per case ([rep
 ## Limits
 
 - **Runs are taken as independent.** The last column of the options shows what a slight correlation does. A batch is a group of runs launched together. At p < 0.05, 20 runs per version in one batch would give 20 % of false alarms,
-  against 5 % in four batches of 5. The task `check-runs-independent` is to measure this correlation.
+  against 5 % in four batches of 5. A [later test](../2026-12-31-runs-launched-together/README.md) found no such correlation, and excludes only those above about 0.16.
 - **The p-value covers luck only.** A check that is wrong or a setup that differs by accident gives false gaps that no number of runs removes.
 - **The true rates are examples.** Before a test, nobody knows whether a rule will move a case from 50 % to 100 % or from 70 % to 90 %.
 

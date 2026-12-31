@@ -8,7 +8,7 @@
 - **Method:**
   1. Settle where the shop repository of the standalone check lives, so that real sessions can open it.
   2. One case, one model (Haiku 5.5, half a cent per run in the standalone check), the same tools everywhere, with and without the rule. The main check is a script (is the change logged?), so the choice of the judge does not matter.
-  3. Bench and `claude -p`: 20 runs per version each, in 4 batches of 5 (80 runs).
+  3. Bench and `claude -p`: 20 runs per version each, in 4 batches of 5 (80 runs). Start the two ways side by side; no wait is needed between batches ([report](../../docs/evidence/2026-12-31-runs-launched-together/README.md)).
   4. Real sessions: 4 with the rule and 4 without. That is a coarse check: it sees only a near-total disagreement. A session started by another session carries a mark that can change what it does ([report](../../docs/evidence/2026-12-24-eval-vs-sessions/README.md)): the owner chooses in the test plan between launching them by hand and accepting that limit.
   5. Main result: the gap between ways with the rule, with its confidence interval. A high p-value does not prove that two ways are equal, so the report gives the largest gap still possible.
   6. Cost: $1.50 to $4, a weak estimate, since real sessions were only priced on Sonnet.
