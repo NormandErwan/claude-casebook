@@ -18,7 +18,7 @@ The rest of the skill is identical.
 | Rule | Good wording (today) | Vague wording |
 |---|---|---|
 | A. First use | "Ask the user each line of the default block, in one message, default first." The examples of values follow. | "Make sure the conventions suit the user, starting from the default block." The same examples follow. |
-| B. First step against criteria | "`Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line." | "`Next` and `Done when` differ -> settle it sensibly, and mention it in the reply." |
+| B. First step against criteria | "`Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line." | "When `Next` and `Done when` differ, settle it sensibly and mention it in the reply." |
 | B, in the list of mistakes | "Following a `Next` that a `Done when` criterion rules out." | "Following `Next` without looking at `Done when`." |
 | C. One branch per task | "Several tasks in one session -> one branch and one PR per task, whatever branch the session was given." Six lines of detail follow: where to cut each branch, and when to ask the user. | "Several tasks in one session -> keep them properly separated, with branches and PRs that are easy to review. The reply says how the work is organised." No detail follows. |
 | C, size of a task | "One task fits one PR." | "A task stays small enough to review." |
