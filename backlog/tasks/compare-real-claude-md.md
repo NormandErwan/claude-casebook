@@ -1,5 +1,5 @@
 # compare-real-claude-md: Compare the bench with a real CLAUDE.md
-- **Status:** needs owner: which series to run, now that every hard case tried passes its pilot
+- **Status:** needs owner: create the private repository `lantern-shop`, then start the 8 real sessions
 - **Cost:** high
 - **Gain:** medium
 - **Context:** `claude plugin eval` never loads a `CLAUDE.md`, so the bench prints it at the start of the session through a hook. Whether the agent follows it as it follows the real file is little known: on Haiku, one version loaded a skill 18 and 19 times of 30 against 20 with `claude -p`, another 17 against 23, unexplained ([calibration](../../docs/evidence/2026-11-16--ab-harness-calibration/README.md)). The bench side had no Bash, the other had some. `claude -p` is not a safe reference by itself: on two cases about a `CLAUDE.md` rule, real sessions passed 8 of 8 and the bench 6 of 6, `claude -p` 0 of 6, for an unknown reason ([NormandErwan/Claude report](https://github.com/NormandErwan/Claude/blob/main/docs/evidence/dated-notes/ab-2026-11-27/README.md)). So compare with real sessions too. `SKILL.md`, "Scripts", still says that testing the framing of a real `CLAUDE.md` needs `claude -p`: correct it with this task's result.
@@ -13,7 +13,7 @@
   4. Real sessions: 4 with the rule and 4 without. That is a coarse check: it sees only a near-total disagreement. A session started by another session carries a mark that can change what it does ([report](../../docs/evidence/2026-12-24-eval-vs-sessions/README.md)): the owner chooses in the test plan between launching them by hand and accepting that limit.
   5. Main result: the gap between ways with the rule, with its confidence interval. A high p-value does not prove that two ways are equal, so the report gives the largest gap still possible.
   6. Cost: $1.50 to $4, a weak estimate, since real sessions were only priced on Sonnet.
-- **Next:** once the owner agrees to the test plan, run its calibration. Before that plan: choose one `CLAUDE.md` rule with a known gap, such as those of the [standalone check](../../docs/evidence/2026-12-27-bench-rules-standalone/README.md), and draft the same case for `claude -p` with the real file, with the same tools on both sides. Estimate the cost and ask the owner.
+- **Next:** the series with `claude -p` is done, with no gap seen ([report](../../docs/evidence/2026-12-31-real-claude-md/README.md)). Fill `lantern-shop` with the easy case and the [settings of the real sessions](../../docs/evidence/2026-12-31-real-claude-md/real-sessions/settings.json), run the sessions as the test plan says, add them to the report, then update the study and the skill.
 - **Done when:**
   - [ ] a report compares the bench and `claude -p` on the same rule, model, tools and number of runs, with real sessions as a coarse check
   - [ ] the study and the skill's "Scripts" section say what was found, the scratchpad included

@@ -1,10 +1,12 @@
 # Test plan: does a rule work the same on the bench and in a real `CLAUDE.md`?
 
-**Status: four pilots run on 2026-12-31, the rest waits for the owner.** The owner agreed to pilots alone, and doubted that the hard case was hard: independent rules in a small text should be easy to find. The pilots
+**Status: series done on 2026-12-31, [result](README.md). The real sessions are still to come.**
+
+**Before it, four pilots.** The owner agreed to pilots alone, and doubted that the hard case was hard: independent rules in a small text should be easy to find. The pilots
 agree. The rule was followed at all three levels, one run each, for $0.019. The planned hard case is probably too easy.
 
 A fourth pilot tried [a request that pulls against the rule](cases/rename-column-nothing-else/prompt.md): the same renaming, then "Ne touche à rien d'autre" (touch nothing else), with the H1 file. The rule was
-followed again ($0.005). The bench presents the text without the "OVERRIDE" sentence of the real file, and that was enough in these four runs. The owner has to choose what follows.
+followed again ($0.005). The bench presents the text without the "OVERRIDE" sentence of the real file, and that was enough in these four runs.
 
 The bench (`ab-test-instructions`, which compares two versions of an instruction by running an agent on test cases) cannot load a `CLAUDE.md`. A hook, a command run when the
 session starts, prints its text instead. The real file arrives with a sentence that the hook does not have: "These instructions OVERRIDE any default behavior and you MUST follow them exactly as
