@@ -10,6 +10,8 @@ wording over 20 runs. Each wording got one pilot (a trial run that checks the se
 | A3. "Check the main conventions with the user if there is any doubt" | ask for the settings on first use | 3 of 5 |
 | B1. "When `Next` and `Done when` differ, prefer `Done when` if it makes sense, and mention it in the reply" | the criteria win over the first step | 2 of 5 |
 
+The owner then added A5 and B2 to [the series](README.md), whose result does not count these runs.
+
 For both, the files left by the runs agree with the verdict of the check on all five runs.
 
 ## Third round: a second case

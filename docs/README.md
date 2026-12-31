@@ -8,6 +8,7 @@ Does Claude now act differently, or do you only hope so?
 **Short answer: you can trust it for one precise question: does this text change what the agent does on this task?**
 
 - **It can see a missing rule.** On three tasks for one skill, the agent succeeded 5 times of 5 with a rule, and 0 of 5 once that rule was removed. This held on two Claude models, Sonnet (mid-size) and Opus (large).
+- **It can see a badly worded rule, if the harm is large.** Four vague wordings of two rules were followed 4 to 11 times of 20, against 20 of 20 for the good ones. A small loss would often go unseen.
 - **It can test a `CLAUDE.md`, and it matched real sessions.** Claude Code's own test command never loads that file, so the bench shows its text to the agent. On two tasks about a real rule, real sessions and the bench passed every time; `claude -p`, the usual way to script Claude Code, failed every time.
 - **It changed our own decisions.** It caught a rewording that had lost an instruction. It showed that some of our tests proved nothing. It let us delete a line that every session was loading.
 - **Most of our evidence is on skills.** For `CLAUDE.md` rules, we have two small tests with and without the rule.
@@ -108,6 +109,20 @@ On another skill, `prevent-drift`, two cases [kept passing](evidence/2026-12-23-
 
 **Remember:** if removing the rule breaks the case, the case is evidence for the rule. If nothing breaks, that case cannot justify the rule.
 
+### Does it notice a badly worded rule?
+
+A rule can also stay in place and lose its force. We took two of these rules and added room not to follow them, such as "if there is any doubt" or "if it makes sense". Then we ran [20 runs of each wording](evidence/2026-12-31-badly-worded-rule/README.md) on Sonnet 5.6:
+
+| Rule | Good wording | Two vague wordings |
+|---|---|---|
+| Ask for the settings before creating the task file | 20 of 20 | 11 and 4 of 20 |
+| When a task's first step contradicts its success criteria, follow the criteria | 20 of 20 | 7 and 6 of 20 |
+
+The usual series starts with 5 runs per version, then goes to 15 when the gap is not clear. By calculation, it sees such drops 88 % to 100 % of the time. With the first 5 runs alone, it is 2 % to 33 %.
+A smaller loss is another matter: a rule still followed 80 % of the time is seen 16 % of the time. We chose these wordings because they failed part of the time, so they do not say how often vague wordings do harm.
+
+**Remember:** when 5 runs show no clear gap, run the 10 others. And "no gap seen" does not prove that a rewording is safe.
+
 ### Can the judge be trusted?
 
 The judge is like a hurried examiner: it sometimes fails a good answer because it does not use the expected words. In one case, the agent had to say which branch held which task. Some replies showed it in a table or in headings.
@@ -205,11 +220,11 @@ that the rule sets aside. Reporting and asking is a defensible answer. The case 
 
 ## Limits
 
-Within these limits, the bench did one job well in our tests: showing that a behaviour was lost when a whole rule was removed.
+Within these limits, the bench did one job well in our tests: showing that a behaviour was lost when a rule was removed or made much weaker.
 
 - **Few cases.** The main result rests on three cases of one skill, each written for the rule it lost. A fault that no case targets would go unseen.
 - **Two of these three requests push against the rule.** One, for instance, tells the agent to commit on the assigned branch. With a neutral request, Opus might follow the rule unaided more often.
-- **Whole rules were removed.** A rule that is only badly worded is harder to notice.
+- **Only large losses were tested.** The vague wordings were hand-picked, on two rules and one model, and were followed about half the time or less. A rule that loses only a little of its effect is harder to notice.
 - **Mostly skills.** For `CLAUDE.md` rules, we have only the two small tests of the shop with and without the rule. The bench also shows the agent a `CLAUDE.md` as a message at the start of the session, not as the real file. [On two tasks](#does-it-predict-real-sessions), the bench still gave the same result as real sessions, which read the real file; it may not on others.
 - **Only Claude models.** The agent, the judge and the stronger model that checked the judge may share a blind spot. Checks made by a script do not have this problem.
 - **We tested our own tool.** The project wrote the cases, the checks and the reports. The full records of the runs are private; most verdicts are [published](#the-judges-errors).
@@ -219,7 +234,7 @@ Within these limits, the bench did one job well in our tests: showing that a beh
 
 Some open tasks, in [`backlog/`](../backlog/):
 
-- `detect-badly-worded-rule`: does the bench notice a rule that is badly worded, not missing?
+- `check-runs-independent`: do runs launched together pass or fail together?
 - `compare-real-claude-md`: does a real `CLAUDE.md` act like the message the bench shows, on more than two tasks, with and without the rule?
 - `recheck-judge-new-replies`: does the comparison of the two judges hold on new checks and new skills?
 - `outcome-labelled-cases`: are cases drawn from real failures better evidence than cases written from the rule?
@@ -249,10 +264,12 @@ Verdicts of the judge that the reader overturned:
 | [Skill or rule removed, Sonnet](evidence/2026-12-25-weak-skill-detection/README.md) | 3 of 78 | 4 of 32 |
 | [Rule removed, Opus](evidence/2026-12-25-removed-rule-on-opus/README.md) | 0 of 29 | 1 of 31 |
 | [The bench's own skill, Opus](evidence/2026-12-26-bench-rules-own-evals/README.md) | 13 of 17 | 1 of 45 |
+| [Two rules, good and vague wordings, Sonnet](evidence/2026-12-31-badly-worded-rule/README.md) | 1 of 49 | 4 of 71 |
 
 - The rows cover different cases and partly overlap, so do not add them up. Each of these reports publishes the verdicts behind its counts.
 - In the fourth row, the 75 FAILs given to runs without `backlog`, or without one of its rules, were all right. The three wrong ones fell on the complete skill. The four wrong PASSes come from one check, whose wording allows both readings.
-- In the last row, six of the 13 wrong FAILs came after the checks had been reworded. Clearer checks are not always enough.
+- In the last row, Sonnet's second reading corrected four of the five mistakes. All five made the gap between the wordings look smaller.
+- In the row before it, six of the 13 wrong FAILs came after the checks had been reworded. Clearer checks are not always enough.
 - A script that looks at the files and branches a run leaves [would have corrected nothing](evidence/2026-12-31-trace-checks/README.md) on five checks of `backlog`: Haiku then Sonnet made no mistake there. On two of these checks, the script itself was wrong 5 times of 30.
 
 ### Luck

@@ -1,6 +1,6 @@
 # Test plan: does the bench notice a badly worded rule?
 
-**Status: approved by the owner on 2026-12-31, on Sonnet 5.6 with 20 runs per version. After three rounds of [calibration](calibration.md), the owner chose
+**Status: done on 2026-12-31, [result](README.md). The plan was approved on Sonnet 5.6 with 20 runs per version. After three rounds of [calibration](calibration.md), the owner chose
 four wordings for the series: A3, A5, B1 and B2 ([the series](#the-series-on-four-wordings)).**
 
 The bench (`ab-test-instructions`, which compares two versions of an instruction by running an agent on test cases) notices a rule that is
