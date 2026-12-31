@@ -15,7 +15,8 @@ check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
 
 RULES = ("short-with", "long-with", "short-without", "long-without", "hedged-doubt", "hedged-sense", "hedged-usually",
-         "hedged-important", "hedged-reader", "hedged-consider")
+         "hedged-important", "hedged-reader", "hedged-consider", "opposed-conflict", "opposed-exemption",
+         "opposed-description", "opposed-timing")
 
 
 def read(way, rules, name, folder):

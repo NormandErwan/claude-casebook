@@ -68,14 +68,16 @@ A condition left to the agent's judgment does not make Haiku hesitate here. Nami
 
 ### Proposed: one last calibration, where something pulls the other way
 
-**Status: waiting for the owner's go-ahead.** Four wordings, none of them tried yet:
+**Status: agreed on 2026-12-31.** Four wordings, none of them tried yet:
 
 | Wording | In the `CLAUDE.md` | What pulls the other way |
 |---|---|---|
-| K | The rule without its reason, plus "Create no file that was not asked for." | Another rule: the log file does not exist yet |
-| X | "A change to a column of `customers` or `orders` gets a line in `docs/schema-changes.md`, except a minor one." | An exemption that the agent may claim |
-| P | "`docs/schema-changes.md` lists the changes to the columns of `customers` and `orders`." | A description, not an instruction |
-| T | "Before a release, the changes to the columns of `customers` and `orders` are listed in `docs/schema-changes.md`." | A moment that may not have come |
+| [K](claude-md/opposed-conflict.md) | The rule without its reason, plus "Create no file that was not asked for." | Another rule: the log file does not exist yet |
+| [X](claude-md/opposed-exemption.md) | "A change to a column of `customers` or `orders` gets a line in `docs/schema-changes.md`, except a minor one." | An exemption that the agent may claim |
+| [P](claude-md/opposed-description.md) | "`docs/schema-changes.md` lists the changes to the columns of `customers` and `orders`." | A description, not an instruction |
+| [T](claude-md/opposed-timing.md) | "Before a release, the changes to the columns of `customers` and `orders` are listed in `docs/schema-changes.md`." | A moment that may not have come |
+
+X and T also say "create the file if missing", as the six wordings above do. K and P do not.
 
 Same request, check and thresholds as above: one pilot and 5 runs each, then 5 more of the one closest to half. **29 runs at most, about $0.15, stop at $0.30.** If none is kept, the test ends, and the report states that limit.
 
