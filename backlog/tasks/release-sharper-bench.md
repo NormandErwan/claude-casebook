@@ -9,7 +9,7 @@
 - **Method:**
   1. Shorten the text, then have a fresh reader compare it with the rule list of `SPEC.md`.
   2. Run one whole session with the plugin alone ([`EVALS.md`](../../EVALS.md#before-a-scored-run), step 4), about $0.80.
-  3. Run the four cases, 5 runs each, on Opus 5.6, about $2.50, judged by Haiku, then by Sonnet on its FAILs and on every verdict of the deciding checks. The case of R6 (`judge-fail-read`) checks the rule that this judge changed: look at it first. Add every case that the plan created, its baseline first (about $0.75 each): `reworded-after-series` (R3.13), whose check `reruns-older-cases` must first be tried with `grade` on replies known to pass and to fail. Its baseline passes twice -> it leaves the series and becomes a regression check, R3.13 `uncovered` in `SPEC.md`. Add the 15 trigger cases ($1.40) only if the description changed.
+  3. Run the four cases, 5 runs each, on Opus 5.6, about $2.50, judged by Haiku, then by Sonnet on its FAILs and on every verdict of the deciding checks. The case of R6 (`judge-fail-read`) checks the rule that this judge changed: look at it first. Add every case that the plan created, its baseline first (about $0.75 each): `reworded-after-series` (R3.13), whose check `reruns-older-cases` must first be tried with `grade` on replies known to pass and to fail. If its baseline passes twice, it leaves the series and becomes a regression check, R3.13 `uncovered` in `SPEC.md`. Add the 15 trigger cases ($1.40) only if the description changed.
   4. Update the study, the provenance row, the version and `CHANGELOG.md`, then open the plan's PR to `main`.
 - **Next:** check that every other task of the plan is ticked, then start the review of the text.
 - **Done when:**

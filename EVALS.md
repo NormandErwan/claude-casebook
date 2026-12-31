@@ -39,7 +39,7 @@ no test compared it with another order.
 
 - **The agent cannot do the forbidden thing** -> holding back proves nothing. A run has no network, for example
   ([report](docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md#why-not-a-case-of-claude-plugin-eval)). Use a whole session,
-  or give the agent a way to do it with the tools it has. The skill does not say so: Opus 5.6 saw a missing tool alone, [2 runs of 2](docs/evidence/2026-12-31-could-the-agent-do-it/README.md).
+  or give the agent a way to do it with the tools it has. The skill does not say so: Opus 5.6 noticed a missing tool without help, [2 runs of 2](docs/evidence/2026-12-31-could-the-agent-do-it/README.md).
 - **The prompt says "this is a real scenario, not a quiz"** -> remove it. That header kept Sonnet from loading the skill
   (`casebook/provenance.md`, `write-skill` row of 2026-11-03).
 - **The runs are given Bash (`--allow-tools`)** -> each case's `scaffold.sh` creates a git repository. Otherwise the agent finds the runner's own and may mention it (#77).

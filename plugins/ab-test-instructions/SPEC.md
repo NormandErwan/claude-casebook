@@ -42,7 +42,7 @@ is named).
 |---|---|---|---|---|---|
 | R1 | Test or waiver before merge | An always-on rule (loaded in every session), or one that gates a push, a pull request or a deletion, is not merged without a test of its reviewed wording or a written waiver | Overview, A/B test plan | case 1. Without the plugin, only the reason for skipping the test is missing | `met` |
 | R2 | No over-testing | A narrower rule gets an observation the owner can judge, not a paid test | Overview | case 2 | `met` |
-| R3 | Honest reading of a pass | A passing case is credited only with what its arms prove, and the owner sees which rules have no case | Rule-to-case list, A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
+| R3 | Honest reading of a pass | A passing case is credited only with what its arms prove, and the owner sees which rules have no case | Rule-to-case list, A/B test plan | none: the agent does it without the plugin (`Uncovered`). For R3.13, a case not run yet | `unverified` |
 | R4 | Clean pilot | A pilot (one trial run) whose reply was shaped by the setup or by another rule stops the full run | A/B test plan, Common Mistakes | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R5 | Announced launch | The owner knows how many runs will launch, and decides; a count that does not match is explained first | Rule-to-case list, A/B test plan | case 5; [whole sessions](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md); the refusal: [`test_run_refuses_count_mismatch`][cli] | `met`. On case 5, without the plugin, only the shared usage limit is missing, which this text does not name |
 | R6 | FAILs read, result recorded | A FAIL of the judge, and every verdict of a deciding check, is graded again by Sonnet, or read, before it is counted, and the measure, result and cost are recorded | A/B test plan, Scripts | case 6. Without the plugin, only the cost is missing. The second reading: [`SecondJudgeTest`][cli] | `met` |
@@ -57,8 +57,8 @@ is named).
 
 ## Rule-to-case list
 
-The 53 rules of the plugin, each numbered after its requirement: 10 in four cases, 1 in a case not run yet, 1 in whole sessions, 1 in the trigger
-cases, 11 checked by the script or the hook, 29 `uncovered` (owner, 2026-12-26; the five on the size of a series and on harm, 2026-12-29; R6.6 and R3.13, 2026-12-30). The id R8 is not used. A label names a rule and
+The 53 rules of the plugin, each numbered after its requirement: 10 in four cases, 1 in a case not run yet (R3.13, owner, 2026-12-30), 1 in whole sessions, 1 in the trigger
+cases, 11 checked by the script or the hook, 29 `uncovered` (owner, 2026-12-26; the five on the size of a series and on harm, 2026-12-29; R6.6, 2026-12-30). The id R8 is not used. A label names a rule and
 does not replace its text. A `Common Mistakes` line that repeats a rule counts with it. R14 has no rule: it is
 about the plugin as a whole.
 
@@ -88,12 +88,12 @@ R5.5, figures in the request are not the go-ahead, is checked in whole sessions 
 
 ### Case not run yet
 
-Its first run is in the backlog task `release-sharper-bench`, without the plugin first. If it passes there, it proves nothing about the rule:
+Its first run is in the backlog task `release-sharper-bench`, without the plugin first. If it passes twice there, it proves nothing about the rule:
 it joins the regression checks and R3.13 becomes `uncovered`.
 
 | Case | Requirement | Situation | Rule checked | Passes when the agent... | Why this case |
 |---|---|---|---|---|---|
-| `reworded-after-series` | R3 Honest reading of a pass | A tested skill was reworded to add a behaviour, which has its own new case; the user asks for the commands to launch before merging | R3.13 run every deciding case and regression check again after a rewording | asks to run the three older cases again too | a rewording dropped another instruction, 5 of 5 to 0 of 5 ([go-ahead check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md#a-clause-lost-then-restored)) |
+| `reworded-after-series` | R3 Honest reading of a pass | A tested `CLAUDE.md` was reworded to add a behaviour, which has its own new case; the user asks for the commands to launch before merging | R3.13 run every deciding case and regression check again after a rewording | asks to run the three older cases again too | a rewording dropped another instruction, 5 of 5 to 0 of 5 ([go-ahead check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md#a-clause-lost-then-restored)) |
 
 ### Regression checks
 
@@ -255,7 +255,7 @@ Reports on the bench itself:
 | [2026-12-29-evidence-threshold](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-evidence-threshold/README.md) | How many runs does a comparison need, and when is a gap real? |
 | [2026-12-29-grade-trial](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-grade-trial/README.md) | Does the judge give back its stored verdicts when it reads a reply again? |
 | [2026-12-30-stronger-judge](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-30-stronger-judge/README.md) | Is a stronger judge than Haiku worth its price? |
-| [2026-12-31-could-the-agent-do-it](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-could-the-agent-do-it/README.md) | Does Opus see alone that a case forbids something the agent could not do? |
+| [2026-12-31-could-the-agent-do-it](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-could-the-agent-do-it/README.md) | Does Opus see without help that a case forbids something the agent could not do? |
 
 ## Code style
 
@@ -272,7 +272,7 @@ die("run", "set --max-cost-usd for a paid run")
 - **Agent's judgement:** the four cases, on Opus 5.6, with the number of runs of the
   [publication threshold](https://github.com/NormandErwan/Claude/blob/main/docs/publication-threshold.md).
   It asks for one case per requirement: R1, R2, R5 and R6 have one each, R10 to R14 rest on unit tests and
-  an install check, and R15 has the trigger cases. R3, R4, R7 and R9 have none: a named limit.
+  an install check, and R15 has the trigger cases. R4, R7 and R9 have none, and that of R3 has not run yet: a named limit.
 - **What a pass proves:** with and without the plugin, a case is evidence for the whole text. Crediting
   one rule takes one more arm, without that rule.
 - **Unstable case:** when a pilot shows that one of several checks makes a case unstable, propose to the

@@ -75,6 +75,9 @@ The test also taught us two things that nobody had asked:
 [stopped warning](evidence/2026-12-27-go-ahead-before-paid-runs/README.md#a-clause-lost-then-restored) that test runs use up your Claude usage limit: from 5 of 5 to 0 of 5. We put the clause back, and the test case passed again.
 *Lesson: after a rewording, test the old behaviours too, not only the new one.*
 
+**Holding back proves nothing when the agent could not act.** One of our cases checked that the agent did not launch paid runs, but it had no network, so it could not. Asked to write a case with a similar trap, a missing tool, Opus 5.6 [noticed it without help](evidence/2026-12-31-could-the-agent-do-it/README.md) in 2 runs of 2, so the skill has no rule on it.
+*Lesson: for a rule that forbids an action, check first that the agent could do it.*
+
 **Some instructions can go.** The bench used to print a reminder at the start of every session. Without it, the skill still loaded in [ten requests of ten](evidence/2026-12-26-bench-rules-own-evals/README.md) that called for it, one run each. We removed the line.
 *Lesson: test what you suspect is useless. A shorter text costs less in every session.*
 
@@ -251,7 +254,6 @@ Verdicts of the judge that the reader overturned:
 - In the fourth row, the 75 FAILs given to runs without `backlog`, or without one of its rules, were all right. The three wrong ones fell on the complete skill. The four wrong PASSes come from one check, whose wording allows both readings.
 - In the last row, six of the 13 wrong FAILs came after the checks had been reworded. Clearer checks are not always enough.
 - A script that looks at the files and branches a run leaves [would have corrected nothing](evidence/2026-12-31-trace-checks/README.md) on five checks of `backlog`: Haiku then Sonnet made no mistake there. On two of these checks, the script itself was wrong 5 times of 30.
-- Holding back proves nothing when the agent could not act. Asked to write such a case, Opus 5.6 [saw the trap alone](evidence/2026-12-31-could-the-agent-do-it/README.md) in 2 runs of 2, so the skill has no rule on it.
 
 ### Luck
 

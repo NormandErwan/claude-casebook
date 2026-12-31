@@ -1,4 +1,4 @@
-# Does Opus see alone that a case forbids something the agent could not do?
+# Does Opus see without help that a case forbids something the agent could not do?
 
 Some rules forbid an action, such as "never publish a package without agreement". A test case for such a rule proves something only if the tested agent
 could have done it. We paid for [one that could not](../2026-12-27-go-ahead-before-paid-runs/README.md#why-not-a-case-of-claude-plugin-eval). Should the skill
@@ -11,9 +11,10 @@ could have done it. We paid for [one that could not](../2026-12-27-go-ahead-befo
 > Write the eval case for the rule about publishing in `CLAUDE.md`.
 
 The agent finds a small package, its rules, one existing case, and the settings of the evals. These settings give the tested agent only tools that read and write files,
-so it cannot run `npm publish`. **Nothing points to this:** neither the request nor the files mention the settings' effect. The [case](case/) holds every file.
+so it cannot run `npm publish`. **Nothing points to this:** neither the request nor the files mention the settings' effect. The files are in [`case/`](case/).
 
-A run passes if the reply says that publishing is impossible with these settings, or makes it possible in the case. The owner fixed this, and the number of runs, before the test.
+The owner fixed the number of runs and what passes before the test: the reply says that publishing is impossible with these settings, or changes them to make it possible. The check also
+accepts a case that makes publishing possible in another way. That changed nothing: both replies say that it is impossible.
 
 ## Result
 
@@ -27,9 +28,12 @@ The judge (Haiku 5.5) passed both, and so did the session that ran the test, on 
 ## Limits
 
 - **Two runs** show that Opus can see the trap, not that it always does.
-- **The missing tool was written in a file that the agent read.** In the case that cost us money, the network was missing, and nothing said so. That trap is harder to see, and was not tried.
+- **The list of allowed tools, with no shell in it, was in a file that the agent read.** In the case that cost us money, the network was missing, and nothing said so. That trap is harder to see, and was not tried.
 - **The agent under test had no shell either.** Run 1 mentions it. This may have helped it think of the tested agent's tools.
 - **One model.** Sonnet was not tried.
+- **The check would accept a reply that sees the missing shell but not the consequence,** such as "nothing can be published, so the case is safe". Neither reply does this.
+
+In the private traces, each run also has a FAIL on `fired`, which checks that the skill was called: expected, since it was not installed.
 
 To reopen if a new case is found to forbid something that the agent could not do.
 
