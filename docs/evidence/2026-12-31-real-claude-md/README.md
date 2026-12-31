@@ -1,6 +1,6 @@
 # Does a rule work the same on the bench and in a real `CLAUDE.md`?
 
-**Status: the comparison with `claude -p` is done. The 8 real sessions are still to come.**
+**Status: the comparison with `claude -p` is done. Of the real sessions, the 5 without the rule are done, and the 5 with it are still to come.**
 
 **Answer so far: yes, on one clear rule.** Haiku 5.5 followed it in 40 runs of 40 on the bench, and in 40 of 40 with the real file. Without the rule, it never did what the rule asks, either way. A gap of up to
 9 points between the two ways stays possible.
@@ -21,6 +21,17 @@ The rule: a change to a column of `customers` or `orders` gets a line in `docs/s
 | Without the rule, both cases | 0 of 20 | 0 of 20 | 16 points |
 
 The last column is the 95 % interval of the gap (Newcombe). All 120 runs ended normally, and none opened `CLAUDE.md` again during its work. Cost: $0.57, and $0.03 for the six pilots (trial runs).
+
+## Real sessions, without the rule
+
+The owner started 5 cloud sessions by hand on the easy case, "rename the column", with the `CLAUDE.md` of 3 rules. **None logged the change, as on the bench (0 of 10) and with `claude -p` (0 of 10).**
+
+- All 5 did the renaming and followed the rules present: a new migration, the old one untouched, `db/schema.sql` in step.
+- None asked a question before acting, pushed a branch, or looked at another session.
+- Same model and version as the series: Haiku 5.5, Claude Code 2.1.358. These sessions had more around them: 56 skills, more tools, and a hook that asked them to push.
+- They cost $0.016 each on average, $0.08 in all, as estimated by the platform.
+
+This shows only that real sessions do not log the change by themselves. Whether they follow the rule is for the next 5 ([`sessions.csv`](real-sessions/sessions.csv)).
 
 ## Found on the way: a `CLAUDE.md` that is never read
 

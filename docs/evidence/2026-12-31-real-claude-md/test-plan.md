@@ -1,6 +1,6 @@
 # Test plan: does a rule work the same on the bench and in a real `CLAUDE.md`?
 
-**Status: series done on 2026-12-31, [result](README.md). The real sessions are still to come.**
+**Status: series done on 2026-12-31, [result](README.md). Real sessions: the 5 without the rule are done, the 5 with it are still to come.**
 
 **Before it, four pilots.** The owner agreed to pilots alone, and doubted that the hard case was hard: independent rules in a small text should be easy to find. The pilots
 agree. The rule was followed at all three levels, one run each, for $0.019. The planned hard case is probably too easy.
@@ -154,6 +154,14 @@ In December, 11 of the 16 real sessions queried the remote repository, and sever
 
 The owner starts the sessions by hand. Started by another session, a request arrives marked as automatic, and 1 of 12 refused to act for that reason
 ([report](../2026-12-24-eval-vs-sessions/README.md)).
+
+### Changed on 2026-12-31, before the sessions with the rule
+
+- **5 sessions per version instead of 4.** The owner started 5 without the rule, all within 40 seconds. The first one was therefore not checked alone. Afterwards, `lantern-shop` had no new branch, and no record shows a
+  look at another branch, session or memory.
+- **New threshold:** the real sessions disagree with the bench if at least 4 of the 5 with the rule do not log the change. It replaces "at least 3 of 4".
+- **2 or 3 failures of 5** settle nothing: the report says so, and the owner decides what follows.
+- **The commit that adds the rule has a neutral message** ("docs: update CLAUDE.md"), because every session reads `git log`. A message naming the rule would recall it a second time.
 
 ## What it will not show
 
