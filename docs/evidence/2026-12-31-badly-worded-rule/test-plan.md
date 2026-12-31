@@ -160,3 +160,4 @@ All four passed 1 to 3 times of 5 in the calibration: A3 3, A5 1, B1 2, B2 2.
 - **Runs:** 122, with one pilot of the good wording on each case. That makes 182 with the calibration.
 - **Price:** about $13.50, at the $0.104 (first use) and $0.116 (`Next` against `Done when`) a run seen in the calibration, second readings included. About $20.25 with the calibration.
 - **Limits:** 186 runs and $22 for the whole test, agreed by the owner on 2026-12-31 after batch 1.
+- **Spacing changed after batch 2:** the 30 minutes only served `check-runs-independent`. The owner asked to launch the last two batches sooner. They stay separate launches, with their times recorded.
