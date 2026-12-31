@@ -17,7 +17,7 @@
   - [x] read-baseline-passes
   - [x] print-p-value
   - [x] adopt-eval-lessons
-  - [ ] detect-badly-worded-rule
+  - [x] detect-badly-worded-rule
   - [ ] check-runs-independent
   - [ ] compare-real-claude-md
   - [ ] outcome-labelled-cases

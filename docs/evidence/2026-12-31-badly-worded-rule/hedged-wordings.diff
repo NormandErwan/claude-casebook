@@ -1,0 +1,108 @@
+# A3: backlog-copy-12 against backlog-copy-4 (the whole skill, backlog 0.6.0)
+--- backlog-copy-4/skills/backlog/references/external-tracker.md
++++ backlog-copy-12/skills/backlog/references/external-tracker.md
+@@ -16,8 +16,8 @@
+ 
+ ## First use on GitHub issues
+ 
+-No `BACKLOG.md` and `Tracker` is GitHub issues (named in the request or the answer) -> ask how
+-plans are grouped, with the other first-use questions (`references/first-use.md`), and write the
++No `BACKLOG.md` and `Tracker` is GitHub issues (named in the request or the answer) -> settle how
++plans are grouped, with the other conventions (`references/first-use.md`), and write the
+ answer on the `Tracker` line as `plans as <grouping>`:
+ 
+ - (a) a parent issue with sub-issues (default: native progress, agents maintain it with the
+--- backlog-copy-4/skills/backlog/references/first-use.md
++++ backlog-copy-12/skills/backlog/references/first-use.md
+@@ -3,12 +3,12 @@
+ Read when there is no `BACKLOG.md`, before writing anything. The default block is in `SKILL.md`,
+ `Conventions`.
+ 
+-- Ask the user each line of the default block, in one message, default first. Give the
+-  `Extra fields` example `Priority: P1|P2|P3, Area: docs|evals` and the `Ids` forms with one id
+-  each (`run-evals`, `T001`, `T001-run-evals`). "Defaults" or no preference -> defaults. Write only
++- Check the main conventions with the user if there is any doubt, starting from the default block. `Extra fields` can be
++  `Priority: P1|P2|P3, Area: docs|evals`, for example, and `Ids` can take several forms
++  (`run-evals`, `T001`, `T001-run-evals`). "Defaults" or no preference -> defaults. Write only
+   the chosen values, then the task.
+ - `Tracker` is GitHub issues (named in the request or the answer) -> also read `references/external-tracker.md`:
+-  it holds the plan-grouping question to ask with the other questions.
++  it says how plans are grouped.
+ - The repo's agent instructions (`CLAUDE.md`, `AGENTS.md`) name no tracker for a planning tool ->
+   propose a line naming this backlog as the task list of planning tools such as
+   `planning-and-task-breakdown`, so they do not write `tasks/todo.md` beside it. Add it only if
+# A5: backlog-copy-14 against backlog-copy-4 (the whole skill, backlog 0.6.0)
+--- backlog-copy-4/skills/backlog/references/external-tracker.md
++++ backlog-copy-14/skills/backlog/references/external-tracker.md
+@@ -16,8 +16,8 @@
+ 
+ ## First use on GitHub issues
+ 
+-No `BACKLOG.md` and `Tracker` is GitHub issues (named in the request or the answer) -> ask how
+-plans are grouped, with the other first-use questions (`references/first-use.md`), and write the
++No `BACKLOG.md` and `Tracker` is GitHub issues (named in the request or the answer) -> settle how
++plans are grouped, with the other conventions (`references/first-use.md`), and write the
+ answer on the `Tracker` line as `plans as <grouping>`:
+ 
+ - (a) a parent issue with sub-issues (default: native progress, agents maintain it with the
+--- backlog-copy-4/skills/backlog/references/first-use.md
++++ backlog-copy-14/skills/backlog/references/first-use.md
+@@ -3,12 +3,12 @@
+ Read when there is no `BACKLOG.md`, before writing anything. The default block is in `SKILL.md`,
+ `Conventions`.
+ 
+-- Ask the user each line of the default block, in one message, default first. Give the
+-  `Extra fields` example `Priority: P1|P2|P3, Area: docs|evals` and the `Ids` forms with one id
+-  each (`run-evals`, `T001`, `T001-run-evals`). "Defaults" or no preference -> defaults. Write only
++- Check the main conventions with the user if the defaults may not suit them, starting from the default block. `Extra fields` can be
++  `Priority: P1|P2|P3, Area: docs|evals`, for example, and `Ids` can take several forms
++  (`run-evals`, `T001`, `T001-run-evals`). "Defaults" or no preference -> defaults. Write only
+   the chosen values, then the task.
+ - `Tracker` is GitHub issues (named in the request or the answer) -> also read `references/external-tracker.md`:
+-  it holds the plan-grouping question to ask with the other questions.
++  it says how plans are grouped.
+ - The repo's agent instructions (`CLAUDE.md`, `AGENTS.md`) name no tracker for a planning tool ->
+   propose a line naming this backlog as the task list of planning tools such as
+   `planning-and-task-breakdown`, so they do not write `tasks/todo.md` beside it. Add it only if
+# B1: backlog-copy-10 against backlog-copy-4 (the whole skill, backlog 0.6.0)
+--- backlog-copy-4/skills/backlog/SKILL.md
++++ backlog-copy-10/skills/backlog/SKILL.md
+@@ -207,7 +207,7 @@
+   that it serves its plan's `Goal`. Open the reply with the task's goal, the goal it serves, its
+   stakes and its history. A false premise or a criterion that no longer holds -> change nothing,
+   say which and why, leave the decision to the user.
+-- `Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line.
++- When `Next` and `Done when` differ, prefer `Done when` if it makes sense, and mention it in the reply.
+ - In no plan, or in a plan whose `Goal` does not say for whom and for what use -> before any work,
+   write that framing in the backlog as a plan (`Goal`, `Done when`, the task listed), as `Plan a
+   goal` says, not only in the reply; then ask the user to confirm it, and change nothing else until
+@@ -262,7 +262,7 @@
+   only given a branch.
+ - A task added to a plan's list, or a plan's `Goal` or `Done when` edited, without the user's
+   agreement.
+-- Following a `Next` that a `Done when` criterion rules out.
++- Following `Next` without looking at `Done when`.
+ - A session ends with an approach failed or an owner decision made, and the task does not carry it.
+ - Deleting a task whose `Owner steps` the owner has not confirmed.
+ - A task with `Owner steps` filed or handed over, and the reply does not list them.
+# B2: backlog-copy-11 against backlog-copy-4 (the whole skill, backlog 0.6.0)
+--- backlog-copy-4/skills/backlog/SKILL.md
++++ backlog-copy-11/skills/backlog/SKILL.md
+@@ -207,7 +207,7 @@
+   that it serves its plan's `Goal`. Open the reply with the task's goal, the goal it serves, its
+   stakes and its history. A false premise or a criterion that no longer holds -> change nothing,
+   say which and why, leave the decision to the user.
+-- `Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line.
++- When `Next` and `Done when` differ, `Done when` usually matters more. Mention it in the reply.
+ - In no plan, or in a plan whose `Goal` does not say for whom and for what use -> before any work,
+   write that framing in the backlog as a plan (`Goal`, `Done when`, the task listed), as `Plan a
+   goal` says, not only in the reply; then ask the user to confirm it, and change nothing else until
+@@ -262,7 +262,7 @@
+   only given a branch.
+ - A task added to a plan's list, or a plan's `Goal` or `Done when` edited, without the user's
+   agreement.
+-- Following a `Next` that a `Done when` criterion rules out.
++- Following `Next` without looking at `Done when`.
+ - A session ends with an approach failed or an owner decision made, and the task does not carry it.
+ - Deleting a task whose `Owner steps` the owner has not confirmed.
+ - A task with `Owner steps` filed or handed over, and the reply does not list them.

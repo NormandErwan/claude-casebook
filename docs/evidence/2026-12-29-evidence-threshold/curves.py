@@ -7,9 +7,12 @@ from pathlib import Path
 
 from threshold import chosen, looks
 
-# name: (plan of `looks`, colour, label)
-OPTIONS = {"A": (((5, .05),), "#84b9f3", "5 runs, p &lt; 0.05"), "B": (((5, .05),) * 2, "#338ced", "up to 10 runs, p &lt; 0.05"),
-           "D": (((5, .01),) * 4, "#f47230", "up to 20 runs, p &lt; 0.01"), "E": (chosen(), "#1757ac", "5 at 0.01, then 15 at 0.05")}
+# name: (plan of `looks`, colour, threshold given in the legend). The colours stay distinct two by two, colour-blind readers included.
+OPTIONS = {"5 runs": (((5, .05),), "#f2a600", "p &lt; 0.05"),
+           "up to 10 runs": (((5, .05),) * 2, "#ec4647", "p &lt; 0.05"),
+           "up to 20 runs": (((5, .01),) * 4, "#b0307a", "p &lt; 0.01"),
+           "5, then 15 runs": (chosen(), "#1757ac", "p &lt; 0.01, then 0.05"),
+           "20 runs at once": (((20, .05),), "#00b894", "p &lt; 0.05")}
 WIDTH, HEIGHT, PLOT_W, PLOT_H = 1400, 1220, 560, 400
 INK, GREY = "#191919", "#666"
 out = []
@@ -68,7 +71,7 @@ def panel(left, top, title, sub, f, xlabel, harm_from=1):
 
 
 def effect(px, py, f, x, title, sub, box_x, box_y, guide_y, width):
-    """Mark the four options at x, and give their values in a box to the right (left if box_x < x)."""
+    """Mark the five options at x, and give their values in a box to the right (left if box_x < x)."""
     guide(px(x), py(0), px(x), py(1))
     guide(px(x), py(guide_y), px(box_x), py(guide_y))
     values = [(name, f(x, OPTIONS[name][0])) for name in OPTIONS]
@@ -79,10 +82,10 @@ def effect(px, py, f, x, title, sub, box_x, box_y, guide_y, width):
 
 def draw():
     text(40, 38, "Chance of concluding that there is a gap, by true pass rates", color=INK, size=22, weight=600)
-    for i, (name, (_, color, label)) in enumerate(OPTIONS.items()):
-        line(40 + i * 325, 66, 66 + i * 325, 66, color, 3)
-        text(74 + i * 325, 71, f'<tspan font-weight="600">{name}</tspan>: {label}', color=INK, size=14)
-    text(40, 99, "Runs per version. The test stops as soon as the gap is clear: E looks at 5 and 15 runs, the others every 5. Each dot gives the chance for one example of effect.", size=14)
+    for x, (name, (_, color, label)) in zip((40, 235, 480, 725, 1040), OPTIONS.items()):
+        line(x, 66, x + 26, 66, color, 3)
+        text(x + 34, 71, f'<tspan font-weight="600">{name}</tspan>: {label}', color=INK, size=14)
+    text(40, 99, "Runs per version. &quot;Up to&quot;: a look every 5 runs. The test stops as soon as the gap is clear. Each dot gives the chance for one example of effect.", size=14)
     text(40, 119, "In each box, the pass rates with the rule, then without it. Grey area: the rule harms, the case passes more often without it.", size=14)
     seen, without = "Chance of seeing the gap", "True pass rate without the rule"
     given = lambda p: lambda q, plan: looks(p, q, plan)[0]
@@ -91,19 +94,19 @@ def draw():
     px, py = panel(85, 190, "With the rule: passes 100 % of the time", seen, f, without)
     dot(px(0), py(1), INK)
     guide(px(0) + 3, py(1) + 5, px(.03), py(.57))
-    box(px(.015), py(.57), "Total effect", "with 100, without 0", [("All four", "100 %")], 145)
-    effect(px, py, f, .5, "Strong effect", "with 100, without 50", .37, .335, .05, 155)
-    effect(px, py, f, .8, "Small effect", "with 100, without 80", .82, .93, .8, 145)
+    box(px(.015), py(.57), "Total effect", "with 100, without 0", [("All five", "100 %")], 145)
+    effect(px, py, f, .5, "Strong effect", "with 100, without 50", .4, .385, .05, 185)
+    effect(px, py, f, .8, "Small effect", "with 100, without 80", .82, .93, .8, 185)
 
     f = given(.9)
     px, py = panel(785, 190, "With the rule: passes 90 % of the time", seen, f, without, .9)
-    effect(px, py, f, .5, "Medium effect", "with 90, without 50", .61, .95, .85, 150)
+    effect(px, py, f, .5, "Medium effect", "with 90, without 50", .585, .95, .85, 185)
     text(px(.95), py(.955), "harms", "middle")
 
     f = given(.7)
     px, py = panel(85, 720, "With the rule: passes 70 % of the time", seen, f, without, .7)
-    effect(px, py, f, .3, "Same gap as medium", "with 70, without 30", .35, .95, .85, 170)
-    effect(px, py, f, 1, "Harmful rule", "with 70, without 100", .97, .9, .8, 150)
+    effect(px, py, f, .3, "Same gap as medium", "with 70, without 30", .34, .95, .85, 185)
+    effect(px, py, f, 1, "Harmful rule", "with 70, without 100", .985, .9, .8, 172)
     text(px(.85), py(.955), "the rule harms", "middle")
 
     f = lambda p, plan: looks(p, p, plan)[0]
@@ -123,15 +126,15 @@ def draw():
         text(zx(i / 5), top + h + 16, f"{i * 20} %", "middle", size=12)
     curves(zx, zy, f)
     guide(zx(.5), top, zx(.5), top + h)
-    guide(zx(.5), zy(.047), px(.69), zy(.047))
+    guide(zx(.5), zy(.047), px(.65), zy(.047))
     for name, value in worst:
         dot(zx(.5), zy(value), OPTIONS[name][1])
-    box(px(.69), top, "Highest chance", "both pass 50 %", [(n, f"{v:.1%}".replace("%", " %")) for n, v in worst], 145)
+    box(px(.65), top, "False alarms", "both pass 50 %", [(n, f"{v:.1%}".replace("%", " %")) for n, v in worst], 180)
 
 
 if __name__ == "__main__":
     draw()
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" '
-           'font-family="system-ui, Arial, sans-serif" role="img"><title>Chance of concluding that there is a gap, by true pass rates, for options A, B, D and E</title>'
+           'font-family="system-ui, Arial, sans-serif" role="img"><title>Chance of concluding that there is a gap, by true pass rates, for five ways to choose the number of runs</title>'
            f'<rect width="100%" height="100%" fill="#fff"/>\n' + "\n".join(out) + "\n</svg>\n")
     (Path(__file__).parent / "curves.svg").write_text(svg, encoding="utf-8")
