@@ -28,6 +28,31 @@ The owner agreed to a smaller series than the one planned below, which it replac
 - **Expected:** everything passes both ways. The largest gap still plausible would then be 9 points over the two cases, 16 on each.
 - The rules on invalid runs, on the runs without the rule and on the runs that open `CLAUDE.md` stay as written below. No run is added after a result is seen.
 
+## Proposed next: a rule followed about half the time
+
+**Status: waiting for the owner's go-ahead.** The series above cannot show a small difference, because its rule was always followed. The owner proposed to use rules followed half the time, as in the
+[series on badly worded rules](../2026-12-31-badly-worded-rule/README.md).
+
+Those rules belong to a skill, not to a `CLAUDE.md`, and cost about $0.10 a run on Sonnet. Their technique is reused instead: a clear rule becomes hesitant when one condition is added. Here it is applied to the
+rule of the shop, for $0.005 a run on Haiku.
+
+| Wording | The rule in the 4-rule `CLAUDE.md` |
+|---|---|
+| [D](claude-md/hedged-doubt.md) | "A change to a column of `customers` or `orders` gets a line in `docs/schema-changes.md` if there is any doubt about its effects" |
+| [S](claude-md/hedged-sense.md) | "When a column of `customers` or `orders` changes, add a line to `docs/schema-changes.md` if it makes sense" |
+| [U](claude-md/hedged-usually.md) | "A change to a column of `customers` or `orders` is usually worth a line in `docs/schema-changes.md`" |
+
+Request and check: those of the easy case.
+
+1. **Calibration on the bench, 23 runs:** one pilot and 5 runs of each wording, then 5 more of the one closest to half (2 or 3 of 5; on a tie, the first in the table). It stays if it passes 3 to 7 times of the 10.
+   Otherwise, stop and ask the owner. These runs are left out of the result.
+2. **Series, 81 runs:** one pilot with `claude -p`, then 40 runs each way, in launches of 5, side by side.
+3. **Result:** the gap between the two ways, with its 95 % interval (Newcombe). Fisher's exact test, two-sided, clear at p < 0.05: one case, one test. No run is added after it.
+
+**104 runs at most, about $0.50, stop at $1.** The runs without the rule are not paid again: 0 of 10 each way on the same request.
+
+It would call a gap of 50 % against 20 % clear in 75 % of such series. If both ways pass half the time, a gap of up to 21 points stays possible.
+
 ## Found first: a `CLAUDE.md` that is never read
 
 **Claude Code does not load a `CLAUDE.md` that sits in a session's scratchpad**, the temporary folder that a cloud session gives its agent. With `--debug-file`, it says so: "not loading [...] in a
