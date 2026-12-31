@@ -124,3 +124,21 @@ The other places that state the rule keep their vague text of the first calibrat
 - **None qualifies again:** stop there. The report then says that seven wordings of three rules gave no rule followed part of the time.
 - **What it costs in meaning:** the more wordings are tried, the more the one kept is hand-picked. The series would still show whether the bench sees a rule followed
   part of the time, not how common such rules are.
+
+## A second case, and a third calibration
+
+Owner, 2026-12-31: one case does not allow a conclusion beyond it. The series therefore needs a second case, on another rule. This replaces "one wording only" above.
+The chance of seeing a gap does not depend on the case, once the pass rates are known. The judge's mistakes, the steadiness of the good wording and the independence of the runs do.
+
+Rule A is chosen: its result can be read in the files (`BACKLOG.md` created or not), and it is the cheapest. Three wordings between A1, never followed, and A2, always followed by the files:
+
+| Wording | Text |
+|---|---|
+| A3 | "Check the main conventions with the user if there is any doubt, starting from the default block." |
+| A4 | "Preferably check the main conventions with the user, starting from the default block." |
+| A5 | "Check the main conventions with the user if the defaults may not suit them, starting from the default block." |
+
+- **Runs:** one pilot and 5 runs per wording, 18 in all, about $1.80. The owner approved these on 2026-12-31. The series still waits for their go-ahead.
+- **Choice:** the wording closest to half among those that pass 1 to 3 times of 5, by the same rule as before.
+- **None qualifies:** no more wordings are tried. The series runs on B1 alone, and the report says that its conclusion holds for that case only.
+- **Two cases:** Holm's correction applies, as in step 5.
