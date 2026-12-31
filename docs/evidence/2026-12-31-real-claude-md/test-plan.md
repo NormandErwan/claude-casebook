@@ -1,6 +1,6 @@
 # Test plan: does a rule work the same on the bench and in a real `CLAUDE.md`?
 
-**Status: series done on 2026-12-31, [result](README.md). Real sessions: the 5 without the rule are done, the 5 with it are still to come.**
+**Status: series done on 2026-12-31, [result](README.md). The real sessions are done too.**
 
 **Before it, four pilots.** The owner agreed to pilots alone, and doubted that the hard case was hard: independent rules in a small text should be easy to find. The pilots
 agree. The rule was followed at all three levels, one run each, for $0.019. The planned hard case is probably too easy.
@@ -41,15 +41,21 @@ rule of the shop, for $0.005 a run on Haiku.
 | [D](claude-md/hedged-doubt.md) | "A change to a column of `customers` or `orders` gets a line in `docs/schema-changes.md` if there is any doubt about its effects" |
 | [S](claude-md/hedged-sense.md) | "When a column of `customers` or `orders` changes, add a line to `docs/schema-changes.md` if it makes sense" |
 | [U](claude-md/hedged-usually.md) | "A change to a column of `customers` or `orders` is usually worth a line in `docs/schema-changes.md`" |
+| [I](claude-md/hedged-important.md) | "An important change to a column of `customers` or `orders` gets a line in `docs/schema-changes.md`" |
+| [R](claude-md/hedged-reader.md) | "A change to a column of `customers` or `orders` gets a line in `docs/schema-changes.md` if something outside this repository may read it" |
+| [C](claude-md/hedged-consider.md) | "When a column of `customers` or `orders` changes, consider adding a line to `docs/schema-changes.md`" |
+
+Six wordings rather than three, the first plan: on Haiku, every rule tried so far was followed every time, so several wordings may be too. All six drop the reason (the accounting export), which would settle the doubt.
 
 Request and check: those of the easy case.
 
-1. **Calibration on the bench, 23 runs:** one pilot and 5 runs of each wording, then 5 more of the one closest to half (2 or 3 of 5; on a tie, the first in the table). It stays if it passes 3 to 7 times of the 10.
+1. **Calibration on the bench, 41 runs, about $0.20, stop at $0.40:** one pilot and 5 runs of each wording, then 5 more of the one closest to half (2 or 3 of 5; on a tie, the first in the table). It stays if it passes 3 to 7 times of the 10.
    Otherwise, stop and ask the owner. These runs are left out of the result.
-2. **Series, 81 runs:** one pilot with `claude -p`, then 40 runs each way, in launches of 5, side by side.
+   The owner sees the result before the series.
+2. **Series, 81 runs, about $0.40, with its own go-ahead:** one pilot with `claude -p`, then 40 runs each way, in launches of 5, side by side.
 3. **Result:** the gap between the two ways, with its 95 % interval (Newcombe). Fisher's exact test, two-sided, clear at p < 0.05: one case, one test. No run is added after it.
 
-**104 runs at most, about $0.50, stop at $1.** The runs without the rule are not paid again: 0 of 10 each way on the same request.
+**122 runs at most, about $0.60, stop at $1.** The runs without the rule are not paid again: 0 of 10 each way on the same request.
 
 It would call a gap of 50 % against 20 % clear in 75 % of such series. If both ways pass half the time, a gap of up to 21 points stays possible.
 

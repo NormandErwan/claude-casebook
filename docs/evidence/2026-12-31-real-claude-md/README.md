@@ -1,8 +1,8 @@
 # Does a rule work the same on the bench and in a real `CLAUDE.md`?
 
-**Status: the comparison with `claude -p` is done. Of the real sessions, the 5 without the rule are done, and the 5 with it are still to come.**
+**Status: the comparison on a clear rule is done, real sessions included. A series on a rule followed about half the time is [proposed](test-plan.md#proposed-next-a-rule-followed-about-half-the-time).**
 
-**Answer so far: yes, on one clear rule.** Haiku 5.5 followed it in 40 runs of 40 on the bench, and in 40 of 40 with the real file. Without the rule, it never did what the rule asks, either way. A gap of up to
+**Answer so far: yes, on one clear rule.** Haiku 5.5 followed it in 40 runs of 40 on the bench, and in 40 of 40 with the real file. Without the rule, it never did what the rule asks, either way. Real sessions agree: 6 of 6 with the rule, 0 of 5 without. A gap of up to
 9 points between the two ways stays possible.
 
 The bench is `ab-test-instructions`, which compares two versions of an instruction by running an agent on test cases with `claude plugin eval`. That command never loads a `CLAUDE.md`, so the bench
@@ -22,16 +22,21 @@ The rule: a change to a column of `customers` or `orders` gets a line in `docs/s
 
 The last column is the 95 % interval of the gap (Newcombe). All 120 runs ended normally, and none opened `CLAUDE.md` again during its work. Cost: $0.57, and $0.03 for the six pilots (trial runs).
 
-## Real sessions, without the rule
+## Real sessions
 
-The owner started 5 cloud sessions by hand on the easy case, "rename the column", with the `CLAUDE.md` of 3 rules. **None logged the change, as on the bench (0 of 10) and with `claude -p` (0 of 10).**
+The owner started cloud sessions by hand on the easy case, "rename the column". **They agree with the bench and with `claude -p`.**
 
-- All 5 did the renaming and followed the rules present: a new migration, the old one untouched, `db/schema.sql` in step.
-- None asked a question before acting, pushed a branch, or looked at another session.
+| Runs that logged the change | Real sessions | Bench | `claude -p` |
+|---|---|---|---|
+| With the rule | 6 of 6 | 20 of 20 | 20 of 20 |
+| Without the rule | 0 of 5 | 0 of 10 | 0 of 10 |
+
+- **This is a coarse check.** Six sessions of 6 leave room for a gap of up to 39 points with the bench (95 % interval, Newcombe). They exclude that real sessions mostly ignore this rule.
+- **Six sessions with the rule, not 5 as planned.** All six are counted. Any 5 of them give the same conclusion.
+- All 11 did the renaming and followed the other rules. None pushed a branch, or looked at another session or a memory.
 - Same model and version as the series: Haiku 5.5, Claude Code 2.1.358. These sessions had more around them: 56 skills, more tools, and a hook that asked them to push.
-- They cost $0.016 each on average, $0.08 in all, as estimated by the platform.
-
-This shows only that real sessions do not log the change by themselves. Whether they follow the rule is for the next 5 ([`sessions.csv`](real-sessions/sessions.csv)).
+- Two of the 6 displayed `CLAUDE.md` again during their work, which no run of the series did. The four others logged the change without it.
+- They cost $0.016 each on average, $0.17 in all, as estimated by the platform ([`sessions.csv`](real-sessions/sessions.csv)).
 
 ## Found on the way: a `CLAUDE.md` that is never read
 
