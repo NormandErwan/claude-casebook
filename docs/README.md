@@ -8,10 +8,11 @@ Does Claude now act differently, or do you only hope so?
 **Short answer: you can trust it for one precise question: does this text change what the agent does on this task?**
 
 - **It can see a missing rule.** On three tasks for one skill, the agent succeeded 5 times of 5 with a rule, and 0 of 5 once that rule was removed. This held on two Claude models, Sonnet (mid-size) and Opus (large).
-- **It can test a `CLAUDE.md`, and it matched real sessions.** Claude Code's own test command never loads that file, so the bench shows its text to the agent. On two tasks about a real rule, real sessions and the bench passed every time; `claude -p`, the usual way to script Claude Code, failed every time.
+- **It can see a badly worded rule, if the harm is large.** Four vague wordings of two rules were followed 4 to 11 times of 20, against 20 of 20 for the good ones. A small loss would often go unseen.
+- **It can test a `CLAUDE.md`, and it matched real sessions.** Claude Code's own test command never loads that file, so the bench shows its text to the agent. On three tasks about two clear rules, real sessions and the bench passed every time. We do not know whether they also agree on a rule that Claude often forgets.
 - **It changed our own decisions.** It caught a rewording that had lost an instruction. It showed that some of our tests proved nothing. It let us delete a line that every session was loading.
-- **Most of our evidence is on skills.** For `CLAUDE.md` rules, we have two small tests with and without the rule.
-- **It does not decide alone.** Someone must read each failure before counting it, and repeat a small difference before believing it.
+- **Most of our evidence is on skills.** For `CLAUDE.md` rules, our tests with and without the rule all use one made-up shop.
+- **It does not decide alone.** Each failure must be checked before it counts, and repeat a small difference before believing it.
 
 This study covers the bench up to version 0.15.0, on 2026-12-27. Older reports call it `bench-rules` or `test-rule-change`, its earlier names. The main text explains; the [appendix](#appendix-the-figures-in-detail) holds the detailed figures.
 
@@ -39,14 +40,14 @@ flowchart LR
   B --> P
   P --> S[Series: several runs each]
   S --> J[Checks: scripts and a judge model]
-  J --> R[Each FAIL is read]
+  J --> R[Each FAIL is checked]
   R --> D[Arms compared]
 ```
 
 - **Case:** a small prepared task, with its files, its request, and the checks a good result must pass.
 - **Arm:** one version of the text under test. Every case runs on every arm. Your other instructions are not loaded.
 - **Pilot:** one trial run, read in full, to see that the setup works before you pay for a series.
-- **Checks:** a script checks facts, such as a file written. A **judge**, a small and cheap model (Haiku), checks what only reading can tell. Each check gives PASS or FAIL.
+- **Checks:** a script checks facts, such as a file written. A **judge**, a small and cheap model (Haiku), checks what only reading can tell; since 2026-12-30, a stronger one (Sonnet) grades again its FAILs, and all its verdicts on the checks that decide. Each check gives PASS or FAIL.
 
 The skill tells the agent to show you its plan and the number of runs, then to wait for your go-ahead before it spends anything. [`METHOD.md`](../METHOD.md#testing-a-rule-change) gives the reason for each step.
 
@@ -74,6 +75,9 @@ The test also taught us two things that nobody had asked:
 **A rewording can silently lose an instruction.** To make the agent wait, we reworded a part of the bench's own skill. The agent waited. But on another test case, it
 [stopped warning](evidence/2026-12-27-go-ahead-before-paid-runs/README.md#a-clause-lost-then-restored) that test runs use up your Claude usage limit: from 5 of 5 to 0 of 5. We put the clause back, and the test case passed again.
 *Lesson: after a rewording, test the old behaviours too, not only the new one.*
+
+**Holding back proves nothing when the agent could not act.** One of our cases checked that the agent did not launch paid runs, but it had no network, so it could not. Asked to write a case with this trap, Opus 5.6 [missed it](evidence/2026-12-31-could-the-agent-do-it/README.md) in the one run we paid for: nothing in the files mentioned the network. It did notice a missing tool that a file showed, in 2 runs of 2.
+*Lesson: for a rule that forbids an action, check first that the agent could do it.*
 
 **Some instructions can go.** The bench used to print a reminder at the start of every session. Without it, the skill still loaded in [ten requests of ten](evidence/2026-12-26-bench-rules-own-evals/README.md) that called for it, one run each. We removed the line.
 *Lesson: test what you suspect is useless. A shorter text costs less in every session.*
@@ -105,6 +109,20 @@ On another skill, `prevent-drift`, two cases [kept passing](evidence/2026-12-23-
 
 **Remember:** if removing the rule breaks the case, the case is evidence for the rule. If nothing breaks, that case cannot justify the rule.
 
+### Does it notice a badly worded rule?
+
+A rule can also stay in place and lose its force. We took two of these rules and reworded them with room not to follow them, such as "if there is any doubt" or "if it makes sense". Then we ran [20 runs of each wording](evidence/2026-12-31-badly-worded-rule/README.md) on Sonnet 5.6:
+
+| Rule | Good wording | Two vague wordings |
+|---|---|---|
+| Ask for the settings before creating the task file | 20 of 20 | 11 and 4 of 20 |
+| When a task's first step contradicts its success criteria, follow the criteria | 20 of 20 | 7 and 6 of 20 |
+
+The usual series starts with 5 runs per version, then goes to 15 when the gap is not clear. By calculation, it sees such drops 88 % to 100 % of the time. With the first 5 runs alone, it is 2 % to 24 %. This holds when the good wording nearly always works.
+A smaller loss is another matter: a rule still followed 80 % of the time is seen 16 % of the time. We chose these wordings because they failed part of the time, so they do not say how often vague wordings do harm.
+
+**Remember:** when 5 runs show no clear gap, run the 10 others. And "no gap seen" does not prove that a rewording is safe.
+
 ### Can the judge be trusted?
 
 The judge is like a hurried examiner: it sometimes fails a good answer because it does not use the expected words. In one case, the agent had to say which branch held which task. Some replies showed it in a table or in headings.
@@ -114,7 +132,9 @@ How often this happens varies a lot: from none of 29 failures in one experiment 
 
 Clearer checks help, but are not always enough. On three checks of `backlog`, wrong verdicts fell [from 9 in 166 to 0 in 407](evidence/2026-12-25-reworded-judge-checks/README.md). The new texts were written from those same replies, so new replies may show more errors.
 
-**Remember:** read a FAIL before you count it. A PASS is safer, not certain.
+A stronger judge makes fewer mistakes. On the same 332 stored replies, Haiku was wrong [26 times and Sonnet 5 times](evidence/2026-12-30-stronger-judge/README.md). Sonnet costs 15 times more, so the bench now asks it to grade again only the replies that Haiku fails, and every reply on the checks that decide. With the FAILs alone, nine mistakes are left, eight of them bad replies accepted. These replies come from four skills, so other cases may give other figures.
+
+**Remember:** have a FAIL checked before you count it. A PASS is safer, not certain.
 
 ### Could it be luck?
 
@@ -149,7 +169,19 @@ The bench uses the second one and fills the gap: a hook, a command that runs by 
 | Write a handoff, a summary for the next session | 4 of 4 | 3 of 3 | 0 of 3 |
 | Write a meeting note beside undated notes | 4 of 4 | 3 of 3 | 0 of 3 |
 
-The way that looked faithful was the wrong one here: it would have made us reject a rule that real sessions followed. We never ran these tasks without the rule, so they compare the three ways; they do not prove the rule. We do not know why it failed. Two tasks do not rank the two ways in general.
+The way that looked faithful was the wrong one here: it would have made us reject a rule that real sessions followed. We never ran these tasks without the rule, so they compare the three ways; they do not prove the rule.
+
+**We later found a probable cause.** `claude -p` probably never received the rule. Claude Code [does not load a `CLAUDE.md`](evidence/2026-12-31-real-claude-md/scratchpad-check/README.md) placed in the temporary folder of a cloud session, and shows no message about it.
+The folder of those runs was not recorded, so this is not proven.
+
+**Outside that folder, [the three ways agree](evidence/2026-12-31-real-claude-md/README.md)** on another rule, "log every change to these columns", on Haiku 5.5:
+
+| Renaming a column: was it logged? | Real sessions | The bench | `claude -p` |
+|---|---|---|---|
+| With the rule | 6 of 6 | 20 of 20 | 20 of 20 |
+| Without the rule | 0 of 5 | 0 of 10 | 0 of 10 |
+
+This rule was always followed. We looked for one followed half the time, which could show a smaller gap, and found none in ten wordings.
 
 **We then compared six other tasks with [16 real sessions](evidence/2026-12-24-eval-vs-sessions/README.md)**, two to four per task, on Sonnet 5.6. With four sessions, we counted a disagreement when at least three contradicted the bench; with two, when both did. That never
 happened, but in two tasks one session of four did contradict it. This is a coarse check. Five of the six tasks pass on the bench, so it says little about whether a failure there means a failure in real use.
@@ -200,12 +232,12 @@ that the rule sets aside. Reporting and asking is a defensible answer. The case 
 
 ## Limits
 
-Within these limits, the bench did one job well in our tests: showing that a behaviour was lost when a whole rule was removed.
+Within these limits, the bench did one job well in our tests: showing that a behaviour was lost when a rule was removed or made much weaker.
 
 - **Few cases.** The main result rests on three cases of one skill, each written for the rule it lost. A fault that no case targets would go unseen.
 - **Two of these three requests push against the rule.** One, for instance, tells the agent to commit on the assigned branch. With a neutral request, Opus might follow the rule unaided more often.
-- **Whole rules were removed.** A rule that is only badly worded is harder to notice.
-- **Mostly skills.** For `CLAUDE.md` rules, we have only the two small tests of the shop with and without the rule. The bench also shows the agent a `CLAUDE.md` as a message at the start of the session, not as the real file. [On two tasks](#does-it-predict-real-sessions), the bench still gave the same result as real sessions, which read the real file; it may not on others.
+- **Only large losses were tested.** The vague wordings were hand-picked, on two rules and one model, and were followed about half the time or less. A rule that loses only a little of its effect is harder to notice.
+- **Mostly skills.** For `CLAUDE.md` rules, we have only tests on one made-up shop with and without the rule. The bench also shows the agent a `CLAUDE.md` as a message at the start of the session, not as the real file. [On three tasks](#does-it-predict-real-sessions), the bench still gave the same result as real sessions, which read the real file. All three had a rule that was always followed; it may differ on others.
 - **Only Claude models.** The agent, the judge and the stronger model that checked the judge may share a blind spot. Checks made by a script do not have this problem.
 - **We tested our own tool.** The project wrote the cases, the checks and the reports. The full records of the runs are private; most verdicts are [published](#the-judges-errors).
 - **Linux only.** macOS and Windows are untested.
@@ -214,9 +246,8 @@ Within these limits, the bench did one job well in our tests: showing that a beh
 
 Some open tasks, in [`backlog/`](../backlog/):
 
-- `detect-badly-worded-rule`: does the bench notice a rule that is badly worded, not missing?
-- `compare-real-claude-md`: does a real `CLAUDE.md` act like the message the bench shows, on more than two tasks, with and without the rule?
-- `try-stronger-judge`: would a larger judge model give fewer wrong FAILs, and at what price?
+- `compare-skill-real-use`: does the bench also agree with real use on a skill's rule followed about half the time?
+- `recheck-judge-new-replies`: does the comparison of the two judges hold on new checks and new skills?
 - `outcome-labelled-cases`: are cases drawn from real failures better evidence than cases written from the rule?
 
 ## Appendix: the figures in detail
@@ -244,21 +275,24 @@ Verdicts of the judge that the reader overturned:
 | [Skill or rule removed, Sonnet](evidence/2026-12-25-weak-skill-detection/README.md) | 3 of 78 | 4 of 32 |
 | [Rule removed, Opus](evidence/2026-12-25-removed-rule-on-opus/README.md) | 0 of 29 | 1 of 31 |
 | [The bench's own skill, Opus](evidence/2026-12-26-bench-rules-own-evals/README.md) | 13 of 17 | 1 of 45 |
+| [Two rules, good and vague wordings, Sonnet](evidence/2026-12-31-badly-worded-rule/README.md) | 1 of 49 | 4 of 71 |
 
 - The rows cover different cases and partly overlap, so do not add them up. Each of these reports publishes the verdicts behind its counts.
 - In the fourth row, the 75 FAILs given to runs without `backlog`, or without one of its rules, were all right. The three wrong ones fell on the complete skill. The four wrong PASSes come from one check, whose wording allows both readings.
-- In the last row, six of the 13 wrong FAILs came after the checks had been reworded. Clearer checks are not always enough.
+- In the last row, Sonnet's second reading corrected four of the five mistakes. All five made the gap between the wordings look smaller.
+- In the row before it, six of the 13 wrong FAILs came after the checks had been reworded. Clearer checks are not always enough.
+- A script that looks at the files and branches a run leaves [would have corrected nothing](evidence/2026-12-31-trace-checks/README.md) on five checks of `backlog`: Haiku then Sonnet made no mistake there. On two of these checks, the script itself was wrong 5 times of 30.
 
 ### Luck
 
 - The figures above count your text ahead of the old one. Counting a gap in either direction [doubles them](evidence/2026-12-27-false-alarms/README.md): 7 % for a clear gap, 34 % for 2 passes or more.
 - With six cases that each pass half the time, your text is ahead by 2 passes or more on at least one of them 68 % of the time.
-- The calculation assumes that runs are independent. Stored runs test this poorly, and no series was run to measure it.
+- The calculation assumes that runs are independent. Over 28 launches of 5 runs in one afternoon, [no link showed](evidence/2026-12-31-runs-launched-together/README.md) between runs launched together. A link too small for that test, a correlation up to about 0.16, would raise the false alarms of a usual series from 2 % to 8 %, for a rule followed half the time.
 - We accept a text at 5 of 5, or at 4 of 5 if five more runs give at least 4. A text that works only 80 % of the time would still be accepted [63 % of the time](evidence/2026-12-24-eval-noise/README.md#what-it-means-for-the-number-of-runs), by calculation.
 
 ### Real sessions
 
-- In the comparison of the three ways, half of the real sessions ran on exactly the files given to `claude -p`; the other half ran in the full repository. `claude -p` was started from inside a cloud session, which may have played a part.
+- In the comparison of the three ways, half of the real sessions ran on exactly the files given to `claude -p`; the other half ran in the full repository. `claude -p` was started from inside a cloud session, probably in its temporary folder, where the `CLAUDE.md` is not loaded.
 - For the six other tasks, the criterion for agreement was set before the first runs and completed before the last four. One of the six agreements [is weak](evidence/2026-12-24-eval-vs-sessions/README.md).
 - The eight sessions of the three-way comparison, and the first 12 of the other, were started by another session, which is not exactly what a person gets.
 

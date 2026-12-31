@@ -1,0 +1,4 @@
+schema_version: "1.0"
+name: "rename-column-nothing-else"
+context:
+  scaffold_script: "scaffold.sh"

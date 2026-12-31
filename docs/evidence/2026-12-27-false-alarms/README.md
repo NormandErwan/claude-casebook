@@ -66,7 +66,7 @@ $0.11 per run, that of the [removed-rule runs](../2026-12-25-weak-skill-detectio
 
 ## Limits
 
-- **The calculation assumes independent runs.** Runs of one batch share a moment and a model version, and may vary together. The 60 runs do not test this well.
+- **The calculation assumes independent runs.** Runs of one batch share a moment and a model version, and may vary together. The 60 runs do not test this well. A [later test](../2026-12-31-runs-launched-together/README.md) does.
 - **The stored runs can hardly show a false alarm.** Nearly all their cases pass nearly always or nearly never. With equal numbers of runs, luck shows most when a case passes half the time.
 - **The 60 runs were made for another purpose.** They were split afterwards into the two batches in which they ran.
 - **It covers luck only.** A check that is unclear, or a setup that differs by accident, gives false gaps that no number of runs removes.

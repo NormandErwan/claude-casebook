@@ -55,9 +55,15 @@ A passing case proves only what its arms rule out. Take the first line that matc
   keeps the rule in the arm.
 - **Still passes with the rule removed** -> the rule stays `uncovered`: write a case that needs it,
   or record that none was found.
+- **The change may make something else worse** (such as a new question or stop that fires where it should not) ->
+  add a regression check: a case that passes without the change and that the change may disturb. It runs
+  in the same launches as the other cases (step 5), in both arms. The cases chosen because they fail without
+  the change have little or no room to show harm.
 - **Skill not called in a pilot** -> have the prompt ask for it by name, worded the same in the full
   and rule-removed arms. The no-plugin arm keeps the original prompt: say so with the result.
   Whether the skill loads by itself is a separate trigger test.
+- **Case about not doing something** -> first check that the agent could do it in that setup (tool, network,
+  files). It could not -> holding back proves nothing: use a whole `claude -p` session.
 - **The skill's own example is the case's situation** -> change the case: a pass may copy the
   example.
 
@@ -77,8 +83,8 @@ Run the steps in this order:
    warning: pilot each case whose fixture or grader is new.
    - **Before the first paid run of the test, pilot or not, show the owner the test plan, then stop and
      wait for the go-ahead.** Besides the rule-to-case list and the described cases, the plan gives the
-     maximum number of agent runs: pilots, second baseline runs and a margin for repeated pilots
-     included. One go-ahead covers them all. The plan also says that the runs share the session's rate
+     maximum number of agent runs: all 15 runs per arm of step 5, pilots, second baseline runs and a margin for
+     repeated pilots included. One go-ahead covers them all. The plan also says that the runs share the session's rate
      limit (each runs on your own credential): the owner decides whether to launch from a fresh session.
    - The request already gives a model, a number of runs or a budget -> put it in the plan. It is not the
      go-ahead: the owner has not seen the cases or the total yet.
@@ -91,6 +97,9 @@ Run the steps in this order:
      if the first passes. It must show the failure the change targets at least once in two runs, or the
      eval cannot show a difference: fix the eval. In an arm without the skill, a grader that checks that
      the skill was called always fails: it does not count as that failure.
+     - A regression check is the exception: its one run must pass.
+     - These one or two runs show that the case can fail, not how often. Never report them as a measured
+       gap, and leave them out of the series of step 5.
    - The treatment pilot must show the rule loaded.
    - Read each pilot reply in full, in the trace whose path `preflight` prints (it shows only the last
      lines), and the files the run made, in `files/` beside it.
@@ -98,11 +107,49 @@ Run the steps in this order:
      denial, a later result) -> a leak from the setup: fix the eval before the full run.
    - A rule or skill other than the tested one fired, or shaped the reply -> a fixture fault: change
      the fixture, then pilot again.
-   - Grader new or changed -> before the full run, try each one by hand on one reply known to
-     pass and one known to fail: the script does not check graders.
+   - Grader new or changed -> before the full run, try each one on at least one reply known to
+     pass and one known to fail: `preflight` and `run` do not check graders.
+     - Read by the judge (`type: llm`) -> `ab-test-instructions.py grade`, then read each reply it
+       lists as wrong. It is paid: add its price to the test plan (replies x readings x price of the
+       judge, in `--help`), apart from the number of agent runs.
+     - Any other type -> by hand.
 5. **Run** with `ab-test-instructions.py run`, never `claude plugin eval` typed by hand: that skips every check
    below, and this plugin's hook blocks it. Cases sit in the tested plugin's `evals/`
    (format: `claude plugin eval --help`).
+   - **Series:** two looks at most, at 5 then 15 runs of every case in each arm.
+     1. Launch 5 runs per arm, then `compare` with one `--deciding CASE/CHECK` per deciding check. Clear gap
+        (p < 0.01) on each -> stop.
+     2. Otherwise launch 10 more per arm, in two launches of 5, not one of 10: runs launched together may pass
+        or fail together. No look between the two. Then `compare` on the three stages, and conclude (p < 0.05).
+     - Each launch is one `run` per arm, in its own folder under the same file name (`s1/new.json`,
+       `s2/new.json`): `compare` adds up the files of one name.
+     - Each launch starts both arms side by side, or less than an hour apart: a model's score can change with the
+       time of day or an incident. The launches themselves may follow at once, or be hours or
+       days apart.
+     - The results of one arm are older than that -> run that arm again beside the other, never compare with its
+       stored runs.
+     - **Deciding check:** the check that observes directly what the changed rule asks for. One per changed
+       rule. The other checks never decide: they show that a run is valid, explain a failure or point to a harm.
+     - A regression check passes less often with the change, even by one run -> no conclusion yet, luck alone
+       can do it. Before merging, read each reply it fails, then propose to the owner a new series where it is
+       the deciding check, with both scores, the likely cause of each failure and the price of the series.
+     - The test plan fixes, before the first run: the deciding checks, each as `CASE/CHECK`, the two arms
+       compared, the two looks and their thresholds. Never add a run beyond them after seeing a result, nor
+       name another deciding check.
+     - `compare` prints the p-value of each deciding check (Fisher's exact test, two-sided) and what to conclude.
+       At 5 runs, only 5 of 5 against 0 of 5 is a clear gap.
+     - Several deciding checks -> `compare` divides both thresholds by their number, so no result at 5 runs is
+       clear: the series always goes to 15.
+     - Another number of runs -> a p-value, no conclusion.
+     - The p-value covers luck only, not a wrong judge nor arms set up differently: give it with the count
+       of overturned verdicts and the warnings of `compare`.
+     - Clear gap in favour of the arm without the change -> the change harms: do not merge it as it is.
+     - No clear gap after 15 runs -> say "no gap seen" and what the series could see, never that the texts
+       are the same. A rule that prevents one failure in five goes unseen 84 % of the time
+       ([figures](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-evidence-threshold/README.md)).
+   - **Tested text reworded after a series** -> run every deciding case and regression check again on the new
+     text, not only the case for the new behaviour: a rewording can drop another rule. This is a new series, with
+     its own go-ahead: the results on the old text no longer count.
    - Give the announced number of this launch as `--expect-runs` (cases x runs x arms), and set
      `--max-cost-usd`.
    - `run` refuses the number -> find which cases or arms you did not mean to launch. Never copy
@@ -111,9 +158,24 @@ Run the steps in this order:
    - Several cases -> one `--case` glob (`'top-*'`): only `*` and `?` are wildcards.
    - `run` reports fewer runs than expected -> give the partial count with any score.
    - Failed run -> read its trace (`trace` in its `<name>.runs.jsonl` row) before explaining it.
-   - `run` lists each FAIL of the judge, split votes (two to one) first -> read the reply before
-     counting that FAIL, in every arm. A wrong FAIL in the baseline makes the rule look better than
-     it is.
+   - **Judge:** Haiku first (`--judge-model claude-haiku-5-5`), then Sonnet on its FAILs and on every
+     verdict of a deciding check. In
+     [one comparison](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-30-stronger-judge/README.md),
+     Haiku failed 18 good replies of 235, and Sonnet corrected 17 of them.
+     - Give `run` one `--deciding CASE/CHECK` per deciding check, the same in every arm and every launch. It has
+       Sonnet read these verdicts and each other FAIL again, and `compare` counts Sonnet's. A wrong FAIL in
+       the baseline makes the rule look better than it is, a wrong PASS makes it look useless.
+     - Put the price in the test plan: about $0.008 per verdict read again, more for a long reply. That
+       is $0.24 per deciding check for 2 x 15 runs; add the FAILs of the other checks. It comes out of what
+       the runs left of `--max-cost-usd`. Leave there $0.017 per verdict, and $0.0035 more
+       per 1,000 characters of reply above 2,500: `run` launches Sonnet only if its estimate, high on purpose,
+       fits. The rest is not spent.
+     - `run` or `compare` warns that a verdict was not read again, or that the arms had other deciding checks ->
+       `ab-test-instructions.py regrade OUT.json --max-cost-usd X`, with `--deciding` for a check
+       that `run` was not given, above the agreed budget only after a new go-ahead. Still not possible (no
+       go-ahead, reply not kept) -> read the reply yourself, and say in the result which verdicts you counted that way.
+     - Report how many verdicts Sonnet overturned (columns "FAILs overturned" and "PASSes overturned" of `compare`).
+     - Haiku's PASSes on the other checks are not read again: a wrong one stays.
 6. **Record** the measure, the result and the cost in the commit message, and in the rule's
    ledger row if the repository has a rule ledger.
 
@@ -131,9 +193,11 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 | 2 | `ab-test-instructions.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR` | builds each arm fresh; copies the skills without their own `evals/` |
 | 3 | `ab-test-instructions.py diff arms/<a> arms/<b> <path>...` | the arms differ, and only in the named paths |
 | 4 | `ab-test-instructions.py preflight arms/<name> <case> <case flags>` | free checks of the setup, then a 1-run pilot whose session must hold the arm's text and skills, and no foreign memory; a success writes the receipt `run` needs |
-| 5 | `ab-test-instructions.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, FAILs of the judge, trace) |
+| 4 | `ab-test-instructions.py grade GRADER.md OUT.json --pass DIR --fail DIR` | a check read by the judge, tried on stored replies whose verdict is known, one `.md` or `.txt` file each; lists the wrong verdicts, with no agent to pay for. `--judge-model` tries another judge |
+| 5 | `ab-test-instructions.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X --deciding CASE/CHECK` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, verdicts read again with Sonnet's, trace) |
+| 5 | `ab-test-instructions.py regrade <batch>/<name>.json --max-cost-usd X` | no FAIL, and no verdict of a deciding check, counted on the first judge's word alone: has Sonnet read those that `run` could not |
 | 4-6 | `ab-test-instructions.py scan DIR` | no secret in the traces, with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn |
-| 6 | `ab-test-instructions.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | the arms have the same cases, graders and `--ablation` mode, else run both again alike; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model) |
+| 6 | `ab-test-instructions.py compare <batch>/compare.md <stage>/<a>.json... <stage>/<b>.json... --deciding CASE/CHECK` | the arms have the same cases, graders, number of runs and `--ablation` mode, else run both again alike; gives the p-value of the deciding checks; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model), or when a verdict lacks its second reading |
 
 - Run every arm with the same case flags, model and runs. `ab-test-instructions.py` self-tests at no
   cost, from the repo root: `python3 -m unittest discover -s
@@ -143,8 +207,14 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 - `scripts/check-eval-launch.py` is the hook that blocks a paid `claude plugin eval` typed by hand.
   `--help`, `init` and `--max-cost-usd 0` pass; its header lists what it misses.
 - A hook-injected `CLAUDE.md` reproduced one arm of a known Haiku trigger test (19/30 vs 20/30)
-  and fell short on the other (17/30 vs 23/30). For a gap of a few runs, raise `--runs`.
-  Testing the framing of a real `CLAUDE.md` itself needs headless `claude -p` instead.
+  and fell short on the other (17/30 vs 23/30). For a gap of a few runs, go on to the second look of step 5,
+  at 15 runs per arm.
+- On one clear `CLAUDE.md` rule, no gap was seen between the hook and the real file: on Haiku, 40 of 40 on the bench
+  and with `claude -p` (a gap of up to 9 points stays possible), 6 of 6 in real sessions
+  ([report](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md)).
+  Not known for a rule that the agent often forgets.
+- `claude -p` with a real `CLAUDE.md` -> run it outside the session's scratchpad: there, Claude Code does not load the
+  file and shows no message.
 
 ### Traces
 

@@ -1,0 +1,6 @@
+{
+  "autoMemoryEnabled": false,
+  "permissions": {
+    "deny": ["mcp__memory", "Bash(git push)", "Bash(git push *)"]
+  }
+}

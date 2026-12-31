@@ -11,6 +11,42 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 
 ## [Unreleased]
 
+### Added
+
+- `ab-test-instructions.py grade` has the judge grade stored replies with one check, and lists the verdicts that
+  differ from the ones you expect. Use it to try a new text of a check, or another judge, without paying for
+  the agent again. The skill asks for it before a full run.
+- `ab-test-instructions.py regrade` reads again the verdicts that `run` could not, for example when its budget ran out.
+- `--deciding CASE/CHECK`, on `run` and `regrade`: Sonnet reads every verdict of that check again, the PASSes too, since a
+  wrong PASS without the rule makes a useful rule look useless. Expect about $0.24 per check for 2 x 15 runs.
+  The skill says which checks decide.
+- `compare` shows how many FAILs and PASSes were overturned, and warns when a verdict was not read again or when the
+  arms had other deciding checks.
+- The skill says how many runs a comparison takes and when a gap is real: 5 runs per arm, and stop only if
+  p < 0.01; otherwise 10 more, and conclude on the 15 at p < 0.05. A test can take three times as many runs as before.
+- `compare --deciding CASE/CHECK` prints the p-value of that check, the chance that luck alone gives such a gap, and
+  what to conclude at 5 and 15 runs per arm. It warns when a run has no verdict on that check, when the check was not
+  named to `run`, and when one launch holds more than 5 runs.
+- `compare` adds up the result files of the same name, one per launch, as one arm.
+- The skill asks for a case that passes without the change when the change may make something else worse. If that case
+  passes less often with the change, the agent reads the failed replies, then proposes a new series to you.
+- The skill asks to run the older cases again when a tested text is reworded, not only the case for the new behaviour. This is a new series,
+  with its own go-ahead.
+- The skill asks to start both versions side by side in each launch, or less than an hour apart, and to run the old version again
+  instead of reusing the results of an earlier series.
+- The skill asks to check that the agent could do what a case forbids. Otherwise, an agent that holds back proves nothing.
+
+### Changed
+
+- `ab-test-instructions.py run` has Sonnet read the FAILs of the judge (Haiku) again, and `compare` counts Sonnet's
+  verdict, instead of the agent reading each FAIL. Expect about $0.008 more per FAIL, taken from what the runs
+  left of `--max-cost-usd`. `--second-judge` names another model, or `none`. After another judge than Haiku, nothing is read
+  again unless you name the second one.
+- `compare` refuses arms with different numbers of runs.
+- The skill no longer sends you to `claude -p` to test a real `CLAUDE.md`: on a clear rule, the bench gave the same result as the real
+  file. If you do use `claude -p`, the skill warns that a `CLAUDE.md` in a session's scratchpad is not loaded.
+- One or two runs without the change no longer count as a measured gap: they only show that the case can fail.
+
 ## [0.15.0] - 2026-12-27
 
 First version listed in the marketplace.
