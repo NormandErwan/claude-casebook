@@ -123,6 +123,10 @@ Run the steps in this order:
         or fail together. No look between the two. Then `compare` on the three stages, and conclude (p < 0.05).
      - Each launch is one `run` per arm, in its own folder under the same file name (`s1/new.json`,
        `s2/new.json`): `compare` adds up the files of one name.
+     - Each launch starts both arms side by side, or less than an hour apart: a model's score can change with the
+       time of day or an incident. The launches themselves may be hours or days apart.
+     - The results of one arm are older than that -> run that arm again beside the other, never compare with its
+       stored runs.
      - **Deciding check:** the check that observes directly what the changed rule asks for. One per changed
        rule. The other checks never decide: they show that a run is valid, explain a failure or point to a harm.
      - A regression check passes less often with the change, even by one run -> no conclusion yet, luck alone
