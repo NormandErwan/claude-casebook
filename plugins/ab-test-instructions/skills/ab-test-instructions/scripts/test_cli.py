@@ -2248,7 +2248,7 @@ class SeriesTest(Base):
         """One result per arm in `folder`: `passes` gives, per arm, the passes of `kind` out of `runs`."""
         for arm, passed in passes.items():
             graders = lambda i: [{"name": "kind", "passed": i < passed}, {"name": "other", "passed": True}]
-            write(self.p(f"{folder}/{arm}.json"), json.dumps({"claudeVersion": "x", "costUsd": .5, "cases": [
+            write(self.p(f"{folder}/{arm}.json"), json.dumps({"claudeVersion": f"v-{folder}", "startedAt": folder, "costUsd": .5, "cases": [
                 {"name": "c1", "arms": {"with": [{"score": 1.0, "error": None, "graders": graders(i)} for i in range(runs)]}}]}))
 
     def compare(self, *folders, deciding=("c1/kind",), check=True):
@@ -2374,9 +2374,55 @@ class SeriesTest(Base):
             self.assertRegex(text, r"WARNING .*c1/kind.*old: 5")
             self.assertIn("clear gap", text)
 
-    def summary(self, name, deciding, model="claude-opus-1"):
+    def test_warns_of_checks_that_never_ran_in_either_arm(self):
+        # Without a vote, `claude plugin eval` stores a check as failed, with the reason.
+        for arm in ("old", "new"):
+            for why in ("skipped: cost ceiling reached", "grader threw: Error"):
+                with self.subTest(arm=arm, why=why):
+                    self.stage("s1", 5, old=5, new=5)
+                    self.edit(f"s1/{arm}.json", lambda d: [r["graders"][0].update(passed=False, explanation=why)
+                                                          for r in d["cases"][0]["arms"]["with"]])
+                    self.assertRegex(self.compare("s1")[0], f"WARNING runs without a verdict .*c1/kind.*{arm}: 5")
+
+    def test_warns_of_a_judge_check_without_votes(self):
+        self.stage("s1", 5, old=0, new=5)
+        for arm in ("old", "new"):
+            self.edit(f"s1/{arm}.json", lambda d: d["cases"][0].update(graders=[{"name": "kind", "type": "llm"}, {"name": "other", "type": "regex"}]))
+        self.edit("s1/new.json", lambda d: [r["graders"][0].update(judgeVotes=[True] * 3) for r in d["cases"][0]["arms"]["with"]])
+        self.assertRegex(self.compare("s1")[0], r"without a verdict .*c1/kind.*\(old: 5\)")
+
+    def test_warns_of_a_launch_of_more_than_five_runs(self):
+        self.stage("s1", 15, old=10, new=15)
+        self.assertRegex(self.compare("s1")[0], "WARNING more than 5 runs of c1 in one launch")
+        for folder in ("s1", "s2", "s3"):
+            self.stage(folder, 5, old=0, new=5)
+        self.assertNotIn("in one launch", self.compare("s1", "s2", "s3")[0])
+
+    def test_refuses_a_copy_of_a_stage(self):
+        self.stage("s1", 5, old=0, new=5)
+        shutil.copytree(self.p("s1"), self.p("s2"))
+        self.assertIn("given twice", self.compare("s1", "s2", check=False))
+
+    def test_warns_of_a_deciding_check_that_run_was_not_given(self):
+        self.stage("s1", 5, old=0, new=5)
+        for arm in ("old", "new"):
+            self.summary(f"s1/{arm}", [])
+        self.assertIn("`run` was given no deciding check", self.compare("s1")[0])
+
+    def test_adds_up_the_summaries_of_the_stages(self):
+        for folder in ("s1", "s2"):
+            self.stage(folder, 5, old=0, new=5)
+            for arm in ("old", "new"):
+                self.summary(f"{folder}/{arm}", ["kind"], denials=["Bash"], second_judge_usd=.02)
+        row = lambda: next(l for l in self.compare("s1", "s2")[1].splitlines() if l.startswith("| old | 10"))
+        self.assertIn("| old | 10 | 0 | 10 | 1.00 | 1.20 |", row())
+        self.assertIn("v-s1 + v-s2", row())
+        os.remove(self.p("s2/old.runs.jsonl"))
+        self.assertIn("| old | 10 | 0 | n/a | 1.00 | 1.10 |", row())
+
+    def summary(self, name, deciding, model="claude-opus-1", **more):
         write(self.p(f"{name}.runs.jsonl"), "".join(json.dumps(
-            {"case": "c1", "arm": "with", "run": i, "models": [model], "judge_fails": [], "deciding": deciding}) + "\n" for i in range(5)))
+            {"case": "c1", "arm": "with", "run": i, "models": [model], "judge_fails": [], "deciding": deciding, **more}) + "\n" for i in range(5)))
 
     def test_warns_when_the_runs_named_other_deciding_checks(self):
         self.stage("s1", 5, old=0, new=5)

@@ -106,7 +106,7 @@ E rather than D: E sees small gaps more often and costs less at most, for a few 
 
 With E, only 5 of 5 against 0 of 5 stops the test at the first look. The 10 runs that follow go in two launches of 5 per version. The 5 % of the last column assumes it: in one launch of 10, it becomes 7.9 %.
 
-In the table, "100 % to 50 %" is a case that always passes with the rule, and half the time without it. The false alarms are the highest over all pass rates. The rates are examples. The curves give the chance for any rate without the rule, at three rates with it. C is left out: its curve would nearly hide that of E.
+In the table, "100 % to 50 %" is a case that always passes with the rule, and half the time without it. The false alarms are the highest over all pass rates. The rates are examples. The curves give the chance for any rate without the rule, at three rates with it. C is left out to keep them readable: it sees gaps about as often as E, with twice the false alarms.
 
 ![Chance of concluding that there is a gap for options A, B, D and E. When the rule helps a lot, D and E stay close to each other and well above A and B. False alarms stay under 2 % for E, whatever the pass rate.](curves.svg)
 

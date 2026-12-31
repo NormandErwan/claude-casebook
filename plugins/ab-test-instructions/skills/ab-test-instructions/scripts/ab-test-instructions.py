@@ -1681,7 +1681,7 @@ def judge_warnings(arms, summaries):
                    + "): run `regrade --deciding CASE/CHECK` on the results that lack one")
     elif not any(named.values()) and any(judge_votes(g) and g.get("first", g["passed"]) for _, _, c in arms for case in c.values()
                                          for r in case["runs"] for g in r.get("graders") or []):
-        out.append("WARNING no deciding check named, so no PASS of the judge was read a second time: if this comparison decides, "
+        out.append("WARNING no deciding check named to `run`, so no PASS of the judge was read a second time: if this comparison decides, "
                    "run `regrade --deciding CASE/CHECK` on every result")
     return out
 
@@ -1845,6 +1845,14 @@ def show_p(p, threshold):
     return "under 0.001" if p < .001 else f"{p:.3f}" if p < .1 else f"{p:.2f}"
 
 
+def no_verdict(run, check, definition):
+    """True when nothing graded `check` in this run. `claude plugin eval` stores a check that it
+    skipped, or that crashed, as failed."""
+    g = next((g for g in run.get("graders") or [] if g.get("name") == check), None)
+    return (g is None or re.match("skipped:|grader threw:", g.get("explanation") or "") is not None
+            or ((definition or {}).get("type") == "llm" and not judge_votes(g)))
+
+
 def decide(arms, deciding):
     """(lines of the report, warnings) on the checks `deciding`, "CASE/CHECK", of two arms."""
     if len(arms) != 2:
@@ -1870,7 +1878,7 @@ def decide(arms, deciding):
                     "no gap seen, which does not show that there is none")
         lines.append(f"| {name} | {x}/{n} | {y}/{n} | {show_p(p, threshold)} | {f'{threshold:.3g}' if look else 'none'} "
                      f"| {n}{f' ({look})' if look else ''} | {said} |")
-        silent = {l: sum(all(g.get("name") != check for g in r.get("graders") or []) for r in c[case]["runs"]) for l, _, c in arms}
+        silent = {l: sum(no_verdict(r, check, c[case]["definitions"].get(check)) for r in c[case]["runs"]) for l, _, c in arms}
         if any(silent.values()):
             warnings.append(f"WARNING runs without a verdict on the deciding check {name}, counted as FAILs ("
                             + ", ".join(f"{l}: {k}" for l, k in silent.items() if k)
@@ -1914,6 +1922,10 @@ def compare(args):
     if twice:
         die("compare", f"file given twice: {', '.join(twice)}")
     files = [load(p) for p in paths]
+    copies = [f"{p} and {q}" for i, p in enumerate(paths) for j, q in enumerate(paths[:i])
+              if files[i][0] == files[j][0] and filecmp.cmp(p, q, shallow=False)]
+    if copies:
+        die("compare", f"runs given twice, copies of one file: {', '.join(copies)}")
     labels = list(dict.fromkeys(f[0] for f in files))
     if len(labels) < 2:
         die("compare", f"only one arm, {labels[0]}: files of the same name are added up as its stages. Give each arm its own name")
@@ -1930,16 +1942,26 @@ def compare(args):
 
     arms = [(l, *add_up([files[i] for i in stages[l]], names)) for l in labels]
     check_runs(arms, names)
-    arms_rows = [None if any(summaries[i] is None for i in stages[l]) else [row for i in stages[l] for row in summaries[i]] for l in labels]
+    arms_rows = []
+    for l, d, _ in arms:
+        found = [summaries[i] for i in stages[l]]
+        whole = all(rows is not None for rows in found)
+        arms_rows.append([row for rows in found for row in rows] if whole else None)
+        if not whole:  # `arm_table` adds the second judge's price from the rows
+            d["costUsd"] += sum(row.get("second_judge_usd", 0) for rows in found for row in rows or [])
     arms_models = [{n: (set().union(*(models[i][n][0] for i in stages[l])), all(models[i][n][1] for i in stages[l])) for n in names}
                    for l in labels]
     verdict = []
     if deciding:
         verdict, more = decide(arms, deciding)
         warnings += more
+        big = sorted({n for n in {name.split("/")[0] for name in deciding} & set(names) for _, _, c in files if len(c[n]["runs"]) > min(LOOKS)})
+        if big:
+            warnings.append(f"WARNING more than {min(LOOKS)} runs of {', '.join(big)} in one launch: runs launched together may pass or fail "
+                            "together, and luck then makes a gap more often than the p-value says")
         named = {f"{row['case']}/{check}" for rows in summaries for row in rows or [] for check in row.get("deciding", [])}
-        if named and named != deciding:
-            warnings.append(f"WARNING `run` was given {', '.join(sorted(named))} as deciding checks, not {', '.join(sorted(deciding))}: "
+        if named != deciding and any(summaries):
+            warnings.append(f"WARNING `run` was given {', '.join(sorted(named)) or 'no deciding check'}, not {', '.join(sorted(deciding))}: "
                             "checks chosen after seeing the results make the p-value too low, and their number sets the threshold")
     for warning in warnings:
         print(f"ab-test-instructions compare: {warning}", file=sys.stderr)
