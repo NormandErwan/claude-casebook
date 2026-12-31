@@ -27,7 +27,7 @@ class Judged(unittest.TestCase):
         self.assertAlmostEqual(t.judged(.5, (.1, .3)), .6)
 
     def test_mistakes_hide_a_drop(self):
-        see = lambda e: t.staged(t.judged(1, e), t.judged(.5, e), .05, 3)[0]
+        see = lambda e: t.looks(t.judged(1, e), t.judged(.5, e), t.chosen())[0]
         self.assertAlmostEqual(see((0, 0)), .94, delta=.006)
         self.assertLess(see(t.JUDGES["Haiku"]), see(t.JUDGES["Sonnet"]))
 
@@ -85,6 +85,26 @@ class Stages(unittest.TestCase):
         found, runs = t.staged(1, .5, .05, stages=2)
         self.assertGreater(found, first)
         self.assertAlmostEqual(runs, 5 + 5 * (1 - first))
+
+
+class ChosenProcedure(unittest.TestCase):
+    def test_false_alarms(self):
+        worst = max(t.looks(p, p, t.chosen())[0] for p in t.RATES)
+        self.assertAlmostEqual(worst, .018, delta=.0005)
+        # Never more than the two looks added up, whatever their link.
+        self.assertLess(worst, t.worst_false_alarm(5, 5, .01) + t.worst_false_alarm(15, 15, .05))
+
+    def test_correlated_runs(self):
+        self.assertAlmostEqual(t.looks(.5, .5, t.chosen(), .1)[0], .051, delta=.0005)
+        self.assertAlmostEqual(t.looks(.5, .5, t.chosen(), .1, None)[0], .079, delta=.0005)
+
+    def test_one_look_is_a_plain_series(self):
+        self.assertAlmostEqual(t.looks(.9, .5, ((15, .05),))[0], t.seen(15, 15, .9, .5, .05))
+
+    def test_only_five_against_none_stops_the_first_look(self):
+        stops = {(a, b) for a in range(6) for b in range(a) if t.p_value(a, 5, b, 5) < .01}
+        self.assertEqual(stops, {(5, 0)})
+        self.assertGreater(t.p_value(5, 5, 0, 5), .01 / 2)  # with two deciding checks, nothing stops it
 
 
 class Holm(unittest.TestCase):

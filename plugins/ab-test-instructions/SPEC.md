@@ -50,7 +50,7 @@ is named).
 | R9 | Baseline that fails | A case whose baseline (the arm without the change) passes its pilots is fixed, not scored | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R10 | Arms alike but for the change | The arms differ only by the tested change | Scripts | [`test_edit`][cli], [`test_build_*`][cli], [`test_diff*`][cli] | `met` for the commands; `unverified` for the agent's part: `run` does not check that `diff` was called |
 | R11 | Checked paid runs | A paid run goes through the script's checks, after a successful pilot of the same arm in which the tested text was loaded | A/B test plan, Scripts, `hooks/hooks.json` | [`PreflightTest`][cli], [`test_run_refuses_*`][cli], [`test_check_eval_launch.py`][launch] | `met`; the forms the hook misses are in its header |
-| R12 | Like with like | Two results are compared only when their scores count the same thing, and the comparison shows the model and the Claude Code version of each arm | Scripts | [`test_compare_*`][cli] | `met` |
+| R12 | Like with like | Two results are compared only when their scores count the same thing, and the comparison shows the model and the Claude Code version of each arm | Scripts | [`test_compare_*`][cli], [`SeriesTest`][cli] | `met` |
 | R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts | [`test_run_keeps_*`][cli], [`test_kept_files_name_what_is_left_out`][cli], [`ScanTest`][cli], [`ScanRefusalTest`][cli] | `met` for the script; what `scan` misses is in `SKILL.md`, "Scripts" |
 | R14 | Standalone on Linux | The plugin works on Linux with no other plugin installed | whole plugin | a full test on 2026-12-27, from pilot to comparison, by an agent with this plugin alone ([standalone check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-bench-rules-standalone/README.md)); hook and `edit`: installed alone on 2026-12-25 (`casebook/provenance.md`, row 0.14.0) | `met` |
 | R15 | Loads when needed | The skill loads when a request calls for it, and stays closed otherwise | the `description` of `SKILL.md` | trigger cases | `met` |
@@ -125,7 +125,7 @@ stops a commit.
 | R11.3 | the pilot shows that the tested text was loaded | [`test_claude_md_not_whole`][cli], [`test_skill_missing`][cli] |
 | R11.4 | each arm has its own pilot | [`test_run_refuses_arm_without_pilot`][cli], [`test_receipt_names_what_differs`][cli] |
 | R11.5 | set a cost cap | [`test_run_guards`][cli] |
-| R12.1 | compare like results only | [`test_compare_refuses_*`][cli] |
+| R12.1 | compare like results only | [`test_compare_refuses_*`][cli], [`SeriesTest`][cli] |
 | R13.2 | look for secrets before committing traces | [`ScanTest`][cli], [`ScanRefusalTest`][cli] |
 
 ### Uncovered
@@ -146,8 +146,8 @@ stops a commit.
 | R3.6 | do not reuse the skill's own example | seen once, with no effect on the result | review of each new case |
 | R3.7 | more runs when the gap is small | narrow, no incident | the owner, on the result |
 | R3.8 | test the framing of a real `CLAUDE.md` outside the runner | narrow, no incident | the owner, on the test plan |
-| R3.9 | fix the deciding checks, the stages and the threshold before the first run | no case yet: whether an agent does it without the plugin is not known | the owner, on the next test plan: it fails if one of them is missing |
-| R3.10 | stop at a clear gap or after 15 runs per arm, and read the gap in the table | same as R3.9 | the owner, on the next result: it fails if a gap is called real outside the table, or a run is added after 15 |
+| R3.9 | fix the deciding checks, the two looks (5 then 15 runs per arm) and their thresholds before the first run | no case yet: whether an agent does it without the plugin is not known | the owner, on the next test plan: it fails if one of them is missing |
+| R3.10 | stop at 5 runs per arm only at p < 0.01, else conclude at 15 at p < 0.05, as `compare` says; the 10 runs between go in two launches of 5 | same as R3.9; the counts and the p-value are the script's ([`SeriesTest`][cli]) | the owner, on the next result: it fails if a gap is called real against `compare`, if a run is added after 15, or if the 10 runs went in one launch |
 | R3.11 | no gap seen is not "the same" | same as R3.9 | the owner, on the next result without a gap |
 | R3.12 | a regression check when the change may harm; one that drops leads to a proposed new series, with the cause of each failure, not to a conclusion | same as R3.9 | the owner, on the next test plan: it fails if a new question or stop has none; and on the next result, if a drop is left out, called proof, or given without the cause of its failures |
 | R5.4 | describe each case before its first run | the owner sees at once whether it is there | the owner, on the next test plan: it fails if they must ask what a case tests |

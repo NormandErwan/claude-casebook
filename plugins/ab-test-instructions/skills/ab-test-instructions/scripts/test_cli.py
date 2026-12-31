@@ -1089,15 +1089,6 @@ class AbTest(Base):
         self.ok("compare", self.p("cmp.md"), self.p("old.json"), self.p("new.json"))
         self.assertIn("| new | 3 | 3 |", read(self.p("cmp.md")))
 
-    def test_compare_refuses_duplicate_label(self):
-        os.makedirs(self.p("out1"))
-        os.makedirs(self.p("out2"))
-        result(self.p("out1/new.json"), [1])
-        result(self.p("out2/new.json"), [2])
-        r = self.refused("compare", self.p("cmp.md"), self.p("out1/new.json"), self.p("out2/new.json"))
-        self.assertIn("same arm label", r.stderr)
-        self.assertFalse(os.path.exists(self.p("cmp.md")))
-
     def test_compare_errored_run_counts_as_fail(self):
         result(self.p("old.json"), [1])
         result(self.p("new.json"), [2])
@@ -2248,6 +2239,163 @@ class SecondJudgeTest(Base):
         self.assertIn("deciding checks differ", r.stderr)
         self.assertIn("--deciding", r.stderr)
         self.assertEqual(self.table()("new", "PASSes overturned"), "n/a")
+
+
+class SeriesTest(Base):
+    """compare: a series run in stages, and the p-value of its deciding checks."""
+
+    def stage(self, folder, runs, **passes):
+        """One result per arm in `folder`: `passes` gives, per arm, the passes of `kind` out of `runs`."""
+        for arm, passed in passes.items():
+            graders = lambda i: [{"name": "kind", "passed": i < passed}, {"name": "other", "passed": True}]
+            write(self.p(f"{folder}/{arm}.json"), json.dumps({"claudeVersion": "x", "costUsd": .5, "cases": [
+                {"name": "c1", "arms": {"with": [{"score": 1.0, "error": None, "graders": graders(i)} for i in range(runs)]}}]}))
+
+    def compare(self, *folders, deciding=("c1/kind",), check=True):
+        """(stdout and stderr, the written table) of `compare` on arms old and new."""
+        paths = [self.p(f"{folder}/{arm}.json") for arm in ("old", "new") for folder in folders]
+        r = self.cli("compare", self.p("cmp.md"), *paths, *(x for d in deciding for x in ("--deciding", d)))
+        if not check:
+            self.assertNotEqual(r.returncode, 0, r.stdout)
+            self.assertFalse(os.path.exists(self.p("cmp.md")))
+            return r.stderr
+        self.assertEqual(r.returncode, 0, r.stderr)
+        table = read(self.p("cmp.md"))
+        os.remove(self.p("cmp.md"))
+        return r.stdout + r.stderr, table
+
+    def test_fisher_known_values(self):
+        for a, b, n, p in ((5, 0, 5, .0079), (5, 1, 5, .0476), (5, 2, 5, .1667), (3, 1, 4, 34 / 70), (3, 3, 5, 1),
+                           (10, 5, 10, .0325), (15, 10, 15, .0421), (15, 11, 15, .0996)):
+            self.assertAlmostEqual(cli.fisher(a, b, n), p, places=4, msg=(a, b, n))
+            self.assertEqual(cli.fisher(a, b, n), cli.fisher(b, a, n))
+
+    def test_first_look(self):
+        for old, new, p, said in ((0, 5, "0.008", "clear gap: new passes more often"), (5, 0, "0.008", "clear gap: old passes more often"),
+                                  (2, 5, "0.17", "go on to 15"), (1, 5, "0.048", "go on to 15"), (3, 3, "1.00", "go on to 15")):
+            with self.subTest(old=old, new=new):
+                self.stage("s1", 5, old=old, new=new)
+                for text in self.compare("s1"):
+                    line = next(l for l in text.splitlines() if "c1/kind" in l)
+                    self.assertIn(p, line)
+                    self.assertIn(said, line)
+                    self.assertIn("first look", line)
+
+    def test_second_look_adds_up_the_stages(self):
+        self.stage("s1", 5, old=2, new=5)
+        self.stage("s2", 5, old=3, new=5)
+        self.stage("s3", 5, old=4, new=5)
+        _, table = self.compare("s1", "s2", "s3")
+        self.assertIn("| c1 | kind | 9/15 | 15/15 |", table)
+        self.assertRegex(table, r"c1/kind .*0\.017.*second and last look.*clear gap: new")
+        self.assertIn("| old | 15 | 0 | n/a | 1.00 | 1.50 |", table)
+        self.assertIn("old = " + self.p("s1/old.json"), table)
+
+    def test_no_gap_seen_after_the_last_look(self):
+        self.stage("s1", 15, old=11, new=15)
+        for text in self.compare("s1"):
+            self.assertIn("no gap seen", text)
+            self.assertNotIn("clear gap", text)
+
+    def test_a_p_value_just_above_the_threshold_does_not_read_as_equal_to_it(self):
+        self.stage("s1", 15, old=2, new=8)
+        self.assertRegex(self.compare("s1")[1], r"0\.0502 .*no gap seen")
+
+    def test_other_numbers_of_runs_give_no_conclusion(self):
+        for runs in (3, 10, 20):
+            with self.subTest(runs=runs):
+                self.stage("s1", runs, old=0, new=runs)
+                for text in self.compare("s1"):
+                    line = next(l for l in text.splitlines() if "c1/kind" in l)
+                    self.assertIn("no conclusion", line)
+                    self.assertNotIn("clear gap", line)
+                    self.assertNotIn("go on", line)
+
+    def test_never_says_that_the_texts_are_the_same(self):
+        for runs, old, new in ((5, 0, 5), (5, 5, 5), (10, 10, 10), (15, 0, 15), (15, 15, 15)):
+            self.stage("s1", runs, old=old, new=new)
+            for text in self.compare("s1"):
+                text = "\n".join(l for l in text.splitlines() if "WARNING" not in l)
+                self.assertNotRegex(text.lower(), "same|identical|equivalent|no difference|no effect")
+                self.assertIn("luck only", text)
+
+    def test_thresholds_are_divided_by_the_number_of_deciding_checks(self):
+        self.stage("s1", 5, old=0, new=5)
+        _, table = self.compare("s1", deciding=("c1/kind", "c1/other"))
+        self.assertRegex(table, r"c1/kind .*0\.008.*0\.005.*go on to 15")
+        self.stage("s1", 15, old=10, new=15)
+        self.assertRegex(self.compare("s1")[1], r"c1/kind .*0\.042.*clear gap")
+        self.assertRegex(self.compare("s1", deciding=("c1/kind", "c1/other"))[1], r"c1/kind .*0\.042.*0\.025.*no gap seen")
+
+    def test_p_value_of_the_named_checks_only(self):
+        self.stage("s1", 5, old=0, new=5)
+        out, table = self.compare("s1")
+        self.assertNotIn("c1/other", out + table)
+        out, table = self.compare("s1", deciding=())
+        self.assertNotIn("p-value", out + table)
+
+    def test_refuses_arms_with_different_numbers_of_runs(self):
+        self.stage("s1", 5, old=0, new=5)
+        self.stage("s2", 4, old=0)
+        self.stage("s2", 5, new=5)
+        for deciding in ((), ("c1/kind",)):
+            err = self.compare("s1", "s2", deciding=deciding, check=False)
+            self.assertIn("c1: old 9, new 10", err)
+
+    def test_refuses_what_it_cannot_test(self):
+        self.stage("s1", 5, old=0, new=5, third=5)
+        old, new, third = (self.p(f"s1/{a}.json") for a in ("old", "new", "third"))
+        for args, why in (((old, new, "--deciding", "c1/kid"), "no such check"),
+                          ((old, new, third, "--deciding", "c1/kind"), "two arms"),
+                          ((old, new, "--decidng", "c1/kind"), "--decidng"),
+                          ((old, new, old), "given twice"),
+                          ((old, os.path.join(self.p("s1"), "..", "s1", "old.json")), "given twice")):
+            self.assertIn(why, self.refused("compare", self.p("cmp.md"), *args).stderr)
+        self.stage("s2", 5, old=0)
+        self.assertIn("only one arm", self.refused("compare", self.p("cmp.md"), old, self.p("s2/old.json")).stderr)
+
+    def test_refuses_a_stage_with_other_graders(self):
+        self.stage("s1", 5, old=0, new=5)
+        self.stage("s2", 5, old=0, new=5)
+        self.edit("s2/new.json", lambda d: [r["graders"].pop() for r in d["cases"][0]["arms"]["with"]])
+        self.assertIn("graders differ", self.compare("s1", "s2", check=False))
+
+    def edit(self, name, change):
+        d = json.loads(read(self.p(name)))
+        change(d)
+        write(self.p(name), json.dumps(d))
+
+    def test_warns_of_runs_without_a_verdict(self):
+        # An error counts as a FAIL: errors in one arm alone can make a gap.
+        self.stage("s1", 5, old=5, new=5)
+        self.edit("s1/old.json", lambda d: [r.update(graders=[], error="boom") for r in d["cases"][0]["arms"]["with"]])
+        out, table = self.compare("s1")
+        for text in (out, table):
+            self.assertRegex(text, r"WARNING .*c1/kind.*old: 5")
+            self.assertIn("clear gap", text)
+
+    def summary(self, name, deciding, model="claude-opus-1"):
+        write(self.p(f"{name}.runs.jsonl"), "".join(json.dumps(
+            {"case": "c1", "arm": "with", "run": i, "models": [model], "judge_fails": [], "deciding": deciding}) + "\n" for i in range(5)))
+
+    def test_warns_when_the_runs_named_other_deciding_checks(self):
+        self.stage("s1", 5, old=0, new=5)
+        for arm in ("old", "new"):
+            self.summary(f"s1/{arm}", ["kind", "other"])
+        self.assertIn("`run` was given c1/kind, c1/other", self.compare("s1")[0])
+        self.assertNotIn("was given", self.compare("s1", deciding=("c1/kind", "c1/other"))[0])
+
+    def test_warnings_name_the_stage(self):
+        for folder in ("s1", "s2"):
+            self.stage(folder, 5, old=0, new=5)
+            for arm in ("old", "new"):
+                self.summary(f"{folder}/{arm}", ["kind"])
+        self.assertNotIn("WARNING models", self.compare("s1", "s2")[0])
+        self.summary("s2/new", [], model="claude-sonnet-1")
+        out, table = self.compare("s1", "s2")
+        self.assertRegex(out, "WARNING models differ.*s2/new.json claude-sonnet-1")
+        self.assertRegex(out, "WARNING deciding checks differ.*s2/new.json: none")
+        self.assertRegex(table, r"\| new \| 10 .*claude-opus-1 \+ claude-sonnet-1")
 
 
 class GradeTest(Base):
