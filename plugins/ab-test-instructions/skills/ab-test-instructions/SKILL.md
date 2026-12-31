@@ -140,6 +140,8 @@ Run the steps in this order:
      - No clear gap after 15 runs -> say "no gap seen" and what the series could see, never that the texts
        are the same. A rule that prevents one failure in five goes unseen 84 % of the time
        ([figures](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-evidence-threshold/README.md)).
+   - **Tested text reworded after a series** -> run every deciding case and regression check again on the new
+     text, not only the case for the new behaviour: a rewording can drop another rule.
    - Give the announced number of this launch as `--expect-runs` (cases x runs x arms), and set
      `--max-cost-usd`.
    - `run` refuses the number -> find which cases or arms you did not mean to launch. Never copy

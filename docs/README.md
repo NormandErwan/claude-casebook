@@ -251,6 +251,7 @@ Verdicts of the judge that the reader overturned:
 - In the fourth row, the 75 FAILs given to runs without `backlog`, or without one of its rules, were all right. The three wrong ones fell on the complete skill. The four wrong PASSes come from one check, whose wording allows both readings.
 - In the last row, six of the 13 wrong FAILs came after the checks had been reworded. Clearer checks are not always enough.
 - A script that looks at the files and branches a run leaves [would have corrected nothing](evidence/2026-12-31-trace-checks/README.md) on five checks of `backlog`: Haiku then Sonnet made no mistake there. On two of these checks, the script itself was wrong 5 times of 30.
+- Holding back proves nothing when the agent could not act. Asked to write such a case, Opus 5.6 [saw the trap alone](evidence/2026-12-31-could-the-agent-do-it/README.md) in 2 runs of 2, so the skill has no rule on it.
 
 ### Luck
 

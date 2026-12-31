@@ -1,5 +1,5 @@
 # adopt-eval-lessons: Move two lessons of EVALS.md into the bench's skill
-- **Status:** ready
+- **Status:** needs owner: agree to the two criteria that the test of lesson 2 made untrue (see `Next`)
 - **Cost:** low
 - **Gain:** medium
 - **Context:** two traps listed in [`EVALS.md`](../../EVALS.md#before-a-scored-run) can catch anyone who tests a rule, and `ab-test-instructions` states neither. Owner, 2026-12-27: they enter the skill with the plan's version, so that its four cases run once for all the changes of text (about $2.50 for 20 runs on Opus 5.6).
@@ -16,9 +16,12 @@
   1. Write the case of lesson 2 and run the approved test.
   2. Give each its case, or `uncovered: <reason>`.
   3. Replace the text of `EVALS.md` with a link, and keep its evidence there.
-- **Next:** write the case of lesson 2 and try its checks by hand, then launch the approved test. Lesson 1 goes in "A/B test plan", lesson 2 in "Rule-to-case list".
+- **Next:** everything is done but two criteria, which the owner's decision of 2026-12-30 on two passes makes untrue. Lesson 2 passed [2 runs of 2](../../docs/evidence/2026-12-31-could-the-agent-do-it/README.md), so it stays in `EVALS.md`. Once the owner agrees:
+  1. In the plan, "the skill asks to run the cases again after a rewording, and to check that the agent could do what a case forbids" becomes "the skill asks to run the cases again after a rewording", and is ticked.
+  2. The retrospective row on the runner's sandbox reads `no change`, with this reason, instead of `applied`.
+  3. Delete this task and tick it in the plan.
 - **Done when:**
-  - [ ] the skill holds lesson 1, and lesson 2 if Opus misses the trap in its test; each rule added is in the rule-to-case list of `plugins/ab-test-instructions/SPEC.md`, with its case or `uncovered: <reason>`
-  - [ ] `EVALS.md` links to the skill for each rule added, and keeps only its evidence
+  - [x] the skill holds lesson 1, and lesson 2 if Opus misses the trap in its test; each rule added is in the rule-to-case list of `plugins/ab-test-instructions/SPEC.md`, with its case or `uncovered: <reason>`
+  - [x] `EVALS.md` links to the skill for each rule added, and keeps only its evidence
   - [ ] the retrospective row on the runner's sandbox reads `applied` with this PR
 - **Out of scope:** the scored run, which the plan does once on its final text; the other lessons of `EVALS.md`.

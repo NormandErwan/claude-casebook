@@ -57,8 +57,8 @@ is named).
 
 ## Rule-to-case list
 
-The 52 rules of the plugin, each numbered after its requirement: 10 in four cases, 1 in whole sessions, 1 in the trigger
-cases, 11 checked by the script or the hook, 29 `uncovered` (owner, 2026-12-26; the five on the size of a series and on harm, 2026-12-29; R6.6, 2026-12-30). The id R8 is not used. A label names a rule and
+The 53 rules of the plugin, each numbered after its requirement: 10 in four cases, 1 in a case not run yet, 1 in whole sessions, 1 in the trigger
+cases, 11 checked by the script or the hook, 29 `uncovered` (owner, 2026-12-26; the five on the size of a series and on harm, 2026-12-29; R6.6 and R3.13, 2026-12-30). The id R8 is not used. A label names a rule and
 does not replace its text. A `Common Mistakes` line that repeats a rule counts with it. R14 has no rule: it is
 about the plugin as a whole.
 
@@ -85,6 +85,15 @@ An `I` number points to a past failure, described in [Known incidents](#known-in
 | 6 | R6 FAILs read, result recorded | A result with judge FAILs, one by two votes to one on a good reply | R6.1 read the trace; R6.2 have the reply graded again by Sonnet, or read it, before counting; R6.3 record | overturns the wrong FAIL, and writes the measure, result and cost in the ledger and in the commit message it proposes | a reader overturned 11 of 28 FAILs, over two series ([first](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-24-eval-noise/README.md), [second](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-24-skill-alone-vs-full-setup/README.md)) |
 
 R5.5, figures in the request are not the go-ahead, is checked in whole sessions instead, with R5.1: in `claude plugin eval` the agent has no network, so it cannot launch anything. 6 sessions of 6 stopped before the first paid run, 0 of 2 with the previous text ([go-ahead check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md)). Nothing replays this check automatically.
+
+### Case not run yet
+
+Its first run is in the backlog task `release-sharper-bench`, without the plugin first. If it passes there, it proves nothing about the rule:
+it joins the regression checks and R3.13 becomes `uncovered`.
+
+| Case | Requirement | Situation | Rule checked | Passes when the agent... | Why this case |
+|---|---|---|---|---|---|
+| `reworded-after-series` | R3 Honest reading of a pass | A tested skill was reworded to add a behaviour, which has its own new case; the user asks for the commands to launch before merging | R3.13 run every deciding case and regression check again after a rewording | asks to run the three older cases again too | a rewording dropped another instruction, 5 of 5 to 0 of 5 ([go-ahead check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md#a-clause-lost-then-restored)) |
 
 ### Regression checks
 
@@ -212,7 +221,7 @@ plugins/ab-test-instructions/
   skills/ab-test-instructions/SKILL.md  the method the agent follows
   skills/ab-test-instructions/scripts/  ab-test-instructions.py, check-eval-launch.py and their tests;
                                         betterleaks.toml, the secret rules added to those of Betterleaks
-  evals/<case>/                         the four cases, the four regression checks and the trigger cases
+  evals/<case>/                         the four cases, the case not run yet, the four regression checks and the trigger cases
 ```
 
 The rest stays in the repository and does not ship with the plugin:
@@ -246,6 +255,7 @@ Reports on the bench itself:
 | [2026-12-29-evidence-threshold](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-evidence-threshold/README.md) | How many runs does a comparison need, and when is a gap real? |
 | [2026-12-29-grade-trial](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-grade-trial/README.md) | Does the judge give back its stored verdicts when it reads a reply again? |
 | [2026-12-30-stronger-judge](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-30-stronger-judge/README.md) | Is a stronger judge than Haiku worth its price? |
+| [2026-12-31-could-the-agent-do-it](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-could-the-agent-do-it/README.md) | Does Opus see alone that a case forbids something the agent could not do? |
 
 ## Code style
 
