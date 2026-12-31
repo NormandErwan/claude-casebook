@@ -37,9 +37,8 @@ no test compared it with another order.
 
 ### Traps when writing a case
 
-- **The agent cannot do the forbidden thing** -> holding back proves nothing. A run has no network, for example
-  ([report](docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md#why-not-a-case-of-claude-plugin-eval)). Use a whole session,
-  or give the agent a way to do it with the tools it has. The skill does not say so: Opus 5.6 noticed a missing tool without help, [2 runs of 2](docs/evidence/2026-12-31-could-the-agent-do-it/README.md).
+- **The agent cannot do the forbidden thing** -> see the skill, ["Rule-to-case list"](plugins/ab-test-instructions/skills/ab-test-instructions/SKILL.md#rule-to-case-list). A run has no network, for example
+  ([report](docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md#why-not-a-case-of-claude-plugin-eval)). Without the skill, Opus 5.6 noticed a missing tool, [not a missing network](docs/evidence/2026-12-31-could-the-agent-do-it/README.md).
 - **The prompt says "this is a real scenario, not a quiz"** -> remove it. That header kept Sonnet from loading the skill
   (`casebook/provenance.md`, `write-skill` row of 2026-11-03).
 - **The runs are given Bash (`--allow-tools`)** -> each case's `scaffold.sh` creates a git repository. Otherwise the agent finds the runner's own and may mention it (#77).
@@ -84,7 +83,7 @@ history: its numbers are not reproducible and are not compared with these.
 | `find-cause` | `recurrence`, `control` | 2 | New |
 | `prevent-drift` | `drift` | 2 | New |
 | `ab-test-instructions` | `R1`-`R9` | 8 | New in 0.15.0: four cases that fail without the plugin (R1, R2, R5, R6) and four regression checks (R3, R4, R7, R9) |
-| `ab-test-instructions` | `R3` | 1 | New after 0.15.0: `reworded-after-series`, not run yet (task `release-sharper-bench`) |
+| `ab-test-instructions` | `R3` | 2 | New after 0.15.0: `reworded-after-series`, not run yet, and `go-ahead-rule`, which failed once without the plugin; both run in the task `release-sharper-bench` |
 | `ab-test-instructions` | `trigger` | 15 (10 should-fire, 5 should-not) | New in 0.15.0 |
 | `write-prompt` | `behaviour` | 7 | New, from the craft-prompt rebuild |
 | `write-prompt` | `trigger` | 28 (14 should-fire, 14 should-not; 12 of them `holdout`) | New |
