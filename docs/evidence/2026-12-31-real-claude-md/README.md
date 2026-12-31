@@ -1,6 +1,6 @@
 # Does a rule work the same on the bench and in a real `CLAUDE.md`?
 
-**Status: the comparison on a clear rule is done, real sessions included. A series on a rule followed about half the time is [proposed](test-plan.md#proposed-next-a-rule-followed-about-half-the-time).**
+**Status: the comparison on a clear rule is done, real sessions included. No rule followed about half the time has been [found](test-plan.md#result-of-the-calibration) yet.**
 
 **Answer so far: yes, on one clear rule.** Haiku 5.5 followed it in 40 runs of 40 on the bench, and in 40 of 40 with the real file. Without the rule, it never did what the rule asks, either way. Real sessions agree: 6 of 6 with the rule, 0 of 5 without. A gap of up to
 9 points between the two ways stays possible.
@@ -53,8 +53,8 @@ The folder of those runs was not recorded, so this is not proven.
 
 ## What it does not prove
 
-- **Weakest point: the rule was always followed.** A rule that the agent often forgets could still be followed more often one way than the other. Four harder cases were tried, one run each, and all passed:
-  none was hard enough to show it.
+- **Weakest point: the rule was always followed.** A rule that the agent often forgets could still be followed more often one way than the other. Four harder cases were tried, one run each, and all passed.
+  Six hesitant wordings, such as "if it makes sense", were then followed 36 times of 36. None was hard enough to show it.
 - One rule, one model, one small made-up repository, one hour of one day.
 - The 17 and 23 loadings of a skill, of 30, in the [calibration of November](../2026-11-16--ab-harness-calibration/README.md) stay unexplained: this test loads no skill.
 

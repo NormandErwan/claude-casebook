@@ -30,7 +30,7 @@ The owner agreed to a smaller series than the one planned below, which it replac
 
 ## Proposed next: a rule followed about half the time
 
-**Status: waiting for the owner's go-ahead.** The series above cannot show a small difference, because its rule was always followed. The owner proposed to use rules followed half the time, as in the
+**Status: calibration done on 2026-12-31. No wording was kept, so the series did not start.** The series above cannot show a small difference, because its rule was always followed. The owner proposed to use rules followed half the time, as in the
 [series on badly worded rules](../2026-12-31-badly-worded-rule/README.md).
 
 Those rules belong to a skill, not to a `CLAUDE.md`, and cost about $0.10 a run on Sonnet. Their technique is reused instead: a clear rule becomes hesitant when one condition is added. Here it is applied to the
@@ -58,6 +58,26 @@ Request and check: those of the easy case.
 **122 runs at most, about $0.60, stop at $1.** The runs without the rule are not paid again: 0 of 10 each way on the same request.
 
 It would call a gap of 50 % against 20 % clear in 75 % of such series. If both ways pass half the time, a gap of up to 21 points stays possible.
+
+### Result of the calibration
+
+**All six wordings were followed every time: 6 of 6 each, 36 of 36 with the pilots**, for $0.17 ([`calibration.csv`](calibration.csv), without the pilots). None is near half, so the test stopped there, as planned.
+The 5 confirmation runs were not used.
+
+A condition left to the agent's judgment does not make Haiku hesitate here. Naming the file seems to be enough: a line in it is cheap and harms nothing. This explanation was not tested.
+
+### Proposed: one last calibration, where something pulls the other way
+
+**Status: waiting for the owner's go-ahead.** Four wordings, none of them tried yet:
+
+| Wording | In the `CLAUDE.md` | What pulls the other way |
+|---|---|---|
+| K | The rule without its reason, plus "Create no file that was not asked for." | Another rule: the log file does not exist yet |
+| X | "A change to a column of `customers` or `orders` gets a line in `docs/schema-changes.md`, except a minor one." | An exemption that the agent may claim |
+| P | "`docs/schema-changes.md` lists the changes to the columns of `customers` and `orders`." | A description, not an instruction |
+| T | "Before a release, the changes to the columns of `customers` and `orders` are listed in `docs/schema-changes.md`." | A moment that may not have come |
+
+Same request, check and thresholds as above: one pilot and 5 runs each, then 5 more of the one closest to half. **29 runs at most, about $0.15, stop at $0.30.** If none is kept, the test ends, and the report states that limit.
 
 ## Found first: a `CLAUDE.md` that is never read
 

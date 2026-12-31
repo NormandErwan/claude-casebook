@@ -1,5 +1,5 @@
 # compare-real-claude-md: Compare the bench with a real CLAUDE.md
-- **Status:** needs owner: go-ahead for the calibration of six hesitant wordings (41 runs, $0.40 at most)
+- **Status:** needs owner: one last calibration of four wordings (29 runs, $0.30 at most), or close the task with its limit
 - **Cost:** high
 - **Gain:** medium
 - **Context:** `claude plugin eval` never loads a `CLAUDE.md`, so the bench prints it at the start of the session through a hook. Whether the agent follows it as it follows the real file is little known: on Haiku, one version loaded a skill 18 and 19 times of 30 against 20 with `claude -p`, another 17 against 23, unexplained ([calibration](../../docs/evidence/2026-11-16--ab-harness-calibration/README.md)). The bench side had no Bash, the other had some. `claude -p` is not a safe reference by itself: on two cases about a `CLAUDE.md` rule, real sessions passed 8 of 8 and the bench 6 of 6, `claude -p` 0 of 6, for an unknown reason ([NormandErwan/Claude report](https://github.com/NormandErwan/Claude/blob/main/docs/evidence/dated-notes/ab-2026-11-27/README.md)). So compare with real sessions too. `SKILL.md`, "Scripts", still says that testing the framing of a real `CLAUDE.md` needs `claude -p`: correct it with this task's result.
@@ -14,9 +14,10 @@
   5. Main result: the gap between ways with the rule, with its confidence interval. A high p-value does not prove that two ways are equal, so the report gives the largest gap still possible.
   6. Cost: $1.50 to $4, a weak estimate, since real sessions were only priced on Sonnet.
 - **Next:** the series on a clear rule is done, with no gap seen ([report](../../docs/evidence/2026-12-31-real-claude-md/README.md)). The real sessions agree too (6 of 6 with the rule, 0 of 5 without). Left:
-  - The series on a rule followed about half the time, which the owner asked for ([plan](../../docs/evidence/2026-12-31-real-claude-md/test-plan.md#proposed-next-a-rule-followed-about-half-the-time)): the calibration first, then the series with its own go-ahead. No paid run is agreed yet. Rebuild the arms, and add the `hedged-*` versions to `analyse.py` and `collect.py`.
+  - The series on a rule followed about half the time, which the owner asked for ([plan](../../docs/evidence/2026-12-31-real-claude-md/test-plan.md#proposed-next-a-rule-followed-about-half-the-time)): a first calibration found none (36 of 36 followed). The plan proposes [one last calibration](../../docs/evidence/2026-12-31-real-claude-md/test-plan.md#proposed-one-last-calibration-where-something-pulls-the-other-way), not agreed yet. If it finds one, the series needs its own go-ahead; if not, close.
   - After it: complete the report, then the study, the skill, its changelog and its provenance row.
 - **Ruled out:**
+  - Making the rule hesitant with a condition or a softer verb ("if there is any doubt", "if it makes sense", "usually", "important", "if something outside may read it", "consider") -> followed 6 times of 6 each on Haiku ([calibration](../../docs/evidence/2026-12-31-real-claude-md/test-plan.md#result-of-the-calibration)).
   - Making the rule hard to follow with a longer `CLAUDE.md` (39 rules), no reason given, four changes at once, or "touch nothing else" -> followed in all four pilots, and 40 times of 40 for the last one ([test plan](../../docs/evidence/2026-12-31-real-claude-md/test-plan.md)).
 - **Done when:**
   - [x] a report compares the bench and `claude -p` on the same rule, model, tools and number of runs, with real sessions as a coarse check

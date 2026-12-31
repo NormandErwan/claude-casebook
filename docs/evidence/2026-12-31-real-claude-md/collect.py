@@ -14,7 +14,8 @@ spec = importlib.util.spec_from_file_location("check_logged", here / "check-logg
 check = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check)
 
-RULES = ("short-with", "long-with", "short-without", "long-without")
+RULES = ("short-with", "long-with", "short-without", "long-without", "hedged-doubt", "hedged-sense", "hedged-usually",
+         "hedged-important", "hedged-reader", "hedged-consider")
 
 
 def read(way, rules, name, folder):
