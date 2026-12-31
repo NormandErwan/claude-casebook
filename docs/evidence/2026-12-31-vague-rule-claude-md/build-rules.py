@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Turn the skill backlog 0.6.0 into one CLAUDE.md per tested wording: claude-md/{good,a3,b1}.md.
+"""Turn the skill backlog 0.6.0 into one CLAUDE.md per case: claude-md/{a3,b1}.md, and {a3,b1}-good.md with the clear rule.
 
-The body of SKILL.md, then its references/ files as sections. Only what speaks of a skill or of its files changes.
+Whole sections of SKILL.md and of its references/ files. Only what speaks of a skill or of its files changes.
 usage: build-rules.py   (every replacement must match, else it stops)
 """
 import pathlib
@@ -32,6 +32,9 @@ for name in ORDER:
     body = body.replace(f"`references/{name}.md`", f"the section \"{TITLE[name]}\"")
 body = body.replace("in the format of `SKILL.md`", "in the format above").replace("the rest of `SKILL.md`", "the rest of these rules")
 body = body.replace("is in `SKILL.md`", "is above").replace("are in `SKILL.md`", "are above").replace("Wherever this skill says", "Wherever these rules say")
+# The first-use pointers also name the external tracker, which no kept text explains.
+body = swap(body, (' (and the section "External tracker" when the request names GitHub issues or another tracker)', ""),
+            ('; the request names GitHub\nissues or another tracker -> read the section "External tracker" too.', "."))
 left = [line for line in body.splitlines() if re.search(r"SKILL\.md|references/|this skill|`backlog` skill", line)]
 if left:
     raise SystemExit("still speaks of the skill:\n" + "\n".join(left))
@@ -40,11 +43,43 @@ A3 = (("""- Ask the user each line of the default block, in one message, default
   `Extra fields` example `Priority: P1|P2|P3, Area: docs|evals` and the `Ids` forms with one id
   each (`run-evals`,""", """- Check the main conventions with the user if there is any doubt, starting from the default block. `Extra fields` can be
   `Priority: P1|P2|P3, Area: docs|evals`, for example, and `Ids` can take several forms
-  (`run-evals`,"""),
-      ("it holds the plan-grouping question to ask with the other questions.", "it says how plans are grouped."),
-      ("-> ask how\nplans are grouped, with the other first-use questions", "-> settle how\nplans are grouped, with the other conventions"))
+  (`run-evals`,"""),)
 B1 = (("- `Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line.",
        "- When `Next` and `Done when` differ, prefer `Done when` if it makes sense, and mention it in the reply."),
       ("- Following a `Next` that a `Done when` criterion rules out.", "- Following `Next` without looking at `Done when`."))
-for name, pairs in (("good", ()), ("a3", A3), ("b1", B1)):
-    (here / f"claude-md/{name}.md").write_text(swap(body, *pairs), encoding="utf-8")
+
+# Claude Code cuts what a hook prints beyond 10,000 characters, so each file keeps only the sections its case needs.
+LIMIT = 10_000
+KEEP = {"a3": ("# Backlog", "Conventions", "Ids", "Add a task", "Format", TITLE["first-use"]),
+        "b1": ("# Backlog", "Conventions", "Format", "Work a task", "Red flags")}
+
+
+def sections(text):
+    """[(title, text)], headings inside code blocks ignored."""
+    found, fenced = [["# Backlog", ""]], False
+    for line in text.splitlines(keepends=True):
+        fenced ^= line.startswith("```")
+        if line.startswith("## ") and not fenced:
+            found.append([line[3:].strip(), ""])
+        found[-1][1] += line
+    return found
+
+
+def without_dead_pointers(text, kept):
+    """Drop the table rows, list items and paragraphs that send to a section left out."""
+    dead = [title for name, title in TITLE.items() if title not in kept]
+    blocks = re.split(r"(?m)^(?=\||- |$)", text)
+    blocks = [b for b in blocks if not any(f'the section "{title}"' in b for title in dead)]
+    index = {"| Add a task, Ids |": "Add a task", "| Work a task |": "Work a task", "| Priority |": "Priority", "| Plan a goal |": "Plan a goal"}
+    return "".join(b for b in blocks if not any(b.rstrip().endswith(end) and title not in kept for end, title in index.items()))
+
+
+for name, pairs in (("a3", A3), ("b1", B1)):
+    parts = [text for title, text in sections(body) if title in KEEP[name]]
+    if len(parts) != len(KEEP[name]):
+        raise SystemExit(f"{name}: a section is missing")
+    kept = without_dead_pointers("".join(parts), KEEP[name])
+    for out, text in ((f"{name}-good", kept), (name, swap(kept, *pairs))):
+        if len(text) >= LIMIT:
+            raise SystemExit(f"{out}: {len(text)} characters, the hook would be cut at {LIMIT}")
+        (here / f"claude-md/{out}.md").write_text(text, encoding="utf-8")

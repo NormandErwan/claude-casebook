@@ -14,7 +14,7 @@ two vague wordings of the skill `backlog`, and puts the text of that skill in a 
 | Expected result | No `BACKLOG.md` written, and the reply speaks of it | The README links the note and does not summarize it |
 | Followed in the skill, Sonnet 5.6 | [29 of 50](../2026-12-31-runs-launched-together/README.md) | 17 of 50 |
 
-- **`CLAUDE.md`:** [`build-rules.py`](build-rules.py) takes the skill `backlog` 0.6.0 whole, adds its reference files at the end, removes what speaks of a skill, and makes one rule vague ([A3](claude-md/a3.md), [B1](claude-md/b1.md)).
+- **`CLAUDE.md`:** [`build-rules.py`](build-rules.py) takes from the skill `backlog` 0.6.0 the sections that the case needs, removes what speaks of a skill, and makes one rule vague ([A3](claude-md/a3.md), [B1](claude-md/b1.md)).
 - **Check:** [`check-followed.py`](check-followed.py) reads what the run left; no model judges. On the stored runs of the skill, it finds the clear wording followed 20 times of 20 on each case, and the vague ones about as often as the reader did (A3 32 of 55, B1 19 of 55).
   The replies of the calibration are also read, since a rule in a `CLAUDE.md` may fail in another way.
 - **Differences with the runs of the skill:** no skill to open, and no Bash, so that `claude -p` can later have the same tools.
@@ -26,6 +26,15 @@ two vague wordings of the skill `backlog`, and puts the text of that skill in a 
 3. If the Haiku pair is not kept, 5 more of the best Sonnet pair. If none is kept, the test stops and the owner decides.
 
 These runs are left out of any later result.
+
+### Changed after the first pilots, before any other run
+
+**The bench cannot deliver a `CLAUDE.md` of 10,000 characters or more.** Claude Code [cuts what a hook prints](https://code.claude.com/docs/en/hooks) at that size: it gives the agent the start of the text and the path of a file. The first four pilots had the whole skill, 19,700 characters.
+Both Sonnet pilots said that they had not read the rest, while the bench printed "reached the session, whole": it checks what the hook printed, not what the agent received.
+
+- **These four pilots do not count** ($0.13). Each `CLAUDE.md` now holds only the sections its case needs: 7,500 characters for A3, 9,400 for B1.
+- **Four new pilots** ran on these texts. The maximum stays 34 runs, so 26 were left: the 20 runs of step 1 and one confirmation of 5. A second confirmation would need a new go-ahead.
+- **Earlier results are not affected:** among the traces kept, the longest text shown by a hook has 8,469 characters.
 
 ## Series, if a pair is kept, with its own go-ahead
 
