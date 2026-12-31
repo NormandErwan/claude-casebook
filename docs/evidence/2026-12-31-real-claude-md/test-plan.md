@@ -1,6 +1,6 @@
 # Test plan: does a rule work the same on the bench and in a real `CLAUDE.md`?
 
-**Status: series done on 2026-12-31, [result](README.md). The real sessions are done too.**
+**Status: series, real sessions and calibrations done on 2026-12-31, [result](README.md).**
 
 **Before it, four pilots.** The owner agreed to pilots alone, and doubted that the hard case was hard: independent rules in a small text should be easy to find. The pilots
 agree. The rule was followed at all three levels, one run each, for $0.019. The planned hard case is probably too easy.
@@ -28,7 +28,7 @@ The owner agreed to a smaller series than the one planned below, which it replac
 - **Expected:** everything passes both ways. The largest gap still plausible would then be 9 points over the two cases, 16 on each.
 - The rules on invalid runs, on the runs without the rule and on the runs that open `CLAUDE.md` stay as written below. No run is added after a result is seen.
 
-## Proposed next: a rule followed about half the time
+## A rule followed about half the time
 
 **Status: calibration done on 2026-12-31. No wording was kept, so the series did not start.** The series above cannot show a small difference, because its rule was always followed. The owner proposed to use rules followed half the time, as in the
 [series on badly worded rules](../2026-12-31-badly-worded-rule/README.md).
@@ -61,14 +61,14 @@ It would call a gap of 50 % against 20 % clear in 75 % of such series. If both w
 
 ### Result of the calibration
 
-**All six wordings were followed every time: 6 of 6 each, 36 of 36 with the pilots**, for $0.17 ([`calibration.csv`](calibration.csv), without the pilots). None is near half, so the test stopped there, as planned.
+**All six wordings were followed every time: 6 of 6 each, 36 of 36 with the pilots**, for $0.17 ([`calibration.csv`](calibration.csv), `hedged-*`, without the pilots). None is near half, so the test stopped there, as planned.
 The 5 confirmation runs were not used.
 
 A condition left to the agent's judgment does not make Haiku hesitate here. Naming the file seems to be enough: a line in it is cheap and harms nothing. This explanation was not tested.
 
-### Proposed: one last calibration, where something pulls the other way
+### One last calibration, where something pulls the other way
 
-**Status: agreed on 2026-12-31.** Four wordings, none of them tried yet:
+**Status: done on 2026-12-31, [no wording kept](#result-of-the-last-calibration).** Four wordings:
 
 | Wording | In the `CLAUDE.md` | What pulls the other way |
 |---|---|---|
@@ -80,6 +80,17 @@ A condition left to the agent's judgment does not make Haiku hesitate here. Nami
 X and T also say "create the file if missing", as the six wordings above do. K and P do not.
 
 Same request, check and thresholds as above: one pilot and 5 runs each, then 5 more of the one closest to half. **29 runs at most, about $0.15, stop at $0.30.** If none is kept, the test ends, and the report states that limit.
+
+### Result of the last calibration
+
+| Wording | Followed, pilot included |
+|---|---|
+| K, beside "Create no file that was not asked for" | 0 of 6 |
+| X, P and T | 6 of 6 each |
+
+It cost $0.12 for 24 runs. No wording is near half, so the test ends here, as agreed.
+
+K also lacks "create the file if missing", and the log file does not exist at the start: following the ban blocks the log. All six replies named the two rules, said that the file was not created, and most asked whether to create it. The agent did not forget the rule: it chose the ban, and said so. X, P and T were followed like the clear rule.
 
 ## Found first: a `CLAUDE.md` that is never read
 
@@ -188,6 +199,7 @@ The owner starts the sessions by hand. Started by another session, a request arr
 - **5 sessions per version instead of 4.** The owner started 5 without the rule, all within 40 seconds. The first one was therefore not checked alone. Afterwards, `lantern-shop` had no new branch, and no record shows a
   look at another branch, session or memory.
 - **New threshold:** the real sessions disagree with the bench if at least 4 of the 5 with the rule do not log the change. It replaces "at least 3 of 4".
+- **Six were run in the end:** the owner started one more. [All six are counted](README.md#real-sessions).
 - **2 or 3 failures of 5** settle nothing: the report says so, and the owner decides what follows.
 - **The commit that adds the rule has a neutral message** ("docs: update CLAUDE.md"), because every session reads `git log`. A message naming the rule would recall it a second time.
 

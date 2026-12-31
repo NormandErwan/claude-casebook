@@ -1,6 +1,5 @@
 # choose-runner-by-situation: Say when to test with claude plugin eval and when with claude -p
 - **Status:** ready
-- **Blocked by:** compare-real-claude-md
 - **Cost:** low
 - **Gain:** medium
 - **Context:** owner, 2026-12-31: `claude -p` had been set aside, and a workaround found to show a `CLAUDE.md` to `claude plugin eval`. Now that the failure of `claude -p` has a probable cause, which setup to use may depend on the situation. What the files say:
@@ -8,7 +7,7 @@
   - The 0 of 6 of 2026-11-27 then made `claude -p` lose its place as the reference ([NormandErwan/Claude research](https://github.com/NormandErwan/Claude/blob/main/docs/research/2026-11-27-test-runner-fidelity.md)). Its probable cause is a `CLAUDE.md` never loaded, because the runs sat in a scratchpad ([check](../../docs/evidence/2026-12-31-real-claude-md/scratchpad-check/README.md)).
   - `plugin eval` still loads no `CLAUDE.md`, even one that the case writes in its folder (checked on 2.1.358 on 2026-12-31, and [documented](https://code.claude.com/docs/en/plugin-evals)). The hook is still needed there.
   - `claude -p` loads the real file, the project's settings and its hooks. It has no isolation, checks, count of runs or price limit of its own: [`run-claude-p.sh`](../../docs/evidence/2026-12-31-real-claude-md/run-claude-p.sh) covers part of it.
-- **Next:** list the situations (a `CLAUDE.md` rule, a skill, a hook, project settings, a whole session), and for each what either setup cannot show. Start from the result of `compare-real-claude-md`, and of `compare-skill-real-use` if it is done.
+- **Next:** list the situations (a `CLAUDE.md` rule, a skill, a hook, project settings, a whole session), and for each what either setup cannot show. Start from the [comparison with a real `CLAUDE.md`](../../docs/evidence/2026-12-31-real-claude-md/README.md), where the three ways agree on a clear rule, and from the result of `compare-skill-real-use` if it is done.
 - **Done when:**
   - [ ] a table gives the setup to use for each situation, with its evidence or "not tested", and the owner has agreed to it
   - [ ] the skill `ab-test-instructions` says when to leave `plugin eval` for `claude -p`, and how to check first that the text was received: ask `claude -p`, with no tool, to list its instructions

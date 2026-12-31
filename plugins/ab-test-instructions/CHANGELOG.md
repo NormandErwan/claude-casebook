@@ -43,6 +43,8 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   left of `--max-cost-usd`. `--second-judge` names another model, or `none`. After another judge than Haiku, nothing is read
   again unless you name the second one.
 - `compare` refuses arms with different numbers of runs.
+- The skill no longer sends you to `claude -p` to test a real `CLAUDE.md`: on a clear rule, the bench gave the same result as the real
+  file. If you do use `claude -p`, the skill warns that a `CLAUDE.md` in a session's scratchpad is not loaded.
 - One or two runs without the change no longer count as a measured gap: they only show that the case can fail.
 
 ## [0.15.0] - 2026-12-27

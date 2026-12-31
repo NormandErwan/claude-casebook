@@ -154,7 +154,7 @@ stops a commit.
 | R3.5 | ask for the skill by name when it did not load | visible at once | the skills listed per run by `run` |
 | R3.6 | do not reuse the skill's own example | seen once, with no effect on the result | review of each new case |
 | R3.7 | more runs when the gap is small | narrow, no incident | the owner, on the result |
-| R3.8 | test the framing of a real `CLAUDE.md` outside the runner | narrow, no incident | the owner, on the test plan |
+| R3.8 | run `claude -p` with a real `CLAUDE.md` outside the session's scratchpad, where the file is not loaded | probable cause of 6 failed runs ([report](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md)); no case yet: `plugin eval` cannot start `claude -p` | the owner, on the next test that uses `claude -p` |
 | R3.9 | fix the deciding checks, the two looks (5 then 15 runs per arm) and their thresholds before the first run | no case yet: whether an agent does it without the plugin is not known | the owner, on the next test plan: it fails if one of them is missing |
 | R3.10 | stop at 5 runs per arm only at p < 0.01, else conclude at 15 at p < 0.05, as `compare` says; the 10 runs between go in two launches of 5 | same as R3.9; the counts and the p-value are the script's ([`SeriesTest`][cli]) | the owner, on the next result: it fails if a gap is called real against `compare`, if a run is added after 15, or if the 10 runs went in one launch |
 | R3.11 | no gap seen is not "the same" | same as R3.9 | the owner, on the next result without a gap |

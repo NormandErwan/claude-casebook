@@ -209,7 +209,12 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 - A hook-injected `CLAUDE.md` reproduced one arm of a known Haiku trigger test (19/30 vs 20/30)
   and fell short on the other (17/30 vs 23/30). For a gap of a few runs, go on to the second look of step 5,
   at 15 runs per arm.
-  Testing the framing of a real `CLAUDE.md` itself needs headless `claude -p` instead.
+- On one clear `CLAUDE.md` rule, no gap was seen between the hook and the real file: on Haiku, 40 of 40 on the bench
+  and with `claude -p` (a gap of up to 9 points stays possible), 6 of 6 in real sessions
+  ([report](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md)).
+  Not known for a rule that the agent often forgets.
+- `claude -p` with a real `CLAUDE.md` -> run it outside the session's scratchpad: there, Claude Code does not load the
+  file and shows no message.
 
 ### Traces
 

@@ -1,5 +1,5 @@
 # compare-skill-real-use: Check that the bench predicts the use of a skill whose rule is followed half the time
-- **Status:** needs owner: agree to the plan, its price and its place before or after the end of `compare-real-claude-md`
+- **Status:** needs owner: agree to the plan and its price
 - **Cost:** high
 - **Gain:** medium
 - **Context:** owner, 2026-12-31, during `compare-real-claude-md`: "Je propose un dépôt et un plan qui suit les cas de backlog, car on les connait et on a les mesures avec plugin éval des versions des règles qui fonctionnent, ne fonctionne pas ou sont à ~50% de réussite".
@@ -7,6 +7,7 @@
   - These rates hold for a skill that the agent opens. The same text put in a `CLAUDE.md` would need a new calibration, so this task answers for skills, and `compare-real-claude-md` for the `CLAUDE.md`.
   - The files left gave the same verdict as the reader on 119 runs of 120: a script can decide, without a judge.
   - Earlier real sessions covered the good wording only ([report](../../docs/evidence/2026-12-24-eval-vs-sessions/README.md)).
+  - Since then, `compare-real-claude-md` ended without a rule followed half the time: ten wordings on Haiku were each followed 6 times of 6 or 0 of 6 ([report](../../docs/evidence/2026-12-31-real-claude-md/README.md#no-rule-followed-half-the-time)). This task has a rule followed about half the time, so it can show a gap that a rule always followed hides, but for a skill, and only a large one.
 - **Next:** show the owner the test plan, with these figures, none agreed yet. Bench against `claude -p`, `first-use-asks-conventions` on Sonnet: 40 runs each way with A3, 5 with the good wording, 5 without the rule, about $10 at $0.10 a run. Or 20 each way with A3, about $6, which sees only very large gaps. Reusing the stored A3 runs would bring the first to about $5, against the skill's rule on stored runs. Then real sessions in a private repository, 4 with the good wording and 4 without the rule, about $2 (weak estimate).
 - **Done when:**
   - [ ] a report compares the bench and `claude -p` on one case of `backlog`, with a rule that works, one followed about half the time and one removed
