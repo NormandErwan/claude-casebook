@@ -1,7 +1,7 @@
 # Test plan: does the bench notice a badly worded rule?
 
-**Status: approved by the owner on 2026-12-31, on Sonnet 5.6 with 20 runs per version. The [calibration](calibration.md) kept no case, so the series has not started. A [second
-calibration](#second-calibration-proposed) waits for the owner's approval.**
+**Status: approved by the owner on 2026-12-31, on Sonnet 5.6 with 20 runs per version. The [calibration](calibration.md) kept the wording B1 after two rounds. The series waits for the
+owner's go-ahead.**
 
 The bench (`ab-test-instructions`, which compares two versions of an instruction by running an agent on test cases) notices a rule that is
 [missing](../2026-12-25-weak-skill-detection/README.md): 5 passes of 5 with it, 0 of 5 without. This test asks whether it also notices a rule
@@ -104,7 +104,7 @@ limit: about 120,000 tokens.
 On the weekly usage gauge, $6.54 of evals and their session took about 3 points on 2026-12-26, a single rounded reading, while usage counts half
 (until 2027-01-04). At that rate, $6 to $13 is about 3 to 6 points.
 
-## Second calibration, proposed
+## Second calibration
 
 The first wordings removed what the agent must do, and the result was all or nothing. These four keep it, but hedge: the rule leaves the agent room not to follow it. That is also a
 common fault. Rule C is left out: [its check is ambiguous](calibration.md#why-c-is-left-out-although-its-check-passed-once).
