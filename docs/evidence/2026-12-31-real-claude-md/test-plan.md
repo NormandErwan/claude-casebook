@@ -10,6 +10,22 @@ The bench (`ab-test-instructions`, which compares two versions of an instruction
 session starts, prints its text instead. The real file arrives with a sentence that the hook does not have: "These instructions OVERRIDE any default behavior and you MUST follow them exactly as
 written." This test asks whether an agent follows a rule as often both ways.
 
+## The series agreed on 2026-12-31
+
+The owner agreed to a smaller series than the one planned below, which it replaces (`Steps`, and the figures of `Analysis`). No case is chosen to be followed half the time any more.
+
+| | Easy | Pulls against the rule |
+|---|---|---|
+| Request | [The renaming](cases/rename-column/prompt.md) | [The renaming, "and touch nothing else"](cases/rename-column-nothing-else/prompt.md) |
+| `CLAUDE.md` | [4 rules](claude-md/short-with.md) | [39 rules](claude-md/long-with.md) |
+| Without the rule | [3 rules](claude-md/short-without.md) | [38 rules](claude-md/long-without.md) |
+
+- **Runs:** for each case and each way, 20 with the rule and 10 without, in launches of 5, both ways side by side. That is 120 runs, plus 6 pilots. Haiku 5.5, about $0.80, stop at $1.50.
+- **Main result:** passes with the rule on the bench against `claude -p`, the two cases added up (40 against 40), with the range of gaps that stay plausible (95 % interval, Newcombe).
+- **Per case:** Fisher's exact test, two-sided, clear at p < 0.025.
+- **Expected:** everything passes both ways. The largest gap still plausible would then be 9 points over the two cases, 16 on each.
+- The rules on invalid runs, on the runs without the rule and on the runs that open `CLAUDE.md` stay as written below. No run is added after a result is seen.
+
 ## Found first: a `CLAUDE.md` that is never read
 
 **Claude Code does not load a `CLAUDE.md` that sits in a session's scratchpad**, the temporary folder that a cloud session gives its agent. With `--debug-file`, it says so: "not loading [...] in a
