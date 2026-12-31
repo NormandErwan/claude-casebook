@@ -18,7 +18,7 @@
   - [x] print-p-value
   - [x] adopt-eval-lessons
   - [x] detect-badly-worded-rule
-  - [ ] check-runs-independent
+  - [x] check-runs-independent
   - [ ] compare-real-claude-md
   - [ ] outcome-labelled-cases
   - [ ] release-sharper-bench

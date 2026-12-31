@@ -1,6 +1,6 @@
 # Does the moment of a run change a model's score?
 
-Question asked for the task `check-runs-independent`: how long does an effect of the moment last, and how far apart should two launches be?
+Question asked before the [test of runs launched together](../evidence/2026-12-31-runs-launched-together/README.md): how long does an effect of the moment last, and how far apart should two launches be?
 
 **Answer: one study measures daily and weekly cycles, on another model. Nothing found measures an effect over minutes.** So no source supports a 30-minute wait between launches. Launching the two versions
 side by side removes most of the question. Comparing with runs from another hour or day does not.

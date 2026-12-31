@@ -234,7 +234,6 @@ Within these limits, the bench did one job well in our tests: showing that a beh
 
 Some open tasks, in [`backlog/`](../backlog/):
 
-- `check-runs-independent`: do runs launched together pass or fail together?
 - `compare-real-claude-md`: does a real `CLAUDE.md` act like the message the bench shows, on more than two tasks, with and without the rule?
 - `recheck-judge-new-replies`: does the comparison of the two judges hold on new checks and new skills?
 - `outcome-labelled-cases`: are cases drawn from real failures better evidence than cases written from the rule?
@@ -276,7 +275,7 @@ Verdicts of the judge that the reader overturned:
 
 - The figures above count your text ahead of the old one. Counting a gap in either direction [doubles them](evidence/2026-12-27-false-alarms/README.md): 7 % for a clear gap, 34 % for 2 passes or more.
 - With six cases that each pass half the time, your text is ahead by 2 passes or more on at least one of them 68 % of the time.
-- The calculation assumes that runs are independent. Stored runs test this poorly, and no series was run to measure it.
+- The calculation assumes that runs are independent. Over 28 launches of 5 runs in one afternoon, [no link showed](evidence/2026-12-31-runs-launched-together/README.md) between runs launched together. A link too small for that test, a correlation up to about 0.16, would raise the false alarms of a usual series from 2 % to 8 %, for a rule followed half the time.
 - We accept a text at 5 of 5, or at 4 of 5 if five more runs give at least 4. A text that works only 80 % of the time would still be accepted [63 % of the time](evidence/2026-12-24-eval-noise/README.md#what-it-means-for-the-number-of-runs), by calculation.
 
 ### Real sessions
