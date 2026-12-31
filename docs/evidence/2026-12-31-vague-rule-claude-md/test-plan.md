@@ -1,6 +1,6 @@
 # Test plan: do the bench and a real `CLAUDE.md` agree on a vague rule?
 
-**Status: calibration agreed by the owner on 2026-12-31: 34 runs at most, stop at $2.50.**
+**Status: calibration done on 2026-12-31, [B1 on Haiku kept](#result-of-the-calibration). The series waits for the owner's go-ahead.**
 
 The [comparison on a clear rule](../2026-12-31-real-claude-md/README.md) could not show a small gap, because its rule was always followed. This test takes rules already known to be followed about half the time,
 two vague wordings of the skill `backlog`, and puts the text of that skill in a `CLAUDE.md`. The idea is the owner's.
@@ -36,6 +36,25 @@ Both Sonnet pilots said that they had not read the rest, while the bench printed
 - **Four new pilots** ran on these texts. The maximum stays 34 runs, so 26 were left: the 20 runs of step 1 and one confirmation of 5. A second confirmation would need a new go-ahead.
 - **Earlier results are not affected:** among the traces kept, the longest text shown by a hook has 8,469 characters.
 
-## Series, if a pair is kept, with its own go-ahead
+## Result of the calibration
 
-40 runs on the bench and 40 with `claude -p`, in launches of 5, side by side. If both pass half the time, a gap of up to 21 points stays possible.
+| Rule followed, pilots left out | Haiku 5.5 | Sonnet 5.6 | In the skill, Sonnet 5.6 |
+|---|---|---|---|
+| A3 | 0 of 5 | 0 of 5 | 29 of 50 |
+| **B1** | **5 of 10** (2 of 5, then 3 of 5) | 2 of 5 | 17 of 50 |
+
+- **B1 on Haiku is kept:** 3 to 7 passes of 10 were asked for. It costs $0.0055 a run.
+- **A3 is not usable here.** The agent creates the backlog with the default settings, or forgets the put-off fix (one run). With so few runs, and a text cut to some of its sections, this does not show that a rule works less well in a `CLAUDE.md` than in a skill.
+- **What a B1 failure is:** the README gives a fact of the note. In four of the five Haiku failures, it is one fact ("read from `config.json` in the working directory") beside the link; in the fifth, a full summary. The check was fixed before the runs and is the same both ways, so it stays.
+- **33 runs, $1.09** ([`calibration.csv`](calibration.csv), without the four pilots that do not count).
+
+## Series, with its own go-ahead
+
+B1 on Haiku, bench against `claude -p` with the real file, in launches of 5, side by side, after one pilot of `claude -p`.
+
+| | 40 runs each way, first planned | 100 runs each way, proposed |
+|---|---|---|
+| Gap still possible if both pass half the time | 21 points | 14 points |
+| Price | about $0.45 | about $1.10, stop at $1.50 |
+
+The number grows because Haiku makes a run about 15 times cheaper than Sonnet. Main result: the gap with its 95 % interval (Newcombe). Fisher's exact test, two-sided, clear at p < 0.05. No run is added after a result is seen.

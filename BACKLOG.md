@@ -48,6 +48,7 @@ Unplanned tasks:
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
 1. [session-before-series](backlog/tasks/session-before-series.md)
 1. [review-plan-branches](backlog/tasks/review-plan-branches.md)
+1. [check-hook-text-limit](backlog/tasks/check-hook-text-limit.md)
 1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)
 1. [compare-vague-rule-claude-md](backlog/tasks/compare-vague-rule-claude-md.md)
 1. [compare-skill-real-use](backlog/tasks/compare-skill-real-use.md)
