@@ -39,12 +39,16 @@ def main():
             print(f"{w}: good {sum(g)}/20, vague {sum(b)}/20, p {ps[w]:.2g}, Holm {holm[w]:.2g}; usual series redrawn: "
                   f"first look {looks.count(1) / 500:.0f} %, in all {100 - looks.count(0) / 500:.0f} %; "
                   f"batches 1 to 3 in order: look {usual(g, b)}")
-    print("\nusual series, exact, good version always passing")
-    for rate in (0.5, 0.55, 0.6, 0.7, 0.8, 0.9):
-        law = lambda n: [comb(n, i) * rate**i * (1 - rate)**(n - i) for i in range(n + 1)]
-        seen = sum(x * y for i, x in enumerate(law(5)) for j, y in enumerate(law(10))
-                   if fisher(5, 5, i, 5) < 0.01 or fisher(15, 15, i + j, 15) < 0.05)
-        print(f"vague version passing {rate:.0%}: {seen:.0%}")
+    def law(n, rate):
+        return [comb(n, i) * rate**i * (1 - rate)**(n - i) for i in range(n + 1)]
+    print("\nusual series, exact, one comparison")
+    for good in (1.0, 0.9):
+        for vague in (0.5, 0.55, 0.6, 0.7, 0.8, 0.9):
+            seen = sum(w * x * y * z
+                       for a, w in enumerate(law(5, good)) for b, x in enumerate(law(10, good))
+                       for c, y in enumerate(law(5, vague)) for d, z in enumerate(law(10, vague))
+                       if fisher(a, 5, c, 5) < 0.01 or fisher(a + b, 15, c + d, 15) < 0.05)
+            print(f"good version passing {good:.0%}, vague version passing {vague:.0%}: {seen:.0%}")
 
 
 main()

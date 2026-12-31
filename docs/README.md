@@ -111,14 +111,14 @@ On another skill, `prevent-drift`, two cases [kept passing](evidence/2026-12-23-
 
 ### Does it notice a badly worded rule?
 
-A rule can also stay in place and lose its force. We took two of these rules and added room not to follow them, such as "if there is any doubt" or "if it makes sense". Then we ran [20 runs of each wording](evidence/2026-12-31-badly-worded-rule/README.md) on Sonnet 5.6:
+A rule can also stay in place and lose its force. We took two of these rules and reworded them with room not to follow them, such as "if there is any doubt" or "if it makes sense". Then we ran [20 runs of each wording](evidence/2026-12-31-badly-worded-rule/README.md) on Sonnet 5.6:
 
 | Rule | Good wording | Two vague wordings |
 |---|---|---|
 | Ask for the settings before creating the task file | 20 of 20 | 11 and 4 of 20 |
 | When a task's first step contradicts its success criteria, follow the criteria | 20 of 20 | 7 and 6 of 20 |
 
-The usual series starts with 5 runs per version, then goes to 15 when the gap is not clear. By calculation, it sees such drops 88 % to 100 % of the time. With the first 5 runs alone, it is 2 % to 33 %.
+The usual series starts with 5 runs per version, then goes to 15 when the gap is not clear. By calculation, it sees such drops 88 % to 100 % of the time. With the first 5 runs alone, it is 2 % to 24 %. This holds when the good wording nearly always works.
 A smaller loss is another matter: a rule still followed 80 % of the time is seen 16 % of the time. We chose these wordings because they failed part of the time, so they do not say how often vague wordings do harm.
 
 **Remember:** when 5 runs show no clear gap, run the 10 others. And "no gap seen" does not prove that a rewording is safe.
