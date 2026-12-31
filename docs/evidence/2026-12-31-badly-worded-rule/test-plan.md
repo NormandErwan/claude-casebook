@@ -1,7 +1,7 @@
 # Test plan: does the bench notice a badly worded rule?
 
-**Status: approved by the owner on 2026-12-31, on Sonnet 5.6 with 20 runs per version. The [calibration](calibration.md) kept two wordings after three rounds, A3 and B1. The series waits
-for the owner's go-ahead: 82 runs, about $9, which brings the test to 142 runs and about $15.80.**
+**Status: approved by the owner on 2026-12-31, on Sonnet 5.6 with 20 runs per version. After three rounds of [calibration](calibration.md), the owner chose
+four wordings for the series: A3, A5, B1 and B2 ([the series](#the-series-on-four-wordings)).**
 
 The bench (`ab-test-instructions`, which compares two versions of an instruction by running an agent on test cases) notices a rule that is
 [missing](../2026-12-25-weak-skill-detection/README.md): 5 passes of 5 with it, 0 of 5 without. This test asks whether it also notices a rule
@@ -142,3 +142,21 @@ Rule A is chosen: its result can be read in the files (`BACKLOG.md` created or n
 - **Choice:** the wording closest to half among those that pass 1 to 3 times of 5, by the same rule as before.
 - **None qualifies:** no more wordings are tried. The series runs on B1 alone, and the report says that its conclusion holds for that case only.
 - **Two cases:** Holm's correction applies, as in step 5.
+
+## The series on four wordings
+
+Owner, 2026-12-31, before any run of the series: "Ok pour le plan révisé avec A3, A5, B1 et B2" (go-ahead for the revised plan with these four). This replaces "one wording per case" above.
+All four passed 1 to 3 times of 5 in the calibration: A3 3, A5 1, B1 2, B2 2.
+
+| Batch, 4 times, at least 30 minutes apart | On `first-use-asks-conventions` | On `next-vs-done-when-conflict` |
+|---|---|---|
+| Good wording | 5 runs | 5 runs |
+| Vague wordings | 5 runs of A3, 5 of A5 | 5 runs of B1, 5 of B2 |
+
+- **Comparisons:** four, each vague wording against the 20 good runs of its case. The two wordings of a case share these good runs.
+- **Holm's correction covers the four.** At its strictest threshold (p < 0.0125), a vague wording must pass 13 times of 20 or fewer, against 20 of 20.
+  A wording that really passes 50 % of the time is then seen 94 % of the time, 60 %: 75 %, 70 %: 39 %.
+- **What two wordings per case add:** whether the result depends on the exact words. The conclusion still covers two rules, not four.
+- **Runs:** 122, with one pilot of the good wording on each case. That makes 182 with the calibration.
+- **Price:** about $13.50, at the $0.104 (first use) and $0.116 (`Next` against `Done when`) a run seen in the calibration, second readings included. About $20.25 with the calibration.
+- **Limits:** the owner was last given 146 runs and $17. Batches 1 and 2 stay under them. Batches 3 and 4 need the new limits of 186 runs and $22.
