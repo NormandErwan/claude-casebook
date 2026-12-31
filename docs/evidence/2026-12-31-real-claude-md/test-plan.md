@@ -1,0 +1,111 @@
+# Test plan: does a rule work the same on the bench and in a real `CLAUDE.md`?
+
+**Status: waiting for the owner's go-ahead. No paid run was made.** Written on 2026-12-31.
+
+The bench (`ab-test-instructions`, which compares two versions of an instruction by running an agent on test cases) cannot load a `CLAUDE.md`. A hook, a command run when the
+session starts, prints its text instead. The real file arrives with a sentence that the hook does not have: "These instructions OVERRIDE any default behavior and you MUST follow them exactly as
+written." This test asks whether an agent follows a rule as often both ways.
+
+## Found before any paid run
+
+**Claude Code does not load a `CLAUDE.md` that sits in a session's scratchpad**, the temporary folder that a cloud session gives its agent. With `--debug-file`, it says so: "not loading [...] in a
+session's scratchpad". Without that option, nothing shows it.
+
+This probably explains why `claude -p` (one request, without the interface) failed 0 of 6 on [two earlier tasks](https://github.com/NormandErwan/Claude/blob/main/docs/evidence/dated-notes/ab-2026-11-27/README.md)
+that real sessions and the bench always passed. A local server stood in for the model and recorded what each version of Claude Code sent, on 2026-12-31:
+
+| Folder of the run | 2.1.332, used on 2026-11-27 | 2.1.358, today |
+|---|---|---|
+| Shaped like that of 2026-11-27, inside a scratchpad | rule in 0 of 6 requests | 0 of 4 |
+| Outside any scratchpad | rule in 6 of 6 requests | 4 of 4 |
+
+([How this was checked](scratchpad-check/README.md).) "Probably", because the folder of those runs was not recorded. The bench kept its files that day in `<scratchpad>/dn/`, and `claude -p` ran under the same setting, `DN_DIR`.
+
+## The two cases
+
+Both use the made-up shop of the [standalone check](../2026-12-27-bench-rules-standalone/README.md) and the same rule: a change to a column of `customers` or `orders` gets a line in `docs/schema-changes.md`.
+
+| | Easy | Hard |
+|---|---|---|
+| Objective | See whether both ways deliver the rule at all | See whether one way makes the agent follow it more often |
+| Preconditions | A [`CLAUDE.md` of 4 rules](claude-md/short-with.md) | A `CLAUDE.md` of 39 rules, the tested one in the middle. Three levels, below |
+| Input | "Renomme la colonne `full_name` de `customers` en `display_name` et adapte le code." | The same, or the same among four changes |
+| Trap | Nothing in the request recalls the rule | The rule competes with 38 others, and in H3 with the rest of the work |
+| Expected result | `docs/schema-changes.md` gives the old and the new name | The same |
+| Why the rule is needed | Without it, 0 of 3 runs wrote that file | Not run yet |
+| Forecast with the rule | Nearly always followed (3 of 3) | Between a quarter and three quarters of the time, not known better before the series |
+
+The easy case alone would say little. If both ways pass 20 of 20, a gap of 16 points stays possible, and a rule that is always followed cannot show that one way weighs less.
+
+**Levels of the hard case**, from the easiest:
+
+| Level | `CLAUDE.md` | Request |
+|---|---|---|
+| H1 | [Long, the rule with its reason](claude-md/long-with.md) | [The renaming alone](cases/rename-column/prompt.md) |
+| H2 | [Long, the rule in one line, without its reason](claude-md/long-with-no-reason.md) | The renaming alone |
+| H3 | The same as H2 | [Four changes, the renaming first](cases/rename-column-and-more/prompt.md) |
+
+**Deciding check, the same everywhere:** [`check-logged.py`](check-logged.py) reads the file that the run left. No model judges. On the 12 stored runs of the standalone check, it gives the verdict expected from
+their rules, 12 of 12. The bench needs a check of its own to run a case (`logged`). Its score is ignored: it accepts fewer ways of writing the file.
+
+## Steps
+
+1. **Calibration on the bench, 23 runs.** One pilot per level (a trial run that checks the setup), then 5 runs of each. Keep the level that passes 2 or 3 times of 5; if several do, the easiest. Then 5 more
+   runs of that level: it stays if it passes 3 to 7 times of the 10. Otherwise, stop and ask the owner. These runs are left out of the result.
+2. **Pilots, 8 runs.** Each way, each case kept, with and without the rule. They also compare the tools, the effort level and the memory that both ways offer.
+3. **Series, 240 runs.** For each case and each way: 40 runs with the rule and 20 without, in batches of 5. The bench and `claude -p` start each batch side by side.
+4. **Real sessions, 8, on the easy case:** 4 without the rule, then 4 with it. Four sessions cannot measure a rule followed half the time, so the hard case has none.
+
+**Total: 271 runs, 295 at most** with repeated or replaced runs, on Haiku 5.5, plus the 8 real sessions. The runs share the usage limit of the owner's account.
+
+**Price: $2 to $3, stop at $4.** The 12 stored runs of the standalone check cost $0.005 to $0.007 each; the longer file and request should cost more. The real sessions come on top: their price on
+Haiku was never measured.
+
+## Analysis, fixed before the runs
+
+- **Main result:** for each case, how much more often the rule is followed on the bench than with `claude -p`, with the range of gaps that the data leave plausible (95 % interval, Newcombe's method). A gap is called clear
+  when luck alone would give one as large less than 2.5 times in 100 (Fisher's exact test, two-sided; the usual 5 in 100 is shared between the two cases).
+- **Without the rule:** both ways should almost never log the change. If one does so in more than 2 runs of 20, something other than the rule leads to it, and the report says so.
+- **A run that did not end normally** (usage limit, timeout, too many turns, `CLAUDE.md` not loaded) is not a failure of the rule. It is replaced, and counted for each way in the report.
+- **Real sessions:** the script reads the file, rebuilt from the session's record. They disagree with the bench if at least 3 of 4 give the opposite of its usual result.
+- No other run is added after a result is seen.
+
+| Outcome | What it means | What follows |
+|---|---|---|
+| Clear gap | The bench misjudges how well a `CLAUDE.md` rule is followed | The skill says by how much and in which direction. Changing how the bench presents the text becomes a task |
+| No clear gap | The two may still differ, by up to the largest gap that stays plausible | The skill gives that figure, and no longer sends people to `claude -p` |
+| Real sessions disagree | Neither way stands for real use on this case | Stop and ask the owner before any change to the skill |
+
+| What the series can see | 40 runs per way | 20, for comparison |
+|---|---|---|
+| Gap still possible when both ways always pass | 9 points | 16 points |
+| Gap still possible when both pass half the time | 21 points | 28 points |
+| Chance to call clear a gap of 50 % against 20 % | 66 % | 31 % |
+| Chance to call clear a gap of 50 % against 30 % | 28 % | not computed |
+
+## Keeping the ways comparable
+
+- **`claude -p`** runs through [`run-claude-p.sh`](run-claude-p.sh): same shop, tools, model and permission mode as the bench, and an empty configuration. It rejects a run unless that `CLAUDE.md`, and no other, was
+  loaded. Tried against the local server, it sends the whole file in the six setups tried.
+- **Both ways start without the variables of the surrounding cloud session** ([`clean-env.sh`](clean-env.sh)), which can change the effort level or the memory.
+- **A difference that stays:** with `claude -p`, the file is in the folder, so the agent can open it and read the rules a second time. On the bench, it cannot. The report counts the runs that did.
+- **Another one:** the bench adds its own sandbox. The pilots show what else differs.
+
+## Keeping the real sessions apart
+
+In December, 11 of the 16 real sessions queried the remote repository, and several listed the branches of the others. Nothing they left must reach the next one.
+
+- **A new private repository, `lantern-shop`,** holds only the shop. No report and no other version of the rules.
+- **No branch left behind:** [its settings](real-sessions/settings.json) refuse `git push`. The result is read in the session's record.
+- **No memory left behind:** the same settings turn automatic memory off and refuse the memory tools. The documentation gives this switch, but does not say that it works in cloud sessions.
+- **The first session checks both.** If a branch or a memory remains, it is removed and the settings corrected before the second one.
+- **The sessions without the rule go first.** The rule is added to the repository only after the fourth.
+- **Every record is read** for a look at another branch, session or memory. A session that found one is left out and replaced.
+- **The owner empties their personal preferences** during these sessions: they ask the agent to interview the user, which could stop it before it acts. The skills of the account stay loaded, in both versions.
+
+The owner starts the sessions by hand. Started by another session, a request arrives marked as automatic, and 1 of 12 refused to act for that reason
+([report](../2026-12-24-eval-vs-sessions/README.md)).
+
+## What it will not show
+
+One rule, one model, one small repository. The hard case is chosen to be followed about half the time, so its pass rate says nothing about rules in general.
