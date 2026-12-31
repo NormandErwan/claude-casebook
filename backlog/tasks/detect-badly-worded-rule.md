@@ -13,7 +13,7 @@
   5. An independent reader grades every reply without knowing the version. Main result: Fisher's exact test on its verdicts, Holm's correction if two cases.
   6. Draw 5 runs per version many times from these 20, to show how often a usual series would have missed the gap at its first look (p < 0.01). Do the same with 15 runs, its second look (p < 0.05). At 20 runs, `compare --deciding` prints the p-value and no conclusion: this test keeps its own rule.
 - **Spent:** weekly gauge not given yet; evals: 60 runs (10 wordings x 5, and 10 pilots), Sonnet 5.6, $6.75
-- **Next:** pilot the whole skill (`backlog-copy-4`) on both cases, then run the four batches of [the series on four wordings](../../docs/evidence/2026-12-31-badly-worded-rule/test-plan.md#the-series-on-four-wordings), chosen by the owner on 2026-12-31: A3 (`backlog-copy-12`), A5 (`-14`), B1 (`-10`), B2 (`-11`). Record the times. Batches 3 and 4 wait for the new limits, 186 runs and $22.
+- **Next:** pilot the whole skill (`backlog-copy-4`) on both cases, then run the four batches of [the series on four wordings](../../docs/evidence/2026-12-31-badly-worded-rule/test-plan.md#the-series-on-four-wordings), chosen by the owner on 2026-12-31: A3 (`backlog-copy-12`), A5 (`-14`), B1 (`-10`), B2 (`-11`). Record the times. Limits agreed for the whole test: 186 runs and $22.
 - **Ruled out:**
   - three wordings that drop the exact action -> followed always (first use) or never (`Next` against `Done when`, one branch per task), so no series ([calibration](../../docs/evidence/2026-12-31-badly-worded-rule/calibration.md))
   - A1, A2 and A4, hedged wordings of the first use -> followed never or always (same report)

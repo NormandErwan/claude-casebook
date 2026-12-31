@@ -159,4 +159,4 @@ All four passed 1 to 3 times of 5 in the calibration: A3 3, A5 1, B1 2, B2 2.
 - **What two wordings per case add:** whether the result depends on the exact words. The conclusion still covers two rules, not four.
 - **Runs:** 122, with one pilot of the good wording on each case. That makes 182 with the calibration.
 - **Price:** about $13.50, at the $0.104 (first use) and $0.116 (`Next` against `Done when`) a run seen in the calibration, second readings included. About $20.25 with the calibration.
-- **Limits:** the owner was last given 146 runs and $17. Batches 1 and 2 stay under them. Batches 3 and 4 need the new limits of 186 runs and $22.
+- **Limits:** 186 runs and $22 for the whole test, agreed by the owner on 2026-12-31 after batch 1.
