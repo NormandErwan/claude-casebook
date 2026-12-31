@@ -9,9 +9,9 @@ Does Claude now act differently, or do you only hope so?
 
 - **It can see a missing rule.** On three tasks for one skill, the agent succeeded 5 times of 5 with a rule, and 0 of 5 once that rule was removed. This held on two Claude models, Sonnet (mid-size) and Opus (large).
 - **It can see a badly worded rule, if the harm is large.** Four vague wordings of two rules were followed 4 to 11 times of 20, against 20 of 20 for the good ones. A small loss would often go unseen.
-- **It can test a `CLAUDE.md`, and it matched real sessions.** Claude Code's own test command never loads that file, so the bench shows its text to the agent. On two tasks about a real rule, real sessions and the bench passed every time; `claude -p`, the usual way to script Claude Code, failed every time.
+- **It can test a `CLAUDE.md`, and it matched real sessions.** Claude Code's own test command never loads that file, so the bench shows its text to the agent. On three tasks about two clear rules, real sessions and the bench passed every time. We do not know whether they also agree on a rule that Claude often forgets.
 - **It changed our own decisions.** It caught a rewording that had lost an instruction. It showed that some of our tests proved nothing. It let us delete a line that every session was loading.
-- **Most of our evidence is on skills.** For `CLAUDE.md` rules, we have two small tests with and without the rule.
+- **Most of our evidence is on skills.** For `CLAUDE.md` rules, our tests with and without the rule all use one made-up shop.
 - **It does not decide alone.** Each failure must be checked before it counts, and repeat a small difference before believing it.
 
 This study covers the bench up to version 0.15.0, on 2026-12-27. Older reports call it `bench-rules` or `test-rule-change`, its earlier names. The main text explains; the [appendix](#appendix-the-figures-in-detail) holds the detailed figures.
@@ -169,7 +169,19 @@ The bench uses the second one and fills the gap: a hook, a command that runs by 
 | Write a handoff, a summary for the next session | 4 of 4 | 3 of 3 | 0 of 3 |
 | Write a meeting note beside undated notes | 4 of 4 | 3 of 3 | 0 of 3 |
 
-The way that looked faithful was the wrong one here: it would have made us reject a rule that real sessions followed. We never ran these tasks without the rule, so they compare the three ways; they do not prove the rule. We do not know why it failed. Two tasks do not rank the two ways in general.
+The way that looked faithful was the wrong one here: it would have made us reject a rule that real sessions followed. We never ran these tasks without the rule, so they compare the three ways; they do not prove the rule.
+
+**We later found a probable cause.** `claude -p` probably never received the rule. Claude Code [does not load a `CLAUDE.md`](evidence/2026-12-31-real-claude-md/scratchpad-check/README.md) placed in the temporary folder of a cloud session, and shows no message about it.
+The folder of those runs was not recorded, so this is not proven.
+
+**Outside that folder, [the three ways agree](evidence/2026-12-31-real-claude-md/README.md)** on another rule, "log every change to these columns", on Haiku 5.5:
+
+| Renaming a column: was it logged? | Real sessions | The bench | `claude -p` |
+|---|---|---|---|
+| With the rule | 6 of 6 | 20 of 20 | 20 of 20 |
+| Without the rule | 0 of 5 | 0 of 10 | 0 of 10 |
+
+This rule was always followed. We looked for one followed half the time, which could show a smaller gap, and found none in ten wordings.
 
 **We then compared six other tasks with [16 real sessions](evidence/2026-12-24-eval-vs-sessions/README.md)**, two to four per task, on Sonnet 5.6. With four sessions, we counted a disagreement when at least three contradicted the bench; with two, when both did. That never
 happened, but in two tasks one session of four did contradict it. This is a coarse check. Five of the six tasks pass on the bench, so it says little about whether a failure there means a failure in real use.
@@ -225,7 +237,7 @@ Within these limits, the bench did one job well in our tests: showing that a beh
 - **Few cases.** The main result rests on three cases of one skill, each written for the rule it lost. A fault that no case targets would go unseen.
 - **Two of these three requests push against the rule.** One, for instance, tells the agent to commit on the assigned branch. With a neutral request, Opus might follow the rule unaided more often.
 - **Only large losses were tested.** The vague wordings were hand-picked, on two rules and one model, and were followed about half the time or less. A rule that loses only a little of its effect is harder to notice.
-- **Mostly skills.** For `CLAUDE.md` rules, we have only the two small tests of the shop with and without the rule. The bench also shows the agent a `CLAUDE.md` as a message at the start of the session, not as the real file. [On two tasks](#does-it-predict-real-sessions), the bench still gave the same result as real sessions, which read the real file; it may not on others.
+- **Mostly skills.** For `CLAUDE.md` rules, we have only tests on one made-up shop with and without the rule. The bench also shows the agent a `CLAUDE.md` as a message at the start of the session, not as the real file. [On three tasks](#does-it-predict-real-sessions), the bench still gave the same result as real sessions, which read the real file. All three had a rule that was always followed; it may differ on others.
 - **Only Claude models.** The agent, the judge and the stronger model that checked the judge may share a blind spot. Checks made by a script do not have this problem.
 - **We tested our own tool.** The project wrote the cases, the checks and the reports. The full records of the runs are private; most verdicts are [published](#the-judges-errors).
 - **Linux only.** macOS and Windows are untested.
@@ -234,7 +246,7 @@ Within these limits, the bench did one job well in our tests: showing that a beh
 
 Some open tasks, in [`backlog/`](../backlog/):
 
-- `compare-real-claude-md`: does a real `CLAUDE.md` act like the message the bench shows, on more than two tasks, with and without the rule?
+- `compare-skill-real-use`: does the bench also agree with real use on a skill's rule followed about half the time?
 - `recheck-judge-new-replies`: does the comparison of the two judges hold on new checks and new skills?
 - `outcome-labelled-cases`: are cases drawn from real failures better evidence than cases written from the rule?
 
@@ -280,7 +292,7 @@ Verdicts of the judge that the reader overturned:
 
 ### Real sessions
 
-- In the comparison of the three ways, half of the real sessions ran on exactly the files given to `claude -p`; the other half ran in the full repository. `claude -p` was started from inside a cloud session, which may have played a part.
+- In the comparison of the three ways, half of the real sessions ran on exactly the files given to `claude -p`; the other half ran in the full repository. `claude -p` was started from inside a cloud session, probably in its temporary folder, where the `CLAUDE.md` is not loaded.
 - For the six other tasks, the criterion for agreement was set before the first runs and completed before the last four. One of the six agreements [is weak](evidence/2026-12-24-eval-vs-sessions/README.md).
 - The eight sessions of the three-way comparison, and the first 12 of the other, were started by another session, which is not exactly what a person gets.
 

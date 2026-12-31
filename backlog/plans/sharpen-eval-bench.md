@@ -19,7 +19,7 @@
   - [x] adopt-eval-lessons
   - [x] detect-badly-worded-rule
   - [x] check-runs-independent
-  - [ ] compare-real-claude-md
+  - [x] compare-real-claude-md
   - [ ] outcome-labelled-cases
   - [ ] release-sharper-bench
 - **Decisions:** owner, 2026-12-27: these seven tasks make the next version of the bench. Its branch is `docs/plan-bench-trials`, its PR #122 (owner, 2026-12-28): sessions read the backlog there. `outcome-labelled-cases` is also in `reliable-eval-evidence`. The same day, the owner added `adopt-eval-lessons` and its criterion.
