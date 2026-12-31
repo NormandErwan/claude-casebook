@@ -79,7 +79,7 @@ The bench grades with a small model, Haiku, then Sonnet grades again every verdi
 
 - **The wordings are hand-picked, which makes the answer easier.** Ten were tried in the calibration, and the four kept were followed 1 to 3 times of 5. At such rates, calculation alone says that the series mostly sees the drop. The test confirms it on real runs. It does not say what the bench does with an ordinary bad rewording, nor how common such rules are.
 - **Two rules, one case each, one skill, one model.** Both cases were written for the rule they test. A third rule was left out because its check is ambiguous.
-- **The runs are taken as independent.** `check-runs-independent` is to test that. Both versions ran side by side in each batch, so a cause that hits one moment would hit both.
+- **The runs are taken as independent.** A [later test](../2026-12-31-runs-launched-together/README.md) of the same wordings found no sign of the contrary. Both versions ran side by side in each batch, so a cause that hits one moment would hit both.
 - **The reader was not fully isolated.** It opened only its two files, by its own account. Its session also loaded the repository's `CLAUDE.md` files and earlier messages of the owner, which mention vague wordings. It could not tell which reply came from which wording.
 
 ## Method

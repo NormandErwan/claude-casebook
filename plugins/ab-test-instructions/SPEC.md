@@ -168,6 +168,7 @@ stops a commit.
 | R9.2 | run the baseline of every case first | the order alone costs runs, not a false proof | the dates of the runs in the traces of the next series |
 | R10.4 | isolate the arms | the runner does it | [`test_foreign_memory`][cli]; nothing stops a test made with subagents |
 | R10.5 | same settings for every arm | the script compares each arm with its pilot, not the arms with each other | the warning of `compare`, for the model ([`test_compare_warns_when_models_differ`][cli]) |
+| R10.6 | start both arms of a launch side by side, or less than an hour apart; else run the older arm again | nothing in the script: `compare` does not read the times yet | the owner, on the next result: it fails if an arm's runs come from an older series |
 | R11.6 | pilot each case with a new setup | the script warns | the warning of `run` |
 | R13.1 | keep the traces of a temporary machine | the script keeps them, by default in a cache lost with the machine; choosing another place and committing are left to the agent | the traces repository, after each series |
 
