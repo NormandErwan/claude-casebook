@@ -1,5 +1,5 @@
 # compare-vague-rule-claude-md: Compare the bench with a real CLAUDE.md on a vague rule of backlog
-- **Status:** needs owner: go-ahead for the calibration (34 runs at most, stop at $2.50)
+- **Status:** in progress (docs/compare-vague-rule-claude-md)
 - **Cost:** high
 - **Gain:** medium
 - **Context:** owner, 2026-12-31: "On peut essayer d'importer des instructions de backlog dans le claude.md et avec les règles vagues qu'on a mesuré à 50% de réussite". The [comparison on a clear rule](../../docs/evidence/2026-12-31-real-claude-md/README.md) could not show a small gap: ten wordings tried on Haiku were each followed 6 times of 6 or 0 of 6.
