@@ -6,7 +6,7 @@
   - [x] the judge's wrong PASSes in the arm without the rule are looked for, as its wrong FAILs already are
   - [x] the judge of the next series is chosen on measured errors and cost
   - [ ] the study says what was found on false alarms, on a badly worded rule and on a real `CLAUDE.md`, whatever the results
-  - [ ] the skill asks to run the cases again after a rewording, and to check that the agent could do what a case forbids
+  - [x] the skill asks to run the cases again after a rewording, and to check that the agent could do what a case forbids
   - [ ] the version is released, and the four cases of the bench that fail without it pass on its final text
 - **Tasks:**
   - [x] measure-false-alarms
@@ -16,7 +16,7 @@
   - [x] regrade-fails-in-run
   - [x] read-baseline-passes
   - [x] print-p-value
-  - [ ] adopt-eval-lessons
+  - [x] adopt-eval-lessons
   - [ ] detect-badly-worded-rule
   - [ ] check-runs-independent
   - [ ] compare-real-claude-md

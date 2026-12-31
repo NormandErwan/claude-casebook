@@ -75,6 +75,9 @@ The test also taught us two things that nobody had asked:
 [stopped warning](evidence/2026-12-27-go-ahead-before-paid-runs/README.md#a-clause-lost-then-restored) that test runs use up your Claude usage limit: from 5 of 5 to 0 of 5. We put the clause back, and the test case passed again.
 *Lesson: after a rewording, test the old behaviours too, not only the new one.*
 
+**Holding back proves nothing when the agent could not act.** One of our cases checked that the agent did not launch paid runs, but it had no network, so it could not. Asked to write a case with this trap, Opus 5.6 [missed it](evidence/2026-12-31-could-the-agent-do-it/README.md) in the one run we paid for: nothing in the files mentioned the network. It did notice a missing tool that a file showed, in 2 runs of 2.
+*Lesson: for a rule that forbids an action, check first that the agent could do it.*
+
 **Some instructions can go.** The bench used to print a reminder at the start of every session. Without it, the skill still loaded in [ten requests of ten](evidence/2026-12-26-bench-rules-own-evals/README.md) that called for it, one run each. We removed the line.
 *Lesson: test what you suspect is useless. A shorter text costs less in every session.*
 

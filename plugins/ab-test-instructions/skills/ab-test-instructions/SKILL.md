@@ -62,6 +62,8 @@ A passing case proves only what its arms rule out. Take the first line that matc
 - **Skill not called in a pilot** -> have the prompt ask for it by name, worded the same in the full
   and rule-removed arms. The no-plugin arm keeps the original prompt: say so with the result.
   Whether the skill loads by itself is a separate trigger test.
+- **Case about not doing something** -> first check that the agent could do it in that setup (tool, network,
+  files). It could not -> holding back proves nothing: use a whole `claude -p` session.
 - **The skill's own example is the case's situation** -> change the case: a pass may copy the
   example.
 
@@ -140,6 +142,9 @@ Run the steps in this order:
      - No clear gap after 15 runs -> say "no gap seen" and what the series could see, never that the texts
        are the same. A rule that prevents one failure in five goes unseen 84 % of the time
        ([figures](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-evidence-threshold/README.md)).
+   - **Tested text reworded after a series** -> run every deciding case and regression check again on the new
+     text, not only the case for the new behaviour: a rewording can drop another rule. This is a new series, with
+     its own go-ahead: the results on the old text no longer count.
    - Give the announced number of this launch as `--expect-runs` (cases x runs x arms), and set
      `--max-cost-usd`.
    - `run` refuses the number -> find which cases or arms you did not mean to launch. Never copy

@@ -30,6 +30,9 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 - `compare` adds up the result files of the same name, one per launch, as one arm.
 - The skill asks for a case that passes without the change when the change may make something else worse. If that case
   passes less often with the change, the agent reads the failed replies, then proposes a new series to you.
+- The skill asks to run the older cases again when a tested text is reworded, not only the case for the new behaviour. This is a new series,
+  with its own go-ahead.
+- The skill asks to check that the agent could do what a case forbids. Otherwise, an agent that holds back proves nothing.
 
 ### Changed
 

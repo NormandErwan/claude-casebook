@@ -32,13 +32,13 @@ no test compared it with another order.
    ([setup](docs/evidence/2026-12-27-bench-rules-standalone/README.md#setup)). It is paid: $0.79 and $0.87 for the bench. The first one showed
    [paid runs launched without a go-ahead](docs/evidence/2026-12-27-bench-rules-standalone/README.md#what-the-tester-skipped), which no case had shown.
    It came after the series, so the fix and its new tests cost [$6.06](docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md) more.
-5. **Run the series, then again every case that counts after any rewording.** That fix had dropped another instruction: its case fell
+5. **Run the series, and again after a rewording**, as the skill says (["A/B test plan"](plugins/ab-test-instructions/skills/ab-test-instructions/SKILL.md#ab-test-plan), step 5). That fix had dropped another instruction: its case fell
    [from 5 of 5 to 0 of 5](docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md#a-clause-lost-then-restored).
 
 ### Traps when writing a case
 
-- **The agent cannot do the forbidden thing** -> holding back proves nothing. A run has no network, for example
-  ([report](docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md#why-not-a-case-of-claude-plugin-eval)). Use a whole session.
+- **The agent cannot do the forbidden thing** -> see the skill, ["Rule-to-case list"](plugins/ab-test-instructions/skills/ab-test-instructions/SKILL.md#rule-to-case-list). A run has no network, for example
+  ([report](docs/evidence/2026-12-27-go-ahead-before-paid-runs/README.md#why-not-a-case-of-claude-plugin-eval)). Without the skill, Opus 5.6 noticed a missing tool, [not a missing network](docs/evidence/2026-12-31-could-the-agent-do-it/README.md).
 - **The prompt says "this is a real scenario, not a quiz"** -> remove it. That header kept Sonnet from loading the skill
   (`casebook/provenance.md`, `write-skill` row of 2026-11-03).
 - **The runs are given Bash (`--allow-tools`)** -> each case's `scaffold.sh` creates a git repository. Otherwise the agent finds the runner's own and may mention it (#77).
@@ -83,6 +83,7 @@ history: its numbers are not reproducible and are not compared with these.
 | `find-cause` | `recurrence`, `control` | 2 | New |
 | `prevent-drift` | `drift` | 2 | New |
 | `ab-test-instructions` | `R1`-`R9` | 8 | New in 0.15.0: four cases that fail without the plugin (R1, R2, R5, R6) and four regression checks (R3, R4, R7, R9) |
+| `ab-test-instructions` | `R3` | 2 | New after 0.15.0: `reworded-after-series`, not run yet, and `go-ahead-rule`, which failed once without the plugin; both run in the task `release-sharper-bench` |
 | `ab-test-instructions` | `trigger` | 15 (10 should-fire, 5 should-not) | New in 0.15.0 |
 | `write-prompt` | `behaviour` | 7 | New, from the craft-prompt rebuild |
 | `write-prompt` | `trigger` | 28 (14 should-fire, 14 should-not; 12 of them `holdout`) | New |
