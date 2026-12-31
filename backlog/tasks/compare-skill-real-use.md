@@ -1,0 +1,15 @@
+# compare-skill-real-use: Check that the bench predicts the use of a skill whose rule is followed half the time
+- **Status:** needs owner: agree to the plan, its price and its place before or after the end of `compare-real-claude-md`
+- **Cost:** high
+- **Gain:** medium
+- **Context:** owner, 2026-12-31, during `compare-real-claude-md`: "Je propose un dépôt et un plan qui suit les cas de backlog, car on les connait et on a les mesures avec plugin éval des versions des règles qui fonctionnent, ne fonctionne pas ou sont à ~50% de réussite".
+  - Known on the bench, Sonnet 5.6: `first-use-asks-conventions` passes 20 of 20 with the good wording, 29 of 50 with A3, 0 of 5 without the rule. `next-vs-done-when-conflict` passes 20 of 20, 17 of 50 with B1, 0 of 5 ([wordings](../../docs/evidence/2026-12-31-badly-worded-rule/README.md), [50 runs](../../docs/evidence/2026-12-31-runs-launched-together/README.md), [rule removed](../../docs/evidence/2026-12-25-weak-skill-detection/README.md)).
+  - These rates hold for a skill that the agent opens. The same text put in a `CLAUDE.md` would need a new calibration, so this task answers for skills, and `compare-real-claude-md` for the `CLAUDE.md`.
+  - The files left gave the same verdict as the reader on 119 runs of 120: a script can decide, without a judge.
+  - Earlier real sessions covered the good wording only ([report](../../docs/evidence/2026-12-24-eval-vs-sessions/README.md)).
+- **Next:** show the owner the test plan, with these figures, none agreed yet. Bench against `claude -p`, `first-use-asks-conventions` on Sonnet: 40 runs each way with A3, 5 with the good wording, 5 without the rule, about $10 at $0.10 a run. Or 20 each way with A3, about $6, which sees only very large gaps. Reusing the stored A3 runs would bring the first to about $5, against the skill's rule on stored runs. Then real sessions in a private repository, 4 with the good wording and 4 without the rule, about $2 (weak estimate).
+- **Done when:**
+  - [ ] a report compares the bench and `claude -p` on one case of `backlog`, with a rule that works, one followed about half the time and one removed
+  - [ ] real sessions, in a repository that holds nothing about the test, are compared with the bench for the rule that works and the rule removed
+  - [ ] the study says what was found
+- **Out of scope:** real sessions with the half-followed rule: four sessions cannot measure it.
