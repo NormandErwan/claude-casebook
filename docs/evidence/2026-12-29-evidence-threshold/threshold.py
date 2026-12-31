@@ -144,9 +144,10 @@ if __name__ == "__main__":
                          f"{staged(.5, .5, alpha, stages, .1)[0]:.1%}".replace("%", " %"), *(f"{pct(f)}, {r:.1f} runs" for f, r in cells)))
         print(f"p < {alpha}\n")
         table(["Stages", "False alarm, worst rate", "at 50 %, runs of a stage correlated by 0.1", *map(name, DROPS)], rows)
-    print("## Up to 15 runs per version: when to look\n")
+    print("## When to look, up to 15 runs per version, and 20 runs at once\n")
     one = lambda x: f"{x:.1%}".replace("%", " %")
-    plans = {"5, 10, 15 at 0.05": ((5, .05),) * 3, "15 at once, 0.05": ((15, .05),), "5 at 0.01, then 15 in all at 0.05 (chosen)": chosen()}
+    plans = {"5, 10, 15 at 0.05": ((5, .05),) * 3, "15 at once, 0.05": ((15, .05),), "5 at 0.01, then 15 in all at 0.05 (chosen)": chosen(),
+             "20 at once, 0.05": ((20, .05),)}
     table(["Procedure", "False alarm, worst rate", "at 50 %, runs of a batch of 5 correlated by 0.1", "the same, all runs of a look in one batch", *map(name, DROPS)],
           [(label, one(max(looks(p, p, plan)[0] for p in RATES)), one(looks(.5, .5, plan, .1)[0]),
             one(looks(.5, .5, plan, .1, None)[0]), *("{}, {:.1f} runs".format(pct(f), r) for f, r in (looks(*d, plan) for d in DROPS)))

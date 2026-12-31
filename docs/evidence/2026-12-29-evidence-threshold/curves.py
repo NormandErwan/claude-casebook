@@ -9,7 +9,8 @@ from threshold import chosen, looks
 
 # name: (plan of `looks`, colour, label)
 OPTIONS = {"A": (((5, .05),), "#84b9f3", "5 runs, p &lt; 0.05"), "B": (((5, .05),) * 2, "#338ced", "up to 10 runs, p &lt; 0.05"),
-           "D": (((5, .01),) * 4, "#f47230", "up to 20 runs, p &lt; 0.01"), "E": (chosen(), "#1757ac", "5 at 0.01, then 15 at 0.05")}
+           "D": (((5, .01),) * 4, "#f47230", "up to 20 runs, p &lt; 0.01"), "E": (chosen(), "#1757ac", "5 at 0.01, then 15 at 0.05"),
+           "F": (((20, .05),), "#00b894", "20 runs, p &lt; 0.05")}
 WIDTH, HEIGHT, PLOT_W, PLOT_H = 1400, 1220, 560, 400
 INK, GREY = "#191919", "#666"
 out = []
@@ -68,7 +69,7 @@ def panel(left, top, title, sub, f, xlabel, harm_from=1):
 
 
 def effect(px, py, f, x, title, sub, box_x, box_y, guide_y, width):
-    """Mark the four options at x, and give their values in a box to the right (left if box_x < x)."""
+    """Mark the five options at x, and give their values in a box to the right (left if box_x < x)."""
     guide(px(x), py(0), px(x), py(1))
     guide(px(x), py(guide_y), px(box_x), py(guide_y))
     values = [(name, f(x, OPTIONS[name][0])) for name in OPTIONS]
@@ -80,9 +81,9 @@ def effect(px, py, f, x, title, sub, box_x, box_y, guide_y, width):
 def draw():
     text(40, 38, "Chance of concluding that there is a gap, by true pass rates", color=INK, size=22, weight=600)
     for i, (name, (_, color, label)) in enumerate(OPTIONS.items()):
-        line(40 + i * 325, 66, 66 + i * 325, 66, color, 3)
-        text(74 + i * 325, 71, f'<tspan font-weight="600">{name}</tspan>: {label}', color=INK, size=14)
-    text(40, 99, "Runs per version. The test stops as soon as the gap is clear: E looks at 5 and 15 runs, the others every 5. Each dot gives the chance for one example of effect.", size=14)
+        line(40 + i * 268, 66, 66 + i * 268, 66, color, 3)
+        text(74 + i * 268, 71, f'<tspan font-weight="600">{name}</tspan>: {label}', color=INK, size=14)
+    text(40, 99, "Runs per version. The test stops as soon as the gap is clear: E looks at 5 and 15 runs, F only at 20, the others every 5. Each dot gives the chance for one example of effect.", size=14)
     text(40, 119, "In each box, the pass rates with the rule, then without it. Grey area: the rule harms, the case passes more often without it.", size=14)
     seen, without = "Chance of seeing the gap", "True pass rate without the rule"
     given = lambda p: lambda q, plan: looks(p, q, plan)[0]
@@ -91,8 +92,8 @@ def draw():
     px, py = panel(85, 190, "With the rule: passes 100 % of the time", seen, f, without)
     dot(px(0), py(1), INK)
     guide(px(0) + 3, py(1) + 5, px(.03), py(.57))
-    box(px(.015), py(.57), "Total effect", "with 100, without 0", [("All four", "100 %")], 145)
-    effect(px, py, f, .5, "Strong effect", "with 100, without 50", .37, .335, .05, 155)
+    box(px(.015), py(.57), "Total effect", "with 100, without 0", [("All five", "100 %")], 145)
+    effect(px, py, f, .5, "Strong effect", "with 100, without 50", .37, .385, .05, 155)
     effect(px, py, f, .8, "Small effect", "with 100, without 80", .82, .93, .8, 145)
 
     f = given(.9)
@@ -126,12 +127,12 @@ def draw():
     guide(zx(.5), zy(.047), px(.69), zy(.047))
     for name, value in worst:
         dot(zx(.5), zy(value), OPTIONS[name][1])
-    box(px(.69), top, "Highest chance", "both pass 50 %", [(n, f"{v:.1%}".replace("%", " %")) for n, v in worst], 145)
+    box(px(.69), top, "False alarms", "both pass 50 %", [(n, f"{v:.1%}".replace("%", " %")) for n, v in worst], 145)
 
 
 if __name__ == "__main__":
     draw()
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" '
-           'font-family="system-ui, Arial, sans-serif" role="img"><title>Chance of concluding that there is a gap, by true pass rates, for options A, B, D and E</title>'
+           'font-family="system-ui, Arial, sans-serif" role="img"><title>Chance of concluding that there is a gap, by true pass rates, for options A, B, D, E and F</title>'
            f'<rect width="100%" height="100%" fill="#fff"/>\n' + "\n".join(out) + "\n</svg>\n")
     (Path(__file__).parent / "curves.svg").write_text(svg, encoding="utf-8")

@@ -97,18 +97,20 @@ One case, with runs taken as independent, which nobody has measured yet. The las
 | C. Up to 3 stages of 5, p < 0.05 | 4.0 % | 94 % | 57 % | 16 % | $1 to $3 | 10 % |
 | D. Up to 4 stages of 5, p < 0.01 | 1.1 % | 94 % | 52 % | 9 % | $1 to $4 | 4 % |
 | **E. 5 runs, p < 0.01, then 15 in all, p < 0.05 (chosen)** | 1.8 % | 94 % | 54 % | 16 % | $1 or $3 | 5 % |
+| F. 20 runs at once, p < 0.05 (for a measure, not proposed as the usual procedure) | 2.5 % | 99 % | 74 % | 37 % | $4 | 5 % |
 
 Prices count $0.08 for a run without the skill and $0.12 with it: a small case on Opus 5.6 ([`EVALS.md`](../../../EVALS.md#what-it-costs)). Longer cases cost more. A series that finds no gap costs the full price.
 
 A and B miss too much: a rule that raises a case from 50 % without it to 100 % with it goes unseen four times out of five with A, and more than one time in three with B.
 E rather than C: the chances of seeing a gap are nearly the same, with half the false alarms. That holds too if the runs of a stage vary together: 5 % instead of 10 %. In return, a strong gap (100 % to 50 %) takes 15 runs per version on average instead of 11, so about a third more. A total gap still takes 5.
 E rather than D: E sees small gaps more often and costs less at most, for a few more false alarms. D suits a rule whose wrong adoption would be expensive.
+F is the size of the series on [badly worded rules](../2026-12-31-badly-worded-rule/test-plan.md), added on 2026-12-31 to compare. It sees more than E, but it always costs the full 20 runs, even for a total gap that E shows with 5.
 
 With E, only 5 of 5 against 0 of 5 stops the test at the first look. The 10 runs that follow go in two launches of 5 per version. The 5 % of the last column assumes it: in one launch of 10, it becomes 7.9 %.
 
 In the table, "100 % to 50 %" is a case that always passes with the rule, and half the time without it. The false alarms are the highest over all pass rates. The rates are examples. The curves give the chance for any rate without the rule, at three rates with it. C is left out to keep them readable: it sees gaps about as often as E, with twice the false alarms.
 
-![Chance of concluding that there is a gap for options A, B, D and E. When the rule helps a lot, D and E stay close to each other and well above A and B. False alarms stay under 2 % for E, whatever the pass rate.](curves.svg)
+![Chance of concluding that there is a gap for options A, B, D, E and F. When the rule helps a lot, D and E stay close to each other and well above A and B. F, with 20 runs, is above them all. False alarms stay under 2 % for E and under 3 % for F, whatever the pass rate.](curves.svg)
 
 - **A false alarm goes in either direction.** The rule seems to help, or seems to harm, equally often. So a useless rule seems to help in 0.9 % of tests at most with option E, and 0.5 % with option D.
 - **The size of the gap is not enough.** With option E, 40 points are seen 78 % of the time from 100 % to 60 %, and 44 % of the time from 70 % to 30 %. Luck moves the count most near 50 %.

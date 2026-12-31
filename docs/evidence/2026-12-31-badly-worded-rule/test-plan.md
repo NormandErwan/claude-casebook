@@ -75,6 +75,8 @@ Chance of seeing the drop at p < 0.05 when the good version always passes, compu
 | 70 % | 3 % | 76 % | 58 % |
 | 80 % | 1 % | 37 % | 20 % |
 
+[The curves](../2026-12-29-evidence-threshold/README.md#the-rule-to-choose) compare these 20 runs (F) with the usual series (E), for any pass rate.
+
 Against 20 of 20, the vague version must pass 15 times or fewer (14 at the strictest threshold).
 
 The good version passed 15 runs of 15 on each case in earlier series, according to the reader. If it really passes 90 % of the time, 20 runs see a drop to
