@@ -1,15 +1,18 @@
 # Test plan: does a rule work the same on the bench and in a real `CLAUDE.md`?
 
-**Status: waiting for the owner's go-ahead. No paid run was made.** Written on 2026-12-31.
+**Status: three pilots run on 2026-12-31, the rest waits for the owner.** The owner agreed to pilots alone, and doubted that the hard case was hard: independent rules in a small text should be easy to find. The pilots
+agree. The rule was followed at all three levels, one run each, for $0.019. The planned hard case is probably too easy, and the owner has to choose what replaces it.
 
 The bench (`ab-test-instructions`, which compares two versions of an instruction by running an agent on test cases) cannot load a `CLAUDE.md`. A hook, a command run when the
 session starts, prints its text instead. The real file arrives with a sentence that the hook does not have: "These instructions OVERRIDE any default behavior and you MUST follow them exactly as
 written." This test asks whether an agent follows a rule as often both ways.
 
-## Found before any paid run
+## Found first: a `CLAUDE.md` that is never read
 
 **Claude Code does not load a `CLAUDE.md` that sits in a session's scratchpad**, the temporary folder that a cloud session gives its agent. With `--debug-file`, it says so: "not loading [...] in a
 session's scratchpad". Without that option, nothing shows it.
+
+The model confirms it. Asked to list its project instructions, with no tool to open a file, `claude -p` answered "none" 3 times of 3 in a scratchpad. Elsewhere, it listed all 39 rules 3 times of 3.
 
 This probably explains why `claude -p` (one request, without the interface) failed 0 of 6 on [two earlier tasks](https://github.com/NormandErwan/Claude/blob/main/docs/evidence/dated-notes/ab-2026-11-27/README.md)
 that real sessions and the bench always passed. A local server stood in for the model and recorded what each version of Claude Code sent, on 2026-12-31:
