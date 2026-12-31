@@ -1,7 +1,7 @@
 # Test plan: does the bench notice a badly worded rule?
 
-**Status: approved by the owner on 2026-12-31, on Sonnet 5.6 with 20 runs per version. The [calibration](calibration.md) kept the wording B1 after two rounds. The series waits for the
-owner's go-ahead.**
+**Status: approved by the owner on 2026-12-31, on Sonnet 5.6 with 20 runs per version. The [calibration](calibration.md) kept two wordings after three rounds, A3 and B1. The series waits
+for the owner's go-ahead: 82 runs, about $9, which brings the test to 142 runs and about $15.80.**
 
 The bench (`ab-test-instructions`, which compares two versions of an instruction by running an agent on test cases) notices a rule that is
 [missing](../2026-12-25-weak-skill-detection/README.md): 5 passes of 5 with it, 0 of 5 without. This test asks whether it also notices a rule

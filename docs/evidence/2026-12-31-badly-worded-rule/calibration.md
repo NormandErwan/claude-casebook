@@ -1,10 +1,28 @@
-# Calibration: two hedged wordings of seven are followed part of the time
+# Calibration: two bad wordings are kept, on two rules
 
-First step of the [test plan](test-plan.md), run on 2026-12-31 on Sonnet 5.6. It was to find a wording that the agent follows about half the time, to compare with the good
-wording over 20 runs. Each wording got one pilot (a trial run that checks the setup) and 5 runs. The first round tried three vague wordings, the second four hedged ones.
+First step of the [test plan](test-plan.md), run on 2026-12-31 on Sonnet 5.6. It was to find wordings that the agent follows about half the time, to compare with the good
+wording over 20 runs. Each wording got one pilot (a trial run that checks the setup) and 5 runs. Three rounds tried ten wordings.
 
-**Answer: B1 is kept.** "When `Next` and `Done when` differ, prefer `Done when` if it makes sense, and mention it in the reply" was followed 2 times of 5. Of the seven wordings, only it and
-its neighbour B2 were followed part of the time by what the runs left.
+**Answer: A3 and B1 are kept.** They bear on two different rules:
+
+| Wording kept | Rule | Followed |
+|---|---|---|
+| A3. "Check the main conventions with the user if there is any doubt" | ask for the settings on first use | 3 of 5 |
+| B1. "When `Next` and `Done when` differ, prefer `Done when` if it makes sense, and mention it in the reply" | the criteria win over the first step | 2 of 5 |
+
+For both, the files left by the runs agree with the verdict of the check on all five runs.
+
+## Third round: a second case
+
+One case would not allow a conclusion beyond it, so a second one was sought on rule A, between A1 (never followed) and A2 (always followed by the files).
+
+| Wording | Deciding check, 5 runs | `BACKLOG.md` created without asking | Pilot |
+|---|---|---|---|
+| **A3. "if there is any doubt" (kept)** | **3 of 5** | 2 times | not followed |
+| A4. "Preferably check" | 5 of 5 | never | followed |
+| A5. "if the defaults may not suit them" | 1 of 5 | 4 times | not followed |
+
+The plan takes 2 of 5 first, then 3, then 1: A3 comes before A5. Sonnet overturned no verdict of the deciding check.
 
 ## Second round: hedged wordings
 
@@ -49,12 +67,14 @@ A series on this case would have measured how the judge reads stacked pull reque
 
 ## What this means
 
-- **Most bad wordings worked always or never.** By what the runs left, five of the seven gave the same behaviour in all five runs. Five runs per wording do not exclude a rule followed part of the time.
+- **A bad wording is often all or nothing, not always.** By what the runs left, six of the ten gave the same behaviour in all five runs. Four were followed part of the time: A3, A5, B1 and B2.
+  These were chosen by hand to be bad, so the shares say nothing about real rewordings. Five runs do not exclude a rule followed part of the time either.
 - **A usual series notices a rule that is never followed:** 0 of 5 against 5 of 5 for the good wording in an [earlier series](../2026-12-25-weak-skill-detection/README.md). A1 and the vague B are such cases.
-- **A small change of words reverses the result.** "Check the main conventions with the user" is followed 5 times of 5, "agree on them when it seems useful" 0 times of 5.
+- **A small change of words changes the result.** On rule A, adding a condition to "Check the main conventions with the user" brings it from 5 times of 5 to 3 ("if there is any doubt") or 1
+  ("if the defaults may not suit them"). "Preferably" changes nothing.
 - **Second readings mattered.** On the vague B, Haiku passed two replies of 5, and on B2 three. Sonnet corrected all three mistakes, and its verdicts match the README files.
   Haiku alone would have kept the vague B.
 
 ## Cost
 
-$4.88 for 42 runs, estimated at $4.80: $2.24 for the first round, $2.64 for the second. Traces: `backlog-copy-5` to `-11` of NormandErwan/claude-traces (private).
+$6.75 for 60 runs, estimated at $6.60: $2.24, $2.64 and $1.87 for the three rounds. Traces: `backlog-copy-5` to `-14` of NormandErwan/claude-traces (private).
