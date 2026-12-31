@@ -11,7 +11,7 @@
   3. Keep the one or two cases whose vague version passes 1 to 3 times of 5: 20 runs would probably miss a smaller drop. None -> report it, and propose other wordings to the owner.
   4. Run 20 good and 20 vague per case kept, in 4 batches of 5, both versions in each batch. Launch each batch at a separate time and record it: `check-runs-independent` needs that (40 to 80 runs, $4.40 to $8.80, plus the pilots of the good version).
   5. An independent reader grades every reply without knowing the version. Main result: Fisher's exact test on its verdicts, Holm's correction if two cases.
-  6. Draw 5 runs per version many times from these 20, to show how often a usual series would have missed the gap.
+  6. Draw 5 runs per version many times from these 20, to show how often a usual series would have missed the gap at its first look (p < 0.01). Do the same with 15 runs, its second look (p < 0.05). At 20 runs, `compare --deciding` prints the p-value and no conclusion: this test keeps its own rule.
 - **Next:** draft a vague wording for each of the three rules, and show them to the owner with the test plan and its estimate.
 - **Done when:**
   - [ ] a report compares each case with the good and the vague wording, whatever the result, and says what gap this number of runs can show

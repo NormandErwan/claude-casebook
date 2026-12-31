@@ -15,7 +15,7 @@
   - [x] try-stronger-judge
   - [x] regrade-fails-in-run
   - [x] read-baseline-passes
-  - [ ] print-p-value
+  - [x] print-p-value
   - [ ] prefer-script-checks
   - [ ] adopt-eval-lessons
   - [ ] detect-badly-worded-rule
@@ -34,7 +34,7 @@
   The same day, the owner added `regrade-fails-in-run`, to be done before the release: until then, the session grades each FAIL again and corrects the totals of `compare` by hand.
   Owner, 2026-12-30, on the five tasks from `regrade-fails-in-run` to `adopt-eval-lessons`:
   - They are done in the order of the list, one PR after the other: all five change the skill or its script.
-  - The procedure of #125 is replaced: 5 runs per version, stop only if p < 0.01, else 10 more, and conclude on the 15 at p < 0.05. `print-p-value` holds the reasons and writes it in the skill. No series starts before that.
+  - The procedure of #125 is replaced: 5 runs per version, stop only if p < 0.01, else 10 more, and conclude on the 15 at p < 0.05. The reasons are in the [report](../../docs/evidence/2026-12-29-evidence-threshold/README.md#the-rule-to-choose).
   - Only the deciding checks get a p-value. A deciding check observes directly what the changed rule asks for: one per rule, named in the test plan before the first run. The others show that a run is valid, explain a failure, or point to harm to test.
   - Sonnet reads every verdict of a deciding check, in both versions (`read-baseline-passes`).
 - **Out of scope:** more runs per case everywhere, which does not fix a judge that is wrong; macOS and Windows, until someone asks.

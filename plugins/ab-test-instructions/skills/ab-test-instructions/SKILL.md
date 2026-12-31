@@ -57,7 +57,7 @@ A passing case proves only what its arms rule out. Take the first line that matc
   or record that none was found.
 - **The change may make something else worse** (such as a new question or stop that fires where it should not) ->
   add a regression check: a case that passes without the change and that the change may disturb. It runs
-  in the same stages as the other cases (step 5), in both arms. The cases chosen because they fail without
+  in the same launches as the other cases (step 5), in both arms. The cases chosen because they fail without
   the change have little or no room to show harm.
 - **Skill not called in a pilot** -> have the prompt ask for it by name, worded the same in the full
   and rule-removed arms. The no-plugin arm keeps the original prompt: say so with the result.
@@ -81,7 +81,7 @@ Run the steps in this order:
    warning: pilot each case whose fixture or grader is new.
    - **Before the first paid run of the test, pilot or not, show the owner the test plan, then stop and
      wait for the go-ahead.** Besides the rule-to-case list and the described cases, the plan gives the
-     maximum number of agent runs: every stage of step 5, pilots, second baseline runs and a margin for
+     maximum number of agent runs: all 15 runs per arm of step 5, pilots, second baseline runs and a margin for
      repeated pilots included. One go-ahead covers them all. The plan also says that the runs share the session's rate
      limit (each runs on your own credential): the owner decides whether to launch from a fresh session.
    - The request already gives a model, a number of runs or a budget -> put it in the plan. It is not the
@@ -114,25 +114,28 @@ Run the steps in this order:
 5. **Run** with `ab-test-instructions.py run`, never `claude plugin eval` typed by hand: that skips every check
    below, and this plugin's hook blocks it. Cases sit in the tested plugin's `evals/`
    (format: `claude plugin eval --help`).
-   - **Series:** 5 runs of every case in each arm. Compare the two arms on each deciding check. Clear
-     gap -> stop. Otherwise 5 more runs of every case in each arm, up to 15. Each stage is one
-     `run` per arm with its own result file: add up the passes of the stages by hand.
+   - **Series:** two looks at most, at 5 then 15 runs of every case in each arm.
+     1. Launch 5 runs per arm, then `compare` with one `--deciding CASE/CHECK` per deciding check. Clear gap
+        (p < 0.01) on each -> stop.
+     2. Otherwise launch 10 more per arm, in two launches of 5, not one of 10: runs launched together may pass
+        or fail together. No look between the two. Then `compare` on the three stages, and conclude (p < 0.05).
+     - Each launch is one `run` per arm, in its own folder under the same file name (`s1/new.json`,
+       `s2/new.json`): `compare` adds up the files of one name.
      - **Deciding check:** the check that observes directly what the changed rule asks for. One per changed
        rule. The other checks never decide: they show that a run is valid, explain a failure or point to a harm.
      - A regression check passes less often with the change, even by one run -> no conclusion yet, luck alone
        can do it. Before merging, read each reply it fails, then propose to the owner a new series where it is
        the deciding check, with both scores, the likely cause of each failure and the price of the series.
      - The test plan fixes, before the first run: the deciding checks, each as `CASE/CHECK`, the two arms
-       compared, 5 runs per stage, 3 stages at most, p < 0.05. Never add a run beyond them after seeing a result.
-     - Clear gap, one deciding check, all stages added up (Fisher's exact test, two-sided):
-
-       | Runs per arm | Passes of the better arm -> most passes of the other |
-       |---|---|
-       | 5 | 5 -> 1, 4 -> 0 |
-       | 10 | 10 -> 5, 9 -> 3, 8 -> 2, 7 -> 1, 6 or 5 -> 0 |
-       | 15 | 15 -> 10, 14 -> 8, 13 -> 6, 12 -> 5, 11 -> 4, 10 -> 3, 9 -> 2, 8 or 7 -> 1, 6 or 5 -> 0 |
-     - Several deciding checks -> the table no longer holds:
-       compute the same test, with 0.05 divided by their number as the threshold.
+       compared, the two looks and their thresholds. Never add a run beyond them after seeing a result, nor
+       name another deciding check.
+     - `compare` prints the p-value of each deciding check (Fisher's exact test, two-sided) and what to conclude.
+       At 5 runs, only 5 of 5 against 0 of 5 is a clear gap.
+     - Several deciding checks -> `compare` divides both thresholds by their number, so no result at 5 runs is
+       clear: the series always goes to 15.
+     - Another number of runs -> a p-value, no conclusion.
+     - The p-value covers luck only, not a wrong judge nor arms set up differently: give it with the count
+       of overturned verdicts and the warnings of `compare`.
      - Clear gap in favour of the arm without the change -> the change harms: do not merge it as it is.
      - No clear gap after 15 runs -> say "no gap seen" and what the series could see, never that the texts
        are the same. A rule that prevents one failure in five goes unseen 84 % of the time
@@ -149,7 +152,7 @@ Run the steps in this order:
      verdict of a deciding check. In
      [one comparison](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-30-stronger-judge/README.md),
      Haiku failed 18 good replies of 235, and Sonnet corrected 17 of them.
-     - Give `run` one `--deciding CASE/CHECK` per deciding check, the same in every arm and every stage. It has
+     - Give `run` one `--deciding CASE/CHECK` per deciding check, the same in every arm and every launch. It has
        Sonnet read these verdicts and each other FAIL again, and `compare` counts Sonnet's. A wrong FAIL in
        the baseline makes the rule look better than it is, a wrong PASS makes it look useless.
      - Put the price in the test plan: about $0.008 per verdict read again, more for a long reply. That
@@ -184,7 +187,7 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 | 5 | `ab-test-instructions.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X --deciding CASE/CHECK` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, verdicts read again with Sonnet's, trace) |
 | 5 | `ab-test-instructions.py regrade <batch>/<name>.json --max-cost-usd X` | no FAIL, and no verdict of a deciding check, counted on the first judge's word alone: has Sonnet read those that `run` could not |
 | 4-6 | `ab-test-instructions.py scan DIR` | no secret in the traces, with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn |
-| 6 | `ab-test-instructions.py compare <batch>/compare.md <batch>/<a>.json <batch>/<b>.json` | the arms have the same cases, graders and `--ablation` mode, else run both again alike; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model), or when a verdict lacks its second reading |
+| 6 | `ab-test-instructions.py compare <batch>/compare.md <stage>/<a>.json... <stage>/<b>.json... --deciding CASE/CHECK` | the arms have the same cases, graders, number of runs and `--ablation` mode, else run both again alike; gives the p-value of the deciding checks; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model), or when a verdict lacks its second reading |
 
 - Run every arm with the same case flags, model and runs. `ab-test-instructions.py` self-tests at no
   cost, from the repo root: `python3 -m unittest discover -s
@@ -194,8 +197,8 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 - `scripts/check-eval-launch.py` is the hook that blocks a paid `claude plugin eval` typed by hand.
   `--help`, `init` and `--max-cost-usd 0` pass; its header lists what it misses.
 - A hook-injected `CLAUDE.md` reproduced one arm of a known Haiku trigger test (19/30 vs 20/30)
-  and fell short on the other (17/30 vs 23/30). For a gap of a few runs, go on to the next stage of step 5,
-  up to 15 runs per arm.
+  and fell short on the other (17/30 vs 23/30). For a gap of a few runs, go on to the second look of step 5,
+  at 15 runs per arm.
   Testing the framing of a real `CLAUDE.md` itself needs headless `claude -p` instead.
 
 ### Traces

@@ -55,25 +55,36 @@ def worst_false_alarm(n, m, alpha):
     return max(seen(n, m, p, p, alpha) for p in RATES)
 
 
-def staged(p, q, alpha, stages, rho=0, step=5):
-    """`step` runs per version, then as many again until p_value < alpha, at most `stages` times.
-    Each stage is one batch. Returns (chance of seeing the gap, mean runs per version)."""
-    x, y = passes_law(step, p, rho), passes_law(step, q, rho)
-    going, found, runs = {(0, 0): 1}, 0, 0
-    for stage in range(1, stages + 1):
-        runs += step * sum(going.values())
+def looks(p, q, plan, rho=0, batch=5):
+    """A series that stops at the first clear gap. `plan`: (runs added per version, threshold)
+    of each look, the runs being launched in batches of `batch`, or all those of a look together (None).
+    Returns (chance of seeing the gap, mean runs per version)."""
+    going, found, runs, n = {(0, 0): 1}, 0, 0, 0
+    for more, alpha in plan:
+        x, y = (passes_law(more, rate, rho, more // (batch or more)) for rate in (p, q))
+        runs += more * sum(going.values())
+        n += more
         after = {}
         for (a, b), w in going.items():
-            for c in range(step + 1):
-                for d in range(step + 1):
+            for c in range(more + 1):
+                for d in range(more + 1):
                     if w * x[c] * y[d]:
                         key = a + c, b + d
                         after[key] = after.get(key, 0) + w * x[c] * y[d]
-        n = step * stage
         clear = {k for k in after if p_value(k[0], n, k[1], n) < alpha}
         found += sum(after[k] for k in clear)
         going = {k: w for k, w in after.items() if k not in clear}
     return found, runs
+
+
+def chosen(cases=1):
+    """The plan of the procedure chosen on 2026-12-30: 5 runs, then 15 in all."""
+    return (5, .01 / cases), (10, .05 / cases)
+
+
+def staged(p, q, alpha, stages, rho=0, step=5):
+    """`looks` every `step` runs, at most `stages` times, always at the threshold `alpha`."""
+    return looks(p, q, ((step, alpha),) * stages, rho, step)
 
 
 def judged(p, judge):
@@ -133,8 +144,19 @@ if __name__ == "__main__":
                          f"{staged(.5, .5, alpha, stages, .1)[0]:.1%}".replace("%", " %"), *(f"{pct(f)}, {r:.1f} runs" for f, r in cells)))
         print(f"p < {alpha}\n")
         table(["Stages", "False alarm, worst rate", "at 50 %, runs of a stage correlated by 0.1", *map(name, DROPS)], rows)
-    print("## Several deciding cases, threshold divided by their number: chance of seeing 100 % to 50 % on one of them\n")
-    table(["Cases", "3 stages, 0.05", "4 stages, 0.01"], [(k, pct(staged(1, .5, .05 / k, 3)[0]), pct(staged(1, .5, .01 / k, 4)[0])) for k in (1, 2, 3, 6)])
+    print("## Up to 15 runs per version: when to look\n")
+    one = lambda x: f"{x:.1%}".replace("%", " %")
+    plans = {"5, 10, 15 at 0.05": ((5, .05),) * 3, "15 at once, 0.05": ((15, .05),), "5 at 0.01, then 15 in all at 0.05 (chosen)": chosen()}
+    table(["Procedure", "False alarm, worst rate", "at 50 %, runs of a batch of 5 correlated by 0.1", "the same, all runs of a look in one batch", *map(name, DROPS)],
+          [(label, one(max(looks(p, p, plan)[0] for p in RATES)), one(looks(.5, .5, plan, .1)[0]),
+            one(looks(.5, .5, plan, .1, None)[0]), *("{}, {:.1f} runs".format(pct(f), r) for f, r in (looks(*d, plan) for d in DROPS)))
+           for label, plan in plans.items()])
+    print("The chosen procedure, one look at a time, worst rate: " + ", ".join(
+        f"{n} runs at {a}: {one(worst_false_alarm(n, n, a))}" for n, a in ((5, .01), (15, .05))))
+    print("Seen with it: " + ", ".join(f"{p:.0%} to {q:.0%}: {pct(looks(p, q, chosen())[0])}" for p, q in ((1, .6), (.7, .3), (.7, 1))) + "\n")
+    print("## Several deciding cases, thresholds divided by their number: chance of seeing 100 % to 50 % on one of them\n")
+    table(["Cases", "Chosen procedure", "3 stages, 0.05", "4 stages, 0.01"],
+          [(k, pct(looks(1, .5, chosen(k))[0]), pct(staged(1, .5, .05 / k, 3)[0]), pct(staged(1, .5, .01 / k, 4)[0])) for k in (1, 2, 3, 6)])
     print("## Runs of one batch that vary together: false alarms at p < 0.05 and 0.01, true rate 50 %, 20 runs per version\n")
     table(["Correlation", "1 batch of 20", "2 of 10", "4 of 5", "10 of 2"],
           [(r, *(" / ".join(pct(seen(20, 20, .5, .5, a, r, k)) for a in (.05, .01)) for k in (1, 2, 4, 10))) for r in (0, .1, .3)])
@@ -145,6 +167,6 @@ if __name__ == "__main__":
     table(["Cases", "5 runs, p < 0.05", "10 runs", "20 runs", "corrected p of 5 of 5 against 0 of 5 on one case"],
           [(k, *(pct(1 - (1 - worst_false_alarm(n, n, .05)) ** k) for n in (5, 10, 20)),
             f"{holm([p_value(5, 5, 0, 5)] + [1] * (k - 1))[0]:.3f}") for k in (1, 3, 6, 7, 10)])
-    print("## Judge that makes mistakes, as often on both versions: chance of seeing a drop, p < 0.05, 3 stages of 5\n")
+    print("## Judge that makes mistakes, as often on both versions: chance of seeing a drop with the chosen procedure\n")
     table(["Judge", *map(name, DROPS)],
-          [(j, *(pct(staged(judged(p, e), judged(q, e), .05, 3)[0]) for p, q in DROPS)) for j, e in JUDGES.items()])
+          [(j, *(pct(looks(judged(p, e), judged(q, e), chosen())[0]) for p, q in DROPS)) for j, e in JUDGES.items()])

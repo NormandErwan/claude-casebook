@@ -5,11 +5,11 @@ Usage, from the repository root: python3 docs/evidence/2026-12-29-evidence-thres
 """
 from pathlib import Path
 
-from threshold import staged
+from threshold import chosen, looks
 
-# name: (threshold, most stages of 5 runs, colour, label)
-OPTIONS = {"A": (.05, 1, "#84b9f3", "5 runs, p &lt; 0.05"), "B": (.05, 2, "#338ced", "up to 10 runs, p &lt; 0.05"),
-           "C": (.05, 3, "#1757ac", "up to 15 runs, p &lt; 0.05"), "D": (.01, 4, "#f47230", "up to 20 runs, p &lt; 0.01")}
+# name: (plan of `looks`, colour, label)
+OPTIONS = {"A": (((5, .05),), "#84b9f3", "5 runs, p &lt; 0.05"), "B": (((5, .05),) * 2, "#338ced", "up to 10 runs, p &lt; 0.05"),
+           "D": (((5, .01),) * 4, "#f47230", "up to 20 runs, p &lt; 0.01"), "E": (chosen(), "#1757ac", "5 at 0.01, then 15 at 0.05")}
 WIDTH, HEIGHT, PLOT_W, PLOT_H = 1400, 1220, 560, 400
 INK, GREY = "#191919", "#666"
 out = []
@@ -33,9 +33,8 @@ def dot(x, y, color):
 
 
 def curves(px, py, f):
-    for name in "ABDC":
-        alpha, stages, color, _ = OPTIONS[name]
-        points = " ".join(f"{px(i / 100):.1f},{py(f(i / 100, alpha, stages)):.1f}" for i in range(101))
+    for name, (plan, color, _) in OPTIONS.items():
+        points = " ".join(f"{px(i / 100):.1f},{py(f(i / 100, plan)):.1f}" for i in range(101))
         out.append(f'<polyline fill="none" stroke="{color}" stroke-width="2" stroke-linejoin="round" points="{points}"/>')
 
 
@@ -46,7 +45,7 @@ def box(x, y, title, sub, rows, width):
     for i, (name, value) in enumerate(rows):
         row, known = y + 55 + 18 * i, name in OPTIONS
         if known:
-            out.append(f'<circle cx="{x + 15:.1f}" cy="{row - 4:.1f}" r="5" fill="{OPTIONS[name][2]}"/>')
+            out.append(f'<circle cx="{x + 15:.1f}" cy="{row - 4:.1f}" r="5" fill="{OPTIONS[name][1]}"/>')
         text(x + (26 if known else 10), row, name, color=INK)
         text(x + width - 10, row, value, "end", INK, weight=600)
 
@@ -72,21 +71,21 @@ def effect(px, py, f, x, title, sub, box_x, box_y, guide_y, width):
     """Mark the four options at x, and give their values in a box to the right (left if box_x < x)."""
     guide(px(x), py(0), px(x), py(1))
     guide(px(x), py(guide_y), px(box_x), py(guide_y))
-    values = [(name, f(x, *OPTIONS[name][:2])) for name in OPTIONS]
+    values = [(name, f(x, OPTIONS[name][0])) for name in OPTIONS]
     for name, value in values:
-        dot(px(x), py(value), OPTIONS[name][2])
+        dot(px(x), py(value), OPTIONS[name][1])
     box(px(box_x) - (width if box_x < x else 0), py(box_y), title, sub, [(n, f"{v:.0%}".replace("%", " %")) for n, v in values], width)
 
 
 def draw():
     text(40, 38, "Chance of concluding that there is a gap, by true pass rates", color=INK, size=22, weight=600)
-    for i, (name, (_, _, color, label)) in enumerate(OPTIONS.items()):
+    for i, (name, (_, color, label)) in enumerate(OPTIONS.items()):
         line(40 + i * 325, 66, 66 + i * 325, 66, color, 3)
         text(74 + i * 325, 71, f'<tspan font-weight="600">{name}</tspan>: {label}', color=INK, size=14)
-    text(40, 99, "Runs per version, in stages of 5: the test stops as soon as the gap is clear. Each dot gives the chance of concluding that there is a gap, for one example of effect.", size=14)
+    text(40, 99, "Runs per version. The test stops as soon as the gap is clear: E looks at 5 and 15 runs, the others every 5. Each dot gives the chance for one example of effect.", size=14)
     text(40, 119, "In each box, the pass rates with the rule, then without it. Grey area: the rule harms, the case passes more often without it.", size=14)
     seen, without = "Chance of seeing the gap", "True pass rate without the rule"
-    given = lambda p: lambda q, alpha, stages: staged(p, q, alpha, stages)[0]
+    given = lambda p: lambda q, plan: looks(p, q, plan)[0]
 
     f = given(1)
     px, py = panel(85, 190, "With the rule: passes 100 % of the time", seen, f, without)
@@ -107,12 +106,12 @@ def draw():
     effect(px, py, f, 1, "Harmful rule", "with 70, without 100", .97, .9, .8, 150)
     text(px(.85), py(.955), "the rule harms", "middle")
 
-    f = lambda p, alpha, stages: staged(p, p, alpha, stages)[0]
+    f = lambda p, plan: looks(p, p, plan)[0]
     px, py = panel(785, 720, "Useless rule: same rate with and without it", "Chance of a false alarm, in both directions (the rule seems to help, or to harm)",
                    f, "True pass rate, the same with and without the rule")
-    worst = [(name, f(.5, *OPTIONS[name][:2])) for name in OPTIONS]
+    worst = [(name, f(.5, OPTIONS[name][0])) for name in OPTIONS]
     for name, value in worst:
-        dot(px(.5), py(value), OPTIONS[name][2])
+        dot(px(.5), py(value), OPTIONS[name][1])
     out.append(f'<rect x="{px(.02):.1f}" y="{py(.98):.1f}" width="{PLOT_W * .96:.1f}" height="{PLOT_H * .76:.1f}" rx="5" fill="#fff" stroke="#c4c4c4"/>')
     text(px(.04), py(.92), "Zoom on the same curves: vertical axis from 0 to 5 %", color=INK, weight=600)
     left, top, w, h = px(.1), py(.86), 300, 215
@@ -126,13 +125,13 @@ def draw():
     guide(zx(.5), top, zx(.5), top + h)
     guide(zx(.5), zy(.047), px(.69), zy(.047))
     for name, value in worst:
-        dot(zx(.5), zy(value), OPTIONS[name][2])
+        dot(zx(.5), zy(value), OPTIONS[name][1])
     box(px(.69), top, "Highest chance", "both pass 50 %", [(n, f"{v:.1%}".replace("%", " %")) for n, v in worst], 145)
 
 
 if __name__ == "__main__":
     draw()
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {HEIGHT}" width="{WIDTH}" height="{HEIGHT}" '
-           'font-family="system-ui, Arial, sans-serif" role="img"><title>Chance of concluding that there is a gap, by true pass rates, for options A to D</title>'
+           'font-family="system-ui, Arial, sans-serif" role="img"><title>Chance of concluding that there is a gap, by true pass rates, for options A, B, D and E</title>'
            f'<rect width="100%" height="100%" fill="#fff"/>\n' + "\n".join(out) + "\n</svg>\n")
     (Path(__file__).parent / "curves.svg").write_text(svg, encoding="utf-8")

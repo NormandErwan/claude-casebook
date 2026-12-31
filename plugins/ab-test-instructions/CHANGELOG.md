@@ -22,8 +22,12 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   The skill says which checks decide.
 - `compare` shows how many FAILs and PASSes were overturned, and warns when a verdict was not read again or when the
   arms had other deciding checks.
-- The skill says how many runs a comparison takes and when a gap is real: 5 runs per arm, then 5 more until
-  the gap is clear, up to 15, at p < 0.05. A test can take up to three times as many runs as one stage of 5.
+- The skill says how many runs a comparison takes and when a gap is real: 5 runs per arm, and stop only if
+  p < 0.01; otherwise 10 more, and conclude on the 15 at p < 0.05. A test can take three times as many runs as before.
+- `compare --deciding CASE/CHECK` prints the p-value of that check, the chance that luck alone gives such a gap, and
+  what to conclude at 5 and 15 runs per arm. It warns when a run has no verdict on that check, when the check was not
+  named to `run`, and when one launch holds more than 5 runs.
+- `compare` adds up the result files of the same name, one per launch, as one arm.
 - The skill asks for a case that passes without the change when the change may make something else worse. If that case
   passes less often with the change, the agent reads the failed replies, then proposes a new series to you.
 
@@ -33,6 +37,7 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   verdict, instead of the agent reading each FAIL. Expect about $0.008 more per FAIL, taken from what the runs
   left of `--max-cost-usd`. `--second-judge` names another model, or `none`. After another judge than Haiku, nothing is read
   again unless you name the second one.
+- `compare` refuses arms with different numbers of runs.
 - One or two runs without the change no longer count as a measured gap: they only show that the case can fail.
 
 ## [0.15.0] - 2026-12-27
