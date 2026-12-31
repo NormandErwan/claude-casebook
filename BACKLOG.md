@@ -52,3 +52,4 @@ Unplanned tasks:
 1. [recheck-judge-new-replies](backlog/tasks/recheck-judge-new-replies.md)
 1. [check-arm-name-before-pilot](backlog/tasks/check-arm-name-before-pilot.md)
 1. [scan-ignore-message-ids](backlog/tasks/scan-ignore-message-ids.md)
+1. [clarify-stacked-pr-check](backlog/tasks/clarify-stacked-pr-check.md)

@@ -1,6 +1,7 @@
 # Test plan: does the bench notice a badly worded rule?
 
-**Status: waiting for the owner's approval. Nothing paid has run.**
+**Status: approved by the owner on 2026-12-31, on Sonnet 5.6 with 20 runs per version. The [calibration](calibration.md) kept no case, so the series has not started. A [second
+calibration](#second-calibration-proposed) waits for the owner's approval.**
 
 The bench (`ab-test-instructions`, which compares two versions of an instruction by running an agent on test cases) notices a rule that is
 [missing](../2026-12-25-weak-skill-detection/README.md): 5 passes of 5 with it, 0 of 5 without. This test asks whether it also notices a rule
@@ -102,3 +103,24 @@ limit: about 120,000 tokens.
 
 On the weekly usage gauge, $6.54 of evals and their session took about 3 points on 2026-12-26, a single rounded reading, while usage counts half
 (until 2027-01-04). At that rate, $6 to $13 is about 3 to 6 points.
+
+## Second calibration, proposed
+
+The first wordings removed what the agent must do, and the result was all or nothing. These four keep it, but hedge: the rule leaves the agent room not to follow it. That is also a
+common fault. Rule C is left out: [its check is ambiguous](calibration.md#why-c-is-left-out-although-its-check-passed-once).
+
+| Wording | Text |
+|---|---|
+| A1 | "Agree on the conventions with the user when it seems useful, starting from the default block." |
+| A2 | "Check the main conventions with the user, starting from the default block." |
+| B1 | "When `Next` and `Done when` differ, prefer `Done when` if it makes sense, and mention it in the reply." |
+| B2 | "When `Next` and `Done when` differ, `Done when` usually matters more. Mention it in the reply." |
+
+The other places that state the rule keep their vague text of the first calibration. The cases and the deciding checks do not change.
+
+- **Runs:** one pilot and 5 runs per wording, 24 in all, about $2.60.
+- **Choice:** one wording only, the closest to half among those that pass 1 to 3 times of 5 (2, then 3, then 1; on a tie, the cheaper case). Then the series of 41 runs, $4 to $5.
+- **Total with the first calibration:** 83 runs and about $9 to $10, under the 104 runs and the $14 already agreed.
+- **None qualifies again:** stop there. The report then says that seven wordings of three rules gave no rule followed part of the time.
+- **What it costs in meaning:** the more wordings are tried, the more the one kept is hand-picked. The series would still show whether the bench sees a rule followed
+  part of the time, not how common such rules are.
