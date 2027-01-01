@@ -50,6 +50,8 @@ Both Sonnet pilots said that they had not read the rest, while the bench printed
 
 ## Revised plan, 2027-01-01
 
+**The cause of the gap is searched with a [second test](#search-of-the-cause), since the series had a fault.**
+
 **What the series is for** (owner): to check that the bench brings no bias of its own, compared with the engine it stands for, `claude -p` with a real `CLAUDE.md`. Since #139, the bench writes the text in the request itself.
 The requests were compared [without a model](../2027-01-01-bench-vs-claude-p-requests/README.md): same text, same place. The series checks that the agent also behaves the same.
 
@@ -210,3 +212,24 @@ Written before these runs. Leaving room makes the agent skip the rule every time
 - [`run-series.py`](run-series.py) launches, [`analyse.py`](analyse.py) counts. Both were committed before the first run of the series.
 
 **Weakest point:** one model and three rules, two of them from the same skill.
+
+## Search of the cause
+
+Agreed by the owner on 2027-01-01, written before the runs. A2, same case, same check, Haiku 5.5: five ways, 40 runs each, 5 of each side by side. 200 runs and one pilot of the old bench, about $0.70, stop at $1.
+
+| Way | `CLAUDE.md` | Budget shown to the agent |
+|---|---|---|
+| `file`, the reference | real file, `claude -p` | no |
+| `budget`, as in the series | real file, `claude -p` | yes |
+| `text` | in the request, `claude -p` | no |
+| `bench` | in the request, bench | no |
+| `hook`, asked by the owner | shown by the hook of the old bench | no |
+
+How to read it, each way against `file`, at p < 0.0125 (four comparisons):
+
+- **`budget` differs, `bench` does not** -> the series had the fault, not the bench.
+- **`bench` differs, and `text` too** -> the way of giving the text is the cause.
+- **`bench` differs, `text` does not** -> the cause is the folder or the command of the bench.
+- **`hook`** -> says whether the old way was closer to the real file.
+
+With 40 runs each, a drop from 87 % to 50 % is nearly always seen, one of 15 points rarely.

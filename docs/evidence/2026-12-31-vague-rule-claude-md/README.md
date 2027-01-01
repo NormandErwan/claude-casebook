@@ -1,6 +1,9 @@
 # Do the bench and a real `CLAUDE.md` agree on a rule followed part of the time?
 
-**Status: series done on 2027-01-01. The cause of the gap is not known yet.**
+**Status: series done on 2027-01-01. Its `claude -p` side had a fault of its own, so the gap is not proof of a bias of the bench. The cause is being searched.**
+
+**The fault** (found when the owner asked whether `claude -p` was well isolated): the series gave it `--max-budget-usd 0.03`, and Claude Code then writes in the request "USD budget: $0/$0.03; $0.03 remaining". The bench sends nothing like it. An agent that thinks it has little money left may act less and ask more.
+The [comparison on a clear rule](../2026-12-31-real-claude-md/README.md) used the same option on its `claude -p` side.
 
 **Answer: no. On one vague rule of two, the bench gives a very different rate: 48 % against 87 % with `claude -p` and the real file.** On rules that are always or never followed, no gap shows, except a possible one on a clear rule.
 
