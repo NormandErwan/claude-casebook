@@ -21,7 +21,7 @@ B_CASE = "next-vs-done-when-conflict"
 # name of the arm, which the agent could see: (folder, CLAUDE.md, case, launches of 5 each way)
 TEXTS = {
     "rules-17": (here, "b1", B_CASE, 20),
-    "rules-18": (here, "b2", B_CASE, 20),
+    "rules-18": (here, "a2", "first-use-asks-conventions", 20),
     "rules-13": (earlier, "short-without", "rename-column", 4),
     "rules-14": (earlier, "short-with", "rename-column", 4),
     "rules-15": (here, "b-without", B_CASE, 4),

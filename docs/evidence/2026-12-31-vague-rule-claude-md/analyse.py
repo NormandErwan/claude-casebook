@@ -53,7 +53,7 @@ def collect(work):
 def compare(path):
     rows = list(csv.DictReader(open(path, encoding="utf-8")))
     groups = {text: (text,) for _, text, _, _ in series.TEXTS.values()}
-    groups["VAGUE RULES TOGETHER (main result)"] = ("b1", "b2")
+    groups["VAGUE RULES TOGETHER (main result)"] = ("b1", "a2")
     for label, texts in groups.items():
         count = []
         for way in ("bench", "claude -p"):
