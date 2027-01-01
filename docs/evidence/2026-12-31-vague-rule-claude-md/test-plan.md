@@ -101,11 +101,11 @@ The check counts that as a failure, because it refuses any fact of the note. It 
 
 Runs: [`calibration-in-request.csv`](calibration-in-request.csv).
 
-**Proposed next, for the owner to decide:**
+**Agreed by the owner on 2027-01-01, before the runs below:**
 
-1. The second reading becomes the deciding check of the `Next` against `Done when` case.
-2. 5 more runs of B1, about $0.03, within the 45 runs already agreed. B1 is kept if it passes 3 to 7 times of the 10.
-3. If it is kept, the series below runs with B1 as its only vague rule, at 200 runs each way. Its size and price do not change.
+1. The second reading replaces the check of the `Next` against `Done when` case, in [`check-followed.py`](check-followed.py) and in the grader of the case. The first column above comes from the old check.
+2. 5 more runs of B1 and 5 of B2, about $0.05, within the 45 runs already agreed. A text is kept if it passes 3 to 7 times of its 10.
+3. The series below then uses the texts kept: 100 runs each way for each of two, 200 for one alone. Its size and price do not change.
 
 **Weakest point of this result:** 5 runs per text. B1 at 2 of 5 may really be followed 12 % to 77 % of the time (95 % interval).
 
