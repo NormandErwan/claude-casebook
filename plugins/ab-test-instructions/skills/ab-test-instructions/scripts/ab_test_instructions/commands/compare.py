@@ -2,66 +2,19 @@
 import filecmp
 import os
 import sys
+from dataclasses import replace
 
 from ..compared_arms import add_up, check_alike, check_runs, load
-from ..compared_models import model_label, model_warnings, models_by_case
+from ..compared_models import model_label, model_warnings
 from ..deciding import take_deciding
 from ..errors import UsageError, die
-from ..results import judge_votes, read_summary
+from ..results import judge_votes
 from ..second_readings import judge_warnings
 from ..significance import LOOKS, decide
 
 
-def grader_table(arms, labels, names):
-    """Passes/runs per case and grader, then per arm."""
-    lines = ["| Case | Grader | " + " | ".join(labels) + " |",
-             "|---|---|" + "---|" * len(labels)]
-    totals = {l: [0, 0] for l in labels}
-    for n in names:
-        for g in sorted(set().union(*(c[n]["graders"] for _, _, c in arms))):
-            cells = []
-            for l, _, c in arms:
-                p, k = c[n]["graders"].get(g, (0, 0))
-                totals[l][0] += p
-                totals[l][1] += k
-                cells.append(f"{p}/{k}")
-            lines.append(f"| {n} | {g} | " + " | ".join(cells) + " |")
-    lines.append("| **all** | | " + " | ".join(f"**{p}/{k}**" for p, k in totals.values()) + " |")
-    return lines
-
-
-def arm_table(arms, summaries, arms_models):
-    """One row per arm: its errors, denials, score, cost, judge, model and version."""
-    lines = ["| Arm | Runs | Errors | Runs with a denial or ungranted tool | Mean score | Cost (USD) | Split judge votes "
-             "| FAILs overturned | PASSes overturned | Model | Claude Code |",
-             "|---|---|---|---|---|---|---|---|---|---|---|"]
-    for (l, d, c), rows, models in zip(arms, summaries, arms_models):
-        runs = [r for v in c.values() for r in v["runs"]]
-        errs = sum(1 for r in runs if r.get("error"))
-        scores = [r["score"] for r in runs if r.get("score") is not None]
-        mean = sum(scores) / len(scores) if scores else 0
-        votes = [v for r in runs for v in map(judge_votes, r.get("graders") or []) if v]
-        split = f"{sum(len(set(v)) > 1 for v in votes)}/{len(votes)}" if votes else "n/a"
-        read = [g for r in runs for g in r.get("graders") or [] if "first" in g]
-        turned = lambda first: (f"{sum(g['passed'] != first for g in read if g['first'] == first)}"
-                                f"/{sum(g['first'] == first for g in read)}")
-        fails = turned(False) if votes else "n/a"
-        passes = turned(True) if any(row.get("deciding") for row in rows or []) else "n/a"
-        cost = d["costUsd"] + sum(row.get("second_judge_usd", 0) for row in rows or [])
-        # Denials live in the traces: read `run`'s summary when present. Its rows
-        # cover both arms of a with-without result; `Runs` counts `with` alone.
-        denied = "n/a"
-        if rows is not None:
-            denied = sum(1 for r in rows if r.get("arm") == "with" and (r.get("denials") or r.get("ungranted")))
-        model = ", ".join(sorted({model_label(*m) for m in models.values()}))
-        lines.append(f"| {l} | {len(runs)} | {errs} | {denied} | {mean:.2f} | {cost:.2f} | {split} "
-                     f"| {fails} | {passes} | {model} | {d.get('claudeVersion') or 'unknown'} |")
-    return lines
-
-
-def compare(args):
-    """Files of the same name are the stages of one arm. Only a deciding check gets a p-value."""
-    deciding, args = take_deciding("compare", args)
+def read_paths(args):
+    """(report to write, results to read) of the command line, its flags taken out."""
     unknown = [a for a in args if a.startswith("-")]
     if unknown:
         die("compare", f"unknown flag {', '.join(unknown)}")
@@ -74,54 +27,117 @@ def compare(args):
     twice = sorted({p for p, r in zip(paths, real) if real.count(r) > 1})
     if twice:
         die("compare", f"file given twice: {', '.join(twice)}")
-    files = [load(p) for p in paths]
-    copies = [f"{p} and {q}" for i, p in enumerate(paths) for j, q in enumerate(paths[:i])
-              if files[i][0] == files[j][0] and filecmp.cmp(p, q, shallow=False)]
+    return out, paths
+
+
+def load_stages(paths):
+    """{label: {path: its arm}}: files of the same name are the stages of one arm."""
+    results = {p: load(p) for p in paths}
+    copies = [f"{p} and {q}" for i, p in enumerate(paths) for q in paths[:i]
+              if results[p].label == results[q].label and filecmp.cmp(p, q, shallow=False)]
     if copies:
         die("compare", f"runs given twice, copies of one file: {', '.join(copies)}")
-    labels = list(dict.fromkeys(f[0] for f in files))
-    if len(labels) < 2:
-        die("compare", f"only one arm, {labels[0]}: files of the same name are added up as its stages. Give each arm its own name")
-    stages = {l: [i for i, f in enumerate(files) if f[0] == l] for l in labels}
-    # Checked file by file, so that a warning names the stage at fault.
-    files = [(l if len(stages[l]) == 1 else p, d, c) for p, (l, d, c) in zip(paths, files)]
-    names = check_alike(files)
-    unstored = [l for l, _, c in files if not all(any(c[n]["definitions"].values()) for n in names)]
-    warnings = ([f"WARNING grader texts not stored in {', '.join(unstored)}: only their names were compared"]
-                if unstored else [])
-    summaries = [read_summary(p) for p in paths]
-    models = [models_by_case(d, c, rows) for (_, d, c), rows in zip(files, summaries)]
-    warnings += model_warnings([f[0] for f in files], models, names) + judge_warnings(files, summaries)
+    stages = {}
+    for p, result in results.items():
+        stages.setdefault(result.label, {})[p] = result
+    if len(stages) < 2:
+        die("compare", f"only one arm, {next(iter(stages))}: files of the same name are added up as its stages. Give each arm its own name")
+    return stages
 
-    arms = [(l, *add_up([files[i] for i in stages[l]], names)) for l in labels]
+
+def text_warnings(files, names):
+    """Warnings on the results that do not store the texts of their graders."""
+    unstored = [f.label for f in files if not all(any(f.cases[n]["definitions"].values()) for n in names)]
+    return ([f"WARNING grader texts not stored in {', '.join(unstored)}: only their names were compared"]
+            if unstored else [])
+
+
+def deciding_warnings(files, names, deciding):
+    """Warnings on what makes the p-value of the checks `deciding` too low."""
+    out = []
+    big = sorted({n for n in {name.split("/")[0] for name in deciding} & set(names) for f in files
+                  if len(f.cases[n]["runs"]) > min(LOOKS)})
+    if big:
+        out.append(f"WARNING more than {min(LOOKS)} runs of {', '.join(big)} in one launch: runs launched together may pass or fail "
+                   "together, and luck then makes a gap more often than the p-value says")
+    named = {f"{row['case']}/{check}" for f in files for row in f.rows or [] for check in row.get("deciding", [])}
+    if named != deciding and any(f.rows for f in files):
+        out.append(f"WARNING `run` was given {', '.join(sorted(named)) or 'no deciding check'}, not {', '.join(sorted(deciding))}: "
+                   "checks chosen after seeing the results make the p-value too low, and their number sets the threshold")
+    return out
+
+
+def grader_table(arms, names):
+    """Passes/runs per case and grader, then per arm."""
+    labels = [a.label for a in arms]
+    lines = ["| Case | Grader | " + " | ".join(labels) + " |",
+             "|---|---|" + "---|" * len(labels)]
+    totals = {l: [0, 0] for l in labels}
+    for n in names:
+        for g in sorted(set().union(*(a.cases[n]["graders"] for a in arms))):
+            cells = []
+            for a in arms:
+                p, k = a.cases[n]["graders"].get(g, (0, 0))
+                totals[a.label][0] += p
+                totals[a.label][1] += k
+                cells.append(f"{p}/{k}")
+            lines.append(f"| {n} | {g} | " + " | ".join(cells) + " |")
+    lines.append("| **all** | | " + " | ".join(f"**{p}/{k}**" for p, k in totals.values()) + " |")
+    return lines
+
+
+def arm_table(arms):
+    """One row per arm: its errors, denials, score, cost, judge, model and version."""
+    lines = ["| Arm | Runs | Errors | Runs with a denial or ungranted tool | Mean score | Cost (USD) | Split judge votes "
+             "| FAILs overturned | PASSes overturned | Model | Claude Code |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for arm in arms:
+        runs = arm.runs()
+        errs = sum(1 for r in runs if r.get("error"))
+        scores = [r["score"] for r in runs if r.get("score") is not None]
+        mean = sum(scores) / len(scores) if scores else 0
+        votes = [v for r in runs for v in map(judge_votes, r.get("graders") or []) if v]
+        split = f"{sum(len(set(v)) > 1 for v in votes)}/{len(votes)}" if votes else "n/a"
+        read = [g for r in runs for g in r.get("graders") or [] if "first" in g]
+        turned = lambda first: (f"{sum(g['passed'] != first for g in read if g['first'] == first)}"
+                                f"/{sum(g['first'] == first for g in read)}")
+        fails = turned(False) if votes else "n/a"
+        passes = turned(True) if any(row.get("deciding") for row in arm.rows or []) else "n/a"
+        # Denials live in the traces: read `run`'s summary when present. Its rows
+        # cover both arms of a with-without result; `Runs` counts `with` alone.
+        denied = "n/a"
+        if arm.rows is not None:
+            denied = sum(1 for r in arm.rows if r.get("arm") == "with" and (r.get("denials") or r.get("ungranted")))
+        model = ", ".join(sorted({model_label(*m) for m in arm.models.values()}))
+        lines.append(f"| {arm.label} | {len(runs)} | {errs} | {denied} | {mean:.2f} | {arm.run_cost + arm.second_judge_cost:.2f} | {split} "
+                     f"| {fails} | {passes} | {model} | {arm.version} |")
+    return lines
+
+
+def compare(args):
+    """Files of the same name are the stages of one arm. Only a deciding check gets a p-value."""
+    deciding, args = take_deciding("compare", args)
+    out, paths = read_paths(args)
+    stages = load_stages(paths)
+    # Checked file by file, so that a warning names the stage at fault.
+    by_path = {p: replace(result, label=p) if len(results) > 1 else result
+               for results in stages.values() for p, result in results.items()}
+    files = [by_path[p] for p in paths]
+    names = check_alike(files)
+    arms = [add_up(label, list(results.values()), names) for label, results in stages.items()]
     check_runs(arms, names)
-    arms_rows = []
-    for l, d, _ in arms:
-        found = [summaries[i] for i in stages[l]]
-        whole = all(rows is not None for rows in found)
-        arms_rows.append([row for rows in found for row in rows] if whole else None)
-        if not whole:  # `arm_table` adds the second judge's price from the rows
-            d["costUsd"] += sum(row.get("second_judge_usd", 0) for rows in found for row in rows or [])
-    arms_models = [{n: (set().union(*(models[i][n][0] for i in stages[l])), all(models[i][n][1] for i in stages[l])) for n in names}
-                   for l in labels]
+
+    warnings = text_warnings(files, names) + model_warnings(files, names) + judge_warnings(files)
     verdict = []
     if deciding:
         verdict, more = decide(arms, deciding)
-        warnings += more
-        big = sorted({n for n in {name.split("/")[0] for name in deciding} & set(names) for _, _, c in files if len(c[n]["runs"]) > min(LOOKS)})
-        if big:
-            warnings.append(f"WARNING more than {min(LOOKS)} runs of {', '.join(big)} in one launch: runs launched together may pass or fail "
-                            "together, and luck then makes a gap more often than the p-value says")
-        named = {f"{row['case']}/{check}" for rows in summaries for row in rows or [] for check in row.get("deciding", [])}
-        if named != deciding and any(summaries):
-            warnings.append(f"WARNING `run` was given {', '.join(sorted(named)) or 'no deciding check'}, not {', '.join(sorted(deciding))}: "
-                            "checks chosen after seeing the results make the p-value too low, and their number sets the threshold")
+        warnings += more + deciding_warnings(files, names, deciding)
     for warning in warnings:
         print(f"ab-test-instructions compare: {warning}", file=sys.stderr)
 
-    added = [f"{l} = {' + '.join(paths[i] for i in stages[l])}" for l in labels if len(stages[l]) > 1]
+    added = [f"{label} = {' + '.join(results)}" for label, results in stages.items() if len(results) > 1]
     lines = ["Cell = passes/runs.", *(x for a in added for x in ("", a)), *(l for w in warnings for l in ("", w)), *verdict, "",
-             *grader_table(arms, labels, names), "", *arm_table(arms, arms_rows, arms_models)]
+             *grader_table(arms, names), "", *arm_table(arms)]
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out, "w") as f:
         f.write("\n".join(lines) + "\n")

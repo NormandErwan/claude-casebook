@@ -8,7 +8,8 @@ from ..arm import CLAUDE_MD
 from ..errors import die
 
 
-def build(args):
+def read_options(args):
+    """(dir of the arm, CLAUDE.md, dirs of skills, dir of cases), each checked; None for one not given."""
     opts = {"--out": None, "--claude-md": None, "--evals": None}
     skills = []
     while args:
@@ -32,25 +33,31 @@ def build(args):
     for d in skills + ([evals] if evals else []):
         if not os.path.isdir(d):
             die("build", f"no dir {d}")
+    return out, claude_md, skills, evals
 
+
+def copy_skills(d, out):
+    """Copy the skills of the dir `d` in the arm `out`, over those of the same name."""
+    for s in sorted(glob.glob(os.path.join(d, "*", "SKILL.md"))):
+        src = os.path.dirname(s)
+        dst = os.path.join(out, "skills", os.path.basename(src))
+        shutil.rmtree(dst, ignore_errors=True)  # later --skills wins
+        # plugin eval would load a skill's own evals/ as cases of the arm.
+        shutil.copytree(src, dst, symlinks=True, ignore=lambda d, names, top=src:
+                        {"__pycache__", *(["evals"] if d == top else [])} & set(names))
+
+
+def build(args):
+    out, claude_md, skills, evals = read_options(args)
+    name = os.path.basename(os.path.normpath(out))
     os.makedirs(os.path.join(out, ".claude-plugin"))
     with open(os.path.join(out, ".claude-plugin", "plugin.json"), "w") as f:
         f.write(f'{{\n  "name": "{name}",\n  "version": "0.0.0",\n  "description": "A/B arm {name}"\n}}\n')
-
     for d in skills:
-        for s in sorted(glob.glob(os.path.join(d, "*", "SKILL.md"))):
-            src = os.path.dirname(s)
-            dst = os.path.join(out, "skills", os.path.basename(src))
-            shutil.rmtree(dst, ignore_errors=True)  # later --skills wins
-            # plugin eval would load a skill's own evals/ as cases of the arm.
-            shutil.copytree(src, dst, symlinks=True, ignore=lambda d, names, top=src:
-                            {"__pycache__", *(["evals"] if d == top else [])} & set(names))
-
+        copy_skills(d, out)
     if claude_md:
         shutil.copyfile(claude_md, os.path.join(out, CLAUDE_MD))
-
     if evals:
         shutil.copytree(evals, os.path.join(out, "evals"), symlinks=True)
-
     n = len(glob.glob(os.path.join(out, "skills", "*", "SKILL.md")))
     print(f"arm {name}: {n} skills, claude-md: {claude_md or 'none'}, evals: {evals or 'none'}")

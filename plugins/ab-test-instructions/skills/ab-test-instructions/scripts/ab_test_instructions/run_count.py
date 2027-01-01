@@ -21,10 +21,8 @@ def positive_int(opts, name, why):
     return int(v[0])
 
 
-def check_count(arm, flags):
-    """Refuse unless --expect-runs is what the launch would make; returns
-    (that count, the case names, flags without --expect-runs)."""
-    opts = parse_flags(flags)
+def check_countable(arm, opts):
+    """Refuse a launch whose cases this script cannot count."""
     for name in ("--tag", "--eval-dir"):
         if name in opts:
             die("run", f"{name}: this script cannot count its cases; filter with --case")
@@ -32,6 +30,10 @@ def check_count(arm, flags):
         manifest = json.load(f)
     if "evals" in manifest or "evals" in (manifest.get("experimental") or {}):
         die("run", "plugin.json sets its own evals dir: this script cannot count its cases")
+
+
+def check_single(flags, opts):
+    """Refuse a flag given twice, or with two values: plugin eval would drop one."""
     for name in SINGLE_FLAGS:
         n = sum(f.split("=")[0] == name for f in flags)
         if n > 1:
@@ -39,6 +41,14 @@ def check_count(arm, flags):
             die("run", f"{name} given {n} times: plugin eval keeps only the last{hint}")
         if n and len(opts[name]) != 1:
             die("run", f"{name} takes one value, got {opts[name]}")
+
+
+def check_count(arm, flags):
+    """Refuse unless --expect-runs is what the launch would make; returns
+    (that count, the case names, flags without --expect-runs)."""
+    opts = parse_flags(flags)
+    check_countable(arm, opts)
+    check_single(flags, opts)
     runs = positive_int(opts, "--runs", "each case's own `runs` may differ from what you announced")
     if "--expect-runs" not in opts:
         die("run", "set --expect-runs N: the agent runs you announced (cases x runs x arms)")

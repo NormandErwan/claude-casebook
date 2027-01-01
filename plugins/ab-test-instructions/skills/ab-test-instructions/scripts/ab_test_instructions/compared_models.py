@@ -19,11 +19,11 @@ def model_label(models, sure):
     return " + ".join(sorted(models)) + ("" if sure else " (requested)") if models else "unknown"
 
 
-def model_warnings(labels, arms_models, names):
+def model_warnings(arms, names):
     """Warnings on the cases whose arms ran, or may have run, on different models."""
     differ, unsure = [], []
     for n in names:
-        found = [m[n] for m in arms_models]
+        found = [a.models[n] for a in arms]
         # A full id can be compared. An alias like "opus" cannot, even with itself:
         # the model it names changes over time.
         known = [frozenset(models) for models, sure in found
@@ -31,7 +31,7 @@ def model_warnings(labels, arms_models, names):
         if len(known) == len(found) and len(set(known)) == 1:
             continue
         kind = differ if len(set(known)) > 1 else unsure
-        kind.append(f"{n}: " + ", ".join(f"{l} {model_label(*m)}" for l, m in zip(labels, found)))
+        kind.append(f"{n}: " + ", ".join(f"{a.label} {model_label(*a.models[n])}" for a in arms))
     return ([f"WARNING models differ, so the gap includes the effect of the model ({'; '.join(differ)})"]
             if differ else []) + (
            [f"WARNING cannot tell whether the arms ran on the same model ({'; '.join(unsure)})"]

@@ -70,10 +70,8 @@ def print_verdicts(rows):
         show(r)
 
 
-def grade(args):
-    if len(args) < 2 or any(a.startswith("-") for a in args[:2]):
-        raise UsageError
-    grader, out, flags = args[0], args[1], args[2:]
+def read_options(flags):
+    """{flag: [values]} of the flags of `grade`, its defaults added; refuses any other form."""
     opts = parse_flags(flags)
     unknown = [f for f in opts if f not in GRADE_FLAGS]
     if unknown:
@@ -83,30 +81,37 @@ def grade(args):
     for name in ("--pass", "--fail", "--replies"):
         if name in opts and not all(opts[name] or [""]):
             die("grade", f"{name} needs a folder")
-    cap = opts.get("--max-cost-usd")
-    if cap is not None and len(cap) != 1:
+    opts = {"--max-cost-usd": [None], "--judge-model": ["haiku"], "--runs": ["1"], **opts}
+    if len(opts["--max-cost-usd"]) != 1:
         die("grade", "--max-cost-usd takes one value")
-    judge, runs = opts.get("--judge-model", ["haiku"]), opts.get("--runs", ["1"])
-    if len(judge) != 1 or not judge[0]:
+    if len(opts["--judge-model"]) != 1 or not opts["--judge-model"][0]:
         die("grade", "--judge-model takes one value")
-    if len(runs) != 1 or not re.fullmatch(r"[1-9][0-9]*", runs[0]):
+    if len(opts["--runs"]) != 1 or not re.fullmatch(r"[1-9][0-9]*", opts["--runs"][0]):
         die("grade", "--runs N: a whole number above 0")
+    return opts
+
+
+def grade(args):
+    if len(args) < 2 or any(a.startswith("-") for a in args[:2]):
+        raise UsageError
+    grader, out = args[:2]
+    opts = read_options(args[2:])
+    (judge,), (cap,), readings = opts["--judge-model"], opts["--max-cost-usd"], int(opts["--runs"][0])
     if os.path.lexists(out):
         die("grade", f"{out} exists: give another name")
-    check, replies, readings = read_check(grader), stored_replies(opts), int(runs[0])
+    check, replies = read_check(grader), stored_replies(opts)
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     move_tmpdir()
     print(f"ab-test-instructions grade: {len(replies)} replies x {readings} "
-          f"reading{'s' if readings > 1 else ''}, judge {judge[0]}", flush=True)
+          f"reading{'s' if readings > 1 else ''}, judge {judge}", flush=True)
     with tempfile.TemporaryDirectory(prefix="ab-test-grade-") as tmp:
-        rc, res = launch_judge("grade", tmp, [(check, path) for path, _ in replies], judge[0], readings,
-                               cap[0] if cap else None)
+        rc, res = launch_judge("grade", tmp, [(check, path) for path, _ in replies], judge, readings, cap)
     if res is None:
         die("grade", f"no result from claude plugin eval (exit {rc}): see its output above")
     rows, missing = read_verdicts(res, {reply_name(i): r for i, r in enumerate(replies)}, readings)
     errors = run_errors(res)
     with open(out, "w", encoding="utf-8") as f:
-        json.dump({"judge": judge[0], "claude_version": res.get("claudeVersion"), "cost_usd": res.get("costUsd"),
+        json.dump({"judge": judge, "claude_version": res.get("claudeVersion"), "cost_usd": res.get("costUsd"),
                    "check": check, "run_errors": errors, "verdicts": rows}, f, ensure_ascii=False, indent=1)
     print_verdicts(rows)
     print(f"ab-test-instructions grade: ${res.get('costUsd') or 0:.3f} -> {out}")

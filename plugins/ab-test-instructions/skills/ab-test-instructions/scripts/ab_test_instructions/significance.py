@@ -37,18 +37,18 @@ def no_verdict(run, check, definition):
 def decide(arms, deciding):
     """(lines of the report, warnings) on the checks `deciding`, "CASE/CHECK", of two arms."""
     if len(arms) != 2:
-        die("compare", f"--deciding compares two arms, got {len(arms)}: {', '.join(a[0] for a in arms)}")
-    checks = {f"{n}/{g}": (n, g) for _, _, c in arms for n, case in c.items() for g in {*case["graders"], *case["definitions"]}}
+        die("compare", f"--deciding compares two arms, got {len(arms)}: {', '.join(a.label for a in arms)}")
+    checks = {f"{n}/{g}": (n, g) for a in arms for n, case in a.cases.items() for g in {*case["graders"], *case["definitions"]}}
     unknown = sorted(deciding - set(checks))
     if unknown:
         die("compare", f"--deciding {', '.join(unknown)}: no such check in these results. Checks: {', '.join(sorted(checks))}")
-    labels = [a[0] for a in arms]
+    labels = [a.label for a in arms]
     lines = [f"| Deciding check | {labels[0]} | {labels[1]} | p-value | Threshold | Runs per arm | Conclusion |", "|---|---|---|---|---|---|---|"]
     warnings = []
     for name in sorted(deciding):
         case, check = checks[name]
-        n = len(arms[0][2][case]["runs"])  # as many in the other arm: check_runs
-        x, y = (c[case]["graders"].get(check, (0, n))[0] for _, _, c in arms)
+        n = len(arms[0].cases[case]["runs"])  # as many in the other arm: check_runs
+        x, y = (a.cases[case]["graders"].get(check, (0, n))[0] for a in arms)
         p, (look, threshold) = fisher(x, y, n), LOOKS.get(n, (None, None))
         if not look:
             said = f"no conclusion: the procedure looks at {' and '.join(map(str, LOOKS))} runs per arm only"
@@ -59,7 +59,8 @@ def decide(arms, deciding):
                     "no gap seen, which does not show that there is none")
         lines.append(f"| {name} | {x}/{n} | {y}/{n} | {show_p(p, threshold)} | {f'{threshold:.3g}' if look else 'none'} "
                      f"| {n}{f' ({look})' if look else ''} | {said} |")
-        silent = {l: sum(no_verdict(r, check, c[case]["definitions"].get(check)) for r in c[case]["runs"]) for l, _, c in arms}
+        silent = {a.label: sum(no_verdict(r, check, a.cases[case]["definitions"].get(check)) for r in a.cases[case]["runs"])
+                  for a in arms}
         if any(silent.values()):
             warnings.append(f"WARNING runs without a verdict on the deciding check {name}, counted as FAILs ("
                             + ", ".join(f"{l}: {k}" for l, k in silent.items() if k)

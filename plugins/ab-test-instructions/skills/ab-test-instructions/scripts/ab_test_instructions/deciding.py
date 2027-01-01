@@ -25,12 +25,9 @@ def take_deciding(cmd, flags):
     return {v for values in found for v in values}, rest
 
 
-def check_deciding(arm, picked, deciding):
-    """Refuse, before paying, a deciding check that the launched cases do not have. A check
-    has the name of its file, or one written there or in case.yaml. YAML has many ways to write a
-    name: any found after `name:` is accepted. `run` warns later of one without verdict."""
-    if not deciding:
-        return
+def written_checks(arm, picked):
+    """What the `picked` cases say of their checks: (the "CASE/FILE" of each file of a check,
+    [(case, a text that may name a check, on one line)])."""
     files, written = set(), []
     for case, d in find_cases(arm):
         if case not in picked:
@@ -46,7 +43,16 @@ def check_deciding(arm, picked, deciding):
             # Up to the next key of the case: a comment may start its line.
             written += [(case, re.split(r"^[^\s#-]", text, maxsplit=1, flags=re.M)[0] if text[:1] == "\n" else text)
                         for text in listed]
-    written = [(case, " ".join(text.replace("''", "'").split())) for case, text in written]
+    return files, [(case, " ".join(text.replace("''", "'").split())) for case, text in written]
+
+
+def check_deciding(arm, picked, deciding):
+    """Refuse, before paying, a deciding check that the launched cases do not have. A check
+    has the name of its file, or one written there or in case.yaml. YAML has many ways to write a
+    name: any found after `name:` is accepted. `run` warns later of one without verdict."""
+    if not deciding:
+        return
+    files, written = written_checks(arm, picked)
 
     def known(name):
         return name in files or any(

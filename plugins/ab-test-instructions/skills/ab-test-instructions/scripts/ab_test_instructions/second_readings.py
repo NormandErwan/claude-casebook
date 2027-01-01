@@ -24,11 +24,10 @@ def count_second_verdicts(d, rows):
                     r["score"] = sum(g.get("weight", 1) for g in scored if g["passed"]) / total
 
 
-def judge_warnings(arms, summaries):
+def judge_warnings(arms):
     """Warnings on the verdicts that the second judge should have read and did not, on arms
     that it did not read alike, and on arms read by different second judges."""
-    marked = {l: [g for case in c.values() for r in case["runs"] for g in r.get("graders") or [] if "first" in g]
-              for l, _, c in arms}
+    marked = {a.label: [g for r in a.runs() for g in r.get("graders") or [] if "first" in g] for a in arms}
     judges = {l: {g["second"]["judge"] for g in gs if g["second"]} for l, gs in marked.items()}
     out = []
     for first, what in ((False, "FAILs of the judge"), (True, "PASSes of the judge on the deciding checks")):
@@ -39,14 +38,13 @@ def judge_warnings(arms, summaries):
     if len(set().union(*judges.values())) > 1:
         out.append("WARNING second judges differ: " + ", ".join(f"{l}: {' + '.join(sorted(j))}" for l, j in judges.items() if j))
     # An arm whose PASSes alone are read again can only lose some: the gap would be biased.
-    named = {l: {f"{row['case']}/{check}" for row in rows or [] for check in row.get("deciding", [])}
-             for (l, _, _), rows in zip(arms, summaries)}
+    named = {a.label: {f"{row['case']}/{check}" for row in a.rows or [] for check in row.get("deciding", [])} for a in arms}
     if len({frozenset(x) for x in named.values()}) > 1:
         out.append("WARNING deciding checks differ, so the PASSes were not read again alike ("
                    + ", ".join(f"{l}: {' + '.join(sorted(x)) or 'none'}" for l, x in named.items())
                    + "): run `regrade --deciding CASE/CHECK` on the results that lack one")
-    elif not any(named.values()) and any(judge_votes(g) and g.get("first", g["passed"]) for _, _, c in arms for case in c.values()
-                                         for r in case["runs"] for g in r.get("graders") or []):
+    elif not any(named.values()) and any(judge_votes(g) and g.get("first", g["passed"])
+                                         for a in arms for r in a.runs() for g in r.get("graders") or []):
         out.append("WARNING no deciding check named to `run`, so no PASS of the judge was read a second time: if this comparison decides, "
                    "run `regrade --deciding CASE/CHECK` on every result")
     return out

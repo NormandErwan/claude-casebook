@@ -86,14 +86,33 @@ def check_load(arm, flags):
     ok("load check: no case warning")
 
 
-def check_pilot(arm, sent, case, flags, batch):
-    out = os.path.join(batch, "pilot.json")
-    before = eval_dirs()
+def launch_pilot(sent, case, flags, out):
+    """(exit code, the last lines of claude) of the paid pilot, its result written in `out`."""
     with tempfile.TemporaryFile("w+", errors="replace") as output:
         rc = launch("preflight", eval_cmd(sent, flags, ["--case", case, "--runs", "1", "--keep-temp",
                                                        "--max-cost-usd", "1", "--json", out]), output)
         output.seek(0)
-        said = "\n  ".join(output.read().strip().splitlines()[-10:])
+        return rc, "\n  ".join(output.read().strip().splitlines()[-10:])
+
+
+def keep_pilot_trace(trace, batch, case):
+    """Keep the trace of the pilot and print the end of its reply: (where it is, its events)."""
+    copy = keep_run(trace, batch, case, "with", 0)
+    if copy:
+        remove_kept(run_root(trace))
+    kept = copy or trace
+    events = read_events(kept)
+    print(f"ab-test-instructions preflight: pilot trace: {kept}\n"
+          f"--- end of the pilot's reply ---\n{last_reply(events)}\n---")
+    return kept, events
+
+
+def check_pilot(arm, sent, case, flags, batch):
+    """Launch the pilot of `case`, keep its trace whatever happens, and refuse a pilot that proves
+    nothing. Returns it for its receipt."""
+    out = os.path.join(batch, "pilot.json")
+    before = eval_dirs()
+    rc, said = launch_pilot(sent, case, flags, out)
     res = read_result(out)
     if res is None:
         keep_unscored(eval_dirs() - before, batch, "no readable result", "no-result")
@@ -103,16 +122,10 @@ def check_pilot(arm, sent, case, flags, batch):
     print(f"ab-test-instructions preflight: pilot result: {out}")
     runs = [(c["name"], r) for c in res["cases"] for r in c["arms"].get("with", [])]
     case_name, run = runs[0] if runs else (case, {})
-    trace, events = run.get("tracePath"), []
+    first_trace = trace = run.get("tracePath")
+    events = []
     if trace and os.path.exists(trace):
-        root = run_root(trace)
-        copy = keep_run(trace, batch, case_name, "with", 0)
-        if copy:
-            remove_kept(root)
-        trace = copy or trace
-        events = read_events(trace)
-        print(f"ab-test-instructions preflight: pilot trace: {trace}\n"
-              f"--- end of the pilot's reply ---\n{last_reply(events)}\n---")
+        trace, events = keep_pilot_trace(trace, batch, case_name)
     else:
         keep_unscored(eval_dirs() - before, batch, "the pilot's result names no trace", "not-in-result")
     if rc == 130:
@@ -126,7 +139,7 @@ def check_pilot(arm, sent, case, flags, batch):
     if not events:
         fail("pilot left no readable trace")
     use = summarize(trace)
-    check_session(arm, events, use, root)
+    check_session(arm, events, use, run_root(first_trace))
     print(f"ab-test-instructions preflight: pilot cost ${run['costUsd']:.4f}; skills called: {use['skills']}")
     return {"case": case_name, "trace": trace, "cost_usd": run["costUsd"],
             "claude_version": res.get("claudeVersion"), "date": now(), "failed": None}
