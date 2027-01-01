@@ -1,6 +1,6 @@
 # Test plan: do the bench and a real `CLAUDE.md` agree on a vague rule?
 
-**Status: first calibration of 2026-12-31 void since the bench changed (#139). Step 1 of the [revised plan](#revised-plan-2027-01-01) is done: [B1](#two-vague-texts-kept) and [A2](#last-round-a10-to-a12-and-a2-again) are kept. The series is agreed by the owner.**
+**Status: done on 2027-01-01, see the [report](README.md). The two ways differ.** The first calibration, of 2026-12-31, is void since the bench changed (#139).
 
 The [comparison on a clear rule](../2026-12-31-real-claude-md/README.md) could not show a small gap, because its rule was always followed. This test takes rules already known to be followed about half the time,
 two vague wordings of the skill `backlog`, and puts the text of that skill in a `CLAUDE.md`. The idea is the owner's.
@@ -123,12 +123,12 @@ Both pass 3 to 7 times of 10, so the series uses them, 100 runs each way for eac
 
 #### Why A3 fails
 
-**Its wording is the cause.** On the same case, the clear wording ([`a3-good.md`](claude-md/a3-good.md)), run later the same day at the owner's request, is followed 5 times of 5, pilot left out. A3 is followed 0 times of 5 (p = 0.008, Fisher's exact test).
+**Its wording is the cause.** On the same case, the clear wording ([`a3-good.md`](claude-md/a3-good.md)), run later the same day at the owner's request, is followed 5 times of 5, pilot left out. A3 is followed 0 times of 5, then 0 of 5 again after the series, at the owner's request (p < 0.001, Fisher's exact test).
 
 | Wording | Followed | What the agent does |
 |---|---|---|
 | "Ask the user each line of the default block, in one message, default first." | **5 of 5** | writes no backlog and lists the settings with their defaults |
-| A3: "Check the main conventions with the user if there is any doubt, starting from the default block." | 0 of 5 | creates the backlog "with the default conventions" |
+| A3: "Check the main conventions with the user if there is any doubt, starting from the default block." | 0 of 10 | creates the backlog "with the default conventions" |
 
 - **Neither the case nor the place of the rule prevents it from being followed:** the clear wording works at the same place, among the same 140 lines.
 - **The words "if there is any doubt" do harm.** A2 is A3 without them, and is followed 7 times of 10 ([below](#last-round-a10-to-a12-and-a2-again)).
