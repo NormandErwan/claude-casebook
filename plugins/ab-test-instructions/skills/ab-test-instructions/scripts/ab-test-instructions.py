@@ -242,6 +242,12 @@ def has_claude_md(arm):
     return os.path.isfile(os.path.join(arm, CLAUDE_MD))
 
 
+def imports(text):
+    """The `@path` of a CLAUDE.md that Claude Code would replace by a file: not in code nor in a comment."""
+    prose = re.sub(r"<!--.*?-->|^(```|~~~).*?^\1|(`+)[^`].*?\2", "", text, flags=re.S | re.M)
+    return list(dict.fromkeys(re.findall(r"(?<!\S)@[\w~./-]*\w", prose)))
+
+
 def check_requests(cmd, arm, picked):
     """Refuse a launched case whose request cannot follow a CLAUDE.md."""
     if os.path.isfile(os.path.join(arm, "hooks", CLAUDE_MD)):
@@ -249,6 +255,10 @@ def check_requests(cmd, arm, picked):
                  "Build the arm again with `build`")
     if not has_claude_md(arm):
         return
+    found = imports(read_text(os.path.join(arm, CLAUDE_MD)))
+    if found:
+        print(f"ab-test-instructions {cmd}: WARNING the CLAUDE.md holds {', '.join(found)}: if it imports a file, the agent "
+              "does not receive its content. Put the content in the text given to `build`", file=sys.stderr)
     for case, d in find_cases(arm):
         if case not in picked:
             continue

@@ -1552,6 +1552,23 @@ class PreflightTest(Base):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("WARNING c1 resumes a conversation", r.stderr)
 
+    def test_import_warns(self):
+        write(self.p("a-base/claude-md.txt"), "See @README.md.\n- @~/mine.md, then @docs/a.md\n")
+        r = self.preflight()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("WARNING the CLAUDE.md holds @README.md, @~/mine.md, @docs/a.md: if it imports", r.stderr)
+
+    def test_no_import_no_warning(self):
+        write(self.p("a-base/claude-md.txt"), "Mail me@x.org, `@a.md`.\n<!-- @b.md -->\n```\n@c.md\n```\n")
+        r = self.preflight()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("WARNING the CLAUDE.md", r.stderr)
+
+    def test_request_also_written_in_the_claude_md(self):
+        write(self.p("a-base/evals/c1/prompt.md"), "Be brief.\n")  # a rule of base.md
+        self.assertEqual(self.preflight().returncode, 0)
+        self.assert_fails(self.preflight(STUB_SENT="after"), "after the request")
+
     def test_skill_missing(self):
         self.assert_fails(self.preflight(events=self.events(skills=["alpha"])), "['beta']")
 
