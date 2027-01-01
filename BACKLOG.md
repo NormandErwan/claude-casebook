@@ -34,7 +34,6 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 1. [write-skill-current-models](backlog/plans/write-skill-current-models.md)
 1. [list-evaluated-plugins](backlog/plans/list-evaluated-plugins.md)
 1. [make-visible](backlog/plans/make-visible.md)
-1. [choose-test-runner](backlog/plans/choose-test-runner.md)
 
 Unplanned tasks:
 
