@@ -22,6 +22,7 @@
   - [x] check-runs-independent
   - [x] compare-real-claude-md
   - [x] choose-runner-by-situation
+  - [ ] compare-vague-rule-claude-md
   - [ ] outcome-labelled-cases
   - [ ] release-sharper-bench
 - **Decisions:** owner, 2026-12-27: these seven tasks make the next version of the bench. Its branch is `docs/plan-bench-trials`, its PR #122 (owner, 2026-12-28): sessions read the backlog there. `outcome-labelled-cases` is also in `reliable-eval-evidence`. The same day, the owner added `adopt-eval-lessons` and its criterion.
@@ -40,4 +41,5 @@
   - Sonnet reads every verdict of a deciding check, in both versions (`read-baseline-passes`).
   Owner, 2026-12-31: no rule on preferring a check by script to the judge. On 150 stored verdicts, Haiku then Sonnet made no mistake, so the rule would have corrected nothing ([report](../../docs/evidence/2026-12-31-trace-checks/README.md)). To reopen if Sonnet is wrong on an action that the files show.
   Owner, 2027-01-01: `choose-runner-by-situation` joins the plan, with its criterion. What matters most is to compare the two setups, then to say when to use which. It comes before `release-sharper-bench`, since it changes the text of the skill. The same day: stay on `plugin eval`, put the `CLAUDE.md` in the request, and build no runner around `claude -p` (#139).
+  The same day, `compare-vague-rule-claude-md` joins the plan (#137). It serves the criterion on a real `CLAUDE.md`: check that the bench, which now writes the text in the request itself, brings no bias compared with `claude -p`.
 - **Out of scope:** more runs per case everywhere, which does not fix a judge that is wrong; macOS and Windows, until someone asks.
