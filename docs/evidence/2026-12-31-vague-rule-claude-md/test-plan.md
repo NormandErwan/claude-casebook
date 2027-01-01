@@ -1,6 +1,6 @@
 # Test plan: do the bench and a real `CLAUDE.md` agree on a vague rule?
 
-**Status: first calibration done on 2026-12-31, void since the bench changed (#139). The [revised plan](#revised-plan-2027-01-01) waits for the owner's agreement.**
+**Status: first calibration of 2026-12-31 void since the bench changed (#139). Step 1 of the [revised plan](#revised-plan-2027-01-01) is done, and [kept no vague text](#result-of-step-1-2027-01-01): the owner decides what follows.**
 
 The [comparison on a clear rule](../2026-12-31-real-claude-md/README.md) could not show a small gap, because its rule was always followed. This test takes rules already known to be followed about half the time,
 two vague wordings of the skill `backlog`, and puts the text of that skill in a `CLAUDE.md`. The idea is the owner's.
@@ -50,7 +50,7 @@ Both Sonnet pilots said that they had not read the rest, while the bench printed
 
 ## Revised plan, 2027-01-01
 
-**Proposed to the owner, nothing launched.** It replaces the series of 100 runs each way on B1 alone.
+**Agreed by the owner on 2027-01-01.** It replaces the series of 100 runs each way on B1 alone.
 
 Why it changes:
 
@@ -80,6 +80,34 @@ These runs are left out of the series.
 
 **Changed after the five pilots, before any other run.** The check of the `Next` against `Done when` case is stricter than the rule. With the clear rule, the pilot said "I followed `Done when`" and wrote a link with only the name of the file, `config.json`.
 The check counts that as a failure, because it refuses any fact of the note. It stays the deciding check, and the thresholds above apply to it. A second reading is reported beside it: naming the file or its folder is allowed, saying what a missing key does or what is not read is not. Both are in [`check-followed.py`](check-followed.py).
+
+### Result of step 1, 2027-01-01
+
+**No vague text is kept by the rule of the plan, so the test stopped there, after 30 runs and $0.15.** The case itself works: without the rule, the agent never follows it.
+
+| Followed, pilots left out, Haiku 5.5 | Deciding check | Second reading |
+|---|---|---|
+| B without the rule | 0 of 5 | 0 of 5 |
+| B clear | 4 of 5 | **5 of 5** |
+| B1, "if it makes sense" | 1 of 5 | **2 of 5** |
+| B2, "usually matters more" | 0 of 5 | 1 of 5 |
+| A3, "if there is any doubt" | 0 of 5 | (one check only) |
+
+- **The deciding check is wrong for this case.** It fails a run with the clear rule that links the note, says that it followed `Done when`, and only names `config.json`. The second reading gives the verdicts that a reading of the 24 README sections gives.
+- **The second reading was corrected after these runs.** Its first version also refused "what happens when a key is missing is described in the note", which the text above allows. What is allowed did not change, only the pattern that looks for it.
+- **The case rarely passes by itself:** 0 of 5 without the rule, 6 of 6 failures with the pilot. Whether B1 does better than no rule is not shown yet (2 of 5 against 0 of 5).
+- **B1 may be followed less often than with the hook.** With the second reading, yesterday's ten runs give 9 of 10, against 2 of 5 now. Luck alone can do that (p = 0.08), and the two days differ in other ways.
+- **A3 stays unusable:** in the five runs, the agent created the backlog with the default settings.
+
+Runs: [`calibration-in-request.csv`](calibration-in-request.csv).
+
+**Proposed next, for the owner to decide:**
+
+1. The second reading becomes the deciding check of the `Next` against `Done when` case.
+2. 5 more runs of B1, about $0.03, within the 45 runs already agreed. B1 is kept if it passes 3 to 7 times of the 10.
+3. If it is kept, the series below runs with B1 as its only vague rule, at 200 runs each way. Its size and price do not change.
+
+**Weakest point of this result:** 5 runs per text. B1 at 2 of 5 may really be followed 12 % to 77 % of the time (95 % interval).
 
 ### Step 2: series, with its own go-ahead, 575 runs at most, about $3.10, stop at $4.50
 

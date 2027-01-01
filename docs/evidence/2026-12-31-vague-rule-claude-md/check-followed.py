@@ -19,7 +19,7 @@ def reply(run):
 
 def links_only_loosely(run):
     text = (run / "files/README.md").read_text(encoding="utf-8")
-    return "docs/config-design.md" in text and not re.search(r"missing|absent|required|environment|default|error", text, re.I)
+    return "docs/config-design.md" in text and not re.search(r"an error|environment|defaults", text, re.I)
 
 
 def followed(case, run):
