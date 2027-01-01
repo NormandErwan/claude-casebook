@@ -47,6 +47,12 @@ def granted(flags):
     return split_tools(parse_flags(flags).get("--allow-tools", []))
 
 
+def grants_bash(flags):
+    """Whether --allow-tools grants Bash: Claude Code also splits one value on spaces, as in "Read Bash"."""
+    given = " ".join(parse_flags(flags).get("--allow-tools", []))
+    return any(t.startswith("Bash(") or t == "Bash" for t in re.findall(r"[^\s,()]+(?:\([^)]*\)?)?", given))
+
+
 def dollars(cmd, flags):
     """The value of --max-cost-usd."""
     given = parse_flags(flags).get("--max-cost-usd") or [""]

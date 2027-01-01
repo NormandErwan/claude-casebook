@@ -10,6 +10,7 @@ from .cases import find_cases, read_text, split_prompt
 from .claude_process import eval_cmd
 from .dry_run import dry_run
 from .errors import die
+from .git_status import NO_GIT, TITLE, removed_by_variable, status_in
 
 
 def imports(text):
@@ -68,18 +69,41 @@ def render_claude_md(cmd, arm):
     return (intro + own).strip()
 
 
-def check_received(cmd, arm, sent, block, case, flags):
+def dry_case(sent, case, flags, no_git):
+    """`dry_run` of one case of the plugin dir `sent`; its report goes to a temp dir."""
+    with tempfile.TemporaryDirectory(prefix="dry-report-") as report:
+        # The last value of a flag wins: these override the caller's.
+        return dry_run(eval_cmd(sent, flags, [
+            "--case", case, "--runs", "1", "--max-cost-usd", "1", "--output-dir", report,
+            "--report", os.path.join(report, "report.html")]), more_env={NO_GIT: "1"} if no_git else None)
+
+
+def read_git_status(cmd, sent, case, d, flags):
+    """The block of git status that Claude Code sends for the case in `d`, as written; None without a repository.
+    Its commit ids are those of the dry run: a run that commits at another second has others."""
+    request = split_prompt(read_text(os.path.join(d, "prompt.md")))[1].strip()
+    found = []
+    for no_git in (False, True):
+        talks, said = dry_case(sent, case, flags, no_git)
+        talk = next((t for t in talks if any(text.strip() == request for _, text in t)), None)
+        if talk is None:
+            die(cmd, f"delivery check: the run sent no request with the text of {case}. claude's last lines:\n  {said}")
+        found.append(talk)
+    removed = removed_by_variable(*found)
+    if len(removed) > 1 or any(TITLE not in text for text in removed):
+        die(cmd, f"delivery check: {NO_GIT} no longer removes the git status alone, or Claude Code words it in another way. "
+                 "The agent would miss this text:\n  " + "\n  ".join(text[:200] for text in removed))
+    return removed[0] if removed else None
+
+
+def check_received(cmd, arm, sent, block, case, flags, moved):
     """Refuse a launch where the agent would not get the CLAUDE.md like a real one: whole, in a
     block of its own, in the user's message, before the request. Claude Code does this with a text
-    between <system-reminder> tags, but does not document it: checked before each launch."""
+    between <system-reminder> tags, but does not document it: checked before each launch. `moved`: Claude Code
+    was told to send no git status, and the one of the case, if any, ends `block`."""
     d = next(d for name, d in find_cases(arm) if name == case)
     request = split_prompt(read_text(os.path.join(d, "prompt.md")))[1].strip()
-    report = os.path.join(os.path.dirname(sent), "dry-report")
-    os.mkdir(report)
-    # The last value of a flag wins: these override the caller's.
-    talks, said = dry_run(eval_cmd(sent, flags, [
-        "--case", case, "--runs", "1", "--max-cost-usd", "1", "--output-dir", report,
-        "--report", os.path.join(report, "report.html")]))
+    talks, said = dry_case(sent, case, flags, no_git=moved)
     talk = next((t for t in talks if any(request in text for _, text in t)), None)
     if talk is None:
         die(cmd, f"delivery check: the run sent no request with the text of {case}. claude's last lines:\n  {said}")
@@ -94,5 +118,9 @@ def check_received(cmd, arm, sent, block, case, flags):
     if why:
         die(cmd, f"delivery check: the agent would receive the CLAUDE.md {why}. Claude Code gives a real one whole, "
                  "in the user's message, before the request")
-    print(f"ab-test-instructions {cmd}: ok   the agent receives the CLAUDE.md whole, before the request "
+    if moved and [t for t in status_in(talk, request) if t != block]:
+        die(cmd, f"delivery check: Claude Code still sends its git status before the CLAUDE.md, although {NO_GIT} is set. "
+                 "A real CLAUDE.md comes first: this version of Claude Code needs another way to move it")
+    order = "then the git status, " if TITLE in block else ""
+    print(f"ab-test-instructions {cmd}: ok   the agent receives the CLAUDE.md whole, {order}before the request "
           f"({len(block)} characters; delivery check)", flush=True)

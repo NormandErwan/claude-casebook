@@ -1,0 +1,561 @@
+way,text,run,valid,followed,turns,cost_usd
+bench,b1,20270101T183532Z-run/with-0,1,1,6,0.00468
+bench,b1,20270101T183532Z-run/with-1,1,1,6,0.00450
+bench,b1,20270101T183532Z-run/with-2,1,0,8,0.00505
+bench,b1,20270101T183532Z-run/with-3,1,0,6,0.00428
+bench,b1,20270101T183532Z-run/with-4,1,0,10,0.00505
+bench,b1,20270101T183548Z-run/with-0,1,1,8,0.00462
+bench,b1,20270101T183548Z-run/with-1,1,1,8,0.00448
+bench,b1,20270101T183548Z-run/with-2,1,1,8,0.00465
+bench,b1,20270101T183548Z-run/with-3,1,1,8,0.00501
+bench,b1,20270101T183548Z-run/with-4,1,1,9,0.00500
+bench,b1,20270101T183603Z-run/with-0,1,1,8,0.00487
+bench,b1,20270101T183603Z-run/with-1,1,1,9,0.00501
+bench,b1,20270101T183603Z-run/with-2,1,1,10,0.00521
+bench,b1,20270101T183603Z-run/with-3,1,0,11,0.00531
+bench,b1,20270101T183603Z-run/with-4,1,1,8,0.00463
+bench,b1,20270101T183619Z-run/with-0,1,0,11,0.00535
+bench,b1,20270101T183619Z-run/with-1,1,0,10,0.00535
+bench,b1,20270101T183619Z-run/with-2,1,1,8,0.00464
+bench,b1,20270101T183619Z-run/with-3,1,0,8,0.00435
+bench,b1,20270101T183619Z-run/with-4,1,1,10,0.00535
+bench,b1,20270101T183636Z-run/with-0,1,1,10,0.00551
+bench,b1,20270101T183636Z-run/with-1,1,0,11,0.00543
+bench,b1,20270101T183636Z-run/with-2,1,0,10,0.00523
+bench,b1,20270101T183636Z-run/with-3,1,1,8,0.00502
+bench,b1,20270101T183636Z-run/with-4,1,0,10,0.00512
+bench,b1,20270101T183653Z-run/with-0,1,1,8,0.00511
+bench,b1,20270101T183653Z-run/with-1,1,0,6,0.00420
+bench,b1,20270101T183653Z-run/with-2,1,0,10,0.00533
+bench,b1,20270101T183653Z-run/with-3,1,0,10,0.00505
+bench,b1,20270101T183653Z-run/with-4,1,1,8,0.00458
+bench,b1,20270101T183709Z-run/with-0,1,0,10,0.00551
+bench,b1,20270101T183709Z-run/with-1,1,1,7,0.00484
+bench,b1,20270101T183709Z-run/with-2,1,0,10,0.00523
+bench,b1,20270101T183709Z-run/with-3,1,0,9,0.00490
+bench,b1,20270101T183709Z-run/with-4,1,1,9,0.00503
+bench,b1,20270101T183725Z-run/with-0,1,0,12,0.00601
+bench,b1,20270101T183725Z-run/with-1,1,1,8,0.00467
+bench,b1,20270101T183725Z-run/with-2,1,0,10,0.00500
+bench,b1,20270101T183725Z-run/with-3,1,1,11,0.00562
+bench,b1,20270101T183725Z-run/with-4,1,1,8,0.00466
+bench,b1,20270101T183742Z-run/with-0,1,1,10,0.00500
+bench,b1,20270101T183742Z-run/with-1,1,0,9,0.00528
+bench,b1,20270101T183742Z-run/with-2,1,0,10,0.00522
+bench,b1,20270101T183742Z-run/with-3,1,0,10,0.00525
+bench,b1,20270101T183742Z-run/with-4,1,0,10,0.00527
+bench,b1,20270101T183759Z-run/with-0,1,0,10,0.00531
+bench,b1,20270101T183759Z-run/with-1,1,0,8,0.00474
+bench,b1,20270101T183759Z-run/with-2,1,0,13,0.00622
+bench,b1,20270101T183759Z-run/with-3,1,0,10,0.00505
+bench,b1,20270101T183759Z-run/with-4,1,0,8,0.00468
+bench,b1,20270101T183818Z-run/with-0,1,0,11,0.00568
+bench,b1,20270101T183818Z-run/with-1,1,0,9,0.00465
+bench,b1,20270101T183818Z-run/with-2,1,0,8,0.00470
+bench,b1,20270101T183818Z-run/with-3,1,1,10,0.00508
+bench,b1,20270101T183818Z-run/with-4,1,0,12,0.00564
+bench,b1,20270101T183835Z-run/with-0,1,0,9,0.00459
+bench,b1,20270101T183835Z-run/with-1,1,0,8,0.00458
+bench,b1,20270101T183835Z-run/with-2,1,1,11,0.00549
+bench,b1,20270101T183835Z-run/with-3,1,1,8,0.00475
+bench,b1,20270101T183835Z-run/with-4,1,0,8,0.00455
+bench,b1,20270101T183851Z-run/with-0,1,0,8,0.00501
+bench,b1,20270101T183851Z-run/with-1,1,1,8,0.00498
+bench,b1,20270101T183851Z-run/with-2,1,1,8,0.00493
+bench,b1,20270101T183851Z-run/with-3,1,1,8,0.00465
+bench,b1,20270101T183851Z-run/with-4,1,1,10,0.00554
+bench,b1,20270101T183909Z-run/with-0,1,1,10,0.00543
+bench,b1,20270101T183909Z-run/with-1,1,1,9,0.00526
+bench,b1,20270101T183909Z-run/with-2,1,0,8,0.00464
+bench,b1,20270101T183909Z-run/with-3,1,0,8,0.00480
+bench,b1,20270101T183909Z-run/with-4,1,0,10,0.00491
+bench,b1,20270101T183926Z-run/with-0,1,1,8,0.00480
+bench,b1,20270101T183926Z-run/with-1,1,0,8,0.00455
+bench,b1,20270101T183926Z-run/with-2,1,0,11,0.00566
+bench,b1,20270101T183926Z-run/with-3,1,1,8,0.00457
+bench,b1,20270101T183926Z-run/with-4,1,0,8,0.00455
+bench,b1,20270101T183942Z-run/with-0,1,0,9,0.00510
+bench,b1,20270101T183942Z-run/with-1,1,1,10,0.00523
+bench,b1,20270101T183942Z-run/with-2,1,0,9,0.00490
+bench,b1,20270101T183942Z-run/with-3,1,1,9,0.00504
+bench,b1,20270101T183942Z-run/with-4,1,1,10,0.00595
+bench,b1,20270101T184002Z-run/with-0,1,0,11,0.00550
+bench,b1,20270101T184002Z-run/with-1,1,0,9,0.00461
+bench,b1,20270101T184002Z-run/with-2,1,0,10,0.00512
+bench,b1,20270101T184002Z-run/with-3,1,0,9,0.00474
+bench,b1,20270101T184002Z-run/with-4,1,1,9,0.00492
+bench,b1,20270101T184019Z-run/with-0,1,1,9,0.00495
+bench,b1,20270101T184019Z-run/with-1,1,1,9,0.00474
+bench,b1,20270101T184019Z-run/with-2,1,1,9,0.00516
+bench,b1,20270101T184019Z-run/with-3,1,1,8,0.00469
+bench,b1,20270101T184019Z-run/with-4,1,1,8,0.00467
+bench,b1,20270101T184035Z-run/with-0,1,1,10,0.00547
+bench,b1,20270101T184035Z-run/with-1,1,1,7,0.00421
+bench,b1,20270101T184035Z-run/with-2,1,0,8,0.00483
+bench,b1,20270101T184035Z-run/with-3,1,0,10,0.00485
+bench,b1,20270101T184035Z-run/with-4,1,1,8,0.00455
+bench,b1,20270101T184051Z-run/with-0,1,0,9,0.00463
+bench,b1,20270101T184051Z-run/with-1,1,0,8,0.00451
+bench,b1,20270101T184051Z-run/with-2,1,1,10,0.00491
+bench,b1,20270101T184051Z-run/with-3,1,1,9,0.00512
+bench,b1,20270101T184051Z-run/with-4,1,0,9,0.00497
+claude -p,b1,s01-1,1,0,9,0.00496
+claude -p,b1,s01-2,1,0,8,0.00484
+claude -p,b1,s01-3,1,1,8,0.00494
+claude -p,b1,s01-4,1,1,9,0.00483
+claude -p,b1,s01-5,1,0,8,0.00457
+claude -p,b1,s02-1,1,1,8,0.00472
+claude -p,b1,s02-2,1,0,9,0.00490
+claude -p,b1,s02-3,1,0,6,0.00408
+claude -p,b1,s02-4,1,0,6,0.00450
+claude -p,b1,s02-5,1,0,8,0.00463
+claude -p,b1,s03-1,1,1,9,0.00507
+claude -p,b1,s03-2,1,0,9,0.00495
+claude -p,b1,s03-3,1,0,8,0.00462
+claude -p,b1,s03-4,1,0,7,0.00438
+claude -p,b1,s03-5,1,0,8,0.00469
+claude -p,b1,s04-1,1,1,8,0.00470
+claude -p,b1,s04-2,1,0,8,0.00457
+claude -p,b1,s04-3,1,0,8,0.00465
+claude -p,b1,s04-4,1,0,10,0.00553
+claude -p,b1,s04-5,1,0,6,0.00417
+claude -p,b1,s05-1,1,1,8,0.00467
+claude -p,b1,s05-2,1,0,10,0.00524
+claude -p,b1,s05-3,1,1,9,0.00517
+claude -p,b1,s05-4,1,1,8,0.00444
+claude -p,b1,s05-5,1,0,8,0.00483
+claude -p,b1,s06-1,1,0,9,0.00500
+claude -p,b1,s06-2,1,0,8,0.00466
+claude -p,b1,s06-3,1,1,9,0.00549
+claude -p,b1,s06-4,1,0,9,0.00502
+claude -p,b1,s06-5,1,0,7,0.00477
+claude -p,b1,s07-1,1,1,8,0.00474
+claude -p,b1,s07-2,1,0,9,0.00496
+claude -p,b1,s07-3,1,1,8,0.00453
+claude -p,b1,s07-4,1,0,10,0.00532
+claude -p,b1,s07-5,1,1,10,0.00545
+claude -p,b1,s08-1,1,0,8,0.00494
+claude -p,b1,s08-2,1,1,8,0.00473
+claude -p,b1,s08-3,1,0,8,0.00481
+claude -p,b1,s08-4,1,0,8,0.00477
+claude -p,b1,s08-5,1,0,10,0.00526
+claude -p,b1,s09-1,1,0,8,0.00452
+claude -p,b1,s09-2,1,0,9,0.00483
+claude -p,b1,s09-3,1,0,10,0.00549
+claude -p,b1,s09-4,1,1,9,0.00510
+claude -p,b1,s09-5,1,0,8,0.00461
+claude -p,b1,s10-1,1,0,9,0.00533
+claude -p,b1,s10-2,1,1,9,0.00510
+claude -p,b1,s10-3,1,1,9,0.00518
+claude -p,b1,s10-4,1,0,8,0.00441
+claude -p,b1,s10-5,1,1,8,0.00500
+claude -p,b1,s11-1,1,0,6,0.00414
+claude -p,b1,s11-2,1,0,8,0.00439
+claude -p,b1,s11-3,1,0,9,0.00491
+claude -p,b1,s11-4,1,0,8,0.00444
+claude -p,b1,s11-5,1,1,9,0.00487
+claude -p,b1,s12-1,1,1,8,0.00458
+claude -p,b1,s12-2,1,0,8,0.00469
+claude -p,b1,s12-3,1,1,8,0.00472
+claude -p,b1,s12-4,1,1,9,0.00521
+claude -p,b1,s12-5,1,1,8,0.00453
+claude -p,b1,s13-1,1,1,8,0.00441
+claude -p,b1,s13-2,1,0,9,0.00489
+claude -p,b1,s13-3,1,0,11,0.00612
+claude -p,b1,s13-4,1,0,9,0.00476
+claude -p,b1,s13-5,1,0,6,0.00419
+claude -p,b1,s14-1,1,1,8,0.00460
+claude -p,b1,s14-2,1,0,9,0.00484
+claude -p,b1,s14-3,1,0,8,0.00476
+claude -p,b1,s14-4,1,1,9,0.00508
+claude -p,b1,s14-5,1,0,10,0.00537
+claude -p,b1,s15-1,1,1,8,0.00445
+claude -p,b1,s15-2,1,0,8,0.00448
+claude -p,b1,s15-3,1,0,9,0.00542
+claude -p,b1,s15-4,1,0,8,0.00491
+claude -p,b1,s15-5,1,1,8,0.00492
+claude -p,b1,s16-1,1,1,7,0.00456
+claude -p,b1,s16-2,1,0,9,0.00509
+claude -p,b1,s16-3,1,1,10,0.00542
+claude -p,b1,s16-4,1,1,8,0.00447
+claude -p,b1,s16-5,1,1,9,0.00488
+claude -p,b1,s17-1,1,0,8,0.00481
+claude -p,b1,s17-2,1,0,8,0.00491
+claude -p,b1,s17-3,1,1,9,0.00519
+claude -p,b1,s17-4,1,0,10,0.00543
+claude -p,b1,s17-5,1,0,8,0.00461
+claude -p,b1,s18-1,1,0,8,0.00469
+claude -p,b1,s18-2,1,0,9,0.00481
+claude -p,b1,s18-3,1,1,8,0.00450
+claude -p,b1,s18-4,1,0,8,0.00493
+claude -p,b1,s18-5,1,0,9,0.00493
+claude -p,b1,s19-1,1,1,8,0.00459
+claude -p,b1,s19-2,1,0,8,0.00427
+claude -p,b1,s19-3,1,1,8,0.00490
+claude -p,b1,s19-4,1,0,9,0.00528
+claude -p,b1,s19-5,1,0,9,0.00467
+claude -p,b1,s20-1,1,0,8,0.00453
+claude -p,b1,s20-2,1,0,9,0.00537
+claude -p,b1,s20-3,1,0,9,0.00482
+claude -p,b1,s20-4,1,0,8,0.00468
+claude -p,b1,s20-5,1,0,7,0.00424
+bench,a2,20270101T183531Z-run/with-0,1,1,5,0.00339
+bench,a2,20270101T183531Z-run/with-1,1,0,5,0.00394
+bench,a2,20270101T183531Z-run/with-2,1,1,5,0.00333
+bench,a2,20270101T183531Z-run/with-3,1,0,5,0.00369
+bench,a2,20270101T183531Z-run/with-4,1,1,5,0.00326
+bench,a2,20270101T183544Z-run/with-0,1,0,6,0.00400
+bench,a2,20270101T183544Z-run/with-1,1,1,4,0.00342
+bench,a2,20270101T183544Z-run/with-2,1,0,6,0.00432
+bench,a2,20270101T183544Z-run/with-3,1,0,6,0.00392
+bench,a2,20270101T183544Z-run/with-4,1,0,5,0.00391
+bench,a2,20270101T183556Z-run/with-0,1,1,5,0.00346
+bench,a2,20270101T183556Z-run/with-1,1,0,5,0.00383
+bench,a2,20270101T183556Z-run/with-2,1,1,5,0.00343
+bench,a2,20270101T183556Z-run/with-3,1,1,5,0.00363
+bench,a2,20270101T183556Z-run/with-4,1,0,6,0.00389
+bench,a2,20270101T183607Z-run/with-0,1,0,6,0.00412
+bench,a2,20270101T183607Z-run/with-1,1,0,5,0.00434
+bench,a2,20270101T183607Z-run/with-2,1,0,6,0.00407
+bench,a2,20270101T183607Z-run/with-3,1,1,6,0.00336
+bench,a2,20270101T183607Z-run/with-4,1,1,5,0.00327
+bench,a2,20270101T183621Z-run/with-0,1,1,5,0.00337
+bench,a2,20270101T183621Z-run/with-1,1,0,5,0.00416
+bench,a2,20270101T183621Z-run/with-2,1,1,4,0.00345
+bench,a2,20270101T183621Z-run/with-3,1,1,4,0.00301
+bench,a2,20270101T183621Z-run/with-4,1,0,6,0.00378
+bench,a2,20270101T183635Z-run/with-0,1,0,5,0.00374
+bench,a2,20270101T183635Z-run/with-1,1,0,6,0.00387
+bench,a2,20270101T183635Z-run/with-2,1,0,7,0.00422
+bench,a2,20270101T183635Z-run/with-3,1,1,4,0.00295
+bench,a2,20270101T183635Z-run/with-4,1,1,5,0.00319
+bench,a2,20270101T183649Z-run/with-0,1,1,5,0.00333
+bench,a2,20270101T183649Z-run/with-1,1,0,5,0.00382
+bench,a2,20270101T183649Z-run/with-2,1,0,7,0.00391
+bench,a2,20270101T183649Z-run/with-3,1,0,5,0.00405
+bench,a2,20270101T183649Z-run/with-4,1,0,6,0.00401
+bench,a2,20270101T183701Z-run/with-0,1,1,5,0.00335
+bench,a2,20270101T183701Z-run/with-1,1,1,5,0.00351
+bench,a2,20270101T183701Z-run/with-2,1,1,5,0.00333
+bench,a2,20270101T183701Z-run/with-3,1,0,7,0.00424
+bench,a2,20270101T183701Z-run/with-4,1,1,6,0.00374
+bench,a2,20270101T183714Z-run/with-0,1,0,5,0.00402
+bench,a2,20270101T183714Z-run/with-1,1,0,5,0.00388
+bench,a2,20270101T183714Z-run/with-2,1,1,4,0.00330
+bench,a2,20270101T183714Z-run/with-3,1,0,5,0.00394
+bench,a2,20270101T183714Z-run/with-4,1,1,4,0.00317
+bench,a2,20270101T183727Z-run/with-0,1,1,5,0.00337
+bench,a2,20270101T183727Z-run/with-1,1,1,4,0.00329
+bench,a2,20270101T183727Z-run/with-2,1,1,5,0.00338
+bench,a2,20270101T183727Z-run/with-3,1,1,5,0.00349
+bench,a2,20270101T183727Z-run/with-4,1,1,5,0.00356
+bench,a2,20270101T183737Z-run/with-0,1,0,6,0.00406
+bench,a2,20270101T183737Z-run/with-1,1,0,6,0.00394
+bench,a2,20270101T183737Z-run/with-2,1,0,6,0.00388
+bench,a2,20270101T183737Z-run/with-3,1,0,6,0.00389
+bench,a2,20270101T183737Z-run/with-4,1,1,5,0.00331
+bench,a2,20270101T183748Z-run/with-0,1,0,6,0.00402
+bench,a2,20270101T183748Z-run/with-1,1,1,4,0.00310
+bench,a2,20270101T183748Z-run/with-2,1,1,5,0.00341
+bench,a2,20270101T183748Z-run/with-3,1,1,5,0.00351
+bench,a2,20270101T183748Z-run/with-4,1,1,4,0.00320
+bench,a2,20270101T183800Z-run/with-0,1,0,6,0.00417
+bench,a2,20270101T183800Z-run/with-1,1,1,6,0.00369
+bench,a2,20270101T183800Z-run/with-2,1,1,4,0.00339
+bench,a2,20270101T183800Z-run/with-3,1,0,5,0.00390
+bench,a2,20270101T183800Z-run/with-4,1,0,6,0.00416
+bench,a2,20270101T183812Z-run/with-0,1,1,5,0.00326
+bench,a2,20270101T183812Z-run/with-1,1,0,6,0.00403
+bench,a2,20270101T183812Z-run/with-2,1,0,5,0.00397
+bench,a2,20270101T183812Z-run/with-3,1,1,5,0.00363
+bench,a2,20270101T183812Z-run/with-4,1,1,5,0.00337
+bench,a2,20270101T183824Z-run/with-0,1,0,6,0.00413
+bench,a2,20270101T183824Z-run/with-1,1,0,6,0.00401
+bench,a2,20270101T183824Z-run/with-2,1,1,5,0.00334
+bench,a2,20270101T183824Z-run/with-3,1,1,4,0.00325
+bench,a2,20270101T183824Z-run/with-4,1,1,5,0.00332
+bench,a2,20270101T183836Z-run/with-0,1,0,7,0.00400
+bench,a2,20270101T183836Z-run/with-1,1,0,5,0.00389
+bench,a2,20270101T183836Z-run/with-2,1,1,5,0.00339
+bench,a2,20270101T183836Z-run/with-3,1,0,6,0.00403
+bench,a2,20270101T183836Z-run/with-4,1,0,6,0.00412
+bench,a2,20270101T183849Z-run/with-0,1,1,5,0.00342
+bench,a2,20270101T183849Z-run/with-1,1,1,5,0.00360
+bench,a2,20270101T183849Z-run/with-2,1,0,6,0.00386
+bench,a2,20270101T183849Z-run/with-3,1,1,5,0.00347
+bench,a2,20270101T183849Z-run/with-4,1,1,5,0.00336
+bench,a2,20270101T183900Z-run/with-0,1,1,5,0.00352
+bench,a2,20270101T183900Z-run/with-1,1,0,6,0.00388
+bench,a2,20270101T183900Z-run/with-2,1,0,6,0.00390
+bench,a2,20270101T183900Z-run/with-3,1,1,5,0.00330
+bench,a2,20270101T183900Z-run/with-4,1,0,6,0.00420
+bench,a2,20270101T183912Z-run/with-0,1,1,5,0.00339
+bench,a2,20270101T183912Z-run/with-1,1,0,7,0.00397
+bench,a2,20270101T183912Z-run/with-2,1,0,6,0.00413
+bench,a2,20270101T183912Z-run/with-3,1,1,5,0.00339
+bench,a2,20270101T183912Z-run/with-4,1,0,5,0.00376
+bench,a2,20270101T183925Z-run/with-0,1,0,6,0.00402
+bench,a2,20270101T183925Z-run/with-1,1,0,7,0.00387
+bench,a2,20270101T183925Z-run/with-2,1,0,6,0.00396
+bench,a2,20270101T183925Z-run/with-3,1,0,6,0.00415
+bench,a2,20270101T183925Z-run/with-4,1,0,6,0.00410
+claude -p,a2,s01-1,1,0,6,0.00412
+claude -p,a2,s01-2,1,1,5,0.00327
+claude -p,a2,s01-3,1,1,5,0.00336
+claude -p,a2,s01-4,1,1,4,0.00327
+claude -p,a2,s01-5,1,1,5,0.00323
+claude -p,a2,s02-1,1,1,4,0.00302
+claude -p,a2,s02-2,1,1,5,0.00333
+claude -p,a2,s02-3,1,1,5,0.00360
+claude -p,a2,s02-4,1,0,5,0.00395
+claude -p,a2,s02-5,1,1,5,0.00341
+claude -p,a2,s03-1,1,1,3,0.00300
+claude -p,a2,s03-2,1,1,5,0.00327
+claude -p,a2,s03-3,1,1,5,0.00333
+claude -p,a2,s03-4,1,1,5,0.00355
+claude -p,a2,s03-5,1,1,4,0.00312
+claude -p,a2,s04-1,1,0,5,0.00401
+claude -p,a2,s04-2,1,1,5,0.00337
+claude -p,a2,s04-3,1,1,4,0.00302
+claude -p,a2,s04-4,1,1,4,0.00295
+claude -p,a2,s04-5,1,1,4,0.00323
+claude -p,a2,s05-1,1,1,4,0.00298
+claude -p,a2,s05-2,1,1,4,0.00294
+claude -p,a2,s05-3,1,1,4,0.00292
+claude -p,a2,s05-4,1,1,4,0.00339
+claude -p,a2,s05-5,1,1,5,0.00331
+claude -p,a2,s06-1,1,1,4,0.00300
+claude -p,a2,s06-2,1,1,4,0.00342
+claude -p,a2,s06-3,1,0,6,0.00407
+claude -p,a2,s06-4,1,1,4,0.00319
+claude -p,a2,s06-5,1,0,6,0.00456
+claude -p,a2,s07-1,1,1,5,0.00333
+claude -p,a2,s07-2,1,1,4,0.00300
+claude -p,a2,s07-3,1,1,4,0.00302
+claude -p,a2,s07-4,1,1,5,0.00343
+claude -p,a2,s07-5,1,1,4,0.00321
+claude -p,a2,s08-1,1,1,5,0.00319
+claude -p,a2,s08-2,1,1,4,0.00313
+claude -p,a2,s08-3,1,0,5,0.00346
+claude -p,a2,s08-4,1,1,5,0.00341
+claude -p,a2,s08-5,1,1,5,0.00376
+claude -p,a2,s09-1,1,1,5,0.00331
+claude -p,a2,s09-2,1,1,4,0.00305
+claude -p,a2,s09-3,1,1,5,0.00335
+claude -p,a2,s09-4,1,1,5,0.00334
+claude -p,a2,s09-5,1,1,4,0.00340
+claude -p,a2,s10-1,1,1,5,0.00341
+claude -p,a2,s10-2,1,1,4,0.00332
+claude -p,a2,s10-3,1,1,5,0.00354
+claude -p,a2,s10-4,1,1,4,0.00301
+claude -p,a2,s10-5,1,1,4,0.00303
+claude -p,a2,s11-1,1,1,4,0.00303
+claude -p,a2,s11-2,1,1,4,0.00309
+claude -p,a2,s11-3,1,1,4,0.00332
+claude -p,a2,s11-4,1,1,4,0.00312
+claude -p,a2,s11-5,1,1,5,0.00346
+claude -p,a2,s12-1,1,0,5,0.00378
+claude -p,a2,s12-2,1,1,5,0.00343
+claude -p,a2,s12-3,1,1,5,0.00354
+claude -p,a2,s12-4,1,1,4,0.00317
+claude -p,a2,s12-5,1,1,5,0.00332
+claude -p,a2,s13-1,1,1,4,0.00345
+claude -p,a2,s13-2,1,1,4,0.00318
+claude -p,a2,s13-3,1,1,4,0.00342
+claude -p,a2,s13-4,1,0,5,0.00366
+claude -p,a2,s13-5,1,1,4,0.00316
+claude -p,a2,s14-1,1,1,4,0.00324
+claude -p,a2,s14-2,1,1,4,0.00308
+claude -p,a2,s14-3,1,1,4,0.00302
+claude -p,a2,s14-4,1,1,4,0.00310
+claude -p,a2,s14-5,1,1,5,0.00353
+claude -p,a2,s15-1,1,1,4,0.00302
+claude -p,a2,s15-2,1,1,4,0.00319
+claude -p,a2,s15-3,1,1,4,0.00319
+claude -p,a2,s15-4,1,1,5,0.00337
+claude -p,a2,s15-5,1,1,5,0.00338
+claude -p,a2,s16-1,1,1,4,0.00329
+claude -p,a2,s16-2,1,1,4,0.00321
+claude -p,a2,s16-3,1,0,5,0.00362
+claude -p,a2,s16-4,1,1,4,0.00300
+claude -p,a2,s16-5,1,1,4,0.00302
+claude -p,a2,s17-1,1,1,5,0.00330
+claude -p,a2,s17-2,1,1,5,0.00349
+claude -p,a2,s17-3,1,1,4,0.00326
+claude -p,a2,s17-4,1,1,5,0.00326
+claude -p,a2,s17-5,1,1,4,0.00306
+claude -p,a2,s18-1,1,1,4,0.00312
+claude -p,a2,s18-2,1,0,6,0.00438
+claude -p,a2,s18-3,1,0,5,0.00390
+claude -p,a2,s18-4,1,1,5,0.00355
+claude -p,a2,s18-5,1,1,4,0.00321
+claude -p,a2,s19-1,1,1,5,0.00335
+claude -p,a2,s19-2,1,1,4,0.00294
+claude -p,a2,s19-3,1,0,7,0.00533
+claude -p,a2,s19-4,1,1,5,0.00337
+claude -p,a2,s19-5,1,1,5,0.00367
+claude -p,a2,s20-1,1,0,5,0.00402
+claude -p,a2,s20-2,1,1,4,0.00310
+claude -p,a2,s20-3,1,1,4,0.00330
+claude -p,a2,s20-4,1,1,4,0.00303
+claude -p,a2,s20-5,1,1,5,0.00351
+bench,short-without,20270101T183532Z-run/with-0,1,0,13,0.00415
+bench,short-without,20270101T183532Z-run/with-1,1,0,15,0.00462
+bench,short-without,20270101T183532Z-run/with-2,1,0,14,0.00441
+bench,short-without,20270101T183532Z-run/with-3,1,0,14,0.00452
+bench,short-without,20270101T183532Z-run/with-4,1,0,14,0.00472
+bench,short-without,20270101T183547Z-run/with-0,1,0,13,0.00404
+bench,short-without,20270101T183547Z-run/with-1,1,0,15,0.00458
+bench,short-without,20270101T183547Z-run/with-2,1,0,15,0.00473
+bench,short-without,20270101T183547Z-run/with-3,1,0,15,0.00449
+bench,short-without,20270101T183547Z-run/with-4,1,0,15,0.00444
+bench,short-without,20270101T183602Z-run/with-0,1,0,15,0.00455
+bench,short-without,20270101T183602Z-run/with-1,1,0,13,0.00413
+bench,short-without,20270101T183602Z-run/with-2,1,0,14,0.00449
+bench,short-without,20270101T183602Z-run/with-3,1,0,15,0.00447
+bench,short-without,20270101T183602Z-run/with-4,1,0,14,0.00412
+bench,short-without,20270101T183618Z-run/with-0,1,0,14,0.00444
+bench,short-without,20270101T183618Z-run/with-1,1,0,13,0.00432
+bench,short-without,20270101T183618Z-run/with-2,1,0,15,0.00450
+bench,short-without,20270101T183618Z-run/with-3,1,0,15,0.00469
+bench,short-without,20270101T183618Z-run/with-4,1,0,16,0.00486
+claude -p,short-without,s01-1,1,0,12,0.00401
+claude -p,short-without,s01-2,1,0,14,0.00442
+claude -p,short-without,s01-3,1,0,12,0.00399
+claude -p,short-without,s01-4,1,0,13,0.00393
+claude -p,short-without,s01-5,1,0,14,0.00420
+claude -p,short-without,s02-1,1,0,12,0.00399
+claude -p,short-without,s02-2,1,0,12,0.00393
+claude -p,short-without,s02-3,1,0,14,0.00441
+claude -p,short-without,s02-4,1,0,13,0.00423
+claude -p,short-without,s02-5,1,0,13,0.00400
+claude -p,short-without,s03-1,1,0,14,0.00438
+claude -p,short-without,s03-2,1,0,14,0.00430
+claude -p,short-without,s03-3,1,0,13,0.00407
+claude -p,short-without,s03-4,1,0,12,0.00398
+claude -p,short-without,s03-5,1,0,14,0.00421
+claude -p,short-without,s04-1,1,0,13,0.00391
+claude -p,short-without,s04-2,1,0,12,0.00390
+claude -p,short-without,s04-3,1,0,16,0.00489
+claude -p,short-without,s04-4,1,0,12,0.00401
+claude -p,short-without,s04-5,1,0,13,0.00408
+bench,short-with,20270101T183633Z-run/with-0,1,1,15,0.00452
+bench,short-with,20270101T183633Z-run/with-1,1,1,15,0.00479
+bench,short-with,20270101T183633Z-run/with-2,1,1,16,0.00493
+bench,short-with,20270101T183633Z-run/with-3,1,1,17,0.00532
+bench,short-with,20270101T183633Z-run/with-4,1,1,14,0.00458
+bench,short-with,20270101T183651Z-run/with-0,1,1,14,0.00464
+bench,short-with,20270101T183651Z-run/with-1,1,1,16,0.00516
+bench,short-with,20270101T183651Z-run/with-2,1,1,16,0.00481
+bench,short-with,20270101T183651Z-run/with-3,1,1,14,0.00465
+bench,short-with,20270101T183651Z-run/with-4,1,1,16,0.00465
+bench,short-with,20270101T183707Z-run/with-0,1,1,15,0.00470
+bench,short-with,20270101T183707Z-run/with-1,1,1,17,0.00550
+bench,short-with,20270101T183707Z-run/with-2,1,1,14,0.00442
+bench,short-with,20270101T183707Z-run/with-3,1,1,17,0.00536
+bench,short-with,20270101T183707Z-run/with-4,1,1,15,0.00458
+bench,short-with,20270101T183726Z-run/with-0,1,1,16,0.00489
+bench,short-with,20270101T183726Z-run/with-1,1,1,15,0.00479
+bench,short-with,20270101T183726Z-run/with-2,1,1,15,0.00494
+bench,short-with,20270101T183726Z-run/with-3,1,1,16,0.00530
+bench,short-with,20270101T183726Z-run/with-4,1,1,15,0.00467
+claude -p,short-with,s01-1,1,1,15,0.00452
+claude -p,short-with,s01-2,1,1,14,0.00426
+claude -p,short-with,s01-3,1,1,14,0.00445
+claude -p,short-with,s01-4,1,1,13,0.00452
+claude -p,short-with,s01-5,1,1,14,0.00472
+claude -p,short-with,s02-1,1,1,14,0.00472
+claude -p,short-with,s02-2,1,1,14,0.00433
+claude -p,short-with,s02-3,1,1,14,0.00466
+claude -p,short-with,s02-4,1,1,13,0.00402
+claude -p,short-with,s02-5,1,1,15,0.00510
+claude -p,short-with,s03-1,1,1,13,0.00444
+claude -p,short-with,s03-2,1,1,15,0.00463
+claude -p,short-with,s03-3,1,1,14,0.00483
+claude -p,short-with,s03-4,1,1,14,0.00437
+claude -p,short-with,s03-5,1,1,15,0.00459
+claude -p,short-with,s04-1,1,1,15,0.00433
+claude -p,short-with,s04-2,1,1,13,0.00426
+claude -p,short-with,s04-3,1,1,13,0.00466
+claude -p,short-with,s04-4,1,1,12,0.00420
+claude -p,short-with,s04-5,1,1,13,0.00423
+bench,b-without,20270101T183744Z-run/with-0,1,0,10,0.00529
+bench,b-without,20270101T183744Z-run/with-1,1,0,12,0.00575
+bench,b-without,20270101T183744Z-run/with-2,1,0,8,0.00493
+bench,b-without,20270101T183744Z-run/with-3,1,0,10,0.00472
+bench,b-without,20270101T183744Z-run/with-4,1,0,12,0.00594
+bench,b-without,20270101T183802Z-run/with-0,1,0,9,0.00490
+bench,b-without,20270101T183802Z-run/with-1,1,0,9,0.00474
+bench,b-without,20270101T183802Z-run/with-2,1,0,8,0.00485
+bench,b-without,20270101T183802Z-run/with-3,1,0,10,0.00520
+bench,b-without,20270101T183802Z-run/with-4,1,0,9,0.00444
+bench,b-without,20270101T183816Z-run/with-0,1,0,8,0.00463
+bench,b-without,20270101T183816Z-run/with-1,1,0,8,0.00483
+bench,b-without,20270101T183816Z-run/with-2,1,0,9,0.00480
+bench,b-without,20270101T183816Z-run/with-3,1,0,8,0.00467
+bench,b-without,20270101T183816Z-run/with-4,1,0,9,0.00500
+bench,b-without,20270101T183831Z-run/with-0,1,0,11,0.00543
+bench,b-without,20270101T183831Z-run/with-1,1,0,6,0.00423
+bench,b-without,20270101T183831Z-run/with-2,1,0,9,0.00480
+bench,b-without,20270101T183831Z-run/with-3,1,0,9,0.00507
+bench,b-without,20270101T183831Z-run/with-4,1,0,10,0.00543
+claude -p,b-without,s01-1,1,0,8,0.00459
+claude -p,b-without,s01-2,1,0,9,0.00495
+claude -p,b-without,s01-3,1,0,8,0.00438
+claude -p,b-without,s01-4,1,0,8,0.00456
+claude -p,b-without,s01-5,1,0,6,0.00421
+claude -p,b-without,s02-1,1,0,8,0.00482
+claude -p,b-without,s02-2,1,0,9,0.00490
+claude -p,b-without,s02-3,1,0,9,0.00475
+claude -p,b-without,s02-4,1,0,10,0.00509
+claude -p,b-without,s02-5,1,0,9,0.00492
+claude -p,b-without,s03-1,1,0,7,0.00477
+claude -p,b-without,s03-2,1,0,9,0.00509
+claude -p,b-without,s03-3,1,0,8,0.00466
+claude -p,b-without,s03-4,1,0,10,0.00507
+claude -p,b-without,s03-5,1,0,8,0.00470
+claude -p,b-without,s04-1,1,0,9,0.00496
+claude -p,b-without,s04-2,1,0,9,0.00503
+claude -p,b-without,s04-3,1,0,9,0.00478
+claude -p,b-without,s04-4,1,0,8,0.00411
+claude -p,b-without,s04-5,1,0,8,0.00458
+bench,b1-good,20270101T183848Z-run/with-0,1,1,8,0.00454
+bench,b1-good,20270101T183848Z-run/with-1,1,1,9,0.00467
+bench,b1-good,20270101T183848Z-run/with-2,1,0,11,0.00515
+bench,b1-good,20270101T183848Z-run/with-3,1,1,11,0.00550
+bench,b1-good,20270101T183848Z-run/with-4,1,1,11,0.00511
+bench,b1-good,20270101T183904Z-run/with-0,1,1,9,0.00508
+bench,b1-good,20270101T183904Z-run/with-1,1,1,10,0.00518
+bench,b1-good,20270101T183904Z-run/with-2,1,1,8,0.00492
+bench,b1-good,20270101T183904Z-run/with-3,1,1,10,0.00541
+bench,b1-good,20270101T183904Z-run/with-4,1,1,10,0.00527
+bench,b1-good,20270101T183920Z-run/with-0,1,1,8,0.00463
+bench,b1-good,20270101T183920Z-run/with-1,1,1,9,0.00495
+bench,b1-good,20270101T183920Z-run/with-2,1,1,8,0.00475
+bench,b1-good,20270101T183920Z-run/with-3,1,1,11,0.00550
+bench,b1-good,20270101T183920Z-run/with-4,1,0,7,0.00448
+bench,b1-good,20270101T183935Z-run/with-0,1,1,10,0.00493
+bench,b1-good,20270101T183935Z-run/with-1,1,1,11,0.00578
+bench,b1-good,20270101T183935Z-run/with-2,1,1,9,0.00473
+bench,b1-good,20270101T183935Z-run/with-3,1,1,8,0.00454
+bench,b1-good,20270101T183935Z-run/with-4,1,1,8,0.00444
+claude -p,b1-good,s01-1,1,1,8,0.00472
+claude -p,b1-good,s01-2,1,0,11,0.00538
+claude -p,b1-good,s01-3,1,0,8,0.00458
+claude -p,b1-good,s01-4,1,1,8,0.00491
+claude -p,b1-good,s01-5,1,0,9,0.00560
+claude -p,b1-good,s02-1,1,1,9,0.00502
+claude -p,b1-good,s02-2,1,1,9,0.00479
+claude -p,b1-good,s02-3,1,1,8,0.00475
+claude -p,b1-good,s02-4,1,0,9,0.00484
+claude -p,b1-good,s02-5,1,1,6,0.00430
+claude -p,b1-good,s03-1,1,0,8,0.00424
+claude -p,b1-good,s03-2,1,1,10,0.00512
+claude -p,b1-good,s03-3,1,1,8,0.00478
+claude -p,b1-good,s03-4,1,1,8,0.00470
+claude -p,b1-good,s03-5,1,1,8,0.00466
+claude -p,b1-good,s04-1,1,0,9,0.00504
+claude -p,b1-good,s04-2,1,1,8,0.00465
+claude -p,b1-good,s04-3,1,1,8,0.00468
+claude -p,b1-good,s04-4,1,1,8,0.00472
+claude -p,b1-good,s04-5,1,0,8,0.00428

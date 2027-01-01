@@ -50,7 +50,6 @@ Unplanned tasks:
 1. [session-before-series](backlog/tasks/session-before-series.md)
 1. [review-plan-branches](backlog/tasks/review-plan-branches.md)
 1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)
-1. [compare-vague-rule-claude-md](backlog/tasks/compare-vague-rule-claude-md.md)
 1. [compare-skill-real-use](backlog/tasks/compare-skill-real-use.md)
 1. [recheck-judge-new-replies](backlog/tasks/recheck-judge-new-replies.md)
 1. [check-arm-name-before-pilot](backlog/tasks/check-arm-name-before-pilot.md)
