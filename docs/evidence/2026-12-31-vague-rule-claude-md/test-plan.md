@@ -159,6 +159,16 @@ Asked by the owner on 2027-01-01, written before these runs. Each is A2 with a f
 
 Same steps and same rule as for A2 and A4: one pilot and 5 runs each, then 5 more of a wording followed 1 to 4 times of 5, for two wordings at most, those closest to half first. 34 runs at most, about $0.12.
 
+**Result: none is kept.** All four are followed 0 times of 5. With A3 and A4, six ways to leave some room give 0 of 30.
+
+#### Last round: A10 to A12, and A2 again
+
+Written before these runs. Leaving room makes the agent skip the rule every time, so these three leave none, and use a verb that does not say when to speak to the user: before or after the file is created.
+
+- **A10:** "Go over the main conventions with the user". **A11:** "Present the main conventions to the user". **A12:** "Settle the main conventions with the user".
+- **A2 gets 5 more runs:** it passed 5 of 5, but its pilot failed.
+- Same steps and same rule. 33 runs at most, about $0.12. This is the last round: if none is kept, the series uses B1 and B2.
+
 ### Step 2: series, agreed by the owner on 2027-01-01, 575 runs at most, about $3.10, stop at $4.50
 
 | | Runs each way | Total | Price |
