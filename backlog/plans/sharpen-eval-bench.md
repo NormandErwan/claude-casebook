@@ -7,6 +7,7 @@
   - [x] the judge of the next series is chosen on measured errors and cost
   - [ ] the study says what was found on false alarms, on a badly worded rule and on a real `CLAUDE.md`, whatever the results
   - [x] the skill asks to run the cases again after a rewording, and to check that the agent could do what a case forbids
+  - [x] the skill names the setup to use for each situation (`claude plugin eval`, `claude -p`, a real session), what it cannot show, its evidence or "not tested", and how to check before the series that the tested text reached the agent
   - [ ] the version is released, and the four cases of the bench that fail without it pass on its final text
 - **Tasks:**
   - [x] measure-false-alarms
@@ -20,6 +21,7 @@
   - [x] detect-badly-worded-rule
   - [x] check-runs-independent
   - [x] compare-real-claude-md
+  - [x] choose-runner-by-situation
   - [ ] outcome-labelled-cases
   - [ ] release-sharper-bench
 - **Decisions:** owner, 2026-12-27: these seven tasks make the next version of the bench. Its branch is `docs/plan-bench-trials`, its PR #122 (owner, 2026-12-28): sessions read the backlog there. `outcome-labelled-cases` is also in `reliable-eval-evidence`. The same day, the owner added `adopt-eval-lessons` and its criterion.
@@ -37,4 +39,5 @@
   - Only the deciding checks get a p-value. A deciding check observes directly what the changed rule asks for: one per rule, named in the test plan before the first run. The others show that a run is valid, explain a failure, or point to harm to test.
   - Sonnet reads every verdict of a deciding check, in both versions (`read-baseline-passes`).
   Owner, 2026-12-31: no rule on preferring a check by script to the judge. On 150 stored verdicts, Haiku then Sonnet made no mistake, so the rule would have corrected nothing ([report](../../docs/evidence/2026-12-31-trace-checks/README.md)). To reopen if Sonnet is wrong on an action that the files show.
+  Owner, 2027-01-01: `choose-runner-by-situation` joins the plan, with its criterion. What matters most is to compare the two setups, then to say when to use which. It comes before `release-sharper-bench`, since it changes the text of the skill. The same day: stay on `plugin eval`, put the `CLAUDE.md` in the request, and build no runner around `claude -p` (#139).
 - **Out of scope:** more runs per case everywhere, which does not fix a judge that is wrong; macOS and Windows, until someone asks.

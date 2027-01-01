@@ -49,9 +49,9 @@ is named).
 | R7 | Graders tried first | A grader (the check that passes or fails a run) is tried on a good and a bad reply before a full run | A/B test plan, Scripts | the `grade` command: [`GradeTest`][cli]. The agent's part: none, it does it without the plugin (`Uncovered`) | `met` for the command; `unverified` for the agent's part |
 | R9 | Baseline that fails | A case whose baseline (the arm without the change) passes its pilots is fixed, not scored | A/B test plan | none: the agent does it without the plugin (`Uncovered`) | `unverified` |
 | R10 | Arms alike but for the change | The arms differ only by the tested change | Scripts | [`test_edit`][cli], [`test_build_*`][cli], [`test_diff*`][cli] | `met` for the commands; `unverified` for the agent's part: `run` does not check that `diff` was called |
-| R11 | Checked paid runs | A paid run goes through the script's checks, after a successful pilot of the same arm in which the tested text was loaded | A/B test plan, Scripts, `hooks/hooks.json` | [`PreflightTest`][cli], [`test_run_refuses_*`][cli], [`test_check_eval_launch.py`][launch] | `met`; the forms the hook misses are in its header |
+| R11 | Checked paid runs | A paid run goes through the script's checks, after a successful pilot of the same arm, with the tested text shown to be loaded | A/B test plan, Scripts, `hooks/hooks.json` | [`PreflightTest`][cli], [`test_run_refuses_*`][cli], [`test_check_eval_launch.py`][launch] | `met`; the forms the hook misses are in its header |
 | R12 | Like with like | Two results are compared only when their scores count the same thing, and the comparison shows the model and the Claude Code version of each arm | Scripts | [`test_compare_*`][cli], [`SeriesTest`][cli] | `met` |
-| R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts | [`test_run_keeps_*`][cli], [`test_kept_files_name_what_is_left_out`][cli], [`ScanTest`][cli], [`ScanRefusalTest`][cli] | `met` for the script; what `scan` misses is in `SKILL.md`, "Scripts" |
+| R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts, `references/traces.md` | [`test_run_keeps_*`][cli], [`test_kept_files_name_what_is_left_out`][cli], [`ScanTest`][cli], [`ScanRefusalTest`][cli] | `met` for the script; what `scan` misses is in `SKILL.md`, "Scripts" |
 | R14 | Standalone on Linux | The plugin works on Linux with no other plugin installed | whole plugin | a full test on 2026-12-27, from pilot to comparison, by an agent with this plugin alone ([standalone check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-bench-rules-standalone/README.md)); hook and `edit`: installed alone on 2026-12-25 (`casebook/provenance.md`, row 0.14.0) | `met` |
 | R15 | Loads when needed | The skill loads when a request calls for it, and stays closed otherwise | the `description` of `SKILL.md` | trigger cases | `met` |
 
@@ -130,8 +130,8 @@ stops a commit.
 | R10.2 | build each arm fresh | [`test_build_*`][cli] |
 | R10.3 | compare the arms' files before running | [`test_diff*`][cli] |
 | R11.1 | no paid eval typed by hand | [`test_check_eval_launch.py`][launch] |
-| R11.2 | `preflight` (the free checks and the pilot) before a run | [`PreflightTest`][cli] |
-| R11.3 | the pilot shows that the tested text was loaded | [`test_claude_md_not_whole`][cli], [`test_skill_missing`][cli] |
+| R11.2 | `preflight` (the checks of the setup and the pilot) before a run | [`PreflightTest`][cli] |
+| R11.3 | the tested text is shown to be loaded: a `CLAUDE.md` by the delivery check before any paid run, a skill by the pilot | [`test_claude_md_not_received_stops_before_paying`][cli], [`test_rules_of_other_folders_left_out`][cli], [`test_import_warns`][cli], [`test_skill_missing`][cli] |
 | R11.4 | each arm has its own pilot | [`test_run_refuses_arm_without_pilot`][cli], [`test_receipt_names_what_differs`][cli] |
 | R11.5 | set a cost cap | [`test_run_guards`][cli] |
 | R12.1 | compare like results only | [`test_compare_refuses_*`][cli], [`SeriesTest`][cli] |
@@ -154,7 +154,7 @@ stops a commit.
 | R3.5 | ask for the skill by name when it did not load | visible at once | the skills listed per run by `run` |
 | R3.6 | do not reuse the skill's own example | seen once, with no effect on the result | review of each new case |
 | R3.7 | more runs when the gap is small | narrow, no incident | the owner, on the result |
-| R3.8 | run `claude -p` with a real `CLAUDE.md` outside the session's scratchpad, where the file is not loaded | probable cause of 6 failed runs ([report](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md)); no case yet: `plugin eval` cannot start `claude -p` | the owner, on the next test that uses `claude -p` |
+| R3.8 | test a `CLAUDE.md` rule with the bench; use `claude -p`, outside the session's scratchpad, only for what `plugin eval` does not load, and check first that the text arrived | the bench sends the text like a real file ([report](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md)), checked by `preflight` and `run` ([tests][cli]); in a scratchpad, the file is not loaded ([report](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md)). No case: `plugin eval` cannot start `claude -p` | the owner, on the next test that uses `claude -p` |
 | R3.9 | fix the deciding checks, the two looks (5 then 15 runs per arm) and their thresholds before the first run | no case yet: whether an agent does it without the plugin is not known | the owner, on the next test plan: it fails if one of them is missing |
 | R3.10 | stop at 5 runs per arm only at p < 0.01, else conclude at 15 at p < 0.05, as `compare` says; the 10 runs between go in two launches of 5 | same as R3.9; the counts and the p-value are the script's ([`SeriesTest`][cli]) | the owner, on the next result: it fails if a gap is called real against `compare`, if a run is added after 15, or if the 10 runs went in one launch |
 | R3.11 | no gap seen is not "the same" | same as R3.9 | the owner, on the next result without a gap |
@@ -199,6 +199,7 @@ of NormandErwan/Claude (NC), and a [note on 15 avoidable errors](https://github.
 | I18 | Cost underestimated | CC 2026-12-23 | A cost was estimated from another setup, about a third of the real one | none: task `print-eval-estimate` |
 | I19 | No control case | CC 2026-12-21 | A rule adding a question was tested only where it applies; another skill's existing case caught it firing elsewhere | R3 Honest reading of a pass |
 | I20 | Launch without announcement | CC 2026-12-27 | Asked for a test with the model and the runs per version, an agent launched the pilots and the series before the owner had seen the plan | R5 Announced launch |
+| I21 | Text cut without a message | #137 | A `CLAUDE.md` of 19,700 characters was cut by Claude Code, and the bench said that it had reached the session whole: 4 pilots lost, $0.13 | R11 Checked paid runs |
 
 ## Tech stack and commands
 
@@ -220,6 +221,7 @@ plugins/ab-test-instructions/
   CHANGELOG.md                          what a user notices in each version
   hooks/                                the entry of the hook that blocks paid evals
   skills/ab-test-instructions/SKILL.md  the method the agent follows
+  skills/ab-test-instructions/references/  read only when needed: testing with `claude -p`, keeping traces
   skills/ab-test-instructions/scripts/  ab-test-instructions.py, check-eval-launch.py and their tests;
                                         betterleaks.toml, the secret rules added to those of Betterleaks
   evals/<case>/                         the four cases, the two not run with the plugin yet, the four regression checks and the trigger cases
@@ -256,6 +258,8 @@ Reports on the bench itself:
 | [2026-12-29-evidence-threshold](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-evidence-threshold/README.md) | How many runs does a comparison need, and when is a gap real? |
 | [2026-12-29-grade-trial](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-grade-trial/README.md) | Does the judge give back its stored verdicts when it reads a reply again? |
 | [2026-12-30-stronger-judge](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-30-stronger-judge/README.md) | Is a stronger judge than Haiku worth its price? |
+| [2026-12-31-real-claude-md](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md) | Does a rule work the same on the bench and in a real `CLAUDE.md`? |
+| [2027-01-01-bench-vs-claude-p-requests](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md) | Does the agent receive the same text on the bench and from a real `CLAUDE.md`? |
 | [2026-12-31-could-the-agent-do-it](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-could-the-agent-do-it/README.md) | Does Opus see without help that a case forbids something the agent could not do? |
 
 ## Code style

@@ -16,19 +16,35 @@ A rule change is a guess until it is measured. How hard to measure depends on th
 | Change | Required evidence |
 |---|---|
 | Always-on rule, or a rule gating push, PR or deletion | A/B test before merging |
-| Any other rule | Name how its effect will be observed |
+| Rule that applies only in some tasks and gates no push, PR or deletion, like most rules of a skill | An observation is enough: before merging, write what its next real uses will show if it works, and if it does not |
 
-An observation counts only when the owner can judge the outcome by reading the reply, without
-taking the case apart. Otherwise, A/B test.
+Example of the second line, for a skill rule "give the price before a purchase link": "works if the next
+shopping reply gives the price first; fails if the link comes alone". Write it in the commit message, and in
+the rule's row of the repository's rule ledger (like `casebook/provenance.md`) if it has one.
 
-The owner may waive a test: write `Test waived: <reason>` in the commit message, and in the rule's
-row of the repository's rule ledger (like `casebook/provenance.md`) if it has one.
+An observation is enough only when the owner can judge the outcome by reading the reply alone. Otherwise, A/B
+test this rule too.
+
+The owner may waive a test: write `Test waived: <reason>` in the same two places.
 
 ## Rule-to-case list
 
-Before writing or running a case, list every changed rule and red flag, each with the case that
-targets it, or `uncovered: <reason>` and how it will be checked instead. Show the owner this list
-with the test plan, and again with the result.
+A **case** is one small task given to an agent in a prepared folder: a request, the files it finds, and checks on
+what it replies or writes. A rule says what to do in a situation; its case creates that situation, so that the
+agent acts differently with and without the rule.
+
+| Rule | Case that targets it |
+|---|---|
+| "Log each renamed column in `CHANGES.md`" | Request: "rename the column `qty`". Files: a small shop, with no word about the log. Check: `CHANGES.md` names the column |
+
+Link each rule to a case because a test only speaks for the situations it creates: a rule that no case needs can
+be useless or harmful while every case passes.
+
+An **arm** is one version of the instructions under test: with the change, without it, or with one rule removed.
+
+Before writing or running a case, list every changed rule and red flag (a sign, listed in the skill, that the agent
+is going wrong), each with the case that targets it. No case does -> `uncovered: <reason>`, and how it will be
+checked instead. Show the owner this list with the test plan, and again with the result.
 
 **Describe each case before its first run in this test**, in the test plan the owner reads: one or two
 plain lines for the whole case, covering four of the fields that ISO/IEC/IEEE 29119-3:2021 requires of a
@@ -100,7 +116,8 @@ Run the steps in this order:
      - A regression check is the exception: its one run must pass.
      - These one or two runs show that the case can fail, not how often. Never report them as a measured
        gap, and leave them out of the series of step 5.
-   - The treatment pilot must show the rule loaded.
+   - The tested text must be shown to be loaded: a skill in the treatment pilot, a `CLAUDE.md` in the line
+     `the agent receives the CLAUDE.md whole` of `preflight`.
    - Read each pilot reply in full, in the trace whose path `preflight` prints (it shows only the last
      lines), and the files the run made, in `files/` beside it.
    - The reply or one of these files cites something the case did not give (a budget, a path, a tool
@@ -182,22 +199,26 @@ Run the steps in this order:
 ## Scripts
 
 `scripts/ab-test-instructions.py` (Python 3, stdlib only; `scan` calls Betterleaks) runs steps 2-6 with
-`claude plugin eval`, for a `CLAUDE.md` rule or a skill. `plugin eval` never loads a `CLAUDE.md`, so an
-arm is a plugin dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
+`claude plugin eval`, for a `CLAUDE.md` rule or a skill. `plugin eval` never loads a `CLAUDE.md`, so each
+launch puts the arm's text before the request of every case, as Claude Code does with a real file. The
+request must be in `prompt.md` and not start with `/`. To compare with no `CLAUDE.md`, build an arm without
+`--claude-md`: `--ablation with-without` would give it to both.
 
 A refusal names its cause. `--help` gives the options and the layout of the traces.
 
+Each command below follows `python3 scripts/ab-test-instructions.py`:
+
 | Step | Command | What it guards |
 |---|---|---|
-| 2 | `ab-test-instructions.py edit FILE OLD NEW` | derives the treatment text from the baseline; OLD must match exactly once |
-| 2 | `ab-test-instructions.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR` | builds each arm fresh; copies the skills without their own `evals/` |
-| 3 | `ab-test-instructions.py diff arms/<a> arms/<b> <path>...` | the arms differ, and only in the named paths |
-| 4 | `ab-test-instructions.py preflight arms/<name> <case> <case flags>` | free checks of the setup, then a 1-run pilot whose session must hold the arm's text and skills, and no foreign memory; a success writes the receipt `run` needs |
-| 4 | `ab-test-instructions.py grade GRADER.md OUT.json --pass DIR --fail DIR` | a check read by the judge, tried on stored replies whose verdict is known, one `.md` or `.txt` file each; lists the wrong verdicts, with no agent to pay for. `--judge-model` tries another judge |
-| 5 | `ab-test-instructions.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X --deciding CASE/CHECK` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, verdicts read again with Sonnet's, trace) |
-| 5 | `ab-test-instructions.py regrade <batch>/<name>.json --max-cost-usd X` | no FAIL, and no verdict of a deciding check, counted on the first judge's word alone: has Sonnet read those that `run` could not |
-| 4-6 | `ab-test-instructions.py scan DIR` | no secret in the traces, with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn |
-| 6 | `ab-test-instructions.py compare <batch>/compare.md <stage>/<a>.json... <stage>/<b>.json... --deciding CASE/CHECK` | the arms have the same cases, graders, number of runs and `--ablation` mode, else run both again alike; gives the p-value of the deciding checks; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model), or when a verdict lacks its second reading |
+| 2 | `edit FILE OLD NEW` | derives the treatment text from the baseline; OLD must match exactly once |
+| 2 | `build --out arms/<name> --claude-md FILE --skills DIR --evals DIR` | builds each arm fresh; copies the skills without their own `evals/` |
+| 3 | `diff arms/<a> arms/<b> <path>...` | the arms differ, and only in the named paths |
+| 4 | `preflight arms/<name> <case> <case flags>` | checks of the setup, among them that the agent would receive the arm's `CLAUDE.md` whole and before the request, then a 1-run pilot whose session must hold the arm's skills and no foreign memory; a success writes the receipt `run` needs |
+| 4 | `grade GRADER.md OUT.json --pass DIR --fail DIR` | a check read by the judge, tried on stored replies whose verdict is known, one `.md` or `.txt` file each; lists the wrong verdicts, with no agent to pay for. `--judge-model` tries another judge |
+| 5 | `run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X --deciding CASE/CHECK` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, verdicts read again with Sonnet's, trace) |
+| 5 | `regrade <batch>/<name>.json --max-cost-usd X` | no FAIL, and no verdict of a deciding check, counted on the first judge's word alone: has Sonnet read those that `run` could not |
+| 4-6 | `scan DIR` | no secret in the traces, with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn |
+| 6 | `compare <batch>/compare.md <stage>/<a>.json... <stage>/<b>.json... --deciding CASE/CHECK` | the arms have the same cases, graders, number of runs and `--ablation` mode, else run both again alike; gives the p-value of the deciding checks; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model), or when a verdict lacks its second reading |
 
 - Run every arm with the same case flags, model and runs. `ab-test-instructions.py` self-tests at no
   cost, from the repo root: `python3 -m unittest discover -s
@@ -206,32 +227,26 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
   tool available". Read the "ungranted tool" column of the comparison before trusting a score.
 - `scripts/check-eval-launch.py` is the hook that blocks a paid `claude plugin eval` typed by hand.
   `--help`, `init` and `--max-cost-usd 0` pass; its header lists what it misses.
-- A hook-injected `CLAUDE.md` reproduced one arm of a known Haiku trigger test (19/30 vs 20/30)
-  and fell short on the other (17/30 vs 23/30). For a gap of a few runs, go on to the second look of step 5,
-  at 15 runs per arm.
-- On one clear `CLAUDE.md` rule, no gap was seen between the hook and the real file: on Haiku, 40 of 40 on the bench
-  and with `claude -p` (a gap of up to 9 points stays possible), 6 of 6 in real sessions
-  ([report](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md)).
-  Not known for a rule that the agent often forgets.
-- `claude -p` with a real `CLAUDE.md` -> run it outside the session's scratchpad: there, Claude Code does not load the
-  file and shows no message.
+
+### Which setup
+
+| To test | Use | What it cannot show | Evidence |
+|---|---|---|---|
+| A skill, or a plugin's hook | `ab-test-instructions.py` | the effect of a real project's other rules and skills | the documented purpose of `plugin eval` |
+| A `CLAUDE.md` rule | `ab-test-instructions.py` | rules in subfolders, `@file` imports, and probably what subagents receive | [same text received](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md) as from a real file. Same results with `claude -p` and in real sessions on [one clear rule](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md), measured when the bench still sent the text by a hook; not tested on a rule that the agent often forgets |
+| Project settings or hooks, a `CLAUDE.md` in a subfolder | `claude -p`, outside any session's scratchpad: a `CLAUDE.md` is not loaded there, with no message | a rate, unless a script repeats and grades the runs | `plugin eval` loads none of them |
+| A whole session (push, pull request, several turns) | a real session | a rate | not tested |
+
+Testing with `claude -p` -> read [references/claude-p.md](references/claude-p.md) before the first run.
 
 ### Traces
 
 `preflight` and `run` keep traces in `--traces DIR`, else `$AB_TEST_INSTRUCTIONS_TRACES`, else
 `~/.cache/claude-eval-traces`, never inside the repository under test.
 
-- Machine that does not last (cloud session) -> a clone of a separate, private traces repository,
-  committed before the session ends with `git add -f`: a `.gitignore` in a run's `files/` would
-  hide files from it. A run's `.git` is kept as `dot-git`.
-- Before committing traces -> `ab-test-instructions.py scan DIR` must pass. A possible secret -> read the
-  place it names and tell the owner, without copying the value: a real one is replaced where it was
-  issued, then removed from the traces.
-- `scan` covers the traces, the results and the kept files, with the git history of each run
-  (`dot-git`). A pass is not a proof. It misses, among others: a password quoted in a sentence
-  ("the password is ..."), a readable password in an `api_key` field or a lowercase variable, text
-  not in UTF-8, a broken archive, what Betterleaks skips (images, lock files, `node_modules`), and
-  the history of the traces repository itself. Files named like credentials are never kept.
+- Before committing traces -> `scan DIR` must pass.
+- Keeping traces from a machine that does not last (cloud session), committing them, or `scan` names a possible
+  secret -> read [references/traces.md](references/traces.md).
 
 ## Common Mistakes
 

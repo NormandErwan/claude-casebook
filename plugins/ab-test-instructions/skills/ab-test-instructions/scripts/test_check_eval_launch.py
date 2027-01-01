@@ -1,4 +1,4 @@
-"""Free self-test of check-eval-launch.py: it reads the JSON a PreToolUse hook gets, runs no command.
+"""Self-test of check-eval-launch.py: it reads the JSON a PreToolUse hook gets, runs no command.
 
 Run: python3 -m unittest discover -s plugins/ab-test-instructions/skills/ab-test-instructions/scripts
 """

@@ -6,14 +6,14 @@ Exit 2 blocks the command and sends stderr to Claude; exit 0 lets it through.
 Why: typed by hand, the command skips the checks of ab-test-instructions.py (pilot,
 announced number of runs, cost cap, TMPDIR, kept traces).
 
-Free forms pass: --help, `init`, --max-cost-usd 0 (loads the cases, runs none).
+These forms pass: --help, `init`, --max-cost-usd 0 (loads the cases, runs none).
 `claude plugin validate` is another command.
 
 Misses, by design (a reminder, not a security barrier): `bash -c "..."`, `eval`,
 scripts, aliases, functions, a heredoc fed to a shell, "$(...)" inside double
 quotes, `npx`, claude reached through a variable, an unlisted wrapper or after a
 leading redirection, and any tool other than Bash. Input it cannot read passes.
-Rare harmless forms are blocked: a free load whose target holds `$(...)`, an
+Rare harmless forms are blocked: a $0 load whose target holds `$(...)`, an
 unquoted mention behind a wrapper (`timeout 60 grep claude plugin eval`), a quoted
 text spanning lines beside an unbalanced quote.
 
@@ -119,7 +119,7 @@ def main():
           f"  python3 {SCRIPT} preflight ARM CASE [flags]\n"
           f"  python3 {SCRIPT} run ARM OUT.json --runs N --expect-runs TOTAL --max-cost-usd X [flags]\n"
           "ARM is a plugin directory; --ablation with-without adds the no-plugin arm; the skill\n"
-          "`ab-test-instructions` gives the steps. Free forms pass: --help, init, --max-cost-usd 0.",
+          "`ab-test-instructions` gives the steps. These forms pass: --help, init, --max-cost-usd 0.",
           file=sys.stderr)
     return 2
 

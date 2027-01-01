@@ -82,7 +82,7 @@ that holds:
 - `old.md`, your current `CLAUDE.md`;
 - `evals/`, your cases: one folder per task to run.
   `claude plugin eval init --bare case-1 --eval-dir evals` writes a blank one, and
-  [`evals/`](evals/) has examples;
+  [`evals/`](evals/) has examples. Write the request in `prompt.md`, and do not start it with `/`;
 - `skills/`, the skills to load in the test. Without any, drop `--skills skills/`.
 
 An arm is one version under test. In the first line, replace `<clone>` with the path of your clone.
@@ -92,9 +92,9 @@ T="python3 <clone>/plugins/ab-test-instructions/skills/ab-test-instructions/scri
 cp old.md new.md && $T edit new.md "- old rule" "- new rule"   # one checked edit
 $T build --out arms/old --claude-md old.md --skills skills/ --evals evals/
 $T build --out arms/new --claude-md new.md --skills skills/ --evals evals/
-$T diff arms/old arms/new hooks/claude-md.txt    # arms differ only there
+$T diff arms/old arms/new claude-md.txt    # arms differ only there
 $T preflight arms/old case-1 --model claude-haiku-5-5 --scaffold
-$T preflight arms/new case-1 --model claude-haiku-5-5 --scaffold   # free checks + 1-run pilot
+$T preflight arms/new case-1 --model claude-haiku-5-5 --scaffold   # checks + 1-run pilot
 $T run arms/old out/old.json --model claude-haiku-5-5 --scaffold --case case-1 --runs 3 --expect-runs 3 --max-cost-usd 2
 $T run arms/new out/new.json --model claude-haiku-5-5 --scaffold --case case-1 --runs 3 --expect-runs 3 --max-cost-usd 2
 $T compare out/compare.md out/old.json out/new.json   # passes/runs per case and arm
