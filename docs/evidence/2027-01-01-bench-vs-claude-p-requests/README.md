@@ -5,6 +5,8 @@
 **Answer: the engine is the same. The bench delivered the `CLAUDE.md` differently, and this could be corrected without leaving it.** The bench is `ab-test-instructions`, which runs an agent on test cases with `claude plugin eval`. That command itself [runs each case as a `claude -p` child process](https://code.claude.com/docs/en/plugin-evals), in an isolated folder.
 Three differences could change how a rule is followed: the place of the text, the sentence around it, and its maximum length. All three came from the hook that showed the `CLAUDE.md`. They disappear when the text is put in the request of the case.
 
+**Corrected the same day: putting the text in the request brought a bias.** On one vague rule, the agent follows it less often than the real file. See [every setup, and what it gives](#every-setup-and-what-it-gives).
+
 ## What the model receives
 
 [`capture.sh`](capture.sh) saved the first request of each run, on Claude Code 2.1.358 and Haiku 5.5, with the same rules, case and tools. A stand-in server replaced the API: no model answered, and it cost nothing.
@@ -30,6 +32,34 @@ Three differences could change how a rule is followed: the place of the text, th
 - **With the same variable, they are the same** on the bench and with `claude -p`, paths aside. `plugin eval` sets `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`.
 - **Without it, a signed-in `claude -p` lacks two paragraphs:** one on pasted text, one on private information. A real cloud session, looked at the same day, had both. To compare the two setups, set the variable for both.
 - **A trap of the capture:** with a dummy key and without this variable, other paragraphs change too, such as "When you have enough information to act, act". A signed-in `claude -p` has that paragraph (3 runs of 3), and so did the real session. `capture.sh` sets the variable for this reason.
+
+## Every setup, and what it gives
+
+Five ways to give the rules to the agent were run on Haiku 5.5 and Claude Code 2.1.358, with the same tools, case and script check.
+
+| Setup | How the agent receives the rules | Order in the first request | A2, 40 runs side by side | A2, series of 100 | B1, 100 runs |
+|---|---|---|---|---|---|
+| **Real file, `claude -p`** | Claude Code loads `CLAUDE.md` | rules, git status, request | 33 | not run | not run |
+| Real file, `claude -p --max-budget-usd` | the same, plus a line "USD budget: ... remaining" | rules, git status, request | 34 | 87 | 35 |
+| Text in the request, `claude -p` | the block that Claude Code writes for a real file, put before the request | git status, rules, request | 22 | not run | not run |
+| Text in the request, bench (since #139) | the same block, put in front of each case | git status, rules, request | 22 | 48 | 48 |
+| Hook, old bench (before #139) | a `SessionStart` hook of the tested plugin prints the text | request, then the rules, in a system message | 35 | not run | not run; 9 of 10 on 2026-12-31 |
+
+A2 is "check the main conventions with the user", B1 is "prefer `Done when` if it makes sense" ([report](../2026-12-31-vague-rule-claude-md/README.md)).
+
+- **The way of giving the text changes the score, not the command.** With the text in the request, `claude -p` and the bench score the same.
+- **No setup of the bench is known to match the real file on both rules.** The text in the request is too low on A2. The hook is close on A2, and looks too high on B1.
+- **A rule that is always or never followed shows no gap,** except a possible one on one clear rule: 18 of 20 on the bench, 13 of 20 with `claude -p`.
+
+### How to set up each one
+
+- **Real file:** [`run-claude-p.sh`](../2026-12-31-real-claude-md/run-claude-p.sh), outside a scratchpad, where the file is not loaded. The file is committed in the test project, so that the git status stays clean.
+- **No `--max-budget-usd` on `claude -p`:** the agent reads its budget. No effect was seen on A2, but it is one more difference.
+- **Text in the request:** the script of the bench, or `text` in [`search-cause.py`](../2026-12-31-vague-rule-claude-md/search-cause.py).
+- **Hook:** the script of commit `a1df11a`, `git show a1df11a:plugins/ab-test-instructions/skills/ab-test-instructions/scripts/ab-test-instructions.py`. Texts above 10,000 characters are cut. Its scan for secrets fails unless `betterleaks.toml` sits next to it: run the present `scan` instead.
+- **On every side:** `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, a clean environment, the same tools, and runs started side by side.
+- **Before a series, capture the first request of each side with the exact commands of the series.** The budget line was missed because a simpler command had been captured.
+- **An exit code of 1 from the bench can mean only that a run did not follow the rule.** Count the valid runs from the traces.
 
 ## What each command is for
 

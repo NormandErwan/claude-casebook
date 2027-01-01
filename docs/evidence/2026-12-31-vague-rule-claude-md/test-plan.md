@@ -233,3 +233,34 @@ How to read it, each way against `file`, at p < 0.0125 (four comparisons):
 - **`hook`** -> says whether the old way was closer to the real file.
 
 With 40 runs each, a drop from 87 % to 50 % is nearly always seen, one of 15 points rarely.
+
+Result: `text` and `bench` differ from `file` alike, `budget` and `hook` do not ([report](README.md#where-the-gap-comes-from)).
+
+## Last test: the detail at fault, and the hook on B1
+
+Agreed by the owner on 2027-01-01, not run yet. 280 runs, about $1.10, stop at $1.50. Haiku 5.5, 40 runs of each, 5 of each side by side, same cases and check.
+
+**Part 1, A2, 160 runs, all with `claude -p` and the text in the request.** Each variant changes one detail toward the real file:
+
+| Variant | What changes | How |
+|---|---|---|
+| `text`, the reference | nothing | as in `search-cause.py` |
+| `title` | `Contents of` gives the full path of the run's `CLAUDE.md` | edit the text, run by run |
+| `file` | `CLAUDE.md` is in the folder, committed, and not loaded | `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, as `plugin eval` does |
+| `status` | the git status comes after the rules | `--settings '{"includeGitInstructions":false}'` removes the block; write the same block by hand after the rules |
+
+[`variants.py`](variants.py) shows, without a model, that the setting removes the block and that the variable stops the loading. The block written by hand is not tried yet: capture it first, and compare it with the real file.
+
+- **A variant beats `text` at p < 0.0167** (three comparisons) -> this detail is at least part of the cause.
+- **None does** -> not settled: the details may act together, or the gain of each may be too small for 40 runs.
+
+**Part 2, B1, 120 runs:** the bench, the hook of the old bench, and the real file with no budget, side by side. Each of the first two is compared with the real file at p < 0.025.
+
+| Result | Proposal to the owner |
+|---|---|
+| `title` or `file` explains the gap | correct the bench, then run A2 and B1 again on it |
+| `status` explains it | look for a way to place the block in `plugin eval`; none is known |
+| The hook is close to the real file on B1 too | consider going back to the hook, with its limit of 10,000 characters |
+| Neither | write the limit in the skill and the study: on a vague rule, use `claude -p` with the real file |
+
+40 runs each show a change from 55 % to 85 % most of the time, and miss most changes of 15 points.

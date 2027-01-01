@@ -45,6 +45,8 @@ The owner asked two questions: was `claude -p` itself well isolated, and was the
 - **Each of these two gaps alone misses the threshold set before the test** (0.0125, for 0.015). Both go the same way as the series, where p < 0.001, and the two ways with the text in the request against the two with the real file give 44 of 80 against 67 of 80.
 - **The hook is as good as the real file here, but probably not on B1:** on 2026-12-31, it gave 9 of 10 with the present check, against 35 of 100 with `claude -p` the next day. Going back to it could move the bias to another rule. It also cuts a text above 10,000 characters.
 
+All the setups used, and how to build each: [every setup, and what it gives](../2027-01-01-bench-vs-claude-p-requests/README.md#every-setup-and-what-it-gives).
+
 What the text in the request changes, from the [captured requests](compare-requests.py):
 
 | | Text in the request | Real file |
