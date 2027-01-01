@@ -34,6 +34,7 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 1. [write-skill-current-models](backlog/plans/write-skill-current-models.md)
 1. [list-evaluated-plugins](backlog/plans/list-evaluated-plugins.md)
 1. [make-visible](backlog/plans/make-visible.md)
+1. [choose-test-runner](backlog/plans/choose-test-runner.md)
 
 Unplanned tasks:
 
@@ -48,7 +49,6 @@ Unplanned tasks:
 1. [cost-as-weekly-share](backlog/tasks/cost-as-weekly-share.md)
 1. [session-before-series](backlog/tasks/session-before-series.md)
 1. [review-plan-branches](backlog/tasks/review-plan-branches.md)
-1. [choose-runner-by-situation](backlog/tasks/choose-runner-by-situation.md)
 1. [first-maintenance-pass](backlog/tasks/first-maintenance-pass.md)
 1. [compare-vague-rule-claude-md](backlog/tasks/compare-vague-rule-claude-md.md)
 1. [compare-skill-real-use](backlog/tasks/compare-skill-real-use.md)
