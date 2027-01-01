@@ -1,15 +1,15 @@
 # compare-vague-rule-claude-md: Compare the bench with a real CLAUDE.md on a vague rule of backlog
-- **Status:** needs owner: go-ahead for the series of 201 runs (stop at $1.50)
+- **Status:** needs owner: agree on the revised plan, and go-ahead for its calibration (45 runs at most, stop at $0.40)
 - **Cost:** high
 - **Gain:** medium
 - **Context:** owner, 2026-12-31: "On peut essayer d'importer des instructions de backlog dans le claude.md et avec les règles vagues qu'on a mesuré à 50% de réussite". The [comparison on a clear rule](../../docs/evidence/2026-12-31-real-claude-md/README.md) could not show a small gap: ten wordings tried on Haiku were each followed 6 times of 6 or 0 of 6.
   - Known in the skill, on Sonnet 5.6: A3 ("if there is any doubt") is followed 29 times of 50, B1 ("if it makes sense") 17 of 50 ([wordings](../../docs/evidence/2026-12-31-badly-worded-rule/hedged-wordings.diff), [50 runs](../../docs/evidence/2026-12-31-runs-launched-together/README.md)). In a `CLAUDE.md`, the agent has the text from the start and does not open a skill: the rates may differ, so they are measured again.
-  - Since #139, the bench puts the `CLAUDE.md` in the request, whole, instead of showing it by a hook ([why](../../docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md)). Before the series: build the arms again, and check again on a few runs that the rule is followed about half the time, since the calibration used the hook. Run `claude -p` with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, as the bench does, or Claude Code's own instructions differ.
+  - Since #139, the bench puts the `CLAUDE.md` in the request, whole, instead of showing it by a hook ([why](../../docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md)). The calibration of 2026-12-31 (B1 followed 5 times of 10 on Haiku) used the hook, so it no longer counts.
+  - Owner, 2027-01-01: include rules that go from 0 % to 100 % of runs, and rules followed about 50 % of the time.
   - A script can decide from the files left: no `BACKLOG.md` created for A3; the README links the note and does not summarize it for B1. On earlier runs, such checks gave the reader's verdict 119 times of 120.
-- **Next:** the calibration kept B1 on Haiku 5.5, followed 5 times of 10 ([result](../../docs/evidence/2026-12-31-vague-rule-claude-md/test-plan.md#result-of-the-calibration)). Once the owner agrees, run the series of the plan: one pilot of `claude -p`, then 100 runs each way. `run-claude-p.sh` of the first comparison serves as it is.
+- **Next:** once the owner agrees on the [revised plan](../../docs/evidence/2026-12-31-vague-rule-claude-md/test-plan.md#revised-plan-2027-01-01), write the texts "B without the rule" and B2 with `build-rules.py`, drop its limit of 10,000 characters, build the arms, then run step 1.
 - **Ruled out:**
-  - The whole skill as one `CLAUDE.md` -> 19,700 characters, cut by Claude Code at 10,000 on the bench.
-  - A3 -> followed 0 times of 5 on Haiku and on Sonnet.
+  - 100 runs each way on B1 alone -> replaced before launch: its calibration used the hook, and nothing said how often the case passes with no rule.
 - **Done when:**
   - [ ] a report compares the bench and `claude -p` on a `CLAUDE.md` rule followed 3 to 7 times of 10, or says that no such rule was found
   - [ ] the study and the skill's "Scripts" section say what was found

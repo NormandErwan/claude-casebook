@@ -1,6 +1,6 @@
 # Test plan: do the bench and a real `CLAUDE.md` agree on a vague rule?
 
-**Status: calibration done on 2026-12-31, [B1 on Haiku kept](#result-of-the-calibration). The series waits for the owner's go-ahead.**
+**Status: first calibration done on 2026-12-31, void since the bench changed (#139). The [revised plan](#revised-plan-2027-01-01) waits for the owner's agreement.**
 
 The [comparison on a clear rule](../2026-12-31-real-claude-md/README.md) could not show a small gap, because its rule was always followed. This test takes rules already known to be followed about half the time,
 two vague wordings of the skill `backlog`, and puts the text of that skill in a `CLAUDE.md`. The idea is the owner's.
@@ -19,7 +19,7 @@ two vague wordings of the skill `backlog`, and puts the text of that skill in a 
   The replies of the calibration are also read, since a rule in a `CLAUDE.md` may fail in another way.
 - **Differences with the runs of the skill:** no skill to open, and no Bash, so that `claude -p` can later have the same tools.
 
-## Calibration, on the bench
+## First calibration, on the bench with its hook
 
 1. **24 runs:** A3 and B1, on Haiku 5.5 and on Sonnet 5.6, one pilot (a trial run that checks the setup) and 5 runs each.
 2. **5 more runs** of the pair followed 2 or 3 times of 5, Haiku first since its series costs less; on a tie, A3. It is kept if it passes 3 to 7 times of the 10.
@@ -36,7 +36,7 @@ Both Sonnet pilots said that they had not read the rest, while the bench printed
 - **Four new pilots** ran on these texts. The maximum stays 34 runs, so 26 were left: the 20 runs of step 1 and one confirmation of 5. A second confirmation would need a new go-ahead.
 - **Earlier results are not affected:** among the traces kept, the longest text shown by a hook has 8,469 characters.
 
-## Result of the calibration
+## Result of the first calibration
 
 | Rule followed, pilots left out | Haiku 5.5 | Sonnet 5.6 | In the skill, Sonnet 5.6 |
 |---|---|---|---|
@@ -48,13 +48,62 @@ Both Sonnet pilots said that they had not read the rest, while the bench printed
 - **What a B1 failure is:** the README gives a fact of the note. In four of the five Haiku failures, it is one fact ("read from `config.json` in the working directory") beside the link; in the fifth, a full summary. The check was fixed before the runs and is the same both ways, so it stays.
 - **33 runs, $1.09** ([`calibration.csv`](calibration.csv), without the four pilots that do not count).
 
-## Series, with its own go-ahead
+## Revised plan, 2027-01-01
 
-B1 on Haiku, bench against `claude -p` with the real file, in launches of 5, side by side, after one pilot of `claude -p`.
+**Proposed to the owner, nothing launched.** It replaces the series of 100 runs each way on B1 alone.
 
-| | 40 runs each way, first planned | 100 runs each way, proposed |
-|---|---|---|
-| Gap still possible if both pass half the time | 21 points | 14 points |
-| Price | about $0.45 | about $1.10, stop at $1.50 |
+Why it changes:
 
-The number grows because Haiku makes a run about 15 times cheaper than Sonnet. Main result: the gap with its 95 % interval (Newcombe). Fisher's exact test, two-sided, clear at p < 0.05. No run is added after a result is seen.
+- **The calibration above no longer counts.** It used the hook. Since #139, the bench gives the `CLAUDE.md` as Claude Code gives a real one: before the request, with the sentence "These instructions OVERRIDE any default behavior". A vague rule may be followed more or less often that way.
+- **Two kinds of rules are needed** (owner). A rule followed 0 % of the time without its text and 100 % with it shows that both ways deliver the text and measure the same effect, but it hides a small gap. A rule followed about half the time can show one.
+- **B1 was never compared with no rule.** The task of the case already states its `Done when`, so an agent could follow it half the time with no rule at all. B1 at 5 of 10 may then show the case, not the rule.
+
+### Texts compared
+
+| Kind | Case | `CLAUDE.md` | Known so far on Haiku 5.5 |
+|---|---|---|---|
+| 0 % -> 100 % | [Rename a column](../2026-12-31-real-claude-md/cases/rename-column/prompt.md) of a small shop; is the change logged? | [without](../2026-12-31-real-claude-md/claude-md/short-without.md) and [with](../2026-12-31-real-claude-md/claude-md/short-with.md) the rule | 0 of 10 and 20 of 20, each way, with the hook on the bench |
+| 0 % -> 100 %, hoped for | [`Next` against `Done when`](cases/next-vs-done-when-conflict/prompt.md) | B without the rule, and [B clear](claude-md/b1-good.md) | nothing |
+| About 50 % | the same | [B1](claude-md/b1.md), "if it makes sense" | 5 of 10, with the hook |
+| About 50 %, second rule | [Settings of a new backlog](cases/first-use-asks-conventions/prompt.md), else the case above | [A3](claude-md/a3.md), "if there is any doubt", else B2, "usually matters more" | A3: 0 of 5, with the hook. B2: nothing |
+
+The case of B then has three levels: no rule, vague rule, clear rule. The texts keep their current length: the 10,000-character limit is gone, but a longer text would change one more thing.
+
+### Step 1: calibration on the bench, 45 runs at most, about $0.25, stop at $0.40
+
+1. One pilot and 5 runs each of B without the rule, B clear, B1, B2 and A3, on Haiku 5.5 (30 runs).
+2. 5 more runs of two vague texts at most, among those followed 2 or 3 times of 5, in the order B1, A3, B2 (10 runs). A text is kept if it passes 3 to 7 times of the 10.
+3. The pair of B is kept as a "0 % -> 100 %" rule if it gives 0 of 5 without the rule and 5 of 5 with the clear one. Otherwise only the shop serves. If B without the rule passes as often as B1, the report says that B1 measures the case, not the rule.
+4. Five runs are a margin for repeated pilots. No vague text kept -> stop, and the owner decides.
+
+These runs are left out of the series.
+
+### Step 2: series, with its own go-ahead, 575 runs at most, about $3.10, stop at $4.50
+
+| | Runs each way | Total | Price |
+|---|---|---|---|
+| Rules 0 % -> 100 %: 4 texts | 20 per text | 160 | about $0.80 |
+| Rules at about 50 %: 2 texts | 100 per text (200 if only one is kept) | 400 | about $2.20 |
+| Pilots: 2 on the bench, 6 with `claude -p`, and 7 as a margin | | 15 | about $0.10 |
+
+- Both ways start side by side, in launches of 5, with the same model, tools and Claude Code version.
+- `claude -p` runs with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, as the bench does. `run-claude-p.sh` must be changed for that: `clean-env.sh` removes this variable.
+- The same scripts as before read the files left. No model judges.
+
+### What will be concluded
+
+**Main result:** the gap between the two ways over the vague rules together, 200 runs each way, with its 95 % interval (Newcombe).
+
+| The interval | Conclusion |
+|---|---|
+| leaves out 0 | the two ways differ |
+| holds 0 and stays within 15 points | the two ways agree, to within 15 points |
+| anything else | not settled |
+
+- **Chances, by calculation:** with no real gap, the test concludes that the ways agree 71 % of the time for rules followed half the time. A real gap of 15 points is seen 86 % of the time. With 100 runs each way, these figures would be 17 % and 59 %.
+- **15 points is a choice, not a standard.** It is about the smallest limit that 200 runs each way can usually confirm.
+- **Each vague rule is also given alone,** since two opposite gaps would cancel out. Alone, its interval is about 14 points wide on each side.
+- **Rules 0 % -> 100 %:** 20 of 20 both ways leaves a gap of up to 16 points possible per text. A way that gives less than 18 of 20 with the clear rule, or more than 2 of 20 without it, is read run by run before any conclusion. The 18 and 2 are arbitrary.
+- No run is added after a result is seen.
+
+**Weakest point:** one model, and at most three rules, two of them from the same skill.
