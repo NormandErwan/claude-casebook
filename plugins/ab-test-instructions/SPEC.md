@@ -51,7 +51,7 @@ is named).
 | R10 | Arms alike but for the change | The arms differ only by the tested change | Scripts | [`test_edit`][cli], [`test_build_*`][cli], [`test_diff*`][cli] | `met` for the commands; `unverified` for the agent's part: `run` does not check that `diff` was called |
 | R11 | Checked paid runs | A paid run goes through the script's checks, after a successful pilot of the same arm, with the tested text shown to be loaded | A/B test plan, Scripts, `hooks/hooks.json` | [`PreflightTest`][cli], [`test_run_refuses_*`][cli], [`test_check_eval_launch.py`][launch] | `met`; the forms the hook misses are in its header |
 | R12 | Like with like | Two results are compared only when their scores count the same thing, and the comparison shows the model and the Claude Code version of each arm | Scripts | [`test_compare_*`][cli], [`SeriesTest`][cli] | `met` |
-| R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts | [`test_run_keeps_*`][cli], [`test_kept_files_name_what_is_left_out`][cli], [`ScanTest`][cli], [`ScanRefusalTest`][cli] | `met` for the script; what `scan` misses is in `SKILL.md`, "Scripts" |
+| R13 | Safe traces | Each run leaves a readable trace, and no secret is published with it | A/B test plan, Scripts, `references/traces.md` | [`test_run_keeps_*`][cli], [`test_kept_files_name_what_is_left_out`][cli], [`ScanTest`][cli], [`ScanRefusalTest`][cli] | `met` for the script; what `scan` misses is in `SKILL.md`, "Scripts" |
 | R14 | Standalone on Linux | The plugin works on Linux with no other plugin installed | whole plugin | a full test on 2026-12-27, from pilot to comparison, by an agent with this plugin alone ([standalone check](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-27-bench-rules-standalone/README.md)); hook and `edit`: installed alone on 2026-12-25 (`casebook/provenance.md`, row 0.14.0) | `met` |
 | R15 | Loads when needed | The skill loads when a request calls for it, and stays closed otherwise | the `description` of `SKILL.md` | trigger cases | `met` |
 
@@ -131,7 +131,7 @@ stops a commit.
 | R10.3 | compare the arms' files before running | [`test_diff*`][cli] |
 | R11.1 | no paid eval typed by hand | [`test_check_eval_launch.py`][launch] |
 | R11.2 | `preflight` (the checks of the setup and the pilot) before a run | [`PreflightTest`][cli] |
-| R11.3 | the tested text is shown to be loaded: a `CLAUDE.md` by the delivery check before any paid run, a skill by the pilot | [`test_claude_md_not_received_stops_before_paying`][cli], [`test_rules_of_other_folders_left_out`][cli], [`test_skill_missing`][cli] |
+| R11.3 | the tested text is shown to be loaded: a `CLAUDE.md` by the delivery check before any paid run, a skill by the pilot | [`test_claude_md_not_received_stops_before_paying`][cli], [`test_rules_of_other_folders_left_out`][cli], [`test_import_warns`][cli], [`test_skill_missing`][cli] |
 | R11.4 | each arm has its own pilot | [`test_run_refuses_arm_without_pilot`][cli], [`test_receipt_names_what_differs`][cli] |
 | R11.5 | set a cost cap | [`test_run_guards`][cli] |
 | R12.1 | compare like results only | [`test_compare_refuses_*`][cli], [`SeriesTest`][cli] |
@@ -221,6 +221,7 @@ plugins/ab-test-instructions/
   CHANGELOG.md                          what a user notices in each version
   hooks/                                the entry of the hook that blocks paid evals
   skills/ab-test-instructions/SKILL.md  the method the agent follows
+  skills/ab-test-instructions/references/  read only when needed: testing with `claude -p`, keeping traces
   skills/ab-test-instructions/scripts/  ab-test-instructions.py, check-eval-launch.py and their tests;
                                         betterleaks.toml, the secret rules added to those of Betterleaks
   evals/<case>/                         the four cases, the two not run with the plugin yet, the four regression checks and the trigger cases

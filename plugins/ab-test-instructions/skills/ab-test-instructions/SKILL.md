@@ -44,8 +44,7 @@ An **arm** is one version of the instructions under test: with the change, witho
 
 Before writing or running a case, list every changed rule and red flag (a sign, listed in the skill, that the agent
 is going wrong), each with the case that targets it. No case does -> `uncovered: <reason>`, and how it will be
-checked instead. Show the owner this list
-with the test plan, and again with the result.
+checked instead. Show the owner this list with the test plan, and again with the result.
 
 **Describe each case before its first run in this test**, in the test plan the owner reads: one or two
 plain lines for the whole case, covering four of the fields that ISO/IEC/IEEE 29119-3:2021 requires of a
@@ -207,17 +206,19 @@ request must be in `prompt.md` and not start with `/`. To compare with no `CLAUD
 
 A refusal names its cause. `--help` gives the options and the layout of the traces.
 
+Each command below follows `python3 scripts/ab-test-instructions.py`:
+
 | Step | Command | What it guards |
 |---|---|---|
-| 2 | `ab-test-instructions.py edit FILE OLD NEW` | derives the treatment text from the baseline; OLD must match exactly once |
-| 2 | `ab-test-instructions.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR` | builds each arm fresh; copies the skills without their own `evals/` |
-| 3 | `ab-test-instructions.py diff arms/<a> arms/<b> <path>...` | the arms differ, and only in the named paths |
-| 4 | `ab-test-instructions.py preflight arms/<name> <case> <case flags>` | checks of the setup, among them that the agent would receive the arm's `CLAUDE.md` whole and before the request, then a 1-run pilot whose session must hold the arm's skills and no foreign memory; a success writes the receipt `run` needs |
-| 4 | `ab-test-instructions.py grade GRADER.md OUT.json --pass DIR --fail DIR` | a check read by the judge, tried on stored replies whose verdict is known, one `.md` or `.txt` file each; lists the wrong verdicts, with no agent to pay for. `--judge-model` tries another judge |
-| 5 | `ab-test-instructions.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X --deciding CASE/CHECK` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, verdicts read again with Sonnet's, trace) |
-| 5 | `ab-test-instructions.py regrade <batch>/<name>.json --max-cost-usd X` | no FAIL, and no verdict of a deciding check, counted on the first judge's word alone: has Sonnet read those that `run` could not |
-| 4-6 | `ab-test-instructions.py scan DIR` | no secret in the traces, with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn |
-| 6 | `ab-test-instructions.py compare <batch>/compare.md <stage>/<a>.json... <stage>/<b>.json... --deciding CASE/CHECK` | the arms have the same cases, graders, number of runs and `--ablation` mode, else run both again alike; gives the p-value of the deciding checks; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model), or when a verdict lacks its second reading |
+| 2 | `edit FILE OLD NEW` | derives the treatment text from the baseline; OLD must match exactly once |
+| 2 | `build --out arms/<name> --claude-md FILE --skills DIR --evals DIR` | builds each arm fresh; copies the skills without their own `evals/` |
+| 3 | `diff arms/<a> arms/<b> <path>...` | the arms differ, and only in the named paths |
+| 4 | `preflight arms/<name> <case> <case flags>` | checks of the setup, among them that the agent would receive the arm's `CLAUDE.md` whole and before the request, then a 1-run pilot whose session must hold the arm's skills and no foreign memory; a success writes the receipt `run` needs |
+| 4 | `grade GRADER.md OUT.json --pass DIR --fail DIR` | a check read by the judge, tried on stored replies whose verdict is known, one `.md` or `.txt` file each; lists the wrong verdicts, with no agent to pay for. `--judge-model` tries another judge |
+| 5 | `run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X --deciding CASE/CHECK` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, verdicts read again with Sonnet's, trace) |
+| 5 | `regrade <batch>/<name>.json --max-cost-usd X` | no FAIL, and no verdict of a deciding check, counted on the first judge's word alone: has Sonnet read those that `run` could not |
+| 4-6 | `scan DIR` | no secret in the traces, with [Betterleaks](https://github.com/betterleaks/betterleaks) (`pip install betterleaks-cli`), offline; prints where, never the value. `preflight` and `run` do it on what they keep, and only warn |
+| 6 | `compare <batch>/compare.md <stage>/<a>.json... <stage>/<b>.json... --deciding CASE/CHECK` | the arms have the same cases, graders, number of runs and `--ablation` mode, else run both again alike; gives the p-value of the deciding checks; warns when their models differ, or when it cannot tell (the gap then includes the effect of the model), or when a verdict lacks its second reading |
 
 - Run every arm with the same case flags, model and runs. `ab-test-instructions.py` self-tests at no
   cost, from the repo root: `python3 -m unittest discover -s
@@ -236,31 +237,16 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 | Project settings or hooks, a `CLAUDE.md` in a subfolder | `claude -p`, outside any session's scratchpad: a `CLAUDE.md` is not loaded there, with no message | a rate, unless a script repeats and grades the runs | `plugin eval` loads none of them |
 | A whole session (push, pull request, several turns) | a real session | a rate | not tested |
 
-With `claude -p`:
-
-- Start from a copy of [`run-claude-p.sh`](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/run-claude-p.sh):
-  it runs one case once in an isolated folder, and rejects the run if another `CLAUDE.md` was loaded. Adapt it: it
-  sets the model to Haiku, and also rejects a `CLAUDE.md` in a subfolder. Repeating and grading the runs is up to you.
-- Before the series, check that what you test is there. A `CLAUDE.md` -> ask `claude -p`, with no tool, to list its
-  instructions; one in a subfolder loads only once the agent reads a file there. A hook or a setting -> look for its
-  effect in the trace.
+Testing with `claude -p` -> read [references/claude-p.md](references/claude-p.md) before the first run.
 
 ### Traces
 
 `preflight` and `run` keep traces in `--traces DIR`, else `$AB_TEST_INSTRUCTIONS_TRACES`, else
 `~/.cache/claude-eval-traces`, never inside the repository under test.
 
-- Machine that does not last (cloud session) -> a clone of a separate, private traces repository,
-  committed before the session ends with `git add -f`: a `.gitignore` in a run's `files/` would
-  hide files from it. A run's `.git` is kept as `dot-git`.
-- Before committing traces -> `ab-test-instructions.py scan DIR` must pass. A possible secret -> read the
-  place it names and tell the owner, without copying the value: a real one is replaced where it was
-  issued, then removed from the traces.
-- `scan` covers the traces, the results and the kept files, with the git history of each run
-  (`dot-git`). A pass is not a proof. It misses, among others: a password quoted in a sentence
-  ("the password is ..."), a readable password in an `api_key` field or a lowercase variable, text
-  not in UTF-8, a broken archive, what Betterleaks skips (images, lock files, `node_modules`), and
-  the history of the traces repository itself. Files named like credentials are never kept.
+- Before committing traces -> `scan DIR` must pass.
+- Keeping traces from a machine that does not last (cloud session), committing them, or `scan` names a possible
+  secret -> read [references/traces.md](references/traces.md).
 
 ## Common Mistakes
 

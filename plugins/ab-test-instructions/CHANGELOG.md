@@ -49,9 +49,11 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   comparable. In `diff`, the text is now `claude-md.txt`, not `hooks/claude-md.txt`.
 - `run --ablation with-without` refuses an arm with a `CLAUDE.md`, because both sides would receive it. Build a second arm without
   `--claude-md` instead.
+- `preflight` and `run` warn when the `CLAUDE.md` seems to import a file (`@README.md`): the agent does not receive its content.
 - A case tested with a `CLAUDE.md` needs its request in `prompt.md`, not starting with `/`.
 - The skill no longer sends you to `claude -p` to test a real `CLAUDE.md`. It keeps it for project settings, project hooks and a `CLAUDE.md` in
   a subfolder, and warns that a `CLAUDE.md` in a session's scratchpad is not loaded.
+- The skill is shorter: advice on `claude -p` and on keeping traces is in two files, read only when needed.
 - The skill explains what a case is and why each rule needs one, and what to write for a rule that needs no A/B test.
 - One or two runs without the change no longer count as a measured gap: they only show that the case can fail.
 
