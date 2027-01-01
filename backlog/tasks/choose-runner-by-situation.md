@@ -1,5 +1,5 @@
 # choose-runner-by-situation: Say when to test with claude plugin eval and when with claude -p
-- **Status:** needs owner: agree to the table of situations, and choose how `claude -p` is run
+- **Status:** needs owner: agree to the table, and to the bench putting the `CLAUDE.md` in the request
 - **Cost:** low
 - **Gain:** medium
 - **Context:** owner, 2026-12-31: `claude -p` had been set aside, and a workaround found to show a `CLAUDE.md` to `claude plugin eval`. Now that the failure of `claude -p` has a probable cause, which setup to use may depend on the situation. What the files say:
@@ -8,7 +8,7 @@
   - `plugin eval` still loads no `CLAUDE.md`, even one that the case writes in its folder (checked on 2.1.358 on 2026-12-31, and [documented](https://code.claude.com/docs/en/plugin-evals)). The hook is still needed there.
   - `claude -p` loads the real file, the project's settings and its hooks. It has no isolation, checks, count of runs or price limit of its own: [`run-claude-p.sh`](../../docs/evidence/2026-12-31-real-claude-md/run-claude-p.sh) covers part of it.
   - Owner, 2027-01-01: know above all whether the two setups differ, and compare them; then say when to use which.
-  - Done the same day, for free: the [comparison of the requests](../../docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md). `plugin eval` runs `claude -p` itself. The rules come after the request, without the OVERRIDE sentence, and are cut above 10,000 characters, all because of the hook. The variable `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` also changes Claude Code's own instructions.
+  - Done the same day, for free: the [comparison of the requests](../../docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md). `plugin eval` runs `claude -p` itself, with any `CLAUDE.md` turned off. The hook of the bench puts the rules after the request, without the OVERRIDE sentence, and cuts them above 10,000 characters. The same text in the request of the case arrives like a real file.
 - **Next:** once the owner has agreed, write the table and the check of the received text in the skill. The check can be free: the hook `InstructionsLoaded`, as in `run-claude-p.sh`, or the saved request.
 - **Done when:**
   - [ ] a table gives the setup to use for each situation, with its evidence or "not tested", and the owner has agreed to it

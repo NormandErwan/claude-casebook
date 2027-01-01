@@ -13,8 +13,8 @@ def parts(request):
             yield message["role"], block.get("text", "")
 
 
-print("| Way and size | Rules received | Last line received | Role of the message | Place | OVERRIDE sentence | Tools | \"enough information to act\" |")
-print("|---|---|---|---|---|---|---|---|")
+print("| Way and size | Rules received | Last line received | Role of the message | Place | OVERRIDE sentence | Tools |")
+print("|---|---|---|---|---|---|---|")
 for folder in sorted(pathlib.Path(sys.argv[1]).iterdir(), key=lambda p: (int(p.name.split("-")[1]), p.name)):
     first = folder / "0.json"
     if not first.exists():
@@ -28,7 +28,5 @@ for folder in sorted(pathlib.Path(sys.argv[1]).iterdir(), key=lambda p: (int(p.n
         print(f"| {folder.name} | 0 |")
         continue
     role, text = blocks[rules]
-    system = "\n".join(block["text"] for block in request["system"])
     print(f"| {folder.name} | {text.count('- Rule ')} | {'yes' if 'LASTRULE' in text else 'NO'} | {role} | "
-          f"{'before' if rules < ask else 'after'} the request | {'yes' if 'OVERRIDE' in text else 'no'} | {len(request['tools'])} | "
-          f"{'yes' if 'When you have enough information to act' in system else 'no'} |")
+          f"{'before' if rules < ask else 'after'} the request | {'yes' if 'OVERRIDE' in text else 'no'} | {len(request['tools'])} |")
