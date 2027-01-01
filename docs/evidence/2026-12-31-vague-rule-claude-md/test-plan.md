@@ -114,17 +114,24 @@ Runs: [`calibration-in-request.csv`](calibration-in-request.csv).
 | **B1**, "if it makes sense" | 2 | 2 | **4 of 10** |
 | **B2**, "usually matters more" | 1 | 2 | **3 of 10** |
 
-Both pass 3 to 7 times of 10, so the series uses them, 100 runs each way for each. Step 1 took 40 runs and $0.19.
+Both pass 3 to 7 times of 10, so the series uses them, 100 runs each way for each. These 10 runs cost $0.05.
 
 **Weakest point:** B1 and B2 are two wordings of the same rule, on the same case. The series will say nothing about another vague rule. Their rates are rough, too: 3 of 10 may be 11 % to 60 % (95 % interval).
 
 #### Why A3 fails
 
-The agent does not miss the rule: it uses the default block of the same text, and its replies say "I created one with the default conventions". The traces hold no reasoning, so what follows is a reading, not a proof.
+**Its wording is the cause.** On the same case, the clear wording ([`a3-good.md`](claude-md/a3-good.md)), run later the same day at the owner's request, is followed 5 times of 5, pilot left out. A3 is followed 0 times of 5 (p = 0.008, Fisher's exact test).
 
-- **The condition lets it out.** "If there is any doubt" asks the agent to judge, and the text gives it reasons to have none: a complete default block, "New tasks: add without asking", "no preference -> defaults".
-- **The place of the rule may matter.** In the skill, Sonnet asked 29 times of 50. There, it opens the page on first use just before it writes the backlog. In a `CLAUDE.md`, the same lines sit among 140 others from the start. Sonnet also failed 5 of 5 that way, so the smaller model is not the only cause.
-- **Not tested:** the clear wording of this rule ([`a3-good.md`](claude-md/a3-good.md)) in a `CLAUDE.md`. If it fails too, the case is at fault, not the words "if there is any doubt".
+| Wording | Followed | What the agent does |
+|---|---|---|
+| "Ask the user each line of the default block, in one message, default first." | **5 of 5** | writes no backlog and lists the settings with their defaults |
+| A3: "Check the main conventions with the user if there is any doubt, starting from the default block." | 0 of 5 | creates the backlog "with the default conventions" |
+
+- **Neither the case nor the place of the rule prevents it from being followed:** the clear wording works at the same place, among the same 140 lines.
+- **Probably the condition lets the agent out.** The text gives it reasons to have no doubt: a complete default block, "New tasks: add without asking", "no preference -> defaults". The traces hold no reasoning, and the two wordings differ by more than this condition, so this part is a reading.
+- **Not explained:** in the skill, Sonnet follows A3 29 times of 50. There, it opens the page on first use just before it writes the backlog, which may help a vague rule.
+
+Step 1 took 46 runs and $0.21 in all, one run more than agreed at first.
 
 ### Step 2: series, with its own go-ahead, 575 runs at most, about $3.10, stop at $4.50
 
