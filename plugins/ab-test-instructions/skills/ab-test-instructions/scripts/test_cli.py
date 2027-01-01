@@ -54,9 +54,27 @@ if e.get("ANTHROPIC_API_KEY") == "free-check":
     a = sys.argv[1:]
     with open(e["STUB_LOG"] + ".free", "a") as f:
         f.write(json.dumps({"args": a, "env": dict(e)}) + "\n")
+    def send(messages):
+        try:
+            urllib.request.build_opener(urllib.request.ProxyHandler({})).open(urllib.request.Request(
+                e["ANTHROPIC_BASE_URL"] + "/v1/messages?beta=true", json.dumps({"messages": messages}).encode()))
+        except OSError:
+            pass
+        sys.exit(1)
+    if a[0] == "-p":  # a real CLAUDE.md: its comments are not sent
+        if e.get("STUB_FREE_WAIT"):
+            with open(e["STUB_FREE_WAIT"], "w") as f:
+                f.write(str(os.getpid()))
+            time.sleep(60)
+        with open("CLAUDE.md") as f:
+            rules = "".join(l for l in f if not l.startswith("<!--")).strip()
+        where = os.path.join(os.getcwd(), "CLAUDE.md")
+        send([{"role": "user", "content": ([{"type": "text", "text": "<system-reminder>\nRULES of " + where + ":\n\n" + rules
+              + "\n</system-reminder>\n"}] if rules else []) + [{"type": "text", "text": a[1]}]}])
     with open(os.path.join(a[2], "evals", a[a.index("--case") + 1], "prompt.md")) as f:
         text, end, ask = f.read().partition("</system-reminder>\n\n")
     text, mode = text[text.index("<system-reminder>"):] + end, e.get("STUB_SENT")
+    os.makedirs(os.path.join(a[2], "evals", "results", "free"))
     parts = [{"type": "text", "text": text[:60] if mode == "cut" else text}, {"type": "text", "text": ask}]
     if mode == "after":
         parts.reverse()
@@ -64,11 +82,7 @@ if e.get("ANTHROPIC_API_KEY") == "free-check":
     if mode == "system":
         messages = [{"role": "system", "content": text}, {"role": "user", "content": ask}]
     if mode != "none":
-        try:
-            urllib.request.build_opener(urllib.request.ProxyHandler({})).open(urllib.request.Request(
-                e["ANTHROPIC_BASE_URL"] + "/v1/messages?beta=true", json.dumps({"messages": messages}).encode()))
-        except OSError:
-            pass
+        send(messages)
     sys.exit(1)
 with open(e["STUB_LOG"], "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\n")
@@ -81,7 +95,7 @@ def val(name, default):
 if "--json" in a:
     if e.get("STUB_SEEN"):
         import shutil
-        shutil.copytree(a[2], e["STUB_SEEN"])
+        shutil.copytree(a[2], e["STUB_SEEN"], ignore=lambda d, names: {"up"})
     if e.get("STUB_REPORT"):
         os.makedirs(os.path.join(a[2], "evals", "results", "t1"))
         with open(os.path.join(a[2], "evals", "results", "t1", "report.html"), "w") as f:
@@ -235,6 +249,11 @@ class Base(unittest.TestCase):
         os.remove(self.log)
         return r
 
+    def without_claude_md(self):
+        """a-base as an arm that tests no CLAUDE.md, piloted."""
+        os.remove(self.p("a-base/claude-md.txt"))
+        self.pilot()
+
     def kept(self, kind, traces="traces", case="c1"):
         """The one run dir kept under <traces>/a-base/<timestamp>-<kind>/."""
         (d,) = glob.glob(os.path.join(self.p(traces), "a-base", f"*-{kind}", case, "with-0"))
@@ -379,7 +398,7 @@ class AbTest(Base):
         self.pilot()
         self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_SEEN=self.p("seen"))
         self.assertEqual(read(self.p("seen/evals/c1/prompt.md")),
-                         "---\nmax_turns: 3\n---\n\n<system-reminder>\n" + cli.INTRO + read(self.p("base.md"))
+                         "---\nmax_turns: 3\n---\n\n<system-reminder>\nRULES of CLAUDE.md:\n\n" + read(self.p("base.md"))
                          + "</system-reminder>\n\nRename the column.\n")
         self.assertFalse(os.path.exists(self.p("seen/claude-md.txt")))
         self.assertTrue(os.path.isfile(self.p("seen/skills/alpha/SKILL.md")))
@@ -401,6 +420,75 @@ class AbTest(Base):
         self.pilot()
         self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_REPORT="<html>")
         self.assertEqual(read(self.p("a-base/evals/results/t1/report.html")), "<html>")
+
+    def test_report_that_cannot_be_copied_does_not_lose_the_run(self):
+        self.build("a-base")
+        self.pilot()
+        write(self.p("a-base/evals/results/t1"), "a file in the way")
+        r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_REPORT="<html>")
+        self.assertIn("WARNING reports of plugin eval not kept", r.stderr)
+        self.assertTrue(os.path.isfile(self.p("o.runs.jsonl")))
+
+    def test_claude_md_sent_as_claude_code_renders_it(self):
+        write(self.p("base.md"), "<!-- for maintainers -->\n- Be brief.\n")
+        self.build("a-base")
+        self.pilot()
+        self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_SEEN=self.p("seen"))
+        sent = read(self.p("seen/evals/c1/prompt.md"))
+        self.assertIn("- Be brief.", sent)
+        self.assertNotIn("maintainers", sent)
+
+    def test_run_checks_what_the_agent_receives(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.refused("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_SENT="cut")
+        self.assertIn("not whole", r.stderr)
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_arm_that_shows_its_claude_md_by_a_hook_refused(self):
+        self.build("a-base")
+        write(self.p("a-base/hooks/claude-md.txt"), "- Be brief.\n")
+        os.remove(self.p("a-base/claude-md.txt"))
+        for cmd in (("preflight", self.p("a-base"), "c1"), ("run", self.p("a-base"), self.p("o.json"), *ONE_RUN)):
+            self.assertIn("Build the arm again", self.refused(*cmd).stderr)
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_no_plugin_arm_refused_with_a_claude_md(self):
+        self.build("a-base")
+        r = self.refused("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1", "--runs", "1",
+                         "--expect-runs", "2", "--ablation", "with-without")
+        self.assertIn("would receive the CLAUDE.md too", r.stderr)
+
+    def test_links_of_the_arm_survive_the_launch(self):
+        write(self.p("shared.md"), "outside")
+        self.build("a-base")
+        write(self.p("a-base/common/SKILL.md"), "---\nname: gamma\n---\nG\n")
+        os.makedirs(self.p("a-base/skills/gamma"))
+        os.symlink("../../common/SKILL.md", self.p("a-base/skills/gamma/SKILL.md"))
+        os.symlink("../../../shared.md", self.p("a-base/skills/gamma/note.md"))
+        write(self.p("a-base/evals/c2/case.yaml"), 'name: "c2"\n')
+        os.symlink("../c1/prompt.md", self.p("a-base/evals/c2/prompt.md"))
+        os.symlink(self.p("a-base/evals/c1"), self.p("a-base/evals/again"))  # the same case
+        os.symlink("..", self.p("a-base/evals/up"))
+        self.pilot()
+        self.ok("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1", "--runs", "1", "--expect-runs", "1",
+                "--case", "c2", STUB_SEEN=self.p("seen"))
+        # The stub copied the launched dir with its links followed.
+        self.assertIn("name: gamma", read(self.p("seen/skills/gamma/SKILL.md")))
+        self.assertEqual(read(self.p("seen/skills/gamma/note.md")), "outside")
+        for case in ("c1", "c2", "again"):
+            self.assertEqual(read(self.p(f"seen/evals/{case}/prompt.md")).count("RULES of"), 1, case)
+        self.assertNotIn("RULES", read(self.p("a-base/evals/c1/prompt.md")))
+
+    def test_case_linked_from_outside_the_arm_refused(self):
+        self.build("a-base")
+        shutil.copytree(self.p("evals/c1"), self.p("elsewhere/c3"))
+        write(self.p("elsewhere/c3/case.yaml"), 'name: "c3"\n')
+        os.symlink(self.p("elsewhere/c3"), self.p("a-base/evals/c3"))
+        r = self.refused("preflight", self.p("a-base"), "c3")
+        self.assertIn("outside the arm", r.stderr)
+        self.assertEqual(self.claude_calls(), [])
+        self.assertNotIn("RULES", read(self.p("elsewhere/c3/prompt.md")))
 
     # traces
 
@@ -505,7 +593,7 @@ class AbTest(Base):
 
     def test_run_equals_flags(self):
         self.build("a-base")
-        self.pilot()
+        self.without_claude_md()
         self.ok("run", self.p("a-base"), self.p("o.json"), "--ablation=with-without",
                 "--max-cost-usd=1", "--runs=2", "--expect-runs=4")
         (args,) = self.claude_calls()
@@ -608,7 +696,7 @@ class AbTest(Base):
 
     def test_run_lists_judge_fails_of_the_no_plugin_arm(self):
         self.build("a-base")
-        self.pilot()
+        self.without_claude_md()
         r = self.ok("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1", "--runs", "1",
                     "--expect-runs", "2", "--ablation", "with-without", STUB_GRADERS=self.judged([False] * 3))
         self.assertIn("without-0", r.stdout)
@@ -707,6 +795,7 @@ class AbTest(Base):
 
     def test_receipt_ignores_launch_flags(self):
         self.build("a-base")
+        os.remove(self.p("a-base/claude-md.txt"))
         self.pilot("--model", "m", "--allow-tools", "Write", "Edit")
         for i, flags in enumerate((
                 ("--runs", "2", "--expect-runs", "2", "--case", "c*", "-j", "4"),
@@ -1341,7 +1430,8 @@ class PreflightTest(Base):
         r = self.preflight("--model", "m")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("the agent receives the CLAUDE.md whole, before the request", r.stdout)
-        (check,) = self.free_checks()
+        rendered, check = self.free_checks()
+        self.assertEqual(rendered["args"][0], "-p")
         self.assertEqual(os.path.basename(check["args"][2]), "a-base")
         self.assertIn("m", check["args"])
 
@@ -1349,11 +1439,34 @@ class PreflightTest(Base):
         r = self.preflight(ANTHROPIC_AUTH_TOKEN="SECRET", CLAUDE_CODE_OAUTH_TOKEN="SECRET",
                            CLAUDE_CODE_USE_BEDROCK="1", HOME=self.p("home"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        (check,) = self.free_checks()
-        self.assertNotIn("SECRET", check["env"].values())
-        self.assertNotIn("CLAUDE_CODE_USE_BEDROCK", check["env"])
-        self.assertTrue(check["env"]["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1:"))
-        self.assertNotEqual(check["env"]["HOME"], self.p("home"))
+        self.assertEqual(len(self.free_checks()), 2)
+        for check in self.free_checks():
+            self.assertNotIn("SECRET", check["env"].values())
+            self.assertNotIn("CLAUDE_CODE_USE_BEDROCK", check["env"])
+            self.assertTrue(check["env"]["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1:"))
+            self.assertNotEqual(check["env"]["HOME"], self.p("home"))
+
+    def test_empty_claude_md_refused(self):
+        write(self.p("a-base/claude-md.txt"), "<!-- nothing -->\n")
+        self.assert_fails(self.preflight(), "Claude Code loads nothing from this CLAUDE.md")
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_report_of_the_free_check_not_kept(self):
+        self.assertEqual(self.preflight().returncode, 0)
+        self.assertFalse(os.path.exists(self.p("a-base/evals/results")))
+
+    def test_terminated_free_check_leaves_nothing(self):
+        p = subprocess.Popen([sys.executable, CLI, "preflight", self.arm, "c1"], stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, env=dict(self.env, STUB_FREE_WAIT=self.p("pid")))
+        for _ in range(200):
+            if os.path.exists(self.p("pid")) and read(self.p("pid")):
+                break
+            time.sleep(0.05)
+        p.terminate()
+        self.assertNotEqual(p.wait(20), 0)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(int(read(self.p("pid"))), 0)
+        self.assertEqual(os.listdir(self.tmp), [])
 
     def test_claude_md_not_received_stops_before_paying(self):
         for how, why in (("cut", "not whole"), ("after", "after the request"), ("system", "in a system message"),
@@ -1944,6 +2057,7 @@ class SecondJudgeTest(Base):
         self.assertFalse(self.seconds()[0]["passed"])
 
     def test_checks_and_arms_share_one_launch(self):
+        self.without_claude_md()
         self.launch(self.fails(self.REPLY, ("made", {"source": "file", "path": "report.md"}, "made by the run")),
                     "--expect-runs", "2", "--ablation", "with-without")
         self.assertEqual(len([c for c in self.claude_calls() if "--json" in c]), 2)
@@ -2154,6 +2268,7 @@ class SecondJudgeTest(Base):
 
     def test_fails_and_deciding_passes_share_one_launch_in_every_arm(self):
         self.deciding_case()
+        self.without_claude_md()
         env = self.fails(self.REPLY, ("made", "last_message", "a good reply"))
         graders = json.loads(env["STUB_GRADERS"])
         graders[0].update(passed=True, judgeVotes=[True] * 3)

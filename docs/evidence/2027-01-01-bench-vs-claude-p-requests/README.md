@@ -43,7 +43,7 @@ Three differences could change how a rule is followed: the place of the text, th
 
 ## Which one to use
 
-The current table is in the skill, ["Which setup"](../../../plugins/ab-test-instructions/skills/ab-test-instructions/SKILL.md#which-setup). The owner agreed to it on 2027-01-01.
+The current table is in the skill, ["Which setup"](../../../plugins/ab-test-instructions/skills/ab-test-instructions/SKILL.md#which-setup).
 
 ## Earlier conclusions that rest on `claude -p`
 

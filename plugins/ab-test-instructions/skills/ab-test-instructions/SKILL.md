@@ -184,7 +184,8 @@ Run the steps in this order:
 `scripts/ab-test-instructions.py` (Python 3, stdlib only; `scan` calls Betterleaks) runs steps 2-6 with
 `claude plugin eval`, for a `CLAUDE.md` rule or a skill. `plugin eval` never loads a `CLAUDE.md`, so each
 launch puts the arm's text before the request of every case, as Claude Code does with a real file. The
-request must be in `prompt.md` and not start with `/`.
+request must be in `prompt.md` and not start with `/`. To compare with no `CLAUDE.md`, build an arm without
+`--claude-md`: `--ablation with-without` would give it to both.
 
 A refusal names its cause. `--help` gives the options and the layout of the traces.
 
@@ -207,6 +208,7 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
   tool available". Read the "ungranted tool" column of the comparison before trusting a score.
 - `scripts/check-eval-launch.py` is the hook that blocks a paid `claude plugin eval` typed by hand.
   `--help`, `init` and `--max-cost-usd 0` pass; its header lists what it misses.
+
 ### Which setup
 
 | To test | Use | What it cannot show | Evidence |

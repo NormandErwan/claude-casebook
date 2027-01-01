@@ -28,7 +28,9 @@ usage:
       verdicts, split votes first; a PASS that both give with every vote is only counted.
       Sonnet costs about $0.008 per verdict, more for a long reply, paid from what the runs left of X. It is not launched when its estimated
       price is above that: an estimate, so X can be passed by a little. TOTAL: the agent
-      runs announced, cases x runs x arms. Refuses another count, a repeated
+      runs announced, cases x runs x arms. Checks first, at no cost, what the agent would
+      receive of the CLAUDE.md. Refuses --ablation with-without on an arm with a CLAUDE.md
+      (both sides would receive it), another count, a repeated
       --case, and an arm not piloted as it is now with the same model and tools
   ab-test-instructions.py regrade OUT.json --max-cost-usd X [--deciding CASE/CHECK]... [--second-judge M]
       have the second judge read the verdicts that `run` left: too little budget, no
@@ -91,10 +93,6 @@ import threading
 import time
 
 CLAUDE_MD = "claude-md.txt"  # in the arm; not CLAUDE.md, which plugin validation warns about
-# What Claude Code 2.1.358 writes before a real project CLAUDE.md.
-INTRO = ("Codebase and user instructions are shown below. Be sure to adhere to these instructions. IMPORTANT: These "
-         "instructions OVERRIDE any default behavior and you MUST follow them exactly as written.\n\n"
-         "Contents of CLAUDE.md (project instructions, checked into the codebase):\n\n")
 BASH_WRITE = re.compile(r"(^|[^>])>{1,2}\s*[^&\s]|\bsed\s+-i\b|\btee\b|\bmv\b|\bcp\b")
 IGNORED = (".claude-plugin/plugin.json", "evals/results")
 
@@ -240,17 +238,20 @@ def read_text(path):
         return f.read()
 
 
-def claude_md_block(arm):
-    """The arm's CLAUDE.md as the agent receives it, None without one."""
-    path = os.path.join(arm, CLAUDE_MD)
-    return f"<system-reminder>\n{INTRO}{read_text(path).rstrip()}\n</system-reminder>" if os.path.isfile(path) else None
+def has_claude_md(arm):
+    return os.path.isfile(os.path.join(arm, CLAUDE_MD))
 
 
 def check_requests(cmd, arm, picked):
     """Refuse a launched case whose request cannot follow a CLAUDE.md."""
-    if claude_md_block(arm) is None:
+    if os.path.isfile(os.path.join(arm, "hooks", CLAUDE_MD)):
+        die(cmd, f"{arm}: its hook would show the CLAUDE.md after the request, and cut above 10,000 characters. "
+                 "Build the arm again with `build`")
+    if not has_claude_md(arm):
         return
     for case, d in find_cases(arm):
+        if not under(os.path.realpath(d), os.path.realpath(arm)):
+            die(cmd, f"case {case} is a link to a folder outside the arm, where the CLAUDE.md cannot be added: copy it in")
         if case not in picked:
             continue
         prompt = os.path.join(d, "prompt.md")
@@ -266,31 +267,57 @@ def check_requests(cmd, arm, picked):
                   "while Claude Code puts a real one before it", file=sys.stderr)
 
 
+def copy_arm(arm, copy):
+    """Copy the arm without its CLAUDE.md and past reports. Links stay links: one that stays in
+    the arm points into the copy, another to its target."""
+    top = os.path.abspath(arm)
+    shutil.copytree(top, copy, symlinks=True, ignore=lambda d, names: {
+        "": {CLAUDE_MD, ".git"}, "evals": {"results"}}.get(os.path.relpath(d, top).strip("."), set()) & set(names))
+    for d, dirs, names in os.walk(copy):
+        for path in [p for p in (os.path.join(d, n) for n in dirs + names) if os.path.islink(p)]:
+            home = os.path.normpath(os.path.join(top, os.path.relpath(d, copy)))
+            target = os.path.normpath(os.path.join(home, os.readlink(path)))
+            os.remove(path)
+            os.symlink(os.path.relpath(target, home) if under(target, top) else target, path)
+
+
+def stop(*_):
+    sys.exit(143)
+
+
 @contextlib.contextmanager
-def ready_arm(arm):
-    """The plugin dir to launch: the arm itself, or, with a CLAUDE.md, a copy of the same name
-    where the text comes before each request. The reports plugin eval leaves there go to the arm."""
-    block = claude_md_block(arm)
-    if block is None:
-        yield arm
+def ready_arm(cmd, arm):
+    """(plugin dir to launch, its CLAUDE.md as the agent must receive it): the arm itself and None,
+    or a copy of the same name where the text comes before each request."""
+    if not has_claude_md(arm):
+        yield arm, None
         return
+    signal.signal(signal.SIGTERM, stop)  # until `launch`: leave no temp dir nor process
+    block = render_claude_md(cmd, arm)
     with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
         copy = os.path.join(tmp, arm_name(arm))
-        # Links followed: a prompt.md behind one must not be written in place.
-        shutil.copytree(arm, copy, ignore_dangling_symlinks=True, ignore=lambda d, names: [n for n in names if n == ".git" or n in (CLAUDE_MD, "results")
-                                                            and os.path.relpath(d, arm) in (".", "evals")])
-        for _, d in find_cases(copy):
-            prompt = os.path.join(d, "prompt.md")
-            if os.path.isfile(prompt):
-                head, request = split_prompt(read_text(prompt))
-                with open(prompt, "w", encoding="utf-8", errors="surrogateescape") as f:
-                    f.write(f"{head}\n{block}\n\n{request.lstrip()}")
-        try:
-            yield copy
-        finally:
-            results = os.path.join(copy, "evals", "results")
-            if os.path.isdir(results):
-                shutil.copytree(results, os.path.join(arm, "evals", "results"), dirs_exist_ok=True)
+        copy_arm(arm, copy)
+        prompts = [os.path.join(d, "prompt.md") for _, d in find_cases(copy)]
+        # All read before any is written: one may be a link to another.
+        texts = {p: split_prompt(read_text(p)) for p in prompts if os.path.isfile(p)}
+        for prompt, (head, request) in texts.items():
+            os.remove(prompt)
+            with open(prompt, "w", encoding="utf-8", errors="surrogateescape") as f:
+                f.write(f"{head}\n{block}\n\n{request.lstrip()}")
+        if case_names(copy) != case_names(arm):
+            die(cmd, f"the copy to launch has other cases than the arm: {case_names(copy)}, {case_names(arm)}")
+        yield copy, block
+
+
+def keep_reports(cmd, arm, sent):
+    """Reports that plugin eval left in a launched copy go to the arm."""
+    results = os.path.join(sent, "evals", "results")
+    if sent == arm or not os.path.isdir(results):
+        return
+    try:
+        shutil.copytree(results, os.path.join(arm, "evals", "results"), symlinks=True, dirs_exist_ok=True)
+    except (OSError, shutil.Error) as e:  # the paid run's result must stay usable
+        print(f"ab-test-instructions {cmd}: WARNING reports of plugin eval not kept: {e}", file=sys.stderr)
 
 
 # diff
@@ -1096,6 +1123,114 @@ def check_receipt(arm, flags, traces, picked):
         print(f"ab-test-instructions run: WARNING no pilot of its own: {', '.join(bare)}", file=sys.stderr)
 
 
+# free runs: what the model would receive, seen by a stand-in for its API.
+
+class StandIn(http.server.BaseHTTPRequestHandler):
+    """Keeps each request, answers with an error."""
+
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        if self.path.split("?")[0].endswith("/v1/messages"):
+            self.server.bodies.append(body)
+        said = b'{"type":"error","error":{"type":"invalid_request_error","message":"free check: no model here"}}'
+        self.send_response(400)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(said)))
+        self.end_headers()
+        self.wfile.write(said)
+
+    def log_message(self, *_):
+        pass
+
+
+def free_run(argv, cwd=None):
+    """([conversation of each request that `argv` sends, as (role, text) blocks], its last lines).
+    No model is called: it talks to a server of this script and has no credential."""
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), StandIn)
+    server.bodies = []
+    threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True).start()
+    p = None
+    with tempfile.TemporaryDirectory(prefix="free-check-") as home, tempfile.TemporaryFile("w+", errors="replace") as output:
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC", "CLAUDE", "CCR_", "AI_AGENT"))}
+        env.update(HOME=home, CLAUDE_CONFIG_DIR=os.path.join(home, "config"), ANTHROPIC_API_KEY="free-check",
+                   ANTHROPIC_BASE_URL=f"http://127.0.0.1:{server.server_port}",
+                   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
+        try:
+            p = subprocess.Popen(argv, env=env, cwd=cwd, stdin=subprocess.DEVNULL, stdout=output, stderr=output,
+                                 start_new_session=True)
+            try:
+                p.wait(180)
+            except subprocess.TimeoutExpired:
+                print("stopped after 180 s", file=output, flush=True)
+        finally:
+            if p:
+                try:
+                    os.killpg(p.pid, signal.SIGKILL)
+                except ProcessLookupError:  # nothing left in the group
+                    pass
+                p.wait()
+            server.shutdown()
+            server.server_close()
+        output.seek(0)
+        said = "\n  ".join(output.read().strip().splitlines()[-5:])
+    talks = []
+    for body in server.bodies:
+        try:
+            messages = json.loads(body)["messages"]
+        except (ValueError, KeyError, TypeError):
+            continue
+        talks.append([(m.get("role"), c.get("text") or "") for m in messages
+                      for c in ([{"text": m["content"]}] if isinstance(m.get("content"), str) else blocks({"message": m}))])
+    return talks, said
+
+
+def render_claude_md(cmd, arm):
+    """The arm's CLAUDE.md as Claude Code sends a real one: with its own sentence before, without
+    the comments and frontmatter it strips."""
+    with tempfile.TemporaryDirectory(prefix="claude-md-") as tmp:
+        folder = os.path.realpath(tmp)
+        shutil.copyfile(os.path.join(arm, CLAUDE_MD), os.path.join(folder, "CLAUDE.md"))
+        talks, said = free_run(["claude", "-p", "free check", "--strict-mcp-config"], cwd=folder)
+        path = os.path.join(folder, "CLAUDE.md")
+        found = next((text for t in talks for role, text in t if role == "user" and path in text), None)
+    if not talks:
+        die(cmd, f"free check: `claude -p` sent no request. Its last lines:\n  {said}")
+    if found is None:
+        die(cmd, "free check: Claude Code loads nothing from this CLAUDE.md. Without any rule in it, build the arm without "
+                 f"--claude-md; else {os.path.dirname(folder)} may be a session's scratchpad: set TMPDIR to another folder")
+    return found.replace(path, "CLAUDE.md").strip()
+
+
+def check_received(cmd, arm, sent, block, case, flags):
+    """Refuse a launch where the agent would not get the CLAUDE.md like a real one: whole, in a
+    block of its own, in the user's message, before the request. Claude Code does this with a text
+    between <system-reminder> tags, but does not document it: checked before each launch."""
+    if block is None:
+        return
+    (d,) = [d for name, d in find_cases(arm) if name == case]
+    request = split_prompt(read_text(os.path.join(d, "prompt.md")))[1].strip()
+    for name in ("--case", "--runs", "--max-cost-usd", "--ablation"):
+        flags = take_flag(flags, name)[1]
+    talks, said = free_run(eval_cmd(sent, flags, ["--case", case, "--runs", "1", "--max-cost-usd", "1"]))
+    shutil.rmtree(os.path.join(sent, "evals", "results"), ignore_errors=True)  # the report of a run without a model
+    talk = next((t for t in talks if any(request in text for _, text in t)), None)
+    if talk is None:
+        die(cmd, f"free check: the run sent no request with the text of {case}. claude's last lines:\n  {said}")
+    at = next((i for i, (_, text) in enumerate(talk) if text.strip() == block), None)
+    why = None
+    if at is None:
+        why = "not whole, or not in a block of its own (does it contain a </system-reminder> tag?)"
+    elif talk[at][0] != "user":
+        why = f"in a {talk[at][0]} message, not the user's"
+    elif at > max(i for i, (_, text) in enumerate(talk) if request in text and i != at):
+        why = "after the request"
+    if why:
+        die(cmd, f"free check: the agent would receive the CLAUDE.md {why}. Claude Code gives a real one whole, "
+                 "in the user's message, before the request")
+    print(f"ab-test-instructions {cmd}: ok   the agent receives the CLAUDE.md whole, before the request "
+          f"({len(block)} characters; free check)", flush=True)
+
+
 # preflight
 
 def eval_cmd(arm, flags, extra):
@@ -1172,87 +1307,11 @@ def check_load(arm, flags):
     ok("load check: no case warning")
 
 
-class StandIn(http.server.BaseHTTPRequestHandler):
-    """Takes the place of the model's API: keeps each request, answers with an error."""
-
-    def do_POST(self):
-        body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
-        if self.path.split("?")[0].endswith("/v1/messages"):
-            self.server.bodies.append(body)
-        said = b'{"type":"error","error":{"type":"invalid_request_error","message":"free check: no model here"}}'
-        self.send_response(400)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(said)))
-        self.end_headers()
-        self.wfile.write(said)
-
-    def log_message(self, *_):
-        pass
-
-
-def first_requests(arm, case, flags):
-    """(the conversation of each request that a run of `case` sends, claude's last lines). No
-    model is called: the run talks to a server of this script and has no credential."""
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), StandIn)
-    server.bodies = []
-    threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True).start()
-    with tempfile.TemporaryDirectory(prefix="free-check-") as home:
-        env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC", "CLAUDE", "CCR_", "AI_AGENT"))}
-        env.update(HOME=home, CLAUDE_CONFIG_DIR=os.path.join(home, "config"), ANTHROPIC_API_KEY="free-check",
-                   ANTHROPIC_BASE_URL=f"http://127.0.0.1:{server.server_port}",
-                   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
-        try:
-            r = subprocess.run(eval_cmd(arm, flags, ["--case", case, "--runs", "1", "--max-cost-usd", "1"]), env=env,
-                               capture_output=True, text=True, errors="replace", stdin=subprocess.DEVNULL, timeout=180)
-            said = (r.stdout + r.stderr).strip().splitlines()[-5:]
-        except subprocess.TimeoutExpired:
-            said = ["stopped after 180 s"]
-        finally:
-            server.shutdown()
-            server.server_close()
-    talks = []
-    for body in server.bodies:
-        try:
-            messages = json.loads(body)["messages"]
-        except (ValueError, KeyError, TypeError):
-            continue
-        talks.append([(m.get("role"), c.get("text") or "") for m in messages
-                      for c in ([{"text": m["content"]}] if isinstance(m.get("content"), str) else blocks({"message": m}))])
-    return talks, "\n  ".join(said)
-
-
-def check_received(arm, sent, case, flags):
-    """Refuse a launch where the agent would not get the arm's CLAUDE.md like a real one: whole,
-    in a block of its own, in the user's message, before the request. Claude Code does this with
-    a text between <system-reminder> tags, but does not document it: checked at each pilot."""
-    block = claude_md_block(arm)
-    if block is None:
-        return
-    (d,) = [d for name, d in find_cases(arm) if name == case]
-    request = split_prompt(read_text(os.path.join(d, "prompt.md")))[1].strip()
-    talks, said = first_requests(sent, case, flags)
-    talk = next((t for t in talks if any(request in text for _, text in t)), None)
-    if talk is None:
-        fail(f"free check: the run sent no request with the text of {case}. claude's last lines:\n  {said}")
-    at = next((i for i, (_, text) in enumerate(talk) if text.strip() == block), None)
-    why = None
-    if at is None:
-        why = "not whole, or not in a block of its own (does it contain a </system-reminder> tag?)"
-    elif talk[at][0] != "user":
-        why = f"in a {talk[at][0]} message, not the user's"
-    elif at > max(i for i, (_, text) in enumerate(talk) if request in text and i != at):
-        why = "after the request"
-    if why:
-        fail(f"free check: the agent would receive the CLAUDE.md {why}. Claude Code gives a real one whole, "
-             "in the user's message, before the request")
-    ok(f"the agent receives the CLAUDE.md whole, before the request ({len(block)} characters; free check)")
-
-
-def check_pilot(arm, case, flags, batch):
+def check_pilot(arm, sent, case, flags, batch):
     out = os.path.join(batch, "pilot.json")
     before = eval_dirs()
     with tempfile.TemporaryFile("w+", errors="replace") as output:
-        rc = launch("preflight", eval_cmd(arm, flags, ["--case", case, "--runs", "1", "--keep-temp",
+        rc = launch("preflight", eval_cmd(sent, flags, ["--case", case, "--runs", "1", "--keep-temp",
                                                        "--max-cost-usd", "1", "--json", out]), output)
         output.seek(0)
         said = "\n  ".join(output.read().strip().splitlines()[-10:])
@@ -1347,18 +1406,20 @@ def preflight(args):
     move_tmpdir()
     check_sandbox(flags)
     check_scaffolds(arm)
-    with ready_arm(arm) as sent:
+    with ready_arm("preflight", arm) as (sent, block):
         check_load(sent, flags)
-        check_received(arm, sent, names[0], flags)
+        check_received("preflight", arm, sent, block, names[0], flags)
         warn_no_scanner("preflight")
         batch = new_batch("preflight", traces, arm, "pilot")
         try:
-            pilot = check_pilot(sent, case, flags, batch)
+            pilot = check_pilot(arm, sent, case, flags, batch)
         except (SystemExit, Exception) as e:
             write_receipt(traces, arm, state, {"case": names[0], "trace": None, "cost_usd": None,
                                                "date": now(), "failed": (str(e) or repr(e))[:500]})
             report_secrets("preflight", [batch])
             raise
+        finally:
+            keep_reports("preflight", arm, sent)
     write_receipt(traces, arm, state, pilot)
     report_secrets("preflight", [batch])
     print("ab-test-instructions preflight: all checks passed")
@@ -1529,6 +1590,9 @@ def check_count(arm, flags):
             f"{', '.join(picked)}")
     if opts["--expect-runs"][0] != str(total):
         die("run", f"--expect-runs {opts['--expect-runs'][0]}, but this would launch {plan}")
+    if ablation == "with-without" and has_claude_md(arm):
+        die("run", "--ablation with-without: the runs without the plugin would receive the CLAUDE.md too, since it is in the "
+                   "request. Build a second arm without --claude-md, and run both")
     print(f"ab-test-instructions run: {plan}", flush=True)
     return total, picked, take_flag(flags, "--expect-runs")[1]
 
@@ -1583,9 +1647,11 @@ def run(args):
     move_tmpdir()
     before = eval_dirs()
 
-    with ready_arm(arm) as sent:
+    with ready_arm("run", arm) as (sent, block):
+        check_received("run", arm, sent, block, picked[0], flags)
         rc = launch("run", ["claude", "plugin", "eval", sent, *flags, "--keep-temp", "--trust-plugin",
                             "--no-publish", "--json", out])
+        keep_reports("run", arm, sent)
     res = read_result(out)
     gap, traced = False, True
     if res is not None:
