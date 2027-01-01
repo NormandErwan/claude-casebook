@@ -42,8 +42,8 @@ def conversation(body):
     return talk
 
 
-def dry_run(argv, cwd=None):
-    """([`conversation` of each request that `argv` sends], its last lines).
+def dry_run(argv, cwd=None, more_env=None):
+    """([`conversation` of each request that `argv` sends], its last lines). `more_env`: variables to add.
     No model is called: it talks to a server of this script and has no credential."""
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), StandIn)
     server.bodies = []
@@ -53,7 +53,7 @@ def dry_run(argv, cwd=None):
         env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC", "CLAUDE", "CCR_", "AI_AGENT"))}
         env.update(HOME=home, TMPDIR=home, CLAUDE_CONFIG_DIR=os.path.join(home, "config"), ANTHROPIC_API_KEY="delivery-check",
                    ANTHROPIC_BASE_URL=f"http://127.0.0.1:{server.server_port}",
-                   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
+                   CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1", **(more_env or {}))
         try:
             p = subprocess.Popen(argv, env=env, cwd=cwd, stdin=subprocess.DEVNULL, stdout=output, stderr=output,
                                  start_new_session=True)

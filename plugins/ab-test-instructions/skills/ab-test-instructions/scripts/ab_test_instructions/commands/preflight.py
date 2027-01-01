@@ -13,7 +13,7 @@ from ..cases import case_matches, case_names
 from ..claude_md import check_requests
 from ..claude_process import eval_cmd, launch
 from ..errors import UsageError
-from ..flags import granted, has_flag
+from ..flags import grants_bash, has_flag
 from ..kept_traces import check_traces, keep_run, keep_unscored, new_batch, take_traces
 from ..receipts import now, pilot_state, write_receipt
 from ..results import read_result
@@ -31,7 +31,7 @@ def ok(msg):
 
 
 def check_sandbox(flags):
-    if not any(t == "Bash" or t.startswith("Bash(") for t in granted(flags)):
+    if not grants_bash(flags):
         return ok("no Bash grant: sandbox not needed")
     missing = [b for b in ("bwrap", "socat") if not shutil.which(b)]
     if missing:
@@ -199,7 +199,7 @@ def preflight(args):
     check_sandbox(flags)
     check_scaffolds(arm)
     check_load(arm, flags)
-    with ready_arm("preflight", arm, names[0], flags) as sent:
+    with ready_arm("preflight", arm, names, flags) as sent:
         warn_no_scanner("preflight")
         batch = new_batch("preflight", traces, arm, "pilot")
         try:

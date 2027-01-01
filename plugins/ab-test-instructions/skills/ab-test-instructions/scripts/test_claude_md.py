@@ -153,3 +153,59 @@ class ClaudeMdTest(Base):
         self.assertIn("outside the arm", r.stderr)
         self.assertEqual([c for c in self.claude_calls() if "--json" in c], [])  # nothing paid
         self.assertNotIn("RULES", read(self.p("elsewhere/c3/prompt.md")))
+
+    def sent_with_git(self, *flags, cases=1, **env):
+        """Output of a run whose cases hold a git repository. The dir it launched is copied to seen/."""
+        r = self.cli("run", self.p("a-base"), self.p("o.json"), "--max-cost-usd", "1", "--runs", "1",
+                     "--expect-runs", str(cases), *flags, STUB_SEEN=self.p("seen"), STUB_GIT="On main of @CASE@", **env)
+        return r
+
+    def test_git_status_moved_after_the_rules(self):
+        self.build("a-base")
+        write(self.p("a-base/evals/c2/case.yaml"), 'name: "c2"\n')
+        write(self.p("a-base/evals/c2/prompt.md"), "Rename the column.\n")  # the same request, in another repository
+        self.pilot()
+        r = self.sent_with_git("--case", "c*", cases=2)
+        self.assertTrue(os.path.isdir(self.p("seen")), r.stderr)
+        for case in ("c1", "c2"):
+            sent = read(self.p(f"seen/evals/{case}/prompt.md"))
+            self.assertTrue(sent.endswith(f"- Be brief.\n</system-reminder>\n<system-reminder>\nContext:\n# gitStatus\nOn main of {case}\n"
+                                          "</system-reminder>\n\nRename the column.\n"), sent)
+        self.assertEqual(read(self.log + ".git"), "1")
+
+    def test_case_without_git_has_no_status(self):
+        self.build("a-base")
+        self.pilot()
+        self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_SEEN=self.p("seen"))
+        self.assertNotIn("gitStatus", read(self.p("seen/evals/c1/prompt.md")))
+
+    def test_git_status_stays_with_bash(self):
+        """The variable that removes it would also remove Claude Code's own rules on commits."""
+        self.build("a-base")
+        for tool in ("Bash", "Bash(git *)"):
+            with self.subTest(tool):
+                write(self.p("bin/bwrap"), "#!/bin/sh\n"), write(self.p("bin/socat"), "#!/bin/sh\n")
+                for name in ("bwrap", "socat"):
+                    os.chmod(self.p(f"bin/{name}"), 0o755)
+                shutil.rmtree(self.p("seen"), True)
+                self.pilot("--allow-tools", tool)
+                r = self.sent_with_git("--allow-tools", tool)
+                self.assertIn("git status before the CLAUDE.md", r.stderr)
+                self.assertNotIn("gitStatus", read(self.p("seen/evals/c1/prompt.md")))
+                self.assertEqual(read(self.log + ".git"), "unset")
+                for left in ("o.json", "o.runs.jsonl"):
+                    os.remove(self.p(left))
+
+    def test_arm_without_claude_md_keeps_the_git_status_of_claude_code(self):
+        self.build("a-base")
+        self.without_claude_md()
+        self.sent_with_git()
+        self.assertEqual(read(self.log + ".git"), "unset")
+
+    def test_git_status_sent_twice_refused(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.sent_with_git(STUB_SENT="status kept")
+        self.assertIn("git status", r.stderr)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(self.claude_calls(), [])

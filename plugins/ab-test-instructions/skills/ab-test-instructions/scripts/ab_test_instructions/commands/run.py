@@ -115,7 +115,7 @@ def write_summaries(src, batch, judge="haiku"):
 
 def launch_arm(request):
     """(exit code, dir of the kept traces) of the paid launch."""
-    with ready_arm("run", request.arm, request.picked[0], request.flags) as sent:
+    with ready_arm("run", request.arm, request.picked, request.flags) as sent:
         batch = new_batch("run", request.traces, request.arm, "run")
         rc = launch("run", ["claude", "plugin", "eval", sent, *request.flags, "--keep-temp", "--trust-plugin",
                             "--no-publish", "--json", request.out])

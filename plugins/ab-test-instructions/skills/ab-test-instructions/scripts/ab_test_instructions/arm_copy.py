@@ -8,8 +8,9 @@ import tempfile
 
 from .arm import CLAUDE_MD, arm_name, has_claude_md
 from .cases import find_cases, read_text, split_prompt
-from .claude_md import check_received, render_claude_md
+from .claude_md import check_received, read_git_status, render_claude_md
 from .errors import die
+from .git_status import moved_git_status
 from .paths import under
 
 
@@ -29,17 +30,22 @@ def copy_arm(arm, copy):
             os.symlink(os.path.relpath(target, home) if under(target, top) else target, path)
 
 
+def with_status(block, status):
+    return f"{block}\n{status}" if status else block
+
+
 @contextlib.contextmanager
-def ready_arm(cmd, arm, case, flags):
+def ready_arm(cmd, arm, picked, flags):
     """The plugin dir to launch: the arm itself, or, when it has a CLAUDE.md, a copy of the same name
-    where the text comes before each request, once a dry run of `case` showed that the agent gets it."""
+    where the text comes before each request, once a dry run showed that the agent gets it. `picked`:
+    the names of the cases to launch. Launch it inside this context, which sets what the launch inherits."""
     if not has_claude_md(arm):
         yield arm
         return
     # Until `launch` sets its own: leave no temp dir nor process.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     block = render_claude_md(cmd, arm)
-    with tempfile.TemporaryDirectory(prefix="arm-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="arm-") as tmp, moved_git_status(cmd, flags) as moved:
         copy = os.path.join(tmp, arm_name(arm))
         copy_arm(arm, copy)
         for name, d in find_cases(copy):
@@ -48,11 +54,15 @@ def ready_arm(cmd, arm, case, flags):
         prompts = [os.path.join(d, "prompt.md") for _, d in find_cases(copy)]
         # All read before any is written: one may be a link to another.
         texts = {p: split_prompt(read_text(p)) for p in prompts if os.path.isfile(p)}
+        # Each launched case has its own repository, and a case read twice through a link the same one.
+        status = {os.path.join(d, "prompt.md"): read_git_status(cmd, copy, name, d, flags)
+                  for name, d in find_cases(copy) if moved and name in picked}
         for prompt, (head, request) in texts.items():
             os.remove(prompt)
             with open(prompt, "w", encoding="utf-8", errors="surrogateescape") as f:
-                f.write(f"{head}\n{block}\n\n{request.lstrip()}")
-        check_received(cmd, arm, copy, block, case, flags)
+                f.write(f"{head}\n{with_status(block, status.get(prompt))}\n\n{request.lstrip()}")
+        case, prompt = next((name, os.path.join(d, "prompt.md")) for name, d in find_cases(copy) if name == picked[0])
+        check_received(cmd, arm, copy, with_status(block, status.get(prompt)), case, flags, moved)
         yield copy
 
 

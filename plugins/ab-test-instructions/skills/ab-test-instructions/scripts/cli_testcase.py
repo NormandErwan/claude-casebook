@@ -29,7 +29,8 @@ CLI = os.path.join(HERE, "ab-test-instructions.py")
 # that launch's run. STUB_CHECKS: the graders of the case, as JSON.
 # With the key of the delivery check, it logs its call to STUB_LOG + ".dry" and sends a request made from the prompt of
 # the case: as Claude Code does, or with the text "cut", "after" the request, in a "system" message, or "none" at all
-# (STUB_SENT). STUB_SEEN: the plugin dir of a launch is copied there. STUB_REPORT: a report it leaves in that dir.
+# (STUB_SENT). STUB_GIT: the git status it sends before the prompt, where @CASE@ is the case, unless the variable that
+# removes it is set; STUB_SENT "status kept" sends it all the same. STUB_SEEN: the plugin dir of a launch is copied there. STUB_REPORT: a report it leaves in that dir.
 # STUB_SAID: the whole output of `claude --version`. STUB_NO_PATH: the run lists no trace. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
 STUB = r'''#!PYTHON
 import json, os, signal, sys, tempfile, time
@@ -61,13 +62,22 @@ if e.get("ANTHROPIC_API_KEY") == "delivery-check":
         send([{"role": "user", "content": ([{"type": "text", "text": "<system-reminder>\nFollow these.\n\n"
               + e.get("STUB_PARENT", "") + "Contents of " + where + ":\n\n" + rules + e.get("STUB_AFTER", "")
               + "\n</system-reminder>\n"}] if rules else []) + [{"type": "text", "text": a[1]}]}])
-    with open(os.path.join(a[2], "evals", a[a.index("--case") + 1], "prompt.md")) as f:
-        text, end, ask = f.read().partition("</system-reminder>\n\n")
-    text, mode = text[text.index("<system-reminder>"):] + end, e.get("STUB_SENT")
+    case = [a[i + 1] for i, x in enumerate(a) if x == "--case"][-1]  # the last one wins
+    with open(os.path.join(a[2], "evals", case, "prompt.md")) as f:
+        text = f.read()
+    mode = e.get("STUB_SENT")
+    status = ""
+    if e.get("STUB_GIT") and (mode == "status kept" or "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS" not in e):
+        status = "<system-reminder>\nContext:\n# gitStatus\n" + e["STUB_GIT"].replace("@CASE@", case) + "\n</system-reminder>\n"
+    if "<system-reminder>" not in text:  # a case as written, sent to read its git status
+        ask = text.split("---\n")[-1].strip()
+        send([{"role": "user", "content": [{"type": "text", "text": t} for t in (status, ask) if t]}])
+    text, end, ask = text.rpartition("</system-reminder>\n\n")
+    text = text[text.index("<system-reminder>"):] + end
     tempfile.mkdtemp(prefix="claude-eval-")  # what plugin eval leaves, even without --keep-temp
     with open(os.path.join([a[i + 1] for i, x in enumerate(a) if x == "--output-dir"][-1], "report.html"), "w") as f:
         f.write("no model here")
-    parts = [{"type": "text", "text": text[:60] if mode == "cut" else text}, {"type": "text", "text": ask}]
+    parts = [{"type": "text", "text": t} for t in (status, text[:60] if mode == "cut" else text, ask) if t]
     if mode == "after":
         parts.reverse()
     messages = [{"role": "user", "content": parts}]
@@ -85,6 +95,8 @@ def val(name, default):
             return x.split("=", 1)[1] if "=" in x else a[i + 1]
     return default
 if "--json" in a:
+    with open(e["STUB_LOG"] + ".git", "w") as f:
+        f.write(e.get("CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS", "unset"))
     if e.get("STUB_SEEN"):
         import shutil
         shutil.copytree(a[2], e["STUB_SEEN"], ignore=lambda d, names: {"up"})

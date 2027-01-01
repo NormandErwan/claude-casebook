@@ -47,6 +47,10 @@ def granted(flags):
     return split_tools(parse_flags(flags).get("--allow-tools", []))
 
 
+def grants_bash(flags):
+    return any(t == "Bash" or t.startswith("Bash(") for t in granted(flags))
+
+
 def dollars(cmd, flags):
     """The value of --max-cost-usd."""
     given = parse_flags(flags).get("--max-cost-usd") or [""]

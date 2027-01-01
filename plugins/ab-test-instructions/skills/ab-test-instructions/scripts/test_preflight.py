@@ -181,7 +181,7 @@ class PreflightTest(Base):
         r = self.preflight("--model", "m")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("the agent receives the CLAUDE.md whole, before the request", r.stdout)
-        rendered, check = self.dry_runs()
+        rendered, _, check = self.dry_runs()
         self.assertEqual(rendered["args"][0], "-p")
         self.assertEqual(os.path.basename(check["args"][2]), "a-base")
         self.assertIn("m", check["args"])
@@ -190,7 +190,7 @@ class PreflightTest(Base):
         r = self.preflight(ANTHROPIC_AUTH_TOKEN="SECRET", CLAUDE_CODE_OAUTH_TOKEN="SECRET",
                            CLAUDE_CODE_USE_BEDROCK="1", HOME=self.p("home"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(len(self.dry_runs()), 2)
+        self.assertEqual(len(self.dry_runs()), 3)  # the rules, the git status, then the whole
         for check in self.dry_runs():
             self.assertNotIn("SECRET", check["env"].values())
             self.assertNotIn("CLAUDE_CODE_USE_BEDROCK", check["env"])
