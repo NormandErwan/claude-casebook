@@ -100,7 +100,8 @@ Run the steps in this order:
      - A regression check is the exception: its one run must pass.
      - These one or two runs show that the case can fail, not how often. Never report them as a measured
        gap, and leave them out of the series of step 5.
-   - The treatment pilot must show the rule loaded.
+   - The tested text must be shown to be loaded: a skill in the treatment pilot, a `CLAUDE.md` in the line
+     `the agent receives the CLAUDE.md whole` of `preflight`.
    - Read each pilot reply in full, in the trace whose path `preflight` prints (it shows only the last
      lines), and the files the run made, in `files/` beside it.
    - The reply or one of these files cites something the case did not give (a budget, a path, a tool

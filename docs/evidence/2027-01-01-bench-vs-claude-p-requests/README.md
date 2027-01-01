@@ -3,7 +3,7 @@
 **Status: done on 2027-01-01. The bench was then changed: it puts the text in the request (#139).**
 
 **Answer: the engine is the same. The bench delivered the `CLAUDE.md` differently, and this could be corrected without leaving it.** The bench is `ab-test-instructions`, which runs an agent on test cases with `claude plugin eval`. That command itself [runs each case as a `claude -p` child process](https://code.claude.com/docs/en/plugin-evals), in an isolated folder.
-Three differences could change how a rule is followed: the place of the text, the sentence around it, and its maximum length. All three come from the hook that shows the `CLAUDE.md`. They disappear when the text is put in the request of the case.
+Three differences could change how a rule is followed: the place of the text, the sentence around it, and its maximum length. All three came from the hook that showed the `CLAUDE.md`. They disappear when the text is put in the request of the case.
 
 ## What the model receives
 
@@ -19,7 +19,7 @@ Three differences could change how a rule is followed: the place of the text, th
 | "These instructions OVERRIDE any default behavior" | no | yes | yes |
 | The 9 tools | the same | the same | the same |
 
-- **The size limit belongs to hooks, not to a command.** Above [10,000 characters](https://code.claude.com/docs/en/hooks), Claude Code saves a hook's text to a file, and sends only the start and the path. The agent may open the file, but nothing asks it to. `claude -p` with the same hook cuts it too. The bench adds about 75 characters of its own, so the safe size is 9,900.
+- **The size limit belongs to hooks, not to a command.** Above [10,000 characters](https://code.claude.com/docs/en/hooks), Claude Code saves a hook's text to a file, and sends only the start and the path. The agent may open the file, but nothing asks it to. `claude -p` with the same hook cuts it too. The bench's hook added about 75 characters of its own.
 - **A real `CLAUDE.md` has no such limit.** Claude Code [warns from 40,000 characters](https://code.claude.com/docs/en/memory), with a context of 200,000 tokens, and skips a file over 4 MiB.
 - **The text in the request** sits between `<system-reminder>` tags, after the sentence that Claude Code writes itself. Claude Code then sends it as a separate block, as it does for the real file. This is observed, not documented: a later version may stop doing it.
 - **A real file cannot be passed to `plugin eval`.** It starts its child with `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, and with the user's settings only.
@@ -78,8 +78,8 @@ Two undated tests, of `write-hook` and `write-guide`, gave the skill in the prom
 ## What it does not prove
 
 - **Weakest point: this shows what is sent, not what it changes.** Only paid runs can say whether the place or the sentence makes a rule better followed. On the one rule tested so far, nothing changed.
-- One version of Claude Code, one model, one case. The next version may send something else: run `capture.sh` again.
+- One version of Claude Code, one model, one case. The next version may send something else, so `preflight` and `run` check it at each launch.
 
 ## To run it again
 
-`./capture.sh <new folder outside any scratchpad>` prints, for each way and size, what [`read-requests.py`](read-requests.py) finds in the requests. It needs the script of the bench as it was before the change: `BENCH=<ab-test-instructions.py of commit a1df11a>`. The current script does the check itself, in `preflight`.
+`./capture.sh <new folder outside any scratchpad>` prints, for each way and size, what [`read-requests.py`](read-requests.py) finds in the requests. It needs the script of the bench as it was before the change: `BENCH=<ab-test-instructions.py of commit a1df11a>`. The current script does the check itself, in `preflight` and `run`.

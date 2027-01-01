@@ -45,7 +45,7 @@ the notes of the GitHub Release once the marketplace lists the plugin.
 - `compare` refuses arms with different numbers of runs.
 - The agent now receives the tested `CLAUDE.md` like a real one: before the request, with the sentence that Claude Code adds, and whole.
   Until now, a text above 10,000 characters was cut, without a message. `preflight` and `run` check what the agent would receive,
-  at no cost, before they pay. Build your arms again: older ones are refused, and a result obtained before this version is not
+  at no cost, before they pay. Your own `~/.claude/CLAUDE.md` is left out of the test. Build your arms again: older ones are refused, and a result obtained before this version is not
   comparable. In `diff`, the text is now `claude-md.txt`, not `hooks/claude-md.txt`.
 - `run --ablation with-without` refuses an arm with a `CLAUDE.md`, because both sides would receive it. Build a second arm without
   `--claude-md` instead.
