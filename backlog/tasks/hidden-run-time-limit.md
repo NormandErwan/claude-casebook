@@ -6,5 +6,5 @@
 - **Next:** `claude plugin eval --help` (2.1.357) says runs are "already bounded by max_turns and timeout_seconds": check in the case format how `timeout_seconds` is set and that the agent does not see it.
 - **Done when:**
   - [ ] `run` no longer requires `--max-cost-usd`; each run is bounded by a time limit the agent does not see, or the owner's decision if `claude plugin eval` offers none
-  - [ ] `ab-test-instructions` `SKILL.md` steps 4-5 and its table match the script; `scripts/test_cli.py` passes; plugin version bumped
+  - [ ] `ab-test-instructions` `SKILL.md` steps 4-5 and its table match the script; the tests of `scripts/` pass; plugin version bumped
   - [ ] the 2026-11-23 new-preference row in NormandErwan/Claude reads `applied - NormandErwan/claude-casebook PR#<n>`
