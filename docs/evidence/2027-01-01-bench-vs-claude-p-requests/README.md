@@ -1,15 +1,15 @@
 # What differs between the bench and `claude -p`?
 
-**Status: free comparison done on 2027-01-01. The table of situations waits for the owner's agreement.**
+**Status: done on 2027-01-01. The bench was then changed: it puts the text in the request (#139).**
 
-**Answer: the engine is the same. The bench delivers the `CLAUDE.md` differently, and this can be corrected without leaving it.** The bench is `ab-test-instructions`, which runs an agent on test cases with `claude plugin eval`. That command itself [runs each case as a `claude -p` child process](https://code.claude.com/docs/en/plugin-evals), in an isolated folder.
+**Answer: the engine is the same. The bench delivered the `CLAUDE.md` differently, and this could be corrected without leaving it.** The bench is `ab-test-instructions`, which runs an agent on test cases with `claude plugin eval`. That command itself [runs each case as a `claude -p` child process](https://code.claude.com/docs/en/plugin-evals), in an isolated folder.
 Three differences could change how a rule is followed: the place of the text, the sentence around it, and its maximum length. All three come from the hook that shows the `CLAUDE.md`. They disappear when the text is put in the request of the case.
 
 ## What the model receives
 
 [`capture.sh`](capture.sh) saved the first request of each run, on Claude Code 2.1.358 and Haiku 5.5, with the same rules, case and tools. A stand-in server replaced the API: no model answered, and it cost nothing.
 
-| | Bench today (hook) | Bench, text in the request | `claude -p`, real `CLAUDE.md` |
+| | Bench before the change (hook) | Bench, text in the request | `claude -p`, real `CLAUDE.md` |
 |---|---|---|---|
 | Rules received, file of 8,969 characters | 154 of 154 | 154 of 154 | 154 of 154 |
 | Rules received, file of 19,989 characters | **33 of 344** | 344 of 344 | 344 of 344 |
@@ -41,18 +41,9 @@ Three differences could change how a rule is followed: the place of the text, th
 
 `claude -p` will change: `--bare`, which skips the `CLAUDE.md`, the hooks and the skills, ["will become the default for `-p` in a future release"](https://code.claude.com/docs/en/headless). A runner based on `claude -p` must then ask for them.
 
-## Which one to use (proposal)
+## Which one to use
 
-This supposes that the bench puts the `CLAUDE.md` in the request, which its script does not do yet. Several rows match -> take the lowest one.
-
-| To test | Use | What it cannot show | Evidence |
-|---|---|---|---|
-| A skill, or a plugin's hook | bench | the effect of the other skills and rules of a real project | the documented purpose of `plugin eval`; not compared here |
-| A `CLAUDE.md` rule, whatever the size of the file | bench | rules in subfolders, and probably in subagents | the same text received, this report. Same results: [40 of 40 both ways](../2026-12-31-real-claude-md/README.md), one clear rule, with the hook |
-| Project settings and project hooks, `CLAUDE.md` files in subfolders | `claude -p` | a person's answers during the session | the bench [does not load them](https://code.claude.com/docs/en/plugin-evals) |
-| A whole session: push, pull request, several turns | real session | a rate: each one is started and read by hand | not tested. On six one-request tasks, [16 sessions](../2026-12-24-eval-vs-sessions/README.md) agreed with the bench |
-
-`claude -p` has no isolation, repeats, grading or price limit for a series: a script must add them.
+The current table is in the skill, ["Which setup"](../../../plugins/ab-test-instructions/skills/ab-test-instructions/SKILL.md#which-setup). The owner agreed to it on 2027-01-01.
 
 ## Earlier conclusions that rest on `claude -p`
 
@@ -91,4 +82,4 @@ Two undated tests, of `write-hook` and `write-guide`, gave the skill in the prom
 
 ## To run it again
 
-`./capture.sh <new folder outside any scratchpad>` prints, for each way and size, what [`read-requests.py`](read-requests.py) finds in the requests.
+`./capture.sh <new folder outside any scratchpad>` prints, for each way and size, what [`read-requests.py`](read-requests.py) finds in the requests. It needs the script of the bench as it was before the change: `BENCH=<ab-test-instructions.py of commit a1df11a>`. The current script does the check itself, in `preflight`.

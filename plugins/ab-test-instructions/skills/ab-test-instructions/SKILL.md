@@ -182,8 +182,9 @@ Run the steps in this order:
 ## Scripts
 
 `scripts/ab-test-instructions.py` (Python 3, stdlib only; `scan` calls Betterleaks) runs steps 2-6 with
-`claude plugin eval`, for a `CLAUDE.md` rule or a skill. `plugin eval` never loads a `CLAUDE.md`, so an
-arm is a plugin dir whose `SessionStart` hook prints that arm's `CLAUDE.md`.
+`claude plugin eval`, for a `CLAUDE.md` rule or a skill. `plugin eval` never loads a `CLAUDE.md`, so each
+launch puts the arm's text before the request of every case, as Claude Code does with a real file. The
+request must be in `prompt.md` and not start with `/`.
 
 A refusal names its cause. `--help` gives the options and the layout of the traces.
 
@@ -192,7 +193,7 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 | 2 | `ab-test-instructions.py edit FILE OLD NEW` | derives the treatment text from the baseline; OLD must match exactly once |
 | 2 | `ab-test-instructions.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR` | builds each arm fresh; copies the skills without their own `evals/` |
 | 3 | `ab-test-instructions.py diff arms/<a> arms/<b> <path>...` | the arms differ, and only in the named paths |
-| 4 | `ab-test-instructions.py preflight arms/<name> <case> <case flags>` | free checks of the setup, then a 1-run pilot whose session must hold the arm's text and skills, and no foreign memory; a success writes the receipt `run` needs |
+| 4 | `ab-test-instructions.py preflight arms/<name> <case> <case flags>` | free checks of the setup, among them that the agent would receive the arm's `CLAUDE.md` whole and before the request, then a 1-run pilot whose session must hold the arm's skills and no foreign memory; a success writes the receipt `run` needs |
 | 4 | `ab-test-instructions.py grade GRADER.md OUT.json --pass DIR --fail DIR` | a check read by the judge, tried on stored replies whose verdict is known, one `.md` or `.txt` file each; lists the wrong verdicts, with no agent to pay for. `--judge-model` tries another judge |
 | 5 | `ab-test-instructions.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X --deciding CASE/CHECK` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, verdicts read again with Sonnet's, trace) |
 | 5 | `ab-test-instructions.py regrade <batch>/<name>.json --max-cost-usd X` | no FAIL, and no verdict of a deciding check, counted on the first judge's word alone: has Sonnet read those that `run` could not |
@@ -206,15 +207,16 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
   tool available". Read the "ungranted tool" column of the comparison before trusting a score.
 - `scripts/check-eval-launch.py` is the hook that blocks a paid `claude plugin eval` typed by hand.
   `--help`, `init` and `--max-cost-usd 0` pass; its header lists what it misses.
-- A hook-injected `CLAUDE.md` reproduced one arm of a known Haiku trigger test (19/30 vs 20/30)
-  and fell short on the other (17/30 vs 23/30). For a gap of a few runs, go on to the second look of step 5,
-  at 15 runs per arm.
-- On one clear `CLAUDE.md` rule, no gap was seen between the hook and the real file: on Haiku, 40 of 40 on the bench
-  and with `claude -p` (a gap of up to 9 points stays possible), 6 of 6 in real sessions
-  ([report](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md)).
-  Not known for a rule that the agent often forgets.
-- `claude -p` with a real `CLAUDE.md` -> run it outside the session's scratchpad: there, Claude Code does not load the
-  file and shows no message.
+### Which setup
+
+| To test | Use | What it cannot show | Evidence |
+|---|---|---|---|
+| A skill, or a plugin's hook | `ab-test-instructions.py` | the effect of a real project's other rules and skills | the documented purpose of `plugin eval` |
+| A `CLAUDE.md` rule | `ab-test-instructions.py` | rules in subfolders, `@file` imports, and probably what subagents receive | [same text received](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md) as from a real file. Same results with `claude -p` and in real sessions on [one clear rule](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md), shown by a hook; not tested on a rule that the agent often forgets |
+| Project settings or hooks, a `CLAUDE.md` in a subfolder | `claude -p`, outside any session's scratchpad: a `CLAUDE.md` is not loaded there, with no message | a rate, unless a script repeats and grades the runs | `plugin eval` loads none of them |
+| A whole session (push, pull request, several turns) | a real session | a rate | not tested |
+
+With `claude -p`, first ask it, with no tool, to list its instructions: the tested text must be there.
 
 ### Traces
 

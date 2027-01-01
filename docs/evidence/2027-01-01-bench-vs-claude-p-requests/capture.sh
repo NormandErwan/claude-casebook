@@ -7,7 +7,7 @@
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 earlier=$here/../2026-12-31-real-claude-md
-bench=$here/../../../plugins/ab-test-instructions/skills/ab-test-instructions/scripts/ab-test-instructions.py
+bench=${BENCH:?the ab-test-instructions.py of commit a1df11a, which shows the CLAUDE.md by a hook}
 work=$(realpath -m "$1"); case "$work/" in */scratchpad/*|*/.artifact-work/*) echo "refused: no CLAUDE.md is loaded under $work" >&2; exit 2;; esac
 parent=$work
 while [ "$parent" != / ]; do

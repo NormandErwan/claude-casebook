@@ -38,6 +38,9 @@ _spec.loader.exec_module(cli)
 # "split" makes it two votes to one; the arm's texts are copied to that dir. It answers only a launch
 # that grades stored replies. STUB_MUTE: a check it leaves without a vote. STUB_JUDGE_ERROR: the error of
 # that launch's run. STUB_CHECKS: the graders of the case, as JSON.
+# With the key of the free check, it logs its call to STUB_LOG + ".free" and sends a request made from the prompt of
+# the case: as Claude Code does, or with the text "cut", "after" the request, in a "system" message, or "none" at all
+# (STUB_SENT). STUB_SEEN: the plugin dir of a launch is copied there. STUB_REPORT: a report it leaves in that dir.
 # STUB_SAID: the whole output of `claude --version`. STUB_NO_PATH: the run lists no trace. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
 STUB = r'''#!PYTHON
 import json, os, signal, sys, tempfile, time
@@ -46,6 +49,27 @@ version = e.get("STUB_VERSION", "x")
 if sys.argv[1:] == ["--version"]:
     print(e.get("STUB_SAID", version + " (Claude Code)"))
     sys.exit()
+if e.get("ANTHROPIC_API_KEY") == "free-check":
+    import urllib.request
+    a = sys.argv[1:]
+    with open(e["STUB_LOG"] + ".free", "a") as f:
+        f.write(json.dumps({"args": a, "env": dict(e)}) + "\n")
+    with open(os.path.join(a[2], "evals", a[a.index("--case") + 1], "prompt.md")) as f:
+        text, end, ask = f.read().partition("</system-reminder>\n\n")
+    text, mode = text[text.index("<system-reminder>"):] + end, e.get("STUB_SENT")
+    parts = [{"type": "text", "text": text[:60] if mode == "cut" else text}, {"type": "text", "text": ask}]
+    if mode == "after":
+        parts.reverse()
+    messages = [{"role": "user", "content": parts}]
+    if mode == "system":
+        messages = [{"role": "system", "content": text}, {"role": "user", "content": ask}]
+    if mode != "none":
+        try:
+            urllib.request.build_opener(urllib.request.ProxyHandler({})).open(urllib.request.Request(
+                e["ANTHROPIC_BASE_URL"] + "/v1/messages?beta=true", json.dumps({"messages": messages}).encode()))
+        except OSError:
+            pass
+    sys.exit(1)
 with open(e["STUB_LOG"], "a") as f:
     f.write(json.dumps(sys.argv[1:]) + "\n")
 a = sys.argv[1:]
@@ -55,6 +79,13 @@ def val(name, default):
             return x.split("=", 1)[1] if "=" in x else a[i + 1]
     return default
 if "--json" in a:
+    if e.get("STUB_SEEN"):
+        import shutil
+        shutil.copytree(a[2], e["STUB_SEEN"])
+    if e.get("STUB_REPORT"):
+        os.makedirs(os.path.join(a[2], "evals", "results", "t1"))
+        with open(os.path.join(a[2], "evals", "results", "t1", "report.html"), "w") as f:
+            f.write(e["STUB_REPORT"])
     root = tempfile.mkdtemp(prefix=e.get("STUB_PREFIX", "claude-eval-"))
     os.makedirs(os.path.join(root, "out"))
     trace = os.path.join(root, "out", "trace.jsonl")
@@ -171,6 +202,7 @@ class Base(unittest.TestCase):
         write(self.p("skills/beta/SKILL.md"), "---\nname: beta\n---\nB\n")
         write(self.p("base.md"), "# Rules\n\n- Reply in French.\n- Reply in French.\n- Be brief.\n")
         write(self.p("evals/c1/case.yaml"), 'schema_version: "1.0"\nname: "c1"\n')
+        write(self.p("evals/c1/prompt.md"), "---\nmax_turns: 3\n---\n\nRename the column.\n")
 
     def p(self, rel):
         return os.path.join(self.t, rel)
@@ -196,8 +228,7 @@ class Base(unittest.TestCase):
     def pilot(self, *flags, name="a-base", **env):
         """A successful preflight of the arm; the call log then starts empty."""
         arm = self.p(name)
-        ev = [{"subtype": "hook_response", "output": read(os.path.join(arm, "hooks", "claude-md.txt"))},
-              {"subtype": "init", "cwd": "@ROOT@/home/cwd",
+        ev = [{"subtype": "init", "cwd": "@ROOT@/home/cwd",
                "skills": [f"{name}:{s}" for s in os.listdir(os.path.join(arm, "skills"))]}]
         write(self.p("pilot.jsonl"), "".join(json.dumps(e) + "\n" for e in ev))
         r = self.ok("preflight", arm, "c1", *flags, STUB_EVENTS=self.p("pilot.jsonl"), **env)
@@ -228,12 +259,9 @@ class AbTest(Base):
     def test_build_layout(self):
         self.build("a-base")
         self.assertTrue(os.path.isfile(self.p("a-base/skills/alpha/SKILL.md")))
-        hook = read(self.p("a-base/hooks/claude-md.txt"))
-        self.assertEqual(hook, cli.HEADER + read(self.p("base.md")))
+        self.assertEqual(read(self.p("a-base/claude-md.txt")), read(self.p("base.md")))
+        self.assertFalse(os.path.exists(self.p("a-base/hooks")))
         self.assertIn('"name": "a-base"', read(self.p("a-base/.claude-plugin/plugin.json")))
-        hooks = json.loads(read(self.p("a-base/hooks/hooks.json")))
-        cmd = hooks["hooks"]["SessionStart"][0]["hooks"][0]["command"]
-        self.assertEqual(cmd, 'cat "${CLAUDE_PLUGIN_ROOT}/hooks/claude-md.txt"')
         self.assertTrue(os.path.isfile(self.p("a-base/evals/c1/case.yaml")))
 
     def test_build_refuses_existing_out(self):
@@ -287,11 +315,11 @@ class AbTest(Base):
         shutil.copy(self.p("base.md"), self.p("new.md"))
         self.ok("edit", self.p("new.md"), "- Be brief.", "- Be thorough.")
         self.build("a-new", "new.md")
-        self.ok("diff", self.p("a-base"), self.p("a-new"), "hooks/claude-md.txt")
+        self.ok("diff", self.p("a-base"), self.p("a-new"), "claude-md.txt")
         self.refused("diff", self.p("a-base"), self.p("a-new"), "skills")
         shutil.rmtree(self.p("a-new/skills/beta"))
-        self.refused("diff", self.p("a-base"), self.p("a-new"), "hooks/claude-md.txt")
-        self.ok("diff", self.p("a-base"), self.p("a-new"), "hooks/claude-md.txt", "skills/beta")
+        self.refused("diff", self.p("a-base"), self.p("a-new"), "claude-md.txt")
+        self.ok("diff", self.p("a-base"), self.p("a-new"), "claude-md.txt", "skills/beta")
 
     def test_diff_arm_name_prefix(self):
         self.build("a-base")
@@ -335,7 +363,7 @@ class AbTest(Base):
                     "--max-cost-usd", "2", "--runs", "1", "--expect-runs", "1", STUB_RC="3")
         self.assertEqual(r.returncode, 3, r.stderr)  # plugin eval's code
         (args,) = self.claude_calls()
-        self.assertEqual(args[:3], ["plugin", "eval", self.p("a-base")])
+        self.assertEqual((args[:2], os.path.basename(args[2])), (["plugin", "eval"], "a-base"))
         self.assertEqual(args[3:], ["--allow-tools", "Write", "Edit", "--max-cost-usd", "2",
                                     "--runs", "1", "--ablation", "none", "--keep-temp", "--trust-plugin",
                                     "--no-publish", "--json", out])
@@ -345,6 +373,34 @@ class AbTest(Base):
         self.assertEqual(row["trace"], os.path.join(self.kept("run"), "trace.jsonl"))
         self.assertIn('"a:alpha"', read(row["trace"]))
         self.assertEqual(os.listdir(self.tmp), [], "kept temp dir not removed")
+
+    def test_run_puts_claude_md_before_the_request(self):
+        self.build("a-base")
+        self.pilot()
+        self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_SEEN=self.p("seen"))
+        self.assertEqual(read(self.p("seen/evals/c1/prompt.md")),
+                         "---\nmax_turns: 3\n---\n\n<system-reminder>\n" + cli.INTRO + read(self.p("base.md"))
+                         + "</system-reminder>\n\nRename the column.\n")
+        self.assertFalse(os.path.exists(self.p("seen/claude-md.txt")))
+        self.assertTrue(os.path.isfile(self.p("seen/skills/alpha/SKILL.md")))
+        self.assertEqual(read(self.p("a-base/evals/c1/prompt.md")), read(self.p("evals/c1/prompt.md")))
+        self.assertEqual(os.listdir(self.tmp), [], "temp dir not removed")
+
+    def test_claude_md_before_a_prompt_with_windows_line_endings(self):
+        self.build("a-base")
+        with open(self.p("a-base/evals/c1/prompt.md"), "wb") as f:
+            f.write(b"\xef\xbb\xbf---\r\nmax_turns: 3\r\n---\r\n\r\nRename it.\r\n")
+        self.pilot()
+        self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_SEEN=self.p("seen"))
+        sent = read(self.p("seen/evals/c1/prompt.md"))
+        self.assertTrue(sent.startswith("---\nmax_turns: 3\n---\n\n<system-reminder>\n"), sent[:80])
+        self.assertTrue(sent.endswith("</system-reminder>\n\nRename it.\n"), sent[-80:])
+
+    def test_run_keeps_the_report_of_plugin_eval(self):
+        self.build("a-base")
+        self.pilot()
+        self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_REPORT="<html>")
+        self.assertEqual(read(self.p("a-base/evals/results/t1/report.html")), "<html>")
 
     # traces
 
@@ -693,6 +749,7 @@ class AbTest(Base):
 
     def two_cases(self):
         write(self.p("evals/c2/case.yaml"), 'schema_version: "1.0"\nname: "c2"\n')
+        write(self.p("evals/c2/prompt.md"), "Drop the column.\n")
         self.build("a-base")
         self.pilot()
 
@@ -1121,14 +1178,11 @@ class PreflightTest(Base):
         super().setUp()
         self.build("a-base")
         self.arm = self.p("a-base")
-        self.rules = read(self.p("a-base/hooks/claude-md.txt"))
         self.reply = "\n".join(f"line {i}." for i in range(1, 21))
 
-    def events(self, hook=None, skills=("alpha", "beta"), memory="@ROOT@/memory",
+    def events(self, skills=("alpha", "beta"), memory="@ROOT@/memory",
                denials=(), ungranted=False, readonly=False):
-        ev = [{"type": "system", "subtype": "hook_response",
-               "output": self.rules if hook is None else hook},
-              {"type": "system", "subtype": "init",
+        ev = [{"type": "system", "subtype": "init",
                "skills": [f"a-base:{s}" for s in skills] + ["other:x"],
                "memory_paths": {"auto": memory}, "cwd": "@ROOT@/home/cwd"}]
         if ungranted:
@@ -1279,9 +1333,60 @@ class PreflightTest(Base):
     def test_load_warning(self):
         self.assert_fails(self.preflight(STUB_LOAD="⚠ c1: tool Bash not granted"), "load check")
 
-    def test_claude_md_not_whole(self):
-        r = self.preflight(events=self.events(hook=self.rules.splitlines()[0]))
-        self.assert_fails(r, "not in SessionStart hook output")
+    def free_checks(self):
+        path = self.log + ".free"
+        return [json.loads(l) for l in read(path).splitlines()] if os.path.exists(path) else []
+
+    def test_claude_md_reaches_the_agent(self):
+        r = self.preflight("--model", "m")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("the agent receives the CLAUDE.md whole, before the request", r.stdout)
+        (check,) = self.free_checks()
+        self.assertEqual(os.path.basename(check["args"][2]), "a-base")
+        self.assertIn("m", check["args"])
+
+    def test_free_check_has_no_credential(self):
+        r = self.preflight(ANTHROPIC_AUTH_TOKEN="SECRET", CLAUDE_CODE_OAUTH_TOKEN="SECRET",
+                           CLAUDE_CODE_USE_BEDROCK="1", HOME=self.p("home"))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        (check,) = self.free_checks()
+        self.assertNotIn("SECRET", check["env"].values())
+        self.assertNotIn("CLAUDE_CODE_USE_BEDROCK", check["env"])
+        self.assertTrue(check["env"]["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1:"))
+        self.assertNotEqual(check["env"]["HOME"], self.p("home"))
+
+    def test_claude_md_not_received_stops_before_paying(self):
+        for how, why in (("cut", "not whole"), ("after", "after the request"), ("system", "in a system message"),
+                         ("none", "sent no request")):
+            with self.subTest(how):
+                if os.path.exists(self.log):
+                    os.remove(self.log)
+                self.assert_fails(self.preflight(STUB_SENT=how), why)
+                self.assertEqual([c for c in self.claude_calls() if "--json" in c], [])
+
+    def test_no_free_check_without_claude_md(self):
+        self.ok("build", "--out", self.p("bare"), "--evals", self.p("evals"))
+        self.ok("preflight", self.p("bare"), "c1", STUB_EVENTS=self.events())
+        self.assertEqual(self.free_checks(), [])
+        self.assertEqual({c[2] for c in self.claude_calls()}, {self.p("bare")})
+
+    def test_request_that_cannot_follow_a_claude_md(self):
+        for text, why in (("---\nmax_turns: 3\n---\n/deploy now\n", "starts with /"), ("---\nmax_turns: 3\n---\n", "no request"),
+                          (None, "no request")):
+            with self.subTest(text):
+                path = self.p("a-base/evals/c1/prompt.md")
+                if text is None:
+                    os.remove(path)
+                else:
+                    write(path, text)
+                self.assert_fails(self.preflight(), why)
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_history_warns(self):
+        write(self.p("a-base/evals/c1/case.yaml"), 'name: "c1"\ncontext:\n  history_file: turns.jsonl\n')
+        r = self.preflight()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("WARNING c1 resumes a conversation", r.stderr)
 
     def test_skill_missing(self):
         self.assert_fails(self.preflight(events=self.events(skills=["alpha"])), "['beta']")

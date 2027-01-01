@@ -66,7 +66,7 @@ The folder of those runs was not recorded, so this is not proven.
 ## What it means
 
 - **For this clear rule, the result of the bench held with the real file.** That makes it likely for other clear rules, but only this one was tested here. The missing "OVERRIDE" sentence made no visible difference, even when the request pulled against the rule.
-- **`claude -p` is not unreliable by nature.** Run outside a scratchpad, it agrees with the bench here. When to use which is the task [`choose-runner-by-situation`](../../../backlog/tasks/choose-runner-by-situation.md).
+- **`claude -p` is not unreliable by nature.** Run outside a scratchpad, it agrees with the bench here. When to use which: ["Which setup"](../../../plugins/ab-test-instructions/skills/ab-test-instructions/SKILL.md#which-setup) of the skill.
 
 ## What it does not prove
 

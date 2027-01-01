@@ -1,6 +1,6 @@
 # release-sharper-bench: Release the next version of the bench
 - **Status:** ready
-- **Blocked by:** outcome-labelled-cases, choose-runner-by-situation
+- **Blocked by:** outcome-labelled-cases
 - **Cost:** high
 - **Gain:** high
 - **Context:** any change of text voids the pilots, so the four cases that fail without the plugin (R1, R2, R5, R6) run once, on the final text. The measures of the plan may change that text: they come first.

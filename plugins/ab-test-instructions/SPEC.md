@@ -154,7 +154,7 @@ stops a commit.
 | R3.5 | ask for the skill by name when it did not load | visible at once | the skills listed per run by `run` |
 | R3.6 | do not reuse the skill's own example | seen once, with no effect on the result | review of each new case |
 | R3.7 | more runs when the gap is small | narrow, no incident | the owner, on the result |
-| R3.8 | run `claude -p` with a real `CLAUDE.md` outside the session's scratchpad, where the file is not loaded | probable cause of 6 failed runs ([report](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md)); no case yet: `plugin eval` cannot start `claude -p` | the owner, on the next test that uses `claude -p` |
+| R3.8 | test a `CLAUDE.md` rule with the bench; use `claude -p`, outside the session's scratchpad, only for what `plugin eval` does not load, and check first that the text arrived | the bench sends the text like a real file ([report](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md)), checked by `preflight` ([tests][cli]); in a scratchpad, the file is not loaded ([report](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md)). No case: `plugin eval` cannot start `claude -p` | the owner, on the next test that uses `claude -p` |
 | R3.9 | fix the deciding checks, the two looks (5 then 15 runs per arm) and their thresholds before the first run | no case yet: whether an agent does it without the plugin is not known | the owner, on the next test plan: it fails if one of them is missing |
 | R3.10 | stop at 5 runs per arm only at p < 0.01, else conclude at 15 at p < 0.05, as `compare` says; the 10 runs between go in two launches of 5 | same as R3.9; the counts and the p-value are the script's ([`SeriesTest`][cli]) | the owner, on the next result: it fails if a gap is called real against `compare`, if a run is added after 15, or if the 10 runs went in one launch |
 | R3.11 | no gap seen is not "the same" | same as R3.9 | the owner, on the next result without a gap |
@@ -199,6 +199,7 @@ of NormandErwan/Claude (NC), and a [note on 15 avoidable errors](https://github.
 | I18 | Cost underestimated | CC 2026-12-23 | A cost was estimated from another setup, about a third of the real one | none: task `print-eval-estimate` |
 | I19 | No control case | CC 2026-12-21 | A rule adding a question was tested only where it applies; another skill's existing case caught it firing elsewhere | R3 Honest reading of a pass |
 | I20 | Launch without announcement | CC 2026-12-27 | Asked for a test with the model and the runs per version, an agent launched the pilots and the series before the owner had seen the plan | R5 Announced launch |
+| I21 | Text cut without a message | #137 | A `CLAUDE.md` of 19,700 characters was cut by Claude Code, and the bench said that it had reached the session whole: 4 pilots lost, $0.13 | R11 Checked paid runs |
 
 ## Tech stack and commands
 
@@ -256,6 +257,8 @@ Reports on the bench itself:
 | [2026-12-29-evidence-threshold](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-evidence-threshold/README.md) | How many runs does a comparison need, and when is a gap real? |
 | [2026-12-29-grade-trial](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-29-grade-trial/README.md) | Does the judge give back its stored verdicts when it reads a reply again? |
 | [2026-12-30-stronger-judge](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-30-stronger-judge/README.md) | Is a stronger judge than Haiku worth its price? |
+| [2026-12-31-real-claude-md](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md) | Does a rule work the same on the bench and in a real `CLAUDE.md`? |
+| [2027-01-01-bench-vs-claude-p-requests](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md) | Does the agent receive the same text on the bench and from a real `CLAUDE.md`? |
 | [2026-12-31-could-the-agent-do-it](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-could-the-agent-do-it/README.md) | Does Opus see without help that a case forbids something the agent could not do? |
 
 ## Code style

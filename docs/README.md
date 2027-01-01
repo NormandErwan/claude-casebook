@@ -160,7 +160,9 @@ A driving test says something about real roads, but it is not the road. There ar
 - **`claude -p`** runs one request without the interface. It reads the real `CLAUDE.md`, so it looks like the faithful choice.
 - **`claude plugin eval`** is Claude Code's own test command. It isolates and grades each run, but it never loads a `CLAUDE.md`.
 
-The bench uses the second one and fills the gap: a hook, a command that runs by itself at the start of the session, shows the agent the text of the `CLAUDE.md`.
+The bench uses the second one and fills the gap: it puts the text of the `CLAUDE.md` before the request, as Claude Code does with a real file. The agent then [receives the same text, at the same place](evidence/2027-01-01-bench-vs-claude-p-requests/README.md).
+
+The comparisons below are older. They used a hook, a command that runs by itself at the start of the session, which showed the text after the request and without Claude Code's sentence "These instructions OVERRIDE any default behavior".
 
 **We compared all three on a real `CLAUDE.md` rule.** The rule asks to start the name of a dated note with its date. [Two tasks](https://github.com/NormandErwan/Claude/blob/main/docs/evidence/dated-notes/ab-2026-11-27/README.md) called for it, on Sonnet 5.5, with the same rule text:
 
@@ -237,7 +239,7 @@ Within these limits, the bench did one job well in our tests: showing that a beh
 - **Few cases.** The main result rests on three cases of one skill, each written for the rule it lost. A fault that no case targets would go unseen.
 - **Two of these three requests push against the rule.** One, for instance, tells the agent to commit on the assigned branch. With a neutral request, Opus might follow the rule unaided more often.
 - **Only large losses were tested.** The vague wordings were hand-picked, on two rules and one model, and were followed about half the time or less. A rule that loses only a little of its effect is harder to notice.
-- **Mostly skills.** For `CLAUDE.md` rules, we have only tests on one made-up shop with and without the rule. The bench also shows the agent a `CLAUDE.md` as a message at the start of the session, not as the real file. [On three tasks](#does-it-predict-real-sessions), the bench still gave the same result as real sessions, which read the real file. All three had a rule that was always followed; it may differ on others.
+- **Mostly skills.** For `CLAUDE.md` rules, we have only tests on one made-up shop with and without the rule. The bench also gives the agent the text of a `CLAUDE.md`, not the real file: no import, no file in a subfolder. [On three tasks](#does-it-predict-real-sessions), the bench still gave the same result as real sessions, which read the real file. All three had a rule that was always followed; it may differ on others.
 - **Only Claude models.** The agent, the judge and the stronger model that checked the judge may share a blind spot. Checks made by a script do not have this problem.
 - **We tested our own tool.** The project wrote the cases, the checks and the reports. The full records of the runs are private; most verdicts are [published](#the-judges-errors).
 - **Linux only.** macOS and Windows are untested.

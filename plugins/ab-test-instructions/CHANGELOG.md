@@ -43,8 +43,13 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   left of `--max-cost-usd`. `--second-judge` names another model, or `none`. After another judge than Haiku, nothing is read
   again unless you name the second one.
 - `compare` refuses arms with different numbers of runs.
-- The skill no longer sends you to `claude -p` to test a real `CLAUDE.md`: on a clear rule, the bench gave the same result as the real
-  file. If you do use `claude -p`, the skill warns that a `CLAUDE.md` in a session's scratchpad is not loaded.
+- The agent now receives the tested `CLAUDE.md` like a real one: before the request, with the sentence that Claude Code adds, and whole.
+  Until now, a text of 10,000 characters or more was cut, without a message. `preflight` checks what the agent would receive,
+  at no cost, before the paid pilot. Build your arms again: a result obtained before this version is not comparable. In `diff`,
+  the text is now `claude-md.txt`, not `hooks/claude-md.txt`.
+- A case tested with a `CLAUDE.md` needs its request in `prompt.md`, not starting with `/`.
+- The skill no longer sends you to `claude -p` to test a real `CLAUDE.md`. It keeps it for project settings, project hooks and a `CLAUDE.md` in
+  a subfolder, and warns that a `CLAUDE.md` in a session's scratchpad is not loaded.
 - One or two runs without the change no longer count as a measured gap: they only show that the case can fail.
 
 ## [0.15.0] - 2026-12-27
