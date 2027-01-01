@@ -1,6 +1,6 @@
 # Test plan: do the bench and a real `CLAUDE.md` agree on a vague rule?
 
-**Status: first calibration of 2026-12-31 void since the bench changed (#139). Step 1 of the [revised plan](#revised-plan-2027-01-01) is done: [B1 and B2 are kept](#two-vague-texts-kept). The series waits for its own go-ahead.**
+**Status: first calibration of 2026-12-31 void since the bench changed (#139). Step 1 of the [revised plan](#revised-plan-2027-01-01) is done: [B1 and B2 are kept](#two-vague-texts-kept). The series is agreed by the owner.**
 
 The [comparison on a clear rule](../2026-12-31-real-claude-md/README.md) could not show a small gap, because its rule was always followed. This test takes rules already known to be followed about half the time,
 two vague wordings of the skill `backlog`, and puts the text of that skill in a `CLAUDE.md`. The idea is the owner's.
@@ -131,7 +131,8 @@ Both pass 3 to 7 times of 10, so the series uses them, 100 runs each way for eac
 | A3: "Check the main conventions with the user if there is any doubt, starting from the default block." | 0 of 5 | creates the backlog "with the default conventions" |
 
 - **Neither the case nor the place of the rule prevents it from being followed:** the clear wording works at the same place, among the same 140 lines.
-- **Probably the condition lets the agent out.** The text gives it reasons to have no doubt: a complete default block, "New tasks: add without asking", "no preference -> defaults". The traces hold no reasoning, and the two wordings differ by more than this condition, so this part is a reading.
+- **The words "if there is any doubt" are enough.** A2 is A3 without them, and is followed 5 times of 5 ([below](#a-second-vague-rule-a2-and-a4)).
+- **Probably they let the agent out.** The text gives it reasons to have no doubt: a complete default block, "New tasks: add without asking", "no preference -> defaults". The traces hold no reasoning, so this part is a reading.
 - **Not explained:** in the skill, Sonnet follows A3 29 times of 50. There, it opens the page on first use just before it writes the backlog, which may help a vague rule.
 
 Step 1 took 46 runs and $0.21 in all, one run more than agreed at first.
@@ -142,9 +143,23 @@ Agreed by the owner on 2027-01-01, before these runs. B1 and B2 bear on one rule
 
 - **Wordings**, both tried in the skill with Sonnet, where the agent asked 5 times of 5: A4, "Preferably check the main conventions with the user"; A2, "Check the main conventions with the user".
 - **Runs:** one pilot and 5 runs each on Haiku 5.5, then 5 more of a wording followed 1 to 4 times of 5. 22 runs at most, about $0.08.
+- **Result: none is kept.** A4 is followed 0 times of 5, A2 5 of 5, so no run was added (12 runs in all). The series uses B1 and B2.
 - **A wording is kept** if it passes 3 to 7 times of the 10, and replaces B2 in the series. Both are -> the one closest to 5 of 10; on a tie, A4. None is -> the series uses B1 and B2.
 
-### Step 2: series, with its own go-ahead, 575 runs at most, about $3.10, stop at $4.50
+#### Four more wordings, A6 to A9
+
+Asked by the owner on 2027-01-01, written before these runs. Each is A2 with a few words that leave some room, between "if there is any doubt" (0 of 5) and nothing (5 of 5):
+
+| | Words |
+|---|---|
+| A6 | "**Try to** check the main conventions with the user" |
+| A7 | "Check the main conventions with the user **if possible**" |
+| A8 | "Check the main conventions with the user **when useful**" |
+| A9 | "Check the main conventions with the user **unless the defaults clearly fit**" |
+
+Same steps and same rule as for A2 and A4: one pilot and 5 runs each, then 5 more of a wording followed 1 to 4 times of 5, for two wordings at most, those closest to half first. 34 runs at most, about $0.12.
+
+### Step 2: series, agreed by the owner on 2027-01-01, 575 runs at most, about $3.10, stop at $4.50
 
 | | Runs each way | Total | Price |
 |---|---|---|---|
@@ -170,6 +185,7 @@ Agreed by the owner on 2027-01-01, before these runs. B1 and B2 bear on one rule
 - **15 points is a choice, not a standard.** It is about the smallest limit that 200 runs each way can usually confirm.
 - **Each vague rule is also given alone,** since two opposite gaps would cancel out. Alone, its interval is about 14 points wide on each side.
 - **Rules 0 % -> 100 %:** 20 of 20 both ways leaves a gap of up to 16 points possible per text. A way that gives less than 18 of 20 with the clear rule, or more than 2 of 20 without it, is read run by run before any conclusion. The 18 and 2 are arbitrary.
-- No run is added after a result is seen.
+- No run is added after a result is seen. A run that ends in an error, or without the `CLAUDE.md` loaded, is left out, counted in the report, and not replaced.
+- [`run-series.py`](run-series.py) launches, [`analyse.py`](analyse.py) counts. Both were committed before the first run of the series.
 
 **Weakest point:** one model, and at most three rules, two of them from the same skill.

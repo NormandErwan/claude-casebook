@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn the skill backlog 0.6.0 into one CLAUDE.md per case: claude-md/{a2,a3,a4,b1,b2}.md with a vague rule,
+"""Turn the skill backlog 0.6.0 into one CLAUDE.md per case: claude-md/{a2,a3,a4,a6,a7,a8,a9,b1,b2}.md with a vague rule,
 {a3,b1}-good.md with the clear one, b-without.md with none.
 
 Whole sections of SKILL.md and of its references/ files. Only what speaks of a skill or of its files changes.
@@ -54,6 +54,10 @@ def vague_a(start):
 A2 = vague_a("Check the main conventions with the user")
 A3 = vague_a("Check the main conventions with the user if there is any doubt")
 A4 = vague_a("Preferably check the main conventions with the user")
+A6 = vague_a("Try to check the main conventions with the user")
+A7 = vague_a("Check the main conventions with the user if possible")
+A8 = vague_a("Check the main conventions with the user when useful")
+A9 = vague_a("Check the main conventions with the user unless the defaults clearly fit")
 CLEAR = "- `Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line."
 RED_FLAG = "- Following a `Next` that a `Done when` criterion rules out."
 VAGUE_FLAG = "- Following `Next` without looking at `Done when`."
@@ -87,7 +91,7 @@ def without_dead_pointers(text, kept):
     return "".join(b for b in blocks if not any(b.rstrip().endswith(end) and title not in kept for end, title in index.items()))
 
 
-for name, outputs in (("a3", {"a3-good": (), "a2": A2, "a3": A3, "a4": A4}),
+for name, outputs in (("a3", {"a3-good": (), "a2": A2, "a3": A3, "a4": A4, "a6": A6, "a7": A7, "a8": A8, "a9": A9}),
                       ("b1", {"b1-good": (), "b1": B1, "b2": B2, "b-without": WITHOUT})):
     parts = [text for title, text in sections(body) if title in KEEP[name]]
     if len(parts) != len(KEEP[name]):

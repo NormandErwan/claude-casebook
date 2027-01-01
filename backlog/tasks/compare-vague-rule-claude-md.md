@@ -7,7 +7,7 @@
   - Since #139, the bench puts the `CLAUDE.md` in the request, whole, instead of showing it by a hook ([why](../../docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md)). The calibration of 2026-12-31 (B1 followed 5 times of 10 on Haiku) used the hook, so it no longer counts.
   - Owner, 2027-01-01: include rules that go from 0 % to 100 % of runs, and rules followed about 50 % of the time.
   - A script can decide from the files left: no `BACKLOG.md` created for A3; the README links the note and does not summarize it for B1. On earlier runs, such checks gave the reader's verdict 119 times of 120.
-- **Next:** once the owner agrees, run step 2 of the [plan](../../docs/evidence/2026-12-31-vague-rule-claude-md/test-plan.md#step-2-series-with-its-own-go-ahead) with B1 and B2, followed 4 and 3 times of 10. First have `run-claude-p.sh` set `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, and build the arms again.
+- **Next:** once the owner agrees, run step 2 of the [plan](../../docs/evidence/2026-12-31-vague-rule-claude-md/test-plan.md#step-2-series-agreed-by-the-owner-on-2027-01-01-575-runs-at-most-about-310-stop-at-450) with B1 and B2, followed 4 and 3 times of 10. First have `run-claude-p.sh` set `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, and build the arms again.
 - **Ruled out:**
   - 100 runs each way on B1 alone -> replaced before launch: its calibration used the hook, and nothing said how often the case passes with no rule.
   - A3 on Haiku, text in the request -> 0 of 5, as with the hook ([why](../../docs/evidence/2026-12-31-vague-rule-claude-md/test-plan.md#why-a3-fails)).
