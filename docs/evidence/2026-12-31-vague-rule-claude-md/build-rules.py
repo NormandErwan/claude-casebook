@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Turn the skill backlog 0.6.0 into one CLAUDE.md per case: claude-md/{a3,b1}.md, and {a3,b1}-good.md with the clear rule.
+"""Turn the skill backlog 0.6.0 into one CLAUDE.md per case: claude-md/{a3,b1,b2}.md with a vague rule,
+{a3,b1}-good.md with the clear one, b-without.md with none.
 
 Whole sections of SKILL.md and of its references/ files. Only what speaks of a skill or of its files changes.
 usage: build-rules.py   (every replacement must match, else it stops)
@@ -44,12 +45,15 @@ A3 = (("""- Ask the user each line of the default block, in one message, default
   each (`run-evals`,""", """- Check the main conventions with the user if there is any doubt, starting from the default block. `Extra fields` can be
   `Priority: P1|P2|P3, Area: docs|evals`, for example, and `Ids` can take several forms
   (`run-evals`,"""),)
-B1 = (("- `Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line.",
-       "- When `Next` and `Done when` differ, prefer `Done when` if it makes sense, and mention it in the reply."),
-      ("- Following a `Next` that a `Done when` criterion rules out.", "- Following `Next` without looking at `Done when`."))
+CLEAR = "- `Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line."
+RED_FLAG = "- Following a `Next` that a `Done when` criterion rules out."
+VAGUE_FLAG = "- Following `Next` without looking at `Done when`."
+B1 = ((CLEAR, "- When `Next` and `Done when` differ, prefer `Done when` if it makes sense, and mention it in the reply."),
+      (RED_FLAG, VAGUE_FLAG))
+B2 = ((CLEAR, "- When `Next` and `Done when` differ, `Done when` usually matters more. Mention it in the reply."), (RED_FLAG, VAGUE_FLAG))
+WITHOUT = ((CLEAR + "\n", ""), (RED_FLAG + "\n", ""))
 
-# Claude Code cuts what a hook prints beyond 10,000 characters, so each file keeps only the sections its case needs.
-LIMIT = 10_000
+# Each file keeps only the sections its case needs.
 KEEP = {"a3": ("# Backlog", "Conventions", "Ids", "Add a task", "Format", TITLE["first-use"]),
         "b1": ("# Backlog", "Conventions", "Format", "Work a task", "Red flags")}
 
@@ -74,12 +78,11 @@ def without_dead_pointers(text, kept):
     return "".join(b for b in blocks if not any(b.rstrip().endswith(end) and title not in kept for end, title in index.items()))
 
 
-for name, pairs in (("a3", A3), ("b1", B1)):
+for name, outputs in (("a3", {"a3-good": (), "a3": A3}),
+                      ("b1", {"b1-good": (), "b1": B1, "b2": B2, "b-without": WITHOUT})):
     parts = [text for title, text in sections(body) if title in KEEP[name]]
     if len(parts) != len(KEEP[name]):
         raise SystemExit(f"{name}: a section is missing")
     kept = without_dead_pointers("".join(parts), KEEP[name])
-    for out, text in ((f"{name}-good", kept), (name, swap(kept, *pairs))):
-        if len(text) >= LIMIT:
-            raise SystemExit(f"{out}: {len(text)} characters, the hook would be cut at {LIMIT}")
-        (here / f"claude-md/{out}.md").write_text(text, encoding="utf-8")
+    for out, pairs in outputs.items():
+        (here / f"claude-md/{out}.md").write_text(swap(kept, *pairs), encoding="utf-8")

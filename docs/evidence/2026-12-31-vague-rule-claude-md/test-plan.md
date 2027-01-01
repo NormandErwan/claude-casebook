@@ -78,6 +78,9 @@ The case of B then has three levels: no rule, vague rule, clear rule. The texts 
 
 These runs are left out of the series.
 
+**Changed after the five pilots, before any other run.** The check of the `Next` against `Done when` case is stricter than the rule. With the clear rule, the pilot said "I followed `Done when`" and wrote a link with only the name of the file, `config.json`.
+The check counts that as a failure, because it refuses any fact of the note. It stays the deciding check, and the thresholds above apply to it. A second reading is reported beside it: naming the file or its folder is allowed, saying what a missing key does or what is not read is not. Both are in [`check-followed.py`](check-followed.py).
+
 ### Step 2: series, with its own go-ahead, 575 runs at most, about $3.10, stop at $4.50
 
 | | Runs each way | Total | Price |

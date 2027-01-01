@@ -1,5 +1,5 @@
 # compare-vague-rule-claude-md: Compare the bench with a real CLAUDE.md on a vague rule of backlog
-- **Status:** needs owner: agree on the revised plan, and go-ahead for its calibration (45 runs at most, stop at $0.40)
+- **Status:** in progress (docs/compare-vague-rule-claude-md)
 - **Cost:** high
 - **Gain:** medium
 - **Context:** owner, 2026-12-31: "On peut essayer d'importer des instructions de backlog dans le claude.md et avec les règles vagues qu'on a mesuré à 50% de réussite". The [comparison on a clear rule](../../docs/evidence/2026-12-31-real-claude-md/README.md) could not show a small gap: ten wordings tried on Haiku were each followed 6 times of 6 or 0 of 6.
@@ -12,5 +12,6 @@
   - 100 runs each way on B1 alone -> replaced before launch: its calibration used the hook, and nothing said how often the case passes with no rule.
 - **Done when:**
   - [ ] a report compares the bench and `claude -p` on a `CLAUDE.md` rule followed 3 to 7 times of 10, or says that no such rule was found
+  - [ ] the report also compares them on at least one rule that goes from 0 % to 100 % of runs
   - [ ] the study and the skill's "Scripts" section say what was found
 - **Out of scope:** real sessions: a few of them cannot measure a rule followed half the time.
