@@ -277,7 +277,7 @@ The folders have neutral names (`v1` to `v7`): the agent sees their path, and th
 
 So the line "`status` explains it" of the table applies. **A way to place the block in `plugin eval` was then found,** without calling a model: with `CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS=1` in its environment, the run no longer receives the git status, and a copy written in the request after the rules arrives there. The bench would have to write this copy itself. It cannot know the id of the commit that the case makes at each run, unless the date of that commit is fixed.
 
-What the corrected bench scores is not measured: this needs a new series on A2 and B1.
+What the corrected bench scores was not measured at this point: see the [next series](#series-on-the-corrected-bench).
 
 ## Series on the corrected bench
 

@@ -47,8 +47,8 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   Until now, a text above 10,000 characters was cut, without a message. `preflight` and `run` check what the agent would receive
   before they pay. Your own `~/.claude/CLAUDE.md` is left out of the test. Build your arms again: older ones are refused, and a result obtained before this version is not
   comparable. In `diff`, the text is now `claude-md.txt`, not `hooks/claude-md.txt`.
-- The agent also receives the git status after the tested `CLAUDE.md`, as with a real one. Before the text, it made a vague rule look
-  less followed: 48 runs of 100 instead of about 85. With `Bash` granted, the order cannot be changed without losing Claude Code's own rules on
+- The agent also receives the git status after the tested `CLAUDE.md`, as with a real one. Placed before the text, it lowered how often
+  a vague rule was followed in our tests: 48 runs of 100, against 84 once moved. With `Bash` granted, the order cannot be changed without losing Claude Code's own rules on
   commits, so `preflight` and `run` print a warning.
 - `run --ablation with-without` refuses an arm with a `CLAUDE.md`, because both sides would receive it. Build a second arm without
   `--claude-md` instead.

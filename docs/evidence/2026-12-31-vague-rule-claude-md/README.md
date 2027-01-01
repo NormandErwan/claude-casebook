@@ -94,8 +94,8 @@ The bench now removes the git status that Claude Code sends, and writes the same
 | A2 | 84 of 100 | 80 of 100 | +4 (-7 to +15) | 0.58 |
 | B1 | 50 of 100 | 46 of 100 | +4 (-10 to +17) | 0.67 |
 
-- **The correction is kept:** on both rules, the interval stays within the 20 points set before the series. A gap of 10 points stays possible.
-- **On A2, 84 of 100 against 48 of 100 before the correction,** a few hours apart, with the same text and the same model.
+- **The correction is kept:** on both rules, the interval stays within the 20 points set before the series. A gap of about 15 points stays possible.
+- **On A2, 84 of 100 against 48 of 100 before the correction,** about an hour and a half apart, with the same text and the same model.
 - **With Bash, nothing is corrected.** The variable that removes the git status would also remove Claude Code's own rules on commits. The bench then keeps the previous order and prints a warning. The effect there is not measured.
 
 ## What it means
@@ -115,11 +115,11 @@ The 20 launches of 5 runs of A2 on the bench, same text, gave from 0 of 5 to 5 o
 
 ## Weakest points
 
-- **Two rules do not cover all the others,** and no launch with Bash was compared.
-- One model, one version of Claude Code (2.1.358), three rules, one hour.
+- **Two rules do not cover all the others,** and no launch with Bash was compared. The corrected bench was not run on the clear rules, nor without a rule.
+- One model, one version of Claude Code (2.1.358), three rules, one day.
 - The working folder of `claude -p` holds the words `claude-p` and `series-1`, which no real project has. Its effect was not tested.
 
 ## Method
 
 The [test plan](test-plan.md) and the scripts were committed before the series. [`run-series.py`](run-series.py) started 5 runs each way side by side. [`runs.csv`](runs.csv) has one line per run, and `python3 analyse.py compare runs.csv` gives the table. No run was added or removed.
-Cost: $2.49 with the 12 pilots, $0.68 for the [search of the cause](search-cause.py), $1.21 for the [last test](last-test.py), 280 runs and 2 pilots, and $1.76 for the [corrected bench](corrected-bench.py), 400 runs and 2 pilots, all valid. The scripts before this last one need the bench as it was at commit `4610b9f`. Calibration: 115 runs, $0.48 ([`calibration-in-request.csv`](calibration-in-request.csv)). Traces: NormandErwan/claude-traces (private).
+Cost: $2.49 with the 12 pilots, $0.68 for the [search of the cause](search-cause.py), $1.21 for the [last test](last-test.py), 280 runs and 2 pilots, and $1.76 for the [corrected bench](corrected-bench.py), 400 runs and 2 pilots, all valid. The scripts before this last one need the bench as it was at commit `8860cc6`. Calibration: 115 runs, $0.48 ([`calibration-in-request.csv`](calibration-in-request.csv)). Traces: NormandErwan/claude-traces (private).

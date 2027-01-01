@@ -66,7 +66,7 @@ A2 is "check the main conventions with the user", B1 is "prefer `Done when` if i
 - **Real file:** [`run-claude-p.sh`](../2026-12-31-real-claude-md/run-claude-p.sh), outside a scratchpad, where the file is not loaded. The file is committed in the test project, so that the git status stays clean.
 - **No `--max-budget-usd` on `claude -p`:** the agent reads its budget. No effect was seen on A2, but it is one more difference.
 - **Corrected bench:** the present script.
-- **Text in the request:** the script of the bench at commit `4610b9f`, or `text` in [`search-cause.py`](../2026-12-31-vague-rule-claude-md/search-cause.py).
+- **Text in the request:** the script of the bench at commit `8860cc6`, or `text` in [`search-cause.py`](../2026-12-31-vague-rule-claude-md/search-cause.py).
 - **Git status moved:** `status` in [`last-test.py`](../2026-12-31-vague-rule-claude-md/last-test.py).
 - **Hook:** the script of commit `a1df11a`, `git show a1df11a:plugins/ab-test-instructions/skills/ab-test-instructions/scripts/ab-test-instructions.py`. Texts above 10,000 characters are cut. Its scan for secrets fails unless `betterleaks.toml` sits next to it: run the present `scan` instead.
 - **On every side:** `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, a clean environment, the same tools, and runs started side by side.

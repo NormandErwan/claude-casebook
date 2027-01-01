@@ -11,10 +11,10 @@ Does Claude now act differently, or do you only hope so?
 - **It can see a badly worded rule, if the harm is large.** Four vague wordings of two rules were followed 4 to 11 times of 20, against 20 of 20 for the good ones. A small loss would often go unseen.
 - **It can test a `CLAUDE.md`, and it matched real sessions.** Claude Code's own test command never loads that file, so the bench shows its text to the agent. On three tasks about two clear rules, real sessions and the bench passed every time. On two vague rules, followed part of the time, it came close to a real `CLAUDE.md` file once we had [corrected a fault](#does-it-predict-real-sessions). Real sessions were not tried on those.
 - **It changed our own decisions.** It caught a rewording that had lost an instruction. It showed that some of our tests proved nothing. It let us delete a line that every session was loading.
-- **Most of our evidence is on skills.** For `CLAUDE.md` rules, our tests with and without the rule all use one made-up shop.
+- **Most of our evidence is on skills.** For `CLAUDE.md` rules, our tests with and without the rule cover only two rules, each on one small made-up project.
 - **It does not decide alone.** Each failure must be checked before it counts, and repeat a small difference before believing it.
 
-This study covers the bench up to version 0.15.0, on 2026-12-27. Older reports call it `bench-rules` or `test-rule-change`, its earlier names. The main text explains; the [appendix](#appendix-the-figures-in-detail) holds the detailed figures.
+This study covers the bench up to 2027-01-01. Version 0.15.0 still shows a `CLAUDE.md` by the older hook described [below](#does-it-predict-real-sessions); the corrected bench comes with the next version. Older reports call it `bench-rules` or `test-rule-change`, its earlier names. The main text explains; the [appendix](#appendix-the-figures-in-detail) holds the detailed figures.
 
 ## The problem
 
@@ -162,16 +162,16 @@ A driving test says something about real roads, but it is not the road. There ar
 
 The bench uses the second one and fills the gap: it puts the text of the `CLAUDE.md` before the request, as Claude Code does with a real file. The agent then [receives the same text, at the same place](evidence/2027-01-01-bench-vs-claude-p-requests/README.md).
 
-**The place matters, as we learned from our own fault.** Our first version left the git status, a few lines on the state of the repository, before the rules instead of after. The text was the same, yet Claude followed one vague rule much less often than with a real file. We moved these lines, then [compared again](evidence/2026-12-31-vague-rule-claude-md/README.md), on Haiku 5.5, a small model:
+**The place matters, as we learned from our own fault.** Our first version of this method left the git status, a few lines on the state of the repository, before the rules instead of after. The text was the same, yet Claude followed one vague rule much less often than with a real file. We moved these lines, then [compared again](evidence/2026-12-31-vague-rule-claude-md/README.md), on Haiku 5.5, a small model:
 
 | Vague rule | Real file, `claude -p` | The bench before | Real file, run again | The bench now |
 |---|---|---|---|---|
 | "Check the main conventions with the user" | 87 of 100 | 48 of 100 | 80 of 100 | 84 of 100 |
 | "Prefer `Done when` if it makes sense" | 35 of 100 | 48 of 100 | 46 of 100 | 50 of 100 |
 
-A gap of 10 points could still hide in these figures. The correction does not work when the agent may run shell commands (the Bash tool): the bench then prints a warning.
+In the second rule, `Done when` is the list of success criteria of a task: the rule prefers it when the first step of the task says something else. A gap of about 15 points could still hide in these figures. The correction does not work when the agent may run shell commands (the Bash tool): the bench then prints a warning.
 
-The comparisons below are older still. They used a hook, a command that runs by itself at the start of the session, which showed the text after the request and without Claude Code's sentence "These instructions OVERRIDE any default behavior".
+The comparisons below came before this method. They used a hook, a command that runs by itself at the start of the session, which showed the text after the request and without Claude Code's sentence "These instructions OVERRIDE any default behavior".
 
 **We compared all three on a real `CLAUDE.md` rule.** The rule asks to start the name of a dated note with its date. [Two tasks](https://github.com/NormandErwan/Claude/blob/main/docs/evidence/dated-notes/ab-2026-11-27/README.md) called for it, on Sonnet 5.5, with the same rule text:
 
@@ -192,7 +192,7 @@ The folder of those runs was not recorded, so this is not proven.
 | With the rule | 6 of 6 | 20 of 20 | 20 of 20 |
 | Without the rule | 0 of 5 | 0 of 10 | 0 of 10 |
 
-This rule was always followed, so it could not show a small gap. The two vague rules above can.
+This rule was always followed, so it could not show a small gap. The two vague rules above could show one of about 20 points.
 
 **We then compared six other tasks with [16 real sessions](evidence/2026-12-24-eval-vs-sessions/README.md)**, two to four per task, on Sonnet 5.6. With four sessions, we counted a disagreement when at least three contradicted the bench; with two, when both did. That never
 happened, but in two tasks one session of four did contradict it. This is a coarse check. Five of the six tasks pass on the bench, so it says little about whether a failure there means a failure in real use.
@@ -248,7 +248,7 @@ Within these limits, the bench did one job well in our tests: showing that a beh
 - **Few cases.** The main result rests on three cases of one skill, each written for the rule it lost. A fault that no case targets would go unseen.
 - **Two of these three requests push against the rule.** One, for instance, tells the agent to commit on the assigned branch. With a neutral request, Opus might follow the rule unaided more often.
 - **Only large losses were tested.** The vague wordings were hand-picked, on two rules and one model, and were followed about half the time or less. A rule that loses only a little of its effect is harder to notice.
-- **Mostly skills.** For `CLAUDE.md` rules, we have only tests on one made-up shop with and without the rule. The bench also gives the agent the text of a `CLAUDE.md`, not the real file: no import, no file in a subfolder. [On three tasks](#does-it-predict-real-sessions), the bench still gave the same result as real sessions, which read the real file. All three had a rule that was always followed. On vague rules, we compared the bench with the real file only, not with real sessions, and only without shell commands.
+- **Mostly skills.** For `CLAUDE.md` rules, our tests with and without the rule cover only two rules, each on one small made-up project. The bench also gives the agent the text of a `CLAUDE.md`, not the real file: no import, no file in a subfolder. [On three tasks](#does-it-predict-real-sessions), the bench still gave the same result as real sessions, which read the real file. All three had a rule that was always followed. On vague rules, we compared the bench with the real file only, not with real sessions, and only without shell commands.
 - **Only Claude models.** The agent, the judge and the stronger model that checked the judge may share a blind spot. Checks made by a script do not have this problem.
 - **We tested our own tool.** The project wrote the cases, the checks and the reports. The full records of the runs are private; most verdicts are [published](#the-judges-errors).
 - **Linux only.** macOS and Windows are untested.

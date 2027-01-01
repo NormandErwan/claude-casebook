@@ -267,6 +267,7 @@ Reports on the bench itself:
 | [2026-12-31-real-claude-md](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md) | Does a rule work the same on the bench and in a real `CLAUDE.md`? |
 | [2027-01-01-bench-vs-claude-p-requests](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md) | Does the agent receive the same text on the bench and from a real `CLAUDE.md`? |
 | [2026-12-31-could-the-agent-do-it](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-could-the-agent-do-it/README.md) | Does Opus see without help that a case forbids something the agent could not do? |
+| [2026-12-31-vague-rule-claude-md](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-vague-rule-claude-md/README.md) | Do the bench and a real `CLAUDE.md` agree on a rule followed part of the time? |
 
 ## Code style
 
