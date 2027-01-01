@@ -1,5 +1,5 @@
 # compare-vague-rule-claude-md: Compare the bench with a real CLAUDE.md on a vague rule of backlog
-- **Status:** needs owner: go-ahead for the search of the cause (200 runs, about $0.70, stop at $1)
+- **Status:** needs owner: how to give the text on the bench, or go-ahead for one more test
 - **Cost:** high
 - **Gain:** medium
 - **Context:** owner, 2026-12-31: "On peut essayer d'importer des instructions de backlog dans le claude.md et avec les règles vagues qu'on a mesuré à 50% de réussite". The [comparison on a clear rule](../../docs/evidence/2026-12-31-real-claude-md/README.md) could not show a small gap: ten wordings tried on Haiku were each followed 6 times of 6 or 0 of 6.
@@ -7,10 +7,11 @@
   - Since #139, the bench puts the `CLAUDE.md` in the request, whole, instead of showing it by a hook ([why](../../docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md)). The calibration of 2026-12-31 (B1 followed 5 times of 10 on Haiku) used the hook, so it no longer counts.
   - Owner, 2027-01-01: include rules that go from 0 % to 100 % of runs, and rules followed about 50 % of the time.
   - A script can decide from the files left: no `BACKLOG.md` created for A3; the README links the note and does not summarize it for B1. On earlier runs, such checks gave the reader's verdict 119 times of 120.
-- **Next:** the series shows that the two ways differ on a vague rule, 48 of 100 on the bench against 87 of 100 ([report](../../docs/evidence/2026-12-31-vague-rule-claude-md/README.md)). Find why with A2, 50 runs of each, side by side: the bench; `claude -p` with the real file; `claude -p` with the text in the request, as the bench writes it; `claude -p` with the real file in a folder named like the bench's. Then correct the bench, or write the limit in the skill ("Which setup") and in the study.
+- **Next:** the bench differs from `claude -p` on A2, 48 of 100 against 87 of 100, because it puts the text in the request ([report](../../docs/evidence/2026-12-31-vague-rule-claude-md/README.md#where-the-gap-comes-from)). Find which detail matters (place of the git status, path in the title, file in the folder), and whether the hook also holds on B1. Then correct the bench, or write the limit in the skill ("Which setup") and in the study.
 - **Ruled out:**
   - 100 runs each way on B1 alone -> replaced before launch: its calibration used the hook, and nothing said how often the case passes with no rule.
   - A3 on Haiku, text in the request -> 0 of 5, as with the hook ([why](../../docs/evidence/2026-12-31-vague-rule-claude-md/test-plan.md#why-a3-fails)).
+  - The budget shown by `--max-budget-usd`, the folder and the command of the bench as causes of the gap -> none, 40 runs each.
 - **Done when:**
   - [ ] a report compares the bench and `claude -p` on a `CLAUDE.md` rule followed 3 to 7 times of 10, or says that no such rule was found
   - [ ] the report also compares them on at least one rule that goes from 0 % to 100 % of runs

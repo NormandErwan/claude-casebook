@@ -1,11 +1,10 @@
 # Do the bench and a real `CLAUDE.md` agree on a rule followed part of the time?
 
-**Status: series done on 2027-01-01. Its `claude -p` side had a fault of its own, so the gap is not proof of a bias of the bench. The cause is being searched.**
-
-**The fault** (found when the owner asked whether `claude -p` was well isolated): the series gave it `--max-budget-usd 0.03`, and Claude Code then writes in the request "USD budget: $0/$0.03; $0.03 remaining". The bench sends nothing like it. An agent that thinks it has little money left may act less and ask more.
-The [comparison on a clear rule](../2026-12-31-real-claude-md/README.md) used the same option on its `claude -p` side.
+**Status: done on 2027-01-01, but for one question: which detail of the text in the request makes the difference.**
 
 **Answer: no. On one vague rule of two, the bench gives a very different rate: 48 % against 87 % with `claude -p` and the real file.** On rules that are always or never followed, no gap shows, except a possible one on a clear rule.
+
+**The cause is the way the bench gives the text, inside the request.** `claude -p` given the text in the same way drops to the rate of the bench ([below](#where-the-gap-comes-from)).
 
 The bench is `ab-test-instructions`, which runs an agent on test cases with `claude plugin eval`. That command never loads a `CLAUDE.md`, so the bench [puts its text in the request](../2027-01-01-bench-vs-claude-p-requests/README.md). `claude -p` loads the real file.
 This series checks that the bench brings no bias of its own.
@@ -28,18 +27,33 @@ Haiku 5.5, 560 runs, all valid. A script reads the files left; no model judges.
 - **The gap of A2 is not an error of the check.** It rests on whether the agent created `BACKLOG.md` without asking: 52 times of 100 on the bench, 13 of 100 with `claude -p`.
 - **The bias has no single direction.** The bench follows A2 less, and perhaps the rules on `Done when` more. The average of the two vague rules hides part of it.
 
-## What differs between the two
+## Where the gap comes from
 
-The [first request of each way](compare-requests.py), captured without a model for the case of A2, has the same rules, tools, model settings and instructions. What differs:
+The owner asked two questions: was `claude -p` itself well isolated, and was the old hook of the bench closer to the real file? A second test ran A2 in five ways, 40 runs each, side by side ([plan](test-plan.md#search-of-the-cause), [`cause.csv`](cause.csv)):
 
-| | Bench | `claude -p` |
+| How the agent gets the rules | Followed | Against the real file | p |
+|---|---|---|---|
+| **Real file, `claude -p`** | **33 of 40** | | |
+| Real file, `claude -p`, budget shown, as in the series | 34 of 40 | +3 (-14 to +19) | 1 |
+| Text in the request, `claude -p` | 22 of 40 | -27 (-45 to -7) | 0.015 |
+| Text in the request, the bench | 22 of 40 | -27 (-45 to -7) | 0.015 |
+| Text shown by the hook of the old bench | 35 of 40 | +5 (-11 to +21) | 0.76 |
+
+- **`claude -p` was not fully isolated, but that is not the cause.** The series gave it `--max-budget-usd 0.03`, and Claude Code then writes in the request "USD budget: $0/$0.03; $0.03 remaining". The agent does the same with and without this line. The gap it could hide, 19 points, is half of the gap of the series.
+- **Nothing else was found on that side:** over the 560 runs, the model, version, tools, skills, settings and output are the same on both sides, and only the tested `CLAUDE.md` is loaded. The working folder differs, and the bench has one more plugin, the arm, which is empty.
+- **The command and the folder of the bench are not the cause either:** with the text in the request, `claude -p` and the bench give the same score.
+- **Each of these two gaps alone misses the threshold set before the test** (0.0125, for 0.015). Both go the same way as the series, where p < 0.001, and the two ways with the text in the request against the two with the real file give 44 of 80 against 67 of 80.
+- **The hook is as good as the real file here, but probably not on B1:** on 2026-12-31, it gave 9 of 10 with the present check, against 35 of 100 with `claude -p` the next day. Going back to it could move the bias to another rule. It also cuts a text above 10,000 characters.
+
+What the text in the request changes, from the [captured requests](compare-requests.py):
+
+| | Text in the request | Real file |
 |---|---|---|
 | Git status | before the rules | after the rules, just before the request |
 | Title of the rules | `Contents of CLAUDE.md` | `Contents of /full/path/CLAUDE.md` |
-| Working folder | temporary, with `claude-eval` in its name | `/root/series-1/claude-p/...` |
 | `CLAUDE.md` in the folder | no | yes |
 
-Any of them may be the cause. The comparison of requests of the same day had listed most of them, and could not say whether they mattered.
+Which one matters is not known. The absence of the file is the least likely: the hook does well without it.
 
 ## What it means
 
@@ -58,11 +72,11 @@ The 20 launches of 5 runs of A2 on the bench, same text, gave from 0 of 5 to 5 o
 
 ## Weakest points
 
-- **The cause is not isolated.**
+- **The detail at fault is not isolated,** and the search was made on A2 only.
 - One model, one version of Claude Code (2.1.358), three rules, one hour.
-- The working folder of `claude -p` holds the words `claude-p` and `series-1`, which no real project has.
+- The working folder of `claude -p` holds the words `claude-p` and `series-1`, which no real project has. Its effect was not tested.
 
 ## Method
 
 The [test plan](test-plan.md) and the scripts were committed before the series. [`run-series.py`](run-series.py) started 5 runs each way side by side. [`runs.csv`](runs.csv) has one line per run, and `python3 analyse.py compare runs.csv` gives the table. No run was added or removed.
-Cost: $2.49 with the 12 pilots. Calibration: 115 runs, $0.48 ([`calibration-in-request.csv`](calibration-in-request.csv)). Traces: NormandErwan/claude-traces (private).
+Cost: $2.49 with the 12 pilots, and $0.68 for the [search of the cause](search-cause.py). Calibration: 115 runs, $0.48 ([`calibration-in-request.csv`](calibration-in-request.csv)). Traces: NormandErwan/claude-traces (private).
