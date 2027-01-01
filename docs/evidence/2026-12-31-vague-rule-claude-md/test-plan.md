@@ -278,3 +278,19 @@ The folders have neutral names (`v1` to `v7`): the agent sees their path, and th
 So the line "`status` explains it" of the table applies. **A way to place the block in `plugin eval` was then found,** without calling a model: with `CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS=1` in its environment, the run no longer receives the git status, and a copy written in the request after the rules arrives there. The bench would have to write this copy itself. It cannot know the id of the commit that the case makes at each run, unless the date of that commit is fixed.
 
 What the corrected bench scores is not measured: this needs a new series on A2 and B1.
+
+## Series on the corrected bench
+
+Agreed by the owner on 2027-01-01: correct the bench, then 400 runs, about $1.75, stop at $2.20. Two pilots come before, inside this limit. Haiku 5.5, same cases and check, [`corrected-bench.py`](corrected-bench.py).
+
+**What changed in the bench:** for a launch without Bash, it removes the git status that Claude Code sends, and writes the same text after the rules, as with a real file. With Bash, the variable that removes it would also remove Claude Code's own rules on commits, so nothing changes there and the bench prints a warning. This series has no Bash: it says nothing of launches with it.
+
+**Compared:** the corrected bench and the real file with `claude -p`, 100 runs each on A2 and on B1, in 20 launches of 5 and 5 side by side.
+
+| Result, for each rule | Conclusion |
+|---|---|
+| p < 0.025 (two comparisons) | the corrected bench still differs on this rule: write the limit |
+| No clear gap, and the 95 % interval stays within 20 points | no large gap on this rule: keep the correction, and give the interval |
+| No clear gap, but a wider interval | not settled: give the interval |
+
+100 runs each show a gap of 20 points 7 to 8 times of 10, and miss most gaps of 10. "No gap" will never be written.
