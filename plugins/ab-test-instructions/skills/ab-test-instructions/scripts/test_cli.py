@@ -1,4 +1,4 @@
-"""Free self-test of ab-test-instructions.py (no model call; `claude` is a stub on PATH).
+"""Self-test of ab-test-instructions.py (no model call; `claude` is a stub on PATH).
 
 Run: python3 -m unittest discover -s plugins/ab-test-instructions/skills/ab-test-instructions/scripts
 """
@@ -38,7 +38,7 @@ _spec.loader.exec_module(cli)
 # "split" makes it two votes to one; the arm's texts are copied to that dir. It answers only a launch
 # that grades stored replies. STUB_MUTE: a check it leaves without a vote. STUB_JUDGE_ERROR: the error of
 # that launch's run. STUB_CHECKS: the graders of the case, as JSON.
-# With the key of the free check, it logs its call to STUB_LOG + ".free" and sends a request made from the prompt of
+# With the key of the delivery check, it logs its call to STUB_LOG + ".dry" and sends a request made from the prompt of
 # the case: as Claude Code does, or with the text "cut", "after" the request, in a "system" message, or "none" at all
 # (STUB_SENT). STUB_SEEN: the plugin dir of a launch is copied there. STUB_REPORT: a report it leaves in that dir.
 # STUB_SAID: the whole output of `claude --version`. STUB_NO_PATH: the run lists no trace. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
@@ -49,10 +49,10 @@ version = e.get("STUB_VERSION", "x")
 if sys.argv[1:] == ["--version"]:
     print(e.get("STUB_SAID", version + " (Claude Code)"))
     sys.exit()
-if e.get("ANTHROPIC_API_KEY") == "free-check":
+if e.get("ANTHROPIC_API_KEY") == "delivery-check":
     import urllib.request
     a = sys.argv[1:]
-    with open(e["STUB_LOG"] + ".free", "a") as f:
+    with open(e["STUB_LOG"] + ".dry", "a") as f:
         f.write(json.dumps({"args": a, "env": dict(e)}) + "\n")
     def send(messages):
         try:
@@ -62,8 +62,8 @@ if e.get("ANTHROPIC_API_KEY") == "free-check":
             pass
         sys.exit(1)
     if a[0] == "-p":  # a real CLAUDE.md: its comments are not sent
-        if e.get("STUB_FREE_WAIT"):
-            with open(e["STUB_FREE_WAIT"], "w") as f:
+        if e.get("STUB_DRY_WAIT"):
+            with open(e["STUB_DRY_WAIT"], "w") as f:
                 f.write(str(os.getpid()))
             time.sleep(60)
         with open("CLAUDE.md") as f:
@@ -459,7 +459,7 @@ class AbTest(Base):
         self.assertIn("also loads", r.stderr)
         self.assertEqual(self.claude_calls(), [])
 
-    def test_free_check_leaves_nothing_of_its_own(self):
+    def test_delivery_check_leaves_nothing_of_its_own(self):
         self.build("a-base")
         self.pilot()
         os.makedirs(self.p("reports"))
@@ -1473,25 +1473,25 @@ class PreflightTest(Base):
     def test_load_warning(self):
         self.assert_fails(self.preflight(STUB_LOAD="⚠ c1: tool Bash not granted"), "load check")
 
-    def free_checks(self):
-        path = self.log + ".free"
+    def dry_runs(self):
+        path = self.log + ".dry"
         return [json.loads(l) for l in read(path).splitlines()] if os.path.exists(path) else []
 
     def test_claude_md_reaches_the_agent(self):
         r = self.preflight("--model", "m")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("the agent receives the CLAUDE.md whole, before the request", r.stdout)
-        rendered, check = self.free_checks()
+        rendered, check = self.dry_runs()
         self.assertEqual(rendered["args"][0], "-p")
         self.assertEqual(os.path.basename(check["args"][2]), "a-base")
         self.assertIn("m", check["args"])
 
-    def test_free_check_has_no_credential(self):
+    def test_delivery_check_has_no_credential(self):
         r = self.preflight(ANTHROPIC_AUTH_TOKEN="SECRET", CLAUDE_CODE_OAUTH_TOKEN="SECRET",
                            CLAUDE_CODE_USE_BEDROCK="1", HOME=self.p("home"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertEqual(len(self.free_checks()), 2)
-        for check in self.free_checks():
+        self.assertEqual(len(self.dry_runs()), 2)
+        for check in self.dry_runs():
             self.assertNotIn("SECRET", check["env"].values())
             self.assertNotIn("CLAUDE_CODE_USE_BEDROCK", check["env"])
             self.assertTrue(check["env"]["ANTHROPIC_BASE_URL"].startswith("http://127.0.0.1:"))
@@ -1502,13 +1502,13 @@ class PreflightTest(Base):
         self.assert_fails(self.preflight(), "Claude Code loads nothing from this CLAUDE.md")
         self.assertEqual([c for c in self.claude_calls() if "--json" in c], [])  # nothing paid
 
-    def test_report_of_the_free_check_not_kept(self):
+    def test_report_of_the_delivery_check_not_kept(self):
         self.assertEqual(self.preflight().returncode, 0)
         self.assertFalse(os.path.exists(self.p("a-base/evals/results")))
 
-    def test_terminated_free_check_leaves_nothing(self):
+    def test_terminated_delivery_check_leaves_nothing(self):
         p = subprocess.Popen([sys.executable, CLI, "preflight", self.arm, "c1"], stdout=subprocess.DEVNULL,
-                             stderr=subprocess.DEVNULL, env=dict(self.env, STUB_FREE_WAIT=self.p("pid")))
+                             stderr=subprocess.DEVNULL, env=dict(self.env, STUB_DRY_WAIT=self.p("pid")))
         for _ in range(200):
             if os.path.exists(self.p("pid")) and read(self.p("pid")):
                 break
@@ -1528,10 +1528,10 @@ class PreflightTest(Base):
                 self.assert_fails(self.preflight(STUB_SENT=how), why)
                 self.assertEqual([c for c in self.claude_calls() if "--json" in c], [])
 
-    def test_no_free_check_without_claude_md(self):
+    def test_no_delivery_check_without_claude_md(self):
         self.ok("build", "--out", self.p("bare"), "--evals", self.p("evals"))
         self.ok("preflight", self.p("bare"), "c1", STUB_EVENTS=self.events())
-        self.assertEqual(self.free_checks(), [])
+        self.assertEqual(self.dry_runs(), [])
         self.assertEqual({c[2] for c in self.claude_calls()}, {self.p("bare")})
 
     def test_request_that_cannot_follow_a_claude_md(self):
@@ -1821,7 +1821,7 @@ class ScanTest(Base):
 
 
 class CaseCountTest(unittest.TestCase):
-    """Which cases `claude plugin eval` 2.1.357 loads, seen with free $0 loads."""
+    """Which cases `claude plugin eval` 2.1.357 loads, seen with $0 loads."""
 
     def setUp(self):
         self.arm = tempfile.mkdtemp()

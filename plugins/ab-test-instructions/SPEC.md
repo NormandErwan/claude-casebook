@@ -130,8 +130,8 @@ stops a commit.
 | R10.2 | build each arm fresh | [`test_build_*`][cli] |
 | R10.3 | compare the arms' files before running | [`test_diff*`][cli] |
 | R11.1 | no paid eval typed by hand | [`test_check_eval_launch.py`][launch] |
-| R11.2 | `preflight` (the free checks and the pilot) before a run | [`PreflightTest`][cli] |
-| R11.3 | the tested text is shown to be loaded: a `CLAUDE.md` by the free check before any paid run, a skill by the pilot | [`test_claude_md_not_received_stops_before_paying`][cli], [`test_rules_of_other_folders_left_out`][cli], [`test_skill_missing`][cli] |
+| R11.2 | `preflight` (the checks of the setup and the pilot) before a run | [`PreflightTest`][cli] |
+| R11.3 | the tested text is shown to be loaded: a `CLAUDE.md` by the delivery check before any paid run, a skill by the pilot | [`test_claude_md_not_received_stops_before_paying`][cli], [`test_rules_of_other_folders_left_out`][cli], [`test_skill_missing`][cli] |
 | R11.4 | each arm has its own pilot | [`test_run_refuses_arm_without_pilot`][cli], [`test_receipt_names_what_differs`][cli] |
 | R11.5 | set a cost cap | [`test_run_guards`][cli] |
 | R12.1 | compare like results only | [`test_compare_refuses_*`][cli], [`SeriesTest`][cli] |

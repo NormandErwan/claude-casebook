@@ -44,14 +44,15 @@ the notes of the GitHub Release once the marketplace lists the plugin.
   again unless you name the second one.
 - `compare` refuses arms with different numbers of runs.
 - The agent now receives the tested `CLAUDE.md` like a real one: before the request, with the sentence that Claude Code adds, and whole.
-  Until now, a text above 10,000 characters was cut, without a message. `preflight` and `run` check what the agent would receive,
-  at no cost, before they pay. Your own `~/.claude/CLAUDE.md` is left out of the test. Build your arms again: older ones are refused, and a result obtained before this version is not
+  Until now, a text above 10,000 characters was cut, without a message. `preflight` and `run` check what the agent would receive
+  before they pay. Your own `~/.claude/CLAUDE.md` is left out of the test. Build your arms again: older ones are refused, and a result obtained before this version is not
   comparable. In `diff`, the text is now `claude-md.txt`, not `hooks/claude-md.txt`.
 - `run --ablation with-without` refuses an arm with a `CLAUDE.md`, because both sides would receive it. Build a second arm without
   `--claude-md` instead.
 - A case tested with a `CLAUDE.md` needs its request in `prompt.md`, not starting with `/`.
 - The skill no longer sends you to `claude -p` to test a real `CLAUDE.md`. It keeps it for project settings, project hooks and a `CLAUDE.md` in
   a subfolder, and warns that a `CLAUDE.md` in a session's scratchpad is not loaded.
+- The skill explains what a case is and why each rule needs one, and what to write for a rule that needs no A/B test.
 - One or two runs without the change no longer count as a measured gap: they only show that the case can fail.
 
 ## [0.15.0] - 2026-12-27

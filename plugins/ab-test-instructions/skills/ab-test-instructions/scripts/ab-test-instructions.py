@@ -16,7 +16,7 @@ usage:
       arms must differ, and only under the named arm-relative paths
       (ignores .claude-plugin/plugin.json and evals/results/)
   ab-test-instructions.py preflight ARM CASE [--traces DIR] [plugin eval flags...]
-      free checks, among them what the agent would receive of the CLAUDE.md, then a
+      delivery checks, among them what the agent would receive of the CLAUDE.md, then a
       1-run pilot of CASE; not --runs/--case/--max-cost-usd;
       prints the end of the pilot's reply; a success writes the receipt `run` needs
   ab-test-instructions.py run ARM OUT.json --runs N --expect-runs TOTAL --max-cost-usd X
@@ -28,7 +28,7 @@ usage:
       verdicts, split votes first; a PASS that both give with every vote is only counted.
       Sonnet costs about $0.008 per verdict, more for a long reply, paid from what the runs left of X. It is not launched when its estimated
       price is above that: an estimate, so X can be passed by a little. TOTAL: the agent
-      runs announced, cases x runs x arms. Checks first, at no cost, what the agent would
+      runs announced, cases x runs x arms. Checks first what the agent would
       receive of the CLAUDE.md. Refuses --ablation with-without on an arm with a CLAUDE.md
       (both sides would receive it), another count, a repeated
       --case, and an arm not piloted as it is now with the same model and tools
@@ -284,7 +284,7 @@ def copy_arm(arm, copy):
 @contextlib.contextmanager
 def ready_arm(cmd, arm, case, flags):
     """The plugin dir to launch: the arm itself, or, when it has a CLAUDE.md, a copy of the same name
-    where the text comes before each request, once a free run of `case` showed that the agent gets it."""
+    where the text comes before each request, once a dry run of `case` showed that the agent gets it."""
     if not has_claude_md(arm):
         yield arm
         return
@@ -1127,7 +1127,7 @@ def check_receipt(arm, flags, traces, picked):
         print(f"ab-test-instructions run: WARNING no pilot of its own: {', '.join(bare)}", file=sys.stderr)
 
 
-# free runs: what the model would receive, seen by a stand-in for its API.
+# dry runs: what the model would receive, seen by a stand-in for its API.
 
 class StandIn(http.server.BaseHTTPRequestHandler):
     """Keeps each request, answers with an error."""
@@ -1136,7 +1136,7 @@ class StandIn(http.server.BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         if self.path.split("?")[0].endswith("/v1/messages"):
             self.server.bodies.append(body)
-        said = b'{"type":"error","error":{"type":"invalid_request_error","message":"free check: no model here"}}'
+        said = b'{"type":"error","error":{"type":"invalid_request_error","message":"delivery check: no model here"}}'
         self.send_response(400)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(said)))
@@ -1161,16 +1161,16 @@ def conversation(body):
     return talk
 
 
-def free_run(argv, cwd=None):
+def dry_run(argv, cwd=None):
     """([`conversation` of each request that `argv` sends], its last lines).
     No model is called: it talks to a server of this script and has no credential."""
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), StandIn)
     server.bodies = []
     threading.Thread(target=server.serve_forever, args=(0.05,), daemon=True).start()
     p = None
-    with tempfile.TemporaryDirectory(prefix="free-check-") as home, tempfile.TemporaryFile("w+", errors="replace") as output:
+    with tempfile.TemporaryDirectory(prefix="delivery-check-") as home, tempfile.TemporaryFile("w+", errors="replace") as output:
         env = {k: v for k, v in os.environ.items() if not k.startswith(("ANTHROPIC", "CLAUDE", "CCR_", "AI_AGENT"))}
-        env.update(HOME=home, TMPDIR=home, CLAUDE_CONFIG_DIR=os.path.join(home, "config"), ANTHROPIC_API_KEY="free-check",
+        env.update(HOME=home, TMPDIR=home, CLAUDE_CONFIG_DIR=os.path.join(home, "config"), ANTHROPIC_API_KEY="delivery-check",
                    ANTHROPIC_BASE_URL=f"http://127.0.0.1:{server.server_port}",
                    CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
         try:
@@ -1197,19 +1197,19 @@ def render_claude_md(cmd, arm):
     with tempfile.TemporaryDirectory(prefix="claude-md-") as tmp:
         folder = os.path.realpath(tmp)
         shutil.copyfile(os.path.join(arm, CLAUDE_MD), os.path.join(folder, "CLAUDE.md"))
-        talks, said = free_run(["claude", "-p", "free check", "--strict-mcp-config"], cwd=folder)
+        talks, said = dry_run(["claude", "-p", "delivery check", "--strict-mcp-config"], cwd=folder)
         path = os.path.join(folder, "CLAUDE.md")
         found = next((text for t in talks for role, text in t if role == "user" and f"Contents of {path}" in text), None)
     if not talks:
-        die(cmd, f"free check: `claude -p` sent no request. Its last lines:\n  {said}")
+        die(cmd, f"delivery check: `claude -p` sent no request. Its last lines:\n  {said}")
     if found is None:
-        die(cmd, "free check: Claude Code loads nothing from this CLAUDE.md. Without any rule in it, build the arm without "
+        die(cmd, "delivery check: Claude Code loads nothing from this CLAUDE.md. Without any rule in it, build the arm without "
                  f"--claude-md; else {os.path.dirname(folder)} may be a session's scratchpad: set TMPDIR to another folder")
     intro = found[:found.index("Contents of ")]
     own = found[found.index(f"Contents of {path}"):].replace(path, "CLAUDE.md")
     others = [l for l in re.findall(r"^Contents of /.*", own, re.M) if l not in read_text(os.path.join(arm, CLAUDE_MD))]
     if others:
-        die(cmd, f"free check: Claude Code also loads another file after the CLAUDE.md, which would enter the test: {others[0]}")
+        die(cmd, f"delivery check: Claude Code also loads another file after the CLAUDE.md, which would enter the test: {others[0]}")
     return (intro + own).strip()
 
 
@@ -1219,15 +1219,15 @@ def check_received(cmd, arm, sent, block, case, flags):
     between <system-reminder> tags, but does not document it: checked before each launch."""
     d = next(d for name, d in find_cases(arm) if name == case)
     request = split_prompt(read_text(os.path.join(d, "prompt.md")))[1].strip()
-    report = os.path.join(os.path.dirname(sent), "free-report")
+    report = os.path.join(os.path.dirname(sent), "dry-report")
     os.mkdir(report)
     # The last value of a flag wins: these override the caller's.
-    talks, said = free_run(eval_cmd(sent, flags, [
+    talks, said = dry_run(eval_cmd(sent, flags, [
         "--case", case, "--runs", "1", "--max-cost-usd", "1", "--output-dir", report,
         "--report", os.path.join(report, "report.html")]))
     talk = next((t for t in talks if any(request in text for _, text in t)), None)
     if talk is None:
-        die(cmd, f"free check: the run sent no request with the text of {case}. claude's last lines:\n  {said}")
+        die(cmd, f"delivery check: the run sent no request with the text of {case}. claude's last lines:\n  {said}")
     at = next((i for i, (_, text) in enumerate(talk) if text.strip() == block), None)
     why = None
     if at is None:
@@ -1237,10 +1237,10 @@ def check_received(cmd, arm, sent, block, case, flags):
     elif at > max(i for i, (_, text) in enumerate(talk) if request in text and i != at):
         why = "after the request"
     if why:
-        die(cmd, f"free check: the agent would receive the CLAUDE.md {why}. Claude Code gives a real one whole, "
+        die(cmd, f"delivery check: the agent would receive the CLAUDE.md {why}. Claude Code gives a real one whole, "
                  "in the user's message, before the request")
     print(f"ab-test-instructions {cmd}: ok   the agent receives the CLAUDE.md whole, before the request "
-          f"({len(block)} characters; free check)", flush=True)
+          f"({len(block)} characters; delivery check)", flush=True)
 
 
 # preflight
@@ -1437,7 +1437,7 @@ def preflight(args):
 
 
 # count: the agent runs a launch would make. A load at $0 lists no case, so the
-# script counts them, as seen with free loads on Claude Code 2.1.357.
+# script counts them, as seen with loads on Claude Code 2.1.357.
 
 SKIPPED_DIRS = {".git", "node_modules", "results", "mocks"}
 SINGLE_FLAGS = ("--case", "--runs", "--expect-runs", "--ablation", "--max-cost-usd", "--model")

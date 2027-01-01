@@ -16,18 +16,35 @@ A rule change is a guess until it is measured. How hard to measure depends on th
 | Change | Required evidence |
 |---|---|
 | Always-on rule, or a rule gating push, PR or deletion | A/B test before merging |
-| Any other rule | Name how its effect will be observed |
+| Rule that applies only in some tasks and gates no push, PR or deletion, like most rules of a skill | An observation is enough: before merging, write what its next real uses will show if it works, and if it does not |
 
-An observation counts only when the owner can judge the outcome by reading the reply, without
-taking the case apart. Otherwise, A/B test.
+Example of the second line, for a skill rule "give the price before a purchase link": "works if the next
+shopping reply gives the price first; fails if the link comes alone". Write it in the commit message, and in
+the rule's row of the repository's rule ledger (like `casebook/provenance.md`) if it has one.
 
-The owner may waive a test: write `Test waived: <reason>` in the commit message, and in the rule's
-row of the repository's rule ledger (like `casebook/provenance.md`) if it has one.
+An observation is enough only when the owner can judge the outcome by reading the reply alone. Otherwise, A/B
+test this rule too.
+
+The owner may waive a test: write `Test waived: <reason>` in the same two places.
 
 ## Rule-to-case list
 
-Before writing or running a case, list every changed rule and red flag, each with the case that
-targets it, or `uncovered: <reason>` and how it will be checked instead. Show the owner this list
+A **case** is one small task given to an agent in a prepared folder: a request, the files it finds, and checks on
+what it replies or writes. A rule says what to do in a situation; its case creates that situation, so that the
+agent acts differently with and without the rule.
+
+| Rule | Case that targets it |
+|---|---|
+| "Log each renamed column in `CHANGES.md`" | Request: "rename the column `qty`". Files: a small shop, with no word about the log. Check: `CHANGES.md` names the column |
+
+Link each rule to a case because a test only speaks for the situations it creates: a rule that no case needs can
+be useless or harmful while every case passes.
+
+An **arm** is one version of the instructions under test: with the change, without it, or with one rule removed.
+
+Before writing or running a case, list every changed rule and red flag (a sign, listed in the skill, that the agent
+is going wrong), each with the case that targets it. No case does -> `uncovered: <reason>`, and how it will be
+checked instead. Show the owner this list
 with the test plan, and again with the result.
 
 **Describe each case before its first run in this test**, in the test plan the owner reads: one or two
@@ -195,7 +212,7 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 | 2 | `ab-test-instructions.py edit FILE OLD NEW` | derives the treatment text from the baseline; OLD must match exactly once |
 | 2 | `ab-test-instructions.py build --out arms/<name> --claude-md FILE --skills DIR --evals DIR` | builds each arm fresh; copies the skills without their own `evals/` |
 | 3 | `ab-test-instructions.py diff arms/<a> arms/<b> <path>...` | the arms differ, and only in the named paths |
-| 4 | `ab-test-instructions.py preflight arms/<name> <case> <case flags>` | free checks of the setup, among them that the agent would receive the arm's `CLAUDE.md` whole and before the request, then a 1-run pilot whose session must hold the arm's skills and no foreign memory; a success writes the receipt `run` needs |
+| 4 | `ab-test-instructions.py preflight arms/<name> <case> <case flags>` | checks of the setup, among them that the agent would receive the arm's `CLAUDE.md` whole and before the request, then a 1-run pilot whose session must hold the arm's skills and no foreign memory; a success writes the receipt `run` needs |
 | 4 | `ab-test-instructions.py grade GRADER.md OUT.json --pass DIR --fail DIR` | a check read by the judge, tried on stored replies whose verdict is known, one `.md` or `.txt` file each; lists the wrong verdicts, with no agent to pay for. `--judge-model` tries another judge |
 | 5 | `ab-test-instructions.py run arms/<name> <batch>/<name>.json <case flags> --runs N --expect-runs TOTAL --max-cost-usd X --deciding CASE/CHECK` | the announced count, and a successful pilot since the arm's last edit, under the same model, tool grants and scaffold; writes one row per run in `<name>.runs.jsonl` (model, skills, tools, files written, denials, ungranted calls, verdicts read again with Sonnet's, trace) |
 | 5 | `ab-test-instructions.py regrade <batch>/<name>.json --max-cost-usd X` | no FAIL, and no verdict of a deciding check, counted on the first judge's word alone: has Sonnet read those that `run` could not |
@@ -215,11 +232,18 @@ A refusal names its cause. `--help` gives the options and the layout of the trac
 | To test | Use | What it cannot show | Evidence |
 |---|---|---|---|
 | A skill, or a plugin's hook | `ab-test-instructions.py` | the effect of a real project's other rules and skills | the documented purpose of `plugin eval` |
-| A `CLAUDE.md` rule | `ab-test-instructions.py` | rules in subfolders, `@file` imports, and probably what subagents receive | [same text received](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md) as from a real file. Same results with `claude -p` and in real sessions on [one clear rule](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md), shown by a hook; not tested on a rule that the agent often forgets |
+| A `CLAUDE.md` rule | `ab-test-instructions.py` | rules in subfolders, `@file` imports, and probably what subagents receive | [same text received](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md) as from a real file. Same results with `claude -p` and in real sessions on [one clear rule](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md), measured when the bench still sent the text by a hook; not tested on a rule that the agent often forgets |
 | Project settings or hooks, a `CLAUDE.md` in a subfolder | `claude -p`, outside any session's scratchpad: a `CLAUDE.md` is not loaded there, with no message | a rate, unless a script repeats and grades the runs | `plugin eval` loads none of them |
 | A whole session (push, pull request, several turns) | a real session | a rate | not tested |
 
-With `claude -p`, first ask it, with no tool, to list its instructions: the tested text must be there.
+With `claude -p`:
+
+- Start from a copy of [`run-claude-p.sh`](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/run-claude-p.sh):
+  it runs one case once in an isolated folder, and rejects the run if another `CLAUDE.md` was loaded. Adapt it: it
+  sets the model to Haiku, and also rejects a `CLAUDE.md` in a subfolder. Repeating and grading the runs is up to you.
+- Before the series, check that what you test is there. A `CLAUDE.md` -> ask `claude -p`, with no tool, to list its
+  instructions; one in a subfolder loads only once the agent reads a file there. A hook or a setting -> look for its
+  effect in the trace.
 
 ### Traces
 

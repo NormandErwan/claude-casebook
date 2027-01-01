@@ -94,7 +94,7 @@ $T build --out arms/old --claude-md old.md --skills skills/ --evals evals/
 $T build --out arms/new --claude-md new.md --skills skills/ --evals evals/
 $T diff arms/old arms/new claude-md.txt    # arms differ only there
 $T preflight arms/old case-1 --model claude-haiku-5-5 --scaffold
-$T preflight arms/new case-1 --model claude-haiku-5-5 --scaffold   # free checks + 1-run pilot
+$T preflight arms/new case-1 --model claude-haiku-5-5 --scaffold   # checks + 1-run pilot
 $T run arms/old out/old.json --model claude-haiku-5-5 --scaffold --case case-1 --runs 3 --expect-runs 3 --max-cost-usd 2
 $T run arms/new out/new.json --model claude-haiku-5-5 --scaffold --case case-1 --runs 3 --expect-runs 3 --max-cost-usd 2
 $T compare out/compare.md out/old.json out/new.json   # passes/runs per case and arm
