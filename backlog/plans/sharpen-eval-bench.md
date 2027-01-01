@@ -5,7 +5,7 @@
 - **Done when:**
   - [x] the judge's wrong PASSes in the arm without the rule are looked for, as its wrong FAILs already are
   - [x] the judge of the next series is chosen on measured errors and cost
-  - [ ] the study says what was found on false alarms, on a badly worded rule and on a real `CLAUDE.md`, whatever the results
+  - [x] the study says what was found on false alarms, on a badly worded rule and on a real `CLAUDE.md`, whatever the results
   - [x] the skill asks to run the cases again after a rewording, and to check that the agent could do what a case forbids
   - [x] the skill names the setup to use for each situation (`claude plugin eval`, `claude -p`, a real session), what it cannot show, its evidence or "not tested", and how to check before the series that the tested text reached the agent
   - [ ] the version is released, and the four cases of the bench that fail without it pass on its final text
@@ -22,7 +22,7 @@
   - [x] check-runs-independent
   - [x] compare-real-claude-md
   - [x] choose-runner-by-situation
-  - [ ] compare-vague-rule-claude-md
+  - [x] compare-vague-rule-claude-md
   - [ ] outcome-labelled-cases
   - [ ] audit-bench-dependencies
   - [ ] release-sharper-bench
@@ -43,5 +43,5 @@
   Owner, 2026-12-31: no rule on preferring a check by script to the judge. On 150 stored verdicts, Haiku then Sonnet made no mistake, so the rule would have corrected nothing ([report](../../docs/evidence/2026-12-31-trace-checks/README.md)). To reopen if Sonnet is wrong on an action that the files show.
   Owner, 2027-01-01: `choose-runner-by-situation` joins the plan, with its criterion. What matters most is to compare the two setups, then to say when to use which. It comes before `release-sharper-bench`, since it changes the text of the skill. The same day: stay on `plugin eval`, put the `CLAUDE.md` in the request, and build no runner around `claude -p` (#139).
   The same day, `compare-vague-rule-claude-md` joins the plan (#137). It serves the criterion on a real `CLAUDE.md`: check that the bench, which now writes the text in the request itself, brings no bias compared with `claude -p`.
-  The same day, `audit-bench-dependencies` joins the plan, just before the release. It serves the goal, a verdict that can be relied on, and no criterion of its own.
+  The same day, `audit-bench-dependencies` joins the plan, just before the release. The owner also chose to correct the bench, rather than to go back to its hook or to write the limit (#137). The audit serves the goal, a verdict that can be relied on, and no criterion of its own.
 - **Out of scope:** more runs per case everywhere, which does not fix a judge that is wrong; macOS and Windows, until someone asks.

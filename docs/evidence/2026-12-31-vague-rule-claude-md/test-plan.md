@@ -294,3 +294,12 @@ Agreed by the owner on 2027-01-01: correct the bench, then 400 runs, about $1.75
 | No clear gap, but a wider interval | not settled: give the interval |
 
 100 runs each show a gap of 20 points 7 to 8 times of 10, and miss most gaps of 10. "No gap" will never be written.
+
+### Result of the series on the corrected bench
+
+400 runs, all valid, and 2 pilots: $1.76. No run was added or removed.
+
+- **A2:** 84 of 100 on the bench, 80 of 100 with the real file, +4 (-7 to +15), p = 0.58.
+- **B1:** 50 of 100 and 46 of 100, +4 (-10 to +17), p = 0.67.
+
+The second line of the table applies to both rules: no large gap, and the correction is kept.

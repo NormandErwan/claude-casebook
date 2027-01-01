@@ -2,9 +2,9 @@
 
 **Status: done on 2027-01-01.**
 
-**Answer: no. On one vague rule of two, the bench gives a very different rate: 48 % against 87 % with `claude -p` and the real file.** On rules that are always or never followed, no gap shows, except a possible one on a clear rule.
+**Answer: they did not, and after a correction of the bench no large gap shows.** On one vague rule of two, the bench gave a very different rate: 48 % against 87 % with `claude -p` and the real file. Corrected, it gives 84 % against 80 % ([last series](#the-corrected-bench)). On rules that are always or never followed, no gap shows, except a possible one on a clear rule.
 
-**The cause is the way the bench gives the text, inside the request.** `claude -p` given the text in the same way drops to the rate of the bench ([below](#where-the-gap-comes-from)). One detail explains at least part of it: the bench leaves the git status before the rules, while Claude Code puts it after a real file ([last test](#the-detail-at-fault)).
+**The cause was the way the bench gave the text, inside the request.** `claude -p` given the text in the same way drops to the rate of the bench ([below](#where-the-gap-comes-from)). One detail explains at least part of it: the bench left the git status before the rules, while Claude Code puts it after a real file ([last test](#the-detail-at-fault)).
 
 The bench is `ab-test-instructions`, which runs an agent on test cases with `claude plugin eval`. That command never loads a `CLAUDE.md`, so the bench [puts its text in the request](../2027-01-01-bench-vs-claude-p-requests/README.md). `claude -p` loads the real file.
 This series checks that the bench brings no bias of its own.
@@ -83,13 +83,26 @@ On B1, 40 runs each, side by side:
 
 - **The hook is not a safe way back.** It just misses the threshold (0.025), but 9 of 10 on 2026-12-31 pointed the same way.
 - **No gap shows between the bench and the real file on B1.** The series leaned one way (48 against 35 of 100), this test the other.
-- **Whether the place of the git status acts on B1 is not known:** B1 was not run with it after the rules.
+- **Whether the place of the git status acts on B1 is not known:** no test compared the two places on B1 side by side.
+
+## The corrected bench
+
+The bench now removes the git status that Claude Code sends, and writes the same text after the rules. A new series compared it with the real file, 100 runs each, 5 and 5 side by side ([plan](test-plan.md#series-on-the-corrected-bench), [`corrected-bench.csv`](corrected-bench.csv)):
+
+| Rule | Corrected bench | Real file, `claude -p` | Gap, 95 % interval | p |
+|---|---|---|---|---|
+| A2 | 84 of 100 | 80 of 100 | +4 (-7 to +15) | 0.58 |
+| B1 | 50 of 100 | 46 of 100 | +4 (-10 to +17) | 0.67 |
+
+- **The correction is kept:** on both rules, the interval stays within the 20 points set before the series. A gap of 10 points stays possible.
+- **On A2, 84 of 100 against 48 of 100 before the correction,** a few hours apart, with the same text and the same model.
+- **With Bash, nothing is corrected.** The variable that removes the git status would also remove Claude Code's own rules on commits. The bench then keeps the previous order and prints a warning. The effect there is not measured.
 
 ## What it means
 
-- **A rate measured on the bench is not the rate of real use,** for a rule followed part of the time.
+- **A rate measured on the bench before the correction is not the rate of a real file,** for a rule followed part of the time. Corrected, and without Bash, the two are close on the two vague rules tested.
 - **Large gaps between no rule and a clear rule still show the same way,** on both rules tested.
-- **Comparing two wordings on the bench is at risk** when one is vague: the bench could rank them differently from real use. This was not tested.
+- **Older comparisons of `CLAUDE.md` wordings are at risk** when one is vague: the bench could have ranked them differently from a real file.
 - **`claude -p` is the reference here, not the truth.** It loads the real file, but no real session was run.
 
 ## What five runs are worth
@@ -102,11 +115,11 @@ The 20 launches of 5 runs of A2 on the bench, same text, gave from 0 of 5 to 5 o
 
 ## Weakest points
 
-- **The cause was searched on A2 only.** Nothing says that moving the git status brings the bench to the rate of the real file on other rules.
+- **Two rules do not cover all the others,** and no launch with Bash was compared.
 - One model, one version of Claude Code (2.1.358), three rules, one hour.
 - The working folder of `claude -p` holds the words `claude-p` and `series-1`, which no real project has. Its effect was not tested.
 
 ## Method
 
 The [test plan](test-plan.md) and the scripts were committed before the series. [`run-series.py`](run-series.py) started 5 runs each way side by side. [`runs.csv`](runs.csv) has one line per run, and `python3 analyse.py compare runs.csv` gives the table. No run was added or removed.
-Cost: $2.49 with the 12 pilots, $0.68 for the [search of the cause](search-cause.py), and $1.21 for the [last test](last-test.py), 280 runs and 2 pilots, all valid. Calibration: 115 runs, $0.48 ([`calibration-in-request.csv`](calibration-in-request.csv)). Traces: NormandErwan/claude-traces (private).
+Cost: $2.49 with the 12 pilots, $0.68 for the [search of the cause](search-cause.py), $1.21 for the [last test](last-test.py), 280 runs and 2 pilots, and $1.76 for the [corrected bench](corrected-bench.py), 400 runs and 2 pilots, all valid. The scripts before this last one need the bench as it was at commit `4610b9f`. Calibration: 115 runs, $0.48 ([`calibration-in-request.csv`](calibration-in-request.csv)). Traces: NormandErwan/claude-traces (private).

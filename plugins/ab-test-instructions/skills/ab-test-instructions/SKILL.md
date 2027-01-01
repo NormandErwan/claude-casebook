@@ -200,7 +200,9 @@ Run the steps in this order:
 
 `scripts/ab-test-instructions.py` (Python 3, stdlib only; `scan` calls Betterleaks) runs steps 2-6 with
 `claude plugin eval`, for a `CLAUDE.md` rule or a skill. `plugin eval` never loads a `CLAUDE.md`, so each
-launch puts the arm's text before the request of every case, as Claude Code does with a real file. The
+launch puts the arm's text, then the git status, before the request of every case, as Claude Code does with a real
+file. With `Bash` granted, the git status stays before the text, and a warning says so: a vague rule may then be followed
+less often than in real use. The
 request must be in `prompt.md` and not start with `/`. To compare with no `CLAUDE.md`, build an arm without
 `--claude-md`: `--ablation with-without` would give it to both.
 
@@ -233,7 +235,7 @@ Each command below follows `python3 scripts/ab-test-instructions.py`:
 | To test | Use | What it cannot show | Evidence |
 |---|---|---|---|
 | A skill, or a plugin's hook | `ab-test-instructions.py` | the effect of a real project's other rules and skills | the documented purpose of `plugin eval` |
-| A `CLAUDE.md` rule | `ab-test-instructions.py` | rules in subfolders, `@file` imports, and probably what subagents receive | [same text received](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md) as from a real file. Same results with `claude -p` and in real sessions on [one clear rule](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md), measured when the bench still sent the text by a hook; not tested on a rule that the agent often forgets |
+| A `CLAUDE.md` rule | `ab-test-instructions.py` | rules in subfolders, `@file` imports, the true rate of a vague rule with `Bash`, and probably what subagents receive | [same text received](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md) as from a real file. Against `claude -p` and a real file, without `Bash`, [two vague rules](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-vague-rule-claude-md/README.md#the-corrected-bench): 84 and 80 runs of 100, 50 and 46; a gap of 10 points stays possible. Real sessions: same results on [one clear rule](https://github.com/NormandErwan/claude-casebook/blob/main/docs/evidence/2026-12-31-real-claude-md/README.md) only |
 | Project settings or hooks, a `CLAUDE.md` in a subfolder | `claude -p`, outside any session's scratchpad: a `CLAUDE.md` is not loaded there, with no message | a rate, unless a script repeats and grades the runs | `plugin eval` loads none of them |
 | A whole session (push, pull request, several turns) | a real session | a rate | not tested |
 

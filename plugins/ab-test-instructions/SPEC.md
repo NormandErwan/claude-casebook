@@ -131,7 +131,7 @@ stops a commit.
 | R10.3 | compare the arms' files before running | [`test_diff*`][arms] |
 | R11.1 | no paid eval typed by hand | [`test_check_eval_launch.py`][launch] |
 | R11.2 | `preflight` (the checks of the setup and the pilot) before a run | [`PreflightTest`][preflight] |
-| R11.3 | the tested text is shown to be loaded: a `CLAUDE.md` by the delivery check before any paid run, a skill by the pilot | [`test_claude_md_not_received_stops_before_paying`][preflight], [`test_rules_of_other_folders_left_out`][claude-md], [`test_import_warns`][preflight], [`test_skill_missing`][preflight] |
+| R11.3 | the tested text is shown to be loaded: a `CLAUDE.md` by the delivery check before any paid run, a skill by the pilot | [`test_claude_md_not_received_stops_before_paying`][preflight], [`test_rules_of_other_folders_left_out`][claude-md], [`test_git_status_*`][claude-md], [`test_import_warns`][preflight], [`test_skill_missing`][preflight] |
 | R11.4 | each arm has its own pilot | [`test_run_refuses_arm_without_pilot`][receipts], [`test_receipt_names_what_differs`][receipts] |
 | R11.5 | set a cost cap | [`test_run_guards`][run] |
 | R12.1 | compare like results only | [`test_compare_refuses_*`][compare], [`SeriesTest`][compare] |
@@ -200,6 +200,7 @@ of NormandErwan/Claude (NC), and a [note on 15 avoidable errors](https://github.
 | I19 | No control case | CC 2026-12-21 | A rule adding a question was tested only where it applies; another skill's existing case caught it firing elsewhere | R3 Honest reading of a pass |
 | I20 | Launch without announcement | CC 2026-12-27 | Asked for a test with the model and the runs per version, an agent launched the pilots and the series before the owner had seen the plan | R5 Announced launch |
 | I21 | Text cut without a message | #137 | A `CLAUDE.md` of 19,700 characters was cut by Claude Code, and the bench said that it had reached the session whole: 4 pilots lost, $0.13 | R11 Checked paid runs |
+| I22 | Git status before the rules | #137 | The text reached the agent whole, but after the git status: a vague rule was followed 48 times of 100, against 87 with a real file. Corrected, except with Bash | R11 Checked paid runs |
 
 ## Tech stack and commands
 
