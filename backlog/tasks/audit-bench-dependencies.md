@@ -8,6 +8,9 @@
   - With Bash, the git status still comes before the rules, and the effect is not measured.
   - `claude -p`, on which `plugin eval` is built, [will skip the `CLAUDE.md`, the hooks and the skills by default](https://code.claude.com/docs/en/headless) in a future release.
   - The tests of the bench use a stub of `claude`, never the real one. CI installs Claude Code 2.1.312, while the runs of 2027-01-01 used 2.1.358.
+- **Purpose:** people who install the bench know which of its verdicts a change of Claude Code could distort.
+- **Hypothesis:** nothing to measure. At least one silent risk is expected beyond those listed above.
+- **Method:** reading of the code and the documentation, and captures of requests without a model.
 - **Next:** list each behaviour of Claude Code, `plugin eval` and `claude -p` that the scripts of `ab-test-instructions` rely on, from their code. For each one: documented or only seen, what a change would do to a score, and whether the bench would stop, warn or say nothing.
 - **Done when:**
   - [ ] a dated note lists each dependency with its source, what its change would do, and who would notice: a check, a warning, or nobody
