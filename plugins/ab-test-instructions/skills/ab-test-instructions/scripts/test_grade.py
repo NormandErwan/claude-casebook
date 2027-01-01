@@ -125,7 +125,7 @@ class GradeTest(Base):
         write(self.p("images/x.png"), "x")
         os.makedirs(self.p("empty"))
         yes = ("--pass", self.p("yes"))
-        for check, out, flags, why in (
+        for check, out, given, why in (
                 ("script.md", "o.json", yes, "not read by the judge"),
                 ("blank.md", "o.json", yes, "no text"),
                 ("check.md", "taken.json", yes, "exists"),
@@ -139,6 +139,6 @@ class GradeTest(Base):
                 ("check.md", "o.json", ("--pass", "--fail", self.p("no")), "--pass needs a folder"),
                 ("check.md", "o.json", (self.p("no"), *yes), "before the first flag"),
                 ("check.md", "o.json", (*yes, "--max-cost-usd"), "--max-cost-usd")):
-            r = self.refused("grade", self.p(check), self.p(out), *flags)
-            self.assertIn(why, r.stderr, (check, flags))
+            r = self.refused("grade", self.p(check), self.p(out), *given)
+            self.assertIn(why, r.stderr, (check, given))
         self.assertEqual(self.claude_calls(), [])

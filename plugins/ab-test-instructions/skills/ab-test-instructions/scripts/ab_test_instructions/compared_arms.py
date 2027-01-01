@@ -10,7 +10,7 @@ from .second_readings import count_second_verdicts
 
 
 @dataclass
-class Arm:
+class ArmResult:
     """One result of an arm, or the results of its stages added up."""
     label: str
     cases: dict  # {name: {"graders": {name: (passes, runs)}, "definitions", "runs", "model"}}
@@ -42,9 +42,9 @@ def load(path):
         definitions = {g["name"]: g for g in c.get("graders") or []} or {g: None for g in names}
         cases[c["name"]] = {"graders": graders, "definitions": definitions, "runs": runs,
                             "model": c.get("model")}
-    return Arm(label=os.path.splitext(os.path.basename(path))[0], cases=cases, models=models_by_case(d, cases, rows),
-               rows=rows, ablation=ablation(d), version=d.get("claudeVersion") or "unknown",
-               run_cost=d.get("costUsd"), second_judge_cost=sum(row.get("second_judge_usd", 0) for row in rows or []))
+    return ArmResult(label=os.path.splitext(os.path.basename(path))[0], cases=cases, models=models_by_case(d, cases, rows),
+                     rows=rows, ablation=ablation(d), version=d.get("claudeVersion") or "unknown",
+                     run_cost=d.get("costUsd"), second_judge_cost=sum(row.get("second_judge_usd", 0) for row in rows or []))
 
 
 def ablation(d):
@@ -90,9 +90,9 @@ def add_up(label, stages, names):
         runs = [r for part in parts for r in part["runs"]]
         graders = {g: (sum(part["graders"].get(g, (0, 0))[0] for part in parts), len(runs)) for part in parts for g in part["graders"]}
         cases[n] = {**parts[0], "graders": graders, "runs": runs}
-    return Arm(label=label, cases=cases,
-               models={n: (set().union(*(s.models[n][0] for s in stages)), all(s.models[n][1] for s in stages)) for n in names},
-               # A stage without summary leaves the denials of the arm unknown.
-               rows=[row for s in stages for row in s.rows] if all(s.rows is not None for s in stages) else None,
-               ablation=stages[0].ablation, version=" + ".join(sorted({s.version for s in stages})),
-               run_cost=sum(s.run_cost for s in stages), second_judge_cost=sum(s.second_judge_cost for s in stages))
+    return ArmResult(label=label, cases=cases,
+                     models={n: (set().union(*(s.models[n][0] for s in stages)), all(s.models[n][1] for s in stages)) for n in names},
+                     # A stage without summary leaves the denials of the arm unknown.
+                     rows=[row for s in stages for row in s.rows] if all(s.rows is not None for s in stages) else None,
+                     ablation=stages[0].ablation, version=" + ".join(sorted({s.version for s in stages})),
+                     run_cost=sum(s.run_cost for s in stages), second_judge_cost=sum(s.second_judge_cost for s in stages))

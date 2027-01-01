@@ -1,8 +1,11 @@
 """Making and comparing arms: edit, build, diff."""
+import glob
 import os
 import shutil
+import subprocess
+import sys
 
-from cli_testcase import Base, read, write
+from cli_testcase import Base, HERE, read, write
 
 
 class ArmsTest(Base):
@@ -68,6 +71,14 @@ class ArmsTest(Base):
         shutil.rmtree(self.p("a-new/skills/beta"))
         self.refused("diff", self.p("a-base"), self.p("a-new"), "claude-md.txt")
         self.ok("diff", self.p("a-base"), self.p("a-new"), "claude-md.txt", "skills/beta")
+
+    def test_script_of_an_arm_leaves_it_unchanged(self):
+        copy = self.p("scripts")  # as in an arm that holds this skill
+        shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("__pycache__"))
+        env = {k: v for k, v in self.env.items() if not k.startswith("PYTHON")}
+        r = subprocess.run([sys.executable, os.path.join(copy, "ab-test-instructions.py"), "--help"], env=env, capture_output=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(glob.glob(os.path.join(copy, "**", "__pycache__"), recursive=True), [])
 
     def test_diff_arm_name_prefix(self):
         self.build("a-base")
