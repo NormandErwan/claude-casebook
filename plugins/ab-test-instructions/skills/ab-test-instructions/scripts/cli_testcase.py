@@ -30,7 +30,7 @@ CLI = os.path.join(HERE, "ab-test-instructions.py")
 # With the key of the delivery check, it logs its call to STUB_LOG + ".dry" and sends a request made from the prompt of
 # the case: as Claude Code does, or with the text "cut", "after" the request, in a "system" message, or "none" at all
 # (STUB_SENT). STUB_GIT: the git status it sends before the prompt, where @CASE@ is the case, unless the variable that
-# removes it is set; STUB_SENT "status kept" sends it all the same. STUB_SEEN: the plugin dir of a launch is copied there. STUB_REPORT: a report it leaves in that dir.
+# removes it is set; STUB_GIT_TITLE: another title for it; STUB_SENT "status kept" sends it all the same. STUB_SEEN: the plugin dir of a launch is copied there. STUB_REPORT: a report it leaves in that dir.
 # STUB_SAID: the whole output of `claude --version`. STUB_NO_PATH: the run lists no trace. Otherwise it prints STUB_LOAD (the load check). Exits STUB_RC.
 STUB = r'''#!PYTHON
 import json, os, signal, sys, tempfile, time
@@ -67,8 +67,8 @@ if e.get("ANTHROPIC_API_KEY") == "delivery-check":
         text = f.read()
     mode = e.get("STUB_SENT")
     status = ""
-    if e.get("STUB_GIT") and (mode == "status kept" or "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS" not in e):
-        status = "<system-reminder>\nContext:\n# gitStatus\n" + e["STUB_GIT"].replace("@CASE@", case) + "\n</system-reminder>\n"
+    if e.get("STUB_GIT") and (mode == "status kept" or e.get("CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS", "0") != "1"):
+        status = "<system-reminder>\nContext:\n" + e.get("STUB_GIT_TITLE", "# gitStatus") + "\n" + e["STUB_GIT"].replace("@CASE@", case) + "\n</system-reminder>\n"
     if "<system-reminder>" not in text:  # a case as written, sent to read its git status
         ask = text.split("---\n")[-1].strip()
         send([{"role": "user", "content": [{"type": "text", "text": t} for t in (status, ask) if t]}])

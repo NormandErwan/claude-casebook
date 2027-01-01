@@ -53,7 +53,8 @@ def read(work, kind="run"):
                 end = next((e for e in events if e.get("type") == "result"), {})
                 valid = end.get("subtype") == "success" and not end.get("is_error")
                 if way == "real":  # the rule file, and no other, was loaded
-                    loaded = [json.loads(line)["file_path"] for line in (folder / "loaded.jsonl").read_text().splitlines() if line.strip()]
+                    log = folder / "loaded.jsonl"  # missing when the run died at once
+                    loaded = [json.loads(line)["file_path"] for line in log.read_text().splitlines() if line.strip()] if log.exists() else []
                     valid = valid and set(loaded) == {str(folder / "files/CLAUDE.md")}
                 rows.append((rule, way, int(valid), int(followed(case, folder)),
                              round(end.get("total_cost_usd", 0), 5)))

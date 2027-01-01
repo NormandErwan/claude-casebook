@@ -10,7 +10,7 @@ from .cases import find_cases, read_text, split_prompt
 from .claude_process import eval_cmd
 from .dry_run import dry_run
 from .errors import die
-from .git_status import NO_GIT, TITLE, status_in
+from .git_status import NO_GIT, TITLE, removed_by_variable, status_in
 
 
 def imports(text):
@@ -82,11 +82,18 @@ def read_git_status(cmd, sent, case, d, flags):
     """The block of git status that Claude Code sends for the case in `d`, as written; None without a repository.
     Its commit ids are those of the dry run: a run that commits at another second has others."""
     request = split_prompt(read_text(os.path.join(d, "prompt.md")))[1].strip()
-    talks, said = dry_case(sent, case, flags, no_git=False)
-    talk = next((t for t in talks if any(request in text for _, text in t)), None)
-    if talk is None:
-        die(cmd, f"delivery check: the run sent no request with the text of {case}. claude's last lines:\n  {said}")
-    return next(iter(status_in(talk, request)), None)
+    found = []
+    for no_git in (False, True):
+        talks, said = dry_case(sent, case, flags, no_git)
+        talk = next((t for t in talks if any(text.strip() == request for _, text in t)), None)
+        if talk is None:
+            die(cmd, f"delivery check: the run sent no request with the text of {case}. claude's last lines:\n  {said}")
+        found.append(talk)
+    removed = removed_by_variable(*found)
+    if len(removed) > 1 or any(TITLE not in text for text in removed):
+        die(cmd, f"delivery check: {NO_GIT} no longer removes the git status alone, or Claude Code words it in another way. "
+                 "The agent would miss this text:\n  " + "\n  ".join(text[:200] for text in removed))
+    return removed[0] if removed else None
 
 
 def check_received(cmd, arm, sent, block, case, flags, moved):

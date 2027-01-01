@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 from .arm import CLAUDE_MD, arm_name, has_claude_md
-from .cases import find_cases, read_text, split_prompt
+from .cases import case_name, find_cases, read_text, split_prompt
 from .claude_md import check_received, read_git_status, render_claude_md
 from .errors import die
 from .git_status import moved_git_status
@@ -57,6 +57,10 @@ def ready_arm(cmd, arm, picked, flags):
         # Each launched case has its own repository, and a case read twice through a link the same one.
         status = {os.path.join(d, "prompt.md"): read_git_status(cmd, copy, name, d, flags)
                   for name, d in find_cases(copy) if moved and name in picked}
+        names = [name for name, _ in find_cases(copy)]
+        twin = next((os.path.dirname(p) for p, text in status.items() if text and names.count(case_name(os.path.dirname(p))) > 1), None)
+        if twin:
+            die(cmd, f"two cases are named {case_name(twin)}: each has its own git status, and they cannot be told apart. Rename one")
         for prompt, (head, request) in texts.items():
             os.remove(prompt)
             with open(prompt, "w", encoding="utf-8", errors="surrogateescape") as f:

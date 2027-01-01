@@ -182,7 +182,7 @@ class ClaudeMdTest(Base):
     def test_git_status_stays_with_bash(self):
         """The variable that removes it would also remove Claude Code's own rules on commits."""
         self.build("a-base")
-        for tool in ("Bash", "Bash(git *)"):
+        for tool in ("Bash", "Bash(git *)", "Read Bash", "Read,Bash(git log:*) Edit"):
             with self.subTest(tool):
                 write(self.p("bin/bwrap"), "#!/bin/sh\n"), write(self.p("bin/socat"), "#!/bin/sh\n")
                 for name in ("bwrap", "socat"):
@@ -209,3 +209,40 @@ class ClaudeMdTest(Base):
         self.assertIn("git status", r.stderr)
         self.assertNotEqual(r.returncode, 0)
         self.assertEqual(self.claude_calls(), [])
+
+    def test_git_status_that_claude_code_renamed_refused(self):
+        """It would be removed, and no copy would replace it."""
+        self.build("a-base")
+        self.pilot()
+        r = self.sent_with_git(STUB_GIT_TITLE="# repository")
+        self.assertIn("no longer removes the git status alone", r.stderr)
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_git_status_that_holds_the_request(self):
+        self.build("a-base")
+        self.pilot()
+        r = self.cli("run", self.p("a-base"), self.p("o.json"), *ONE_RUN, STUB_SEEN=self.p("seen"), STUB_GIT="abc1234 Rename the column.")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("# gitStatus\nabc1234 Rename the column.", read(self.p("seen/evals/c1/prompt.md")))
+
+    def test_cases_of_one_name_with_repositories_refused(self):
+        self.build("a-base")
+        for d in ("twin", "other"):
+            shutil.copytree(self.p("evals/c1"), self.p(f"a-base/evals/{d}"))
+            write(self.p(f"a-base/evals/{d}/case.yaml"), 'name: "twin"\n')
+        self.pilot()
+        r = self.sent_with_git("--case", "twin", cases=2)
+        self.assertIn("two cases are named twin", r.stderr)
+        self.assertEqual(self.claude_calls(), [])
+
+    def test_variable_of_the_user(self):
+        self.build("a-base")
+        for value, moved in (("0", True), ("false", True), ("1", False), ("true", False)):
+            with self.subTest(value):
+                self.pilot()
+                shutil.rmtree(self.p("seen"), True)
+                self.sent_with_git(CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS=value)
+                self.assertEqual("gitStatus" in read(self.p("seen/evals/c1/prompt.md")), moved)
+                self.assertEqual(read(self.log + ".git"), "1" if moved else value)
+                for left in ("o.json", "o.runs.jsonl"):
+                    os.remove(self.p(left))

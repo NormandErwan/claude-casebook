@@ -15,7 +15,13 @@ TITLE = "\n# gitStatus\n"
 
 def status_in(talk, request):
     """The blocks of a conversation that hold the git status, the request left out."""
-    return [text.strip() for _, text in talk if TITLE in text and request not in text]
+    return [text.strip() for _, text in talk if TITLE in text and text.strip() != request]
+
+
+def removed_by_variable(kept, without):
+    """The user's blocks of the conversation `kept` that `without`, the same with NO_GIT, lacks."""
+    left = [text for role, text in without if role == "user"]
+    return [text.strip() for role, text in kept if role == "user" and text not in left]
 
 
 @contextlib.contextmanager
@@ -27,11 +33,15 @@ def moved_git_status(cmd, flags):
               "often than in real use", file=sys.stderr)
         yield False
         return
-    if NO_GIT in os.environ:  # the user's choice, which holds for an arm without a CLAUDE.md too
+    before = os.environ.get(NO_GIT)
+    if (before or "").strip().lower() in ("1", "true", "yes", "on"):  # the user's choice, which holds for an arm without a CLAUDE.md too
         yield False
         return
     os.environ[NO_GIT] = "1"  # inherited by `claude plugin eval`
     try:
         yield True
     finally:
-        del os.environ[NO_GIT]
+        if before is None:
+            del os.environ[NO_GIT]
+        else:
+            os.environ[NO_GIT] = before
