@@ -35,20 +35,23 @@ Three differences could change how a rule is followed: the place of the text, th
 
 ## Every setup, and what it gives
 
-Five ways to give the rules to the agent were run on Haiku 5.5 and Claude Code 2.1.358, with the same tools, case and script check.
+Six ways to give the rules to the agent were run on Haiku 5.5 and Claude Code 2.1.358, with the same tools, and the same case and script check for each rule. Each column of scores is a test of its own.
 
-| Setup | How the agent receives the rules | Order in the first request | A2, 40 runs side by side | A2, series of 100 | B1, 100 runs |
-|---|---|---|---|---|---|
-| **Real file, `claude -p`** | Claude Code loads `CLAUDE.md` | rules, git status, request | 33 | not run | not run |
-| Real file, `claude -p --max-budget-usd` | the same, plus a line "USD budget: ... remaining" | rules, git status, request | 34 | 87 | 35 |
-| Text in the request, `claude -p` | the block that Claude Code writes for a real file, put before the request | git status, rules, request | 22 | not run | not run |
-| Text in the request, bench (since #139) | the same block, put in front of each case | git status, rules, request | 22 | 48 | 48 |
-| Hook, old bench (before #139) | a `SessionStart` hook of the tested plugin prints the text | request, then the rules, in a system message | 35 | not run | not run; 9 of 10 on 2026-12-31 |
+| Setup | How the agent receives the rules | Order in the first request | A2, 40 runs side by side | A2, 40 runs, last test | A2, series of 100 | B1, 40 runs, last test | B1, series of 100 |
+|---|---|---|---|---|---|---|---|
+| **Real file, `claude -p`** | Claude Code loads `CLAUDE.md` | rules, git status, request | 33 | not run | not run | 23 | not run |
+| Real file, `claude -p --max-budget-usd` | the same, plus a line "USD budget: ... remaining" | rules, git status, request | 34 | not run | 87 | not run | 35 |
+| Text in the request, `claude -p` | the block that Claude Code writes for a real file, put before the request | git status, rules, request | 22 | 22 | not run | not run | not run |
+| **Text in the request, git status moved, `claude -p`** | the same block, then a copy of the git status written by hand | rules, git status, request | not run | 34 | not run | not run | not run |
+| Text in the request, bench (since #139) | the same block, put in front of each case | git status, rules, request | 22 | not run | 48 | 18 | 48 |
+| Hook, old bench (before #139) | a `SessionStart` hook of the tested plugin prints the text | git status, request, then the rules, in a system message | 35 | not run | not run | 33 | not run; 9 of 10 on 2026-12-31 |
 
 A2 is "check the main conventions with the user", B1 is "prefer `Done when` if it makes sense" ([report](../2026-12-31-vague-rule-claude-md/README.md)).
 
 - **The way of giving the text changes the score, not the command.** With the text in the request, `claude -p` and the bench score the same.
-- **No setup of the bench is known to match the real file on both rules.** The text in the request is too low on A2. The hook is close on A2, and looks too high on B1.
+- **On A2, the place of the git status is at least part of the cause:** moved after the rules, 34 of 40 instead of 22 (p = 0.007).
+- **No setup of the bench is known to match the real file on both rules.** The text in the request is too low on A2. The hook is close on A2, and looks too high on B1 (33 of 40 against 23, p = 0.027).
+- **The bench can get the right order, not measured yet:** `CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS=1` passes through `plugin eval` and removes its git status, and a copy written after the rules arrives there.
 - **A rule that is always or never followed shows no gap,** except a possible one on one clear rule: 18 of 20 on the bench, 13 of 20 with `claude -p`.
 
 ### How to set up each one
@@ -56,6 +59,7 @@ A2 is "check the main conventions with the user", B1 is "prefer `Done when` if i
 - **Real file:** [`run-claude-p.sh`](../2026-12-31-real-claude-md/run-claude-p.sh), outside a scratchpad, where the file is not loaded. The file is committed in the test project, so that the git status stays clean.
 - **No `--max-budget-usd` on `claude -p`:** the agent reads its budget. No effect was seen on A2, but it is one more difference.
 - **Text in the request:** the script of the bench, or `text` in [`search-cause.py`](../2026-12-31-vague-rule-claude-md/search-cause.py).
+- **Git status moved:** `status` in [`last-test.py`](../2026-12-31-vague-rule-claude-md/last-test.py).
 - **Hook:** the script of commit `a1df11a`, `git show a1df11a:plugins/ab-test-instructions/skills/ab-test-instructions/scripts/ab-test-instructions.py`. Texts above 10,000 characters are cut. Its scan for secrets fails unless `betterleaks.toml` sits next to it: run the present `scan` instead.
 - **On every side:** `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, a clean environment, the same tools, and runs started side by side.
 - **Before a series, capture the first request of each side with the exact commands of the series.** The budget line was missed because a simpler command had been captured.
@@ -107,7 +111,7 @@ Two undated tests, of `write-hook` and `write-guide`, gave the skill in the prom
 
 ## What it does not prove
 
-- **Weakest point: this shows what is sent, not what it changes.** Only paid runs can say whether the place or the sentence makes a rule better followed. On the one rule tested so far, nothing changed.
+- **Weakest point: this shows what is sent, not what it changes.** Only paid runs can say whether the place or the sentence makes a rule better followed. On the clear rules tested, no gap is proven. On A2, a vague one, the place matters ([setups](#every-setup-and-what-it-gives)).
 - One version of Claude Code, one model, one case. The next version may send something else, so `preflight` and `run` check it at each launch.
 
 ## To run it again

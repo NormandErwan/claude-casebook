@@ -1,10 +1,10 @@
 # Do the bench and a real `CLAUDE.md` agree on a rule followed part of the time?
 
-**Status: done on 2027-01-01, but for one question: which detail of the text in the request makes the difference.**
+**Status: done on 2027-01-01.**
 
 **Answer: no. On one vague rule of two, the bench gives a very different rate: 48 % against 87 % with `claude -p` and the real file.** On rules that are always or never followed, no gap shows, except a possible one on a clear rule.
 
-**The cause is the way the bench gives the text, inside the request.** `claude -p` given the text in the same way drops to the rate of the bench ([below](#where-the-gap-comes-from)).
+**The cause is the way the bench gives the text, inside the request.** `claude -p` given the text in the same way drops to the rate of the bench ([below](#where-the-gap-comes-from)). One detail explains at least part of it: the bench leaves the git status before the rules, while Claude Code puts it after a real file ([last test](#the-detail-at-fault)).
 
 The bench is `ab-test-instructions`, which runs an agent on test cases with `claude plugin eval`. That command never loads a `CLAUDE.md`, so the bench [puts its text in the request](../2027-01-01-bench-vs-claude-p-requests/README.md). `claude -p` loads the real file.
 This series checks that the bench brings no bias of its own.
@@ -55,7 +55,35 @@ What the text in the request changes, from the [captured requests](compare-reque
 | Title of the rules | `Contents of CLAUDE.md` | `Contents of /full/path/CLAUDE.md` |
 | `CLAUDE.md` in the folder | no | yes |
 
-Which one matters is not known. The absence of the file is the least likely: the hook does well without it.
+### The detail at fault
+
+A last test changed one of these details at a time, on A2, 40 runs each, side by side ([plan](test-plan.md#last-test-the-detail-at-fault-and-the-hook-on-b1), [`last-test.csv`](last-test.csv)). All four ways use `claude -p` with the text in the request:
+
+| What changes | Followed | Against the text as it is | p |
+|---|---|---|---|
+| Nothing | 22 of 40 | | |
+| The title gives the full path | 26 of 40 | +10 (-11 to +30) | 0.49 |
+| `CLAUDE.md` is in the folder, not loaded | 22 of 40 | 0 (-21 to +21) | 1 |
+| **The git status comes after the rules** | **34 of 40** | **+30 (+10 to +47)** | **0.007** |
+
+- **The place of the git status is at least part of the cause.** It is the only detail under the threshold set before the test (0.0167). 34 of 40 is also the level of the real file in the previous test, 33 of 40, but the two were not run side by side.
+- **The place alone does not explain everything.** The old hook also leaves the git status before the rules, and scores 35 of 40 on A2. It shows the rules last, after the request.
+- **The title is not cleared:** 40 runs miss most gaps of 10 points.
+- **The copy of the real file is not perfect.** The rules and the git status share one block of the message, where the real file gives two. The text and the order are the same.
+
+### The hook on the other vague rule
+
+On B1, 40 runs each, side by side:
+
+| How the agent gets the rules | Followed | Against the real file | p |
+|---|---|---|---|
+| **Real file, `claude -p`, no budget** | **23 of 40** | | |
+| Text in the request, the bench | 18 of 40 | -12 (-33 to +9) | 0.37 |
+| Text shown by the hook of the old bench | 33 of 40 | +25 (+5 to +43) | 0.027 |
+
+- **The hook is not a safe way back.** It just misses the threshold (0.025), but 9 of 10 on 2026-12-31 pointed the same way.
+- **No gap shows between the bench and the real file on B1.** The series leaned one way (48 against 35 of 100), this test the other.
+- **Whether the place of the git status acts on B1 is not known:** B1 was not run with it after the rules.
 
 ## What it means
 
@@ -74,11 +102,11 @@ The 20 launches of 5 runs of A2 on the bench, same text, gave from 0 of 5 to 5 o
 
 ## Weakest points
 
-- **The detail at fault is not isolated,** and the search was made on A2 only.
+- **The cause was searched on A2 only.** Nothing says that moving the git status brings the bench to the rate of the real file on other rules.
 - One model, one version of Claude Code (2.1.358), three rules, one hour.
 - The working folder of `claude -p` holds the words `claude-p` and `series-1`, which no real project has. Its effect was not tested.
 
 ## Method
 
 The [test plan](test-plan.md) and the scripts were committed before the series. [`run-series.py`](run-series.py) started 5 runs each way side by side. [`runs.csv`](runs.csv) has one line per run, and `python3 analyse.py compare runs.csv` gives the table. No run was added or removed.
-Cost: $2.49 with the 12 pilots, and $0.68 for the [search of the cause](search-cause.py). Calibration: 115 runs, $0.48 ([`calibration-in-request.csv`](calibration-in-request.csv)). Traces: NormandErwan/claude-traces (private).
+Cost: $2.49 with the 12 pilots, $0.68 for the [search of the cause](search-cause.py), and $1.21 for the [last test](last-test.py), 280 runs and 2 pilots, all valid. Calibration: 115 runs, $0.48 ([`calibration-in-request.csv`](calibration-in-request.csv)). Traces: NormandErwan/claude-traces (private).

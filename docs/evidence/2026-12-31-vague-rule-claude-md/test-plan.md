@@ -238,7 +238,7 @@ Result: `text` and `bench` differ from `file` alike, `budget` and `hook` do not 
 
 ## Last test: the detail at fault, and the hook on B1
 
-Agreed by the owner on 2027-01-01, not run yet. 280 runs, about $1.10, stop at $1.50. Haiku 5.5, 40 runs of each, 5 of each side by side, same cases and check.
+Agreed by the owner on 2027-01-01, run the same day ([result](#result-of-the-last-test)). 280 runs, about $1.10, stop at $1.50. Haiku 5.5, 40 runs of each, 5 of each side by side, same cases and check.
 
 **Part 1, A2, 160 runs, all with `claude -p` and the text in the request.** Each variant changes one detail toward the real file:
 
@@ -249,7 +249,8 @@ Agreed by the owner on 2027-01-01, not run yet. 280 runs, about $1.10, stop at $
 | `file` | `CLAUDE.md` is in the folder, committed, and not loaded | `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, as `plugin eval` does |
 | `status` | the git status comes after the rules | `--settings '{"includeGitInstructions":false}'` removes the block; write the same block by hand after the rules |
 
-[`variants.py`](variants.py) shows, without a model, that the setting removes the block and that the variable stops the loading. 
+[`variants.py`](variants.py) shows, without a model, that the setting removes the block and that the variable stops the loading.
+
 **Checked before the first run**, with `last-test.py capture`, which sends the commands of the test to a stand-in for the API: each variant changes its own detail and nothing else, paths and commit ids aside. In `status`, the text and the order are those of the real file, but Claude Code joins the rules and the git status in one block of the message, where the real file gives two. Four ways to separate them gave the same single block.
 The folders have neutral names (`v1` to `v7`): the agent sees their path, and the earlier search named them after the variant.
 
@@ -266,3 +267,14 @@ The folders have neutral names (`v1` to `v7`): the agent sees their path, and th
 | Neither | write the limit in the skill and the study: on a vague rule, use `claude -p` with the real file |
 
 40 runs each show a change from 55 % to 85 % most of the time, and miss most changes of 15 points.
+
+### Result of the last test
+
+280 runs, all valid, and 2 pilots: $1.21. No run was added or removed.
+
+- **Part 1:** `status` 34 of 40 against 22 of 40 for `text`, p = 0.0066, under 0.0167. `title` 26 of 40 (p = 0.49), `file` 22 of 40 (p = 1).
+- **Part 2:** the hook 33 of 40 against 23 of 40 for the real file, p = 0.027, just above 0.025. The bench 18 of 40, p = 0.37.
+
+So the line "`status` explains it" of the table applies. **A way to place the block in `plugin eval` was then found,** without calling a model: with `CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS=1` in its environment, the run no longer receives the git status, and a copy written in the request after the rules arrives there. The bench would have to write this copy itself. It cannot know the id of the commit that the case makes at each run, unless the date of that commit is fixed.
+
+What the corrected bench scores is not measured: this needs a new series on A2 and B1.
