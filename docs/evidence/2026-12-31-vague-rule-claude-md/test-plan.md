@@ -249,7 +249,9 @@ Agreed by the owner on 2027-01-01, not run yet. 280 runs, about $1.10, stop at $
 | `file` | `CLAUDE.md` is in the folder, committed, and not loaded | `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`, as `plugin eval` does |
 | `status` | the git status comes after the rules | `--settings '{"includeGitInstructions":false}'` removes the block; write the same block by hand after the rules |
 
-[`variants.py`](variants.py) shows, without a model, that the setting removes the block and that the variable stops the loading. The block written by hand is not tried yet: capture it first, and compare it with the real file.
+[`variants.py`](variants.py) shows, without a model, that the setting removes the block and that the variable stops the loading. 
+**Checked before the first run**, with `last-test.py capture`, which sends the commands of the test to a stand-in for the API: each variant changes its own detail and nothing else, paths and commit ids aside. In `status`, the text and the order are those of the real file, but Claude Code joins the rules and the git status in one block of the message, where the real file gives two. Four ways to separate them gave the same single block.
+The folders have neutral names (`v1` to `v7`): the agent sees their path, and the earlier search named them after the variant.
 
 - **A variant beats `text` at p < 0.0167** (three comparisons) -> this detail is at least part of the cause.
 - **None does** -> not settled: the details may act together, or the gain of each may be too small for 40 runs.
