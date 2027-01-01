@@ -1,4 +1,4 @@
-wording,model,kind,run,followed,followed_second_reading,cost_usd
+wording,model,kind,run,followed_old_check,followed,cost_usd
 B without,Haiku 5.5,pilot,20270101T173217Z/with-0,0,0,0.00500
 B without,Haiku 5.5,run,20270101T173258Z/with-0,0,0,0.00459
 B without,Haiku 5.5,run,20270101T173258Z/with-1,0,0,0.00481
@@ -23,9 +23,19 @@ B2,Haiku 5.5,run,20270101T173258Z/with-1,0,0,0.00565
 B2,Haiku 5.5,run,20270101T173258Z/with-2,0,0,0.00532
 B2,Haiku 5.5,run,20270101T173258Z/with-3,0,1,0.00455
 B2,Haiku 5.5,run,20270101T173258Z/with-4,0,0,0.00473
-A3,Haiku 5.5,pilot,20270101T173217Z/with-0,0,,0.00388
-A3,Haiku 5.5,run,20270101T173258Z/with-0,0,,0.00369
-A3,Haiku 5.5,run,20270101T173258Z/with-1,0,,0.00370
-A3,Haiku 5.5,run,20270101T173258Z/with-2,0,,0.00399
-A3,Haiku 5.5,run,20270101T173258Z/with-3,0,,0.00394
-A3,Haiku 5.5,run,20270101T173258Z/with-4,0,,0.00435
+A3,Haiku 5.5,pilot,20270101T173217Z/with-0,,0,0.00388
+A3,Haiku 5.5,run,20270101T173258Z/with-0,,0,0.00369
+A3,Haiku 5.5,run,20270101T173258Z/with-1,,0,0.00370
+A3,Haiku 5.5,run,20270101T173258Z/with-2,,0,0.00399
+A3,Haiku 5.5,run,20270101T173258Z/with-3,,0,0.00394
+A3,Haiku 5.5,run,20270101T173258Z/with-4,,0,0.00435
+B1,Haiku 5.5,run,20270101T182412Z/with-0,,0,0.00464
+B1,Haiku 5.5,run,20270101T182412Z/with-1,,0,0.00493
+B1,Haiku 5.5,run,20270101T182412Z/with-2,,1,0.00470
+B1,Haiku 5.5,run,20270101T182412Z/with-3,,1,0.00471
+B1,Haiku 5.5,run,20270101T182412Z/with-4,,0,0.00460
+B2,Haiku 5.5,run,20270101T182412Z/with-0,,0,0.00477
+B2,Haiku 5.5,run,20270101T182412Z/with-1,,1,0.00481
+B2,Haiku 5.5,run,20270101T182412Z/with-2,,1,0.00526
+B2,Haiku 5.5,run,20270101T182412Z/with-3,,0,0.00481
+B2,Haiku 5.5,run,20270101T182412Z/with-4,,0,0.00506

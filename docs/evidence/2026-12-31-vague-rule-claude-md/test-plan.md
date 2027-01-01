@@ -1,6 +1,6 @@
 # Test plan: do the bench and a real `CLAUDE.md` agree on a vague rule?
 
-**Status: first calibration of 2026-12-31 void since the bench changed (#139). Step 1 of the [revised plan](#revised-plan-2027-01-01) is done, and [kept no vague text](#result-of-step-1-2027-01-01): the owner decides what follows.**
+**Status: first calibration of 2026-12-31 void since the bench changed (#139). Step 1 of the [revised plan](#revised-plan-2027-01-01) is done: [B1 and B2 are kept](#two-vague-texts-kept). The series waits for its own go-ahead.**
 
 The [comparison on a clear rule](../2026-12-31-real-claude-md/README.md) could not show a small gap, because its rule was always followed. This test takes rules already known to be followed about half the time,
 two vague wordings of the skill `backlog`, and puts the text of that skill in a `CLAUDE.md`. The idea is the owner's.
@@ -107,7 +107,24 @@ Runs: [`calibration-in-request.csv`](calibration-in-request.csv).
 2. 5 more runs of B1 and 5 of B2, about $0.05, within the 45 runs already agreed. A text is kept if it passes 3 to 7 times of its 10.
 3. The series below then uses the texts kept: 100 runs each way for each of two, 200 for one alone. Its size and price do not change.
 
-**Weakest point of this result:** 5 runs per text. B1 at 2 of 5 may really be followed 12 % to 77 % of the time (95 % interval).
+#### Two vague texts kept
+
+| Followed, Haiku 5.5, pilots left out | First 5 runs | Next 5 | Total |
+|---|---|---|---|
+| **B1**, "if it makes sense" | 2 | 2 | **4 of 10** |
+| **B2**, "usually matters more" | 1 | 2 | **3 of 10** |
+
+Both pass 3 to 7 times of 10, so the series uses them, 100 runs each way for each. Step 1 took 40 runs and $0.19.
+
+**Weakest point:** B1 and B2 are two wordings of the same rule, on the same case. The series will say nothing about another vague rule. Their rates are rough, too: 3 of 10 may be 11 % to 60 % (95 % interval).
+
+#### Why A3 fails
+
+The agent does not miss the rule: it uses the default block of the same text, and its replies say "I created one with the default conventions". The traces hold no reasoning, so what follows is a reading, not a proof.
+
+- **The condition lets it out.** "If there is any doubt" asks the agent to judge, and the text gives it reasons to have none: a complete default block, "New tasks: add without asking", "no preference -> defaults".
+- **The place of the rule may matter.** In the skill, Sonnet asked 29 times of 50. There, it opens the page on first use just before it writes the backlog. In a `CLAUDE.md`, the same lines sit among 140 others from the start. Sonnet also failed 5 of 5 that way, so the smaller model is not the only cause.
+- **Not tested:** the clear wording of this rule ([`a3-good.md`](claude-md/a3-good.md)) in a `CLAUDE.md`. If it fails too, the case is at fault, not the words "if there is any doubt".
 
 ### Step 2: series, with its own go-ahead, 575 runs at most, about $3.10, stop at $4.50
 
@@ -115,7 +132,7 @@ Runs: [`calibration-in-request.csv`](calibration-in-request.csv).
 |---|---|---|---|
 | Rules 0 % -> 100 %: 4 texts | 20 per text | 160 | about $0.80 |
 | Rules at about 50 %: 2 texts | 100 per text (200 if only one is kept) | 400 | about $2.20 |
-| Pilots: 2 on the bench, 6 with `claude -p`, and 7 as a margin | | 15 | about $0.10 |
+| Pilots: 6 on the bench, whose arms are built again with the corrected grader, 6 with `claude -p`, and 3 as a margin | | 15 | about $0.10 |
 
 - Both ways start side by side, in launches of 5, with the same model, tools and Claude Code version.
 - `claude -p` runs with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1`, as the bench does. `run-claude-p.sh` must be changed for that: `clean-env.sh` removes this variable.
