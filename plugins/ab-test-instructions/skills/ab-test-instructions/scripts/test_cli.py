@@ -4,7 +4,6 @@ Run: python3 -m unittest discover -s plugins/ab-test-instructions/skills/ab-test
 """
 import contextlib
 import glob
-import importlib.util
 import io
 import json
 import os
@@ -18,12 +17,11 @@ import time
 import unittest
 from unittest import mock
 
+from ab_test_instructions import (cases, claude_process, deciding, flags, judge_launch, kept_traces, second_judge, secret_scan, significance, temp_dirs, trace_events)
+from ab_test_instructions.commands import preflight, run
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLI = os.path.join(HERE, "ab-test-instructions.py")
-# Hyphenated name: not importable by `import`.
-_spec = importlib.util.spec_from_file_location("ab_test_instructions", CLI)
-cli = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(cli)
 
 # Stub `claude`: logs its args. With `--json OUT` it writes a result whose one
 # run points at a trace in a new $TMPDIR/<STUB_PREFIX>* dir; the trace is
@@ -636,7 +634,7 @@ class AbTest(Base):
         write(self.p("blocked"), "a file where the run dir would go")
         err = io.StringIO()
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
-            cli.write_summaries(res, self.p("blocked"))
+            run.write_summaries(res, self.p("blocked"))
         (row,) = [json.loads(l) for l in read(self.p("o.runs.jsonl")).splitlines()]
         self.assertEqual((row["score"], row["trace"]), (1.0, trace))
         self.assertTrue(os.path.isfile(trace), "only copy deleted")
@@ -830,9 +828,9 @@ class AbTest(Base):
             self.assertNotIn("this run on", r.stderr, said)
 
     def test_claude_version_survives_a_missing_or_stuck_claude(self):
-        for error in (FileNotFoundError(), cli.subprocess.TimeoutExpired("claude", 30)):
-            with mock.patch.object(cli.subprocess, "run", side_effect=error):
-                self.assertIsNone(cli.claude_version())
+        for error in (FileNotFoundError(), subprocess.TimeoutExpired("claude", 30)):
+            with mock.patch.object(subprocess, "run", side_effect=error):
+                self.assertIsNone(claude_process.claude_version())
 
     def test_receipt_without_version_still_works(self):
         self.build("a-base")
@@ -1017,9 +1015,9 @@ class AbTest(Base):
         r = self.ok("run", self.p("a-base"), self.p("o.json"), *ONE_RUN)
         self.assertIn("not kept (name of a secret, or special file): .credentials.json", r.stderr)
         for name in ("prod.env", ".envrc", ".npmrc", ".pypirc", "token.txt", "service-account.json"):
-            self.assertTrue(cli.CREDENTIALS.search(name), name)
+            self.assertTrue(kept_traces.CREDENTIALS.search(name), name)
         for name in ("token-file-ops", "report.md", "environment.md"):
-            self.assertFalse(cli.CREDENTIALS.search(name), name)
+            self.assertFalse(kept_traces.CREDENTIALS.search(name), name)
 
     # compare
 
@@ -1206,7 +1204,7 @@ class AbTest(Base):
         write(self.p("t.jsonl"), "\n".join((
             said("claude-main-1-20251001"), said("claude-main-1"), said("claude-sub-1", "tool-1"),
             said("<synthetic>"), '{"type": "assistant", "message": "odd"}')))
-        self.assertEqual(cli.summarize(self.p("t.jsonl"))["models"], ["claude-main-1"])
+        self.assertEqual(trace_events.summarize(self.p("t.jsonl"))["models"], ["claude-main-1"])
 
     def edit_result(self, name, change):
         d = json.loads(read(self.p(name)))
@@ -1662,11 +1660,11 @@ class ScanRefusalTest(Base):
         done = json.dumps({"findings": [], "scan": {"state": "complete"}})
         write(self.p("kept/files/a.txt"), "x")
         with mock.patch.dict(os.environ, dict(self.env, FAKE_REPORT=done)):
-            self.assertEqual(cli.find_secrets([self.p("kept")]), [])
-            with mock.patch.object(cli.os, "access", lambda p, mode: not p.endswith("a.txt")):
-                self.assertRaisesRegex(ValueError, "a.txt", cli.find_secrets, [self.p("kept")])
+            self.assertEqual(secret_scan.find_secrets([self.p("kept")]), [])
+            with mock.patch.object(os, "access", lambda p, mode: not p.endswith("a.txt")):
+                self.assertRaisesRegex(ValueError, "a.txt", secret_scan.find_secrets, [self.p("kept")])
             write(self.p("kept/files/dot-git/objects/pack/p.pack"), "not a pack")
-            self.assertRaisesRegex(ValueError, "p.pack", cli.find_secrets, [self.p("kept")])
+            self.assertRaisesRegex(ValueError, "p.pack", secret_scan.find_secrets, [self.p("kept")])
 
     def test_scan_never_sends_a_secret_out(self):
         self.fake_scanner()
@@ -1851,7 +1849,7 @@ class CaseCountTest(unittest.TestCase):
             write(os.path.join(self.arm, rel, "prompt.md"), prompt)
 
     def names(self):
-        return sorted(cli.case_names(self.arm))
+        return sorted(cases.case_names(self.arm))
 
     def test_every_evals_dir_at_any_depth(self):
         for i, d in enumerate(("evals/a", "evals/group/deep/b", "evals/.hidden/c", "skills/s/evals/d",
@@ -1902,7 +1900,7 @@ class CaseCountTest(unittest.TestCase):
                                  ("*", "grp/x", True), ("top", "top-one", False),
                                  ("{a,b}", "a", False), ("[ab]", "a", False), ("a[1]", "a[1]", True),
                                  ("A", "a", False), ("", "a", True)):
-            self.assertEqual(cli.case_matches(glob, name), want, (glob, name))
+            self.assertEqual(cases.case_matches(glob, name), want, (glob, name))
 
 
 class SummarizeTest(unittest.TestCase):
@@ -1926,7 +1924,7 @@ class SummarizeTest(unittest.TestCase):
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False) as f:
             f.write("".join(json.dumps(e) + "\n" for e in events))
         self.addCleanup(os.remove, f.name)
-        s = cli.summarize(f.name)
+        s = trace_events.summarize(f.name)
         self.assertEqual(s["skills"], ["a:alpha"])
         self.assertEqual(s["tools"], ["Skill", "Write", "Bash", "Bash", "WebFetch"])
         self.assertEqual(s["files"], ["/w/a.md"])
@@ -1938,9 +1936,9 @@ class SummarizeTest(unittest.TestCase):
         writes = ["a >> f", "sed -i s/a/b/ f", "x | tee f", "mv a b", "cp a b"]
         reads = ["ls 2>&1", "cat f", "grep -n x f"]
         for c in writes:
-            self.assertTrue(cli.BASH_WRITE.search(c), c)
+            self.assertTrue(trace_events.BASH_WRITE.search(c), c)
         for c in reads:
-            self.assertFalse(cli.BASH_WRITE.search(c), c)
+            self.assertFalse(trace_events.BASH_WRITE.search(c), c)
 
     def test_scaffold_script_parse(self):
         cases = {'scaffold_script: setup.sh\n': "setup.sh",
@@ -1949,33 +1947,33 @@ class SummarizeTest(unittest.TestCase):
                  'scaffold_script: setup.sh   # comment\n': "setup.sh",
                  'name: x\n': None}
         for text, want in cases.items():
-            self.assertEqual(cli.scaffold_script(text), want, text)
+            self.assertEqual(preflight.scaffold_script(text), want, text)
 
     def test_granted(self):
-        self.assertEqual(cli.granted(["--model", "m", "--allow-tools", "Write", "Bash", "--runs", "3"]),
+        self.assertEqual(flags.granted(["--model", "m", "--allow-tools", "Write", "Bash", "--runs", "3"]),
                          ["Write", "Bash"])
-        self.assertEqual(cli.granted(["--allow-tools=Read,Bash(git:*)"]), ["Read", "Bash(git:*)"])
-        self.assertEqual(cli.granted(["--model", "Bash"]), [])
+        self.assertEqual(flags.granted(["--allow-tools=Read,Bash(git:*)"]), ["Read", "Bash(git:*)"])
+        self.assertEqual(flags.granted(["--model", "Bash"]), [])
 
     def test_take_traces(self):
         with mock.patch.dict(os.environ, {"XDG_CACHE_HOME": "/c"}):
             os.environ.pop("AB_TEST_INSTRUCTIONS_TRACES", None)
-            self.assertEqual(cli.take_traces(["--model", "m"]),
+            self.assertEqual(kept_traces.take_traces(["--model", "m"]),
                              ("/c/claude-eval-traces", ["--model", "m"]))
             os.environ["AB_TEST_INSTRUCTIONS_TRACES"] = "/e"
-            self.assertEqual(cli.take_traces([]), ("/e", []))
+            self.assertEqual(kept_traces.take_traces([]), ("/e", []))
             for flags in (["--traces", "/d", "--runs", "3"], ["--runs", "3", "--traces=/d"]):
-                self.assertEqual(cli.take_traces(flags), ("/d", ["--runs", "3"]))
+                self.assertEqual(kept_traces.take_traces(flags), ("/d", ["--runs", "3"]))
         for bad in (["--traces"], ["--traces="], ["--traces", "--runs", "3"]):
-            self.assertRaises(SystemExit, cli.take_traces, bad)
+            self.assertRaises(SystemExit, kept_traces.take_traces, bad)
 
     def test_credential_names(self):
         for n in (".credentials.json", "credentials", ".git-credentials", ".env", ".env.local",
                   "id_rsa", "server.pem", ".netrc", ".claude.json", "client_secret.json",
                   "api_token", "github-token.txt", ".vault-token", ".pgpass"):
-            self.assertTrue(cli.CREDENTIALS.search(n), n)
+            self.assertTrue(kept_traces.CREDENTIALS.search(n), n)
         for n in ("report.md", "token-file-ops", "environment.md", "secretary.md", "keys.md", "tokens.css"):
-            self.assertFalse(cli.CREDENTIALS.search(n), n)
+            self.assertFalse(kept_traces.CREDENTIALS.search(n), n)
 
     def test_launch_kills_what_ignores_sigterm(self):
         """claude and the agents it started are gone when `launch` returns."""
@@ -1992,8 +1990,8 @@ class SummarizeTest(unittest.TestCase):
             os.kill(os.getpid(), signal.SIGTERM)
 
         threading.Thread(target=stop, daemon=True).start()
-        with mock.patch.object(cli, "GRACE_S", 0.3), contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(cli.launch("run", ["bash", "-c", script]), 130)
+        with mock.patch.object(claude_process, "GRACE_S", 0.3), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(claude_process.launch("run", ["bash", "-c", script]), 130)
         for pid in read(pids).split():
             for _ in range(100):  # a killed orphan may wait to be reaped
                 state = subprocess.run(["ps", "-o", "stat=", "-p", pid], capture_output=True, text=True).stdout
@@ -2011,7 +2009,7 @@ class SummarizeTest(unittest.TestCase):
         os.environ.pop("AB_TEST_INSTRUCTIONS_TMPDIR", None)
         os.environ.update(TMPDIR=tmpdir, **env)
         tempfile.tempdir = None
-        cli.move_tmpdir()
+        temp_dirs.move_tmpdir()
         self.assertEqual(tempfile.gettempdir(), os.environ["TMPDIR"])
         return os.environ["TMPDIR"]
 
@@ -2041,10 +2039,10 @@ class SummarizeTest(unittest.TestCase):
         os.chmod(os.path.join(eval_dir, "ro"), 0o500)  # read-only tree still removed
         self.addCleanup(shutil.rmtree, nested, True)
         self.addCleanup(shutil.rmtree, other, True)
-        self.assertTrue(cli.remove_kept(os.path.join(tmp, os.path.basename(eval_dir))))
+        self.assertTrue(temp_dirs.remove_kept(os.path.join(tmp, os.path.basename(eval_dir))))
         self.assertFalse(os.path.exists(eval_dir))
-        self.assertFalse(cli.remove_kept(inner))
-        self.assertFalse(cli.remove_kept(other))
+        self.assertFalse(temp_dirs.remove_kept(inner))
+        self.assertFalse(temp_dirs.remove_kept(other))
         self.assertTrue(os.path.isdir(inner) and os.path.isdir(other))
 
 
@@ -2098,8 +2096,8 @@ class SecondJudgeTest(Base):
         self.pilot("--judge-model", "claude-haiku-5-5")
         self.launch(self.fails(self.REPLY), "--expect-runs", "1", "--judge-model", "claude-haiku-5-5")
         first, second = [c for c in self.claude_calls() if "--json" in c]
-        self.assertEqual(cli.parse_flags(first)["--judge-model"], ["claude-haiku-5-5"])
-        opts = cli.parse_flags(second)
+        self.assertEqual(flags.parse_flags(first)["--judge-model"], ["claude-haiku-5-5"])
+        opts = flags.parse_flags(second)
         self.assertEqual((opts["--judge-model"], opts["--max-cost-usd"]), (["claude-sonnet-5-6"], ["0.9900"]))
 
     def test_another_second_judge(self):
@@ -2222,9 +2220,9 @@ class SecondJudgeTest(Base):
 
     def test_a_stop_between_the_two_launches_stops_the_second(self):
         self.launch(self.fails(self.REPLY), cap="0.012")
-        with mock.patch.object(cli, "STOPPED", [True]), mock.patch.object(cli, "launch") as launch, \
+        with mock.patch.object(claude_process, "STOPPED", [True]), mock.patch.object(judge_launch, "launch") as launch, \
                 contextlib.redirect_stderr(io.StringIO()) as err:
-            self.assertFalse(cli.read_again("run", self.p("o.json"), "claude-sonnet-5-6", 1))
+            self.assertFalse(second_judge.read_again("run", self.p("o.json"), "claude-sonnet-5-6", 1))
         launch.assert_not_called()
         self.assertIn("interrupted", err.getvalue())
 
@@ -2406,12 +2404,12 @@ class SecondJudgeTest(Base):
             with self.subTest(case=case, grader=grader):
                 write(self.p("arm/evals/c1/case.yaml"), case)
                 write(self.p("arm/evals/c1/graders/file.md"), f"---\ntype: llm\n{grader}---\nPASS.\n")
-                cli.check_deciding(self.p("arm"), ["c1"], {f"c1/{name}"})
+                deciding.check_deciding(self.p("arm"), ["c1"], {f"c1/{name}"})
                 for wrong in ("other", "name", "llm"):
                     with self.assertRaises(SystemExit, msg=wrong):
-                        cli.check_deciding(self.p("arm"), ["c1"], {f"c1/{wrong}"})
+                        deciding.check_deciding(self.p("arm"), ["c1"], {f"c1/{wrong}"})
                 with self.assertRaises(SystemExit):  # a case of the arm that this launch leaves out
-                    cli.check_deciding(self.p("arm"), ["c2"], {f"c1/{name}"})
+                    deciding.check_deciding(self.p("arm"), ["c2"], {f"c1/{name}"})
 
     def test_a_check_name_may_hold_a_slash(self):
         write(self.p("evals/c1/graders/file.md"), "---\ntype: llm\nname: a/b\n---\nPASS.\n")
@@ -2555,8 +2553,8 @@ class SeriesTest(Base):
     def test_fisher_known_values(self):
         for a, b, n, p in ((5, 0, 5, .0079), (5, 1, 5, .0476), (5, 2, 5, .1667), (3, 1, 4, 34 / 70), (3, 3, 5, 1),
                            (10, 5, 10, .0325), (15, 10, 15, .0421), (15, 11, 15, .0996)):
-            self.assertAlmostEqual(cli.fisher(a, b, n), p, places=4, msg=(a, b, n))
-            self.assertEqual(cli.fisher(a, b, n), cli.fisher(b, a, n))
+            self.assertAlmostEqual(significance.fisher(a, b, n), p, places=4, msg=(a, b, n))
+            self.assertEqual(significance.fisher(a, b, n), significance.fisher(b, a, n))
 
     def test_first_look(self):
         for old, new, p, said in ((0, 5, "0.008", "clear gap: new passes more often"), (5, 0, "0.008", "clear gap: old passes more often"),
@@ -2777,7 +2775,7 @@ class GradeTest(Base):
     def test_grade_launch(self):
         self.grade("--pass", self.p("yes"), "--judge-model", "sonnet", "--runs", "2")
         (args,) = self.claude_calls()
-        opts = cli.parse_flags(args)
+        opts = flags.parse_flags(args)
         self.assertEqual((opts["--judge-model"], opts["--runs"], opts["--ablation"]), (["sonnet"], ["2"], ["none"]))
         self.assertIn("--scaffold", args)
         self.assertEqual(len(json.loads(read(self.p("out.json")))["verdicts"]), 4)
@@ -2822,7 +2820,7 @@ class GradeTest(Base):
 
     def test_grade_passes_cost_cap(self):
         self.grade("--pass", self.p("yes"), "--max-cost-usd", "0.1")
-        self.assertEqual(cli.parse_flags(self.claude_calls()[0])["--max-cost-usd"], ["0.1"])
+        self.assertEqual(flags.parse_flags(self.claude_calls()[0])["--max-cost-usd"], ["0.1"])
 
     def test_grade_interrupted_does_not_promise_traces(self):
         p = subprocess.Popen([sys.executable, CLI, "grade", self.p("check.md"), self.p("out.json"), "--pass", self.p("yes")],
