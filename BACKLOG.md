@@ -37,6 +37,7 @@ Shared with NormandErwan/Claude, whose `BACKLOG.md` cites this section. In this 
 
 Unplanned tasks:
 
+1. [audit-bench-dependencies](backlog/tasks/audit-bench-dependencies.md)
 1. [backlog-slicing-from-incremental](backlog/tasks/backlog-slicing-from-incremental.md)
 1. [list-write-skill-rules](backlog/tasks/list-write-skill-rules.md)
 1. [print-eval-estimate](backlog/tasks/print-eval-estimate.md)

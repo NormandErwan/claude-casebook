@@ -1,0 +1,16 @@
+# audit-bench-dependencies: Audit what the eval bench depends on and how it can break
+- **Status:** ready
+- **Cost:** low
+- **Gain:** high
+- **Context:** owner, 2027-01-01: "Notre banc est fragile j'ai l'impression, on ajoute des réglages sur une base plugin eval elle-même sur une base claude -p, qui peuvent changer sans préavis." The audit gives the real state of the risks and the possible mitigations; the owner then chooses. Already known, to check and complete:
+  - Two biases were found in two days, both on how the text reaches the agent: the hook, which cut long texts, and the git status placed before the rules ([every setup](../../docs/evidence/2027-01-01-bench-vs-claude-p-requests/README.md#every-setup-and-what-it-gives)). `preflight` passed each time: it checks that the text arrives, not that the request is the one of a real file.
+  - The bench relies on behaviours seen but not documented: a text between `<system-reminder>` tags becomes a block of its own, and `CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS` reaches the runs of `plugin eval`.
+  - With Bash, the git status still comes before the rules, and the effect is not measured.
+  - `claude -p`, on which `plugin eval` is built, [will skip the `CLAUDE.md`, the hooks and the skills by default](https://code.claude.com/docs/en/headless) in a future release.
+  - The tests of the bench use a stub of `claude`, never the real one. CI installs Claude Code 2.1.312, while the runs of 2027-01-01 used 2.1.358.
+- **Next:** list each behaviour of Claude Code, `plugin eval` and `claude -p` that the scripts of `ab-test-instructions` rely on, from their code. For each one: documented or only seen, what a change would do to a score, and whether the bench would stop, warn or say nothing.
+- **Done when:**
+  - [ ] a dated note lists each dependency with its source, what its change would do, and who would notice: a check, a warning, or nobody
+  - [ ] the silent ones are ranked by effect on a conclusion, each with its possible mitigations and their cost; one of those weighed is a comparison of the whole request with the one of a real `CLAUDE.md`, without a model, at each new version of Claude Code
+  - [ ] the owner has chosen the mitigations, and each one kept is a backlog task
+- **Out of scope:** building the mitigations. Replacing `plugin eval` by a runner of our own, unless a silent risk has no other answer: the owner chose to stay on it ([#139](https://github.com/NormandErwan/claude-casebook/pull/139)).
