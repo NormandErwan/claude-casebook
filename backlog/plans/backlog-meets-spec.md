@@ -19,5 +19,5 @@
   - [x] backlog-i2-case-discriminates
   - [x] check-file-exists-graders
   - [x] test-backlog-0-6-0
-  - [ ] roll-out-backlog-release
+  - [x] roll-out-backlog-release
   - [ ] observe-backlog-30-days
