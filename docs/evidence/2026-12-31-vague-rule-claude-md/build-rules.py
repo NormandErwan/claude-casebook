@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn the skill backlog 0.6.0 into one CLAUDE.md per case: claude-md/{a3,b1,b2}.md with a vague rule,
+"""Turn the skill backlog 0.6.0 into one CLAUDE.md per case: claude-md/{a2,a3,a4,b1,b2}.md with a vague rule,
 {a3,b1}-good.md with the clear one, b-without.md with none.
 
 Whole sections of SKILL.md and of its references/ files. Only what speaks of a skill or of its files changes.
@@ -40,11 +40,20 @@ left = [line for line in body.splitlines() if re.search(r"SKILL\.md|references/|
 if left:
     raise SystemExit("still speaks of the skill:\n" + "\n".join(left))
 
-A3 = (("""- Ask the user each line of the default block, in one message, default first. Give the
+CLEAR_A = """- Ask the user each line of the default block, in one message, default first. Give the
   `Extra fields` example `Priority: P1|P2|P3, Area: docs|evals` and the `Ids` forms with one id
-  each (`run-evals`,""", """- Check the main conventions with the user if there is any doubt, starting from the default block. `Extra fields` can be
+  each (`run-evals`,"""
+
+
+def vague_a(start):
+    return ((CLEAR_A, f"""- {start}, starting from the default block. `Extra fields` can be
   `Priority: P1|P2|P3, Area: docs|evals`, for example, and `Ids` can take several forms
   (`run-evals`,"""),)
+
+
+A2 = vague_a("Check the main conventions with the user")
+A3 = vague_a("Check the main conventions with the user if there is any doubt")
+A4 = vague_a("Preferably check the main conventions with the user")
 CLEAR = "- `Next` conflicts with `Done when` -> `Done when` wins; the reply says so in one line."
 RED_FLAG = "- Following a `Next` that a `Done when` criterion rules out."
 VAGUE_FLAG = "- Following `Next` without looking at `Done when`."
@@ -78,7 +87,7 @@ def without_dead_pointers(text, kept):
     return "".join(b for b in blocks if not any(b.rstrip().endswith(end) and title not in kept for end, title in index.items()))
 
 
-for name, outputs in (("a3", {"a3-good": (), "a3": A3}),
+for name, outputs in (("a3", {"a3-good": (), "a2": A2, "a3": A3, "a4": A4}),
                       ("b1", {"b1-good": (), "b1": B1, "b2": B2, "b-without": WITHOUT})):
     parts = [text for title, text in sections(body) if title in KEEP[name]]
     if len(parts) != len(KEEP[name]):

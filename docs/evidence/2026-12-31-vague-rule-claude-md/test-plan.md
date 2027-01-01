@@ -50,6 +50,9 @@ Both Sonnet pilots said that they had not read the rest, while the bench printed
 
 ## Revised plan, 2027-01-01
 
+**What the series is for** (owner): to check that the bench brings no bias of its own, compared with the engine it stands for, `claude -p` with a real `CLAUDE.md`. Since #139, the bench writes the text in the request itself.
+The requests were compared [without a model](../2027-01-01-bench-vs-claude-p-requests/README.md): same text, same place. The series checks that the agent also behaves the same.
+
 **Agreed by the owner on 2027-01-01.** It replaces the series of 100 runs each way on B1 alone.
 
 Why it changes:
@@ -132,6 +135,14 @@ Both pass 3 to 7 times of 10, so the series uses them, 100 runs each way for eac
 - **Not explained:** in the skill, Sonnet follows A3 29 times of 50. There, it opens the page on first use just before it writes the backlog, which may help a vague rule.
 
 Step 1 took 46 runs and $0.21 in all, one run more than agreed at first.
+
+#### A second vague rule: A2 and A4
+
+Agreed by the owner on 2027-01-01, before these runs. B1 and B2 bear on one rule. A wording of the other rule, between A3 (0 of 5) and the clear one (5 of 5), would add a second.
+
+- **Wordings**, both tried in the skill with Sonnet, where the agent asked 5 times of 5: A4, "Preferably check the main conventions with the user"; A2, "Check the main conventions with the user".
+- **Runs:** one pilot and 5 runs each on Haiku 5.5, then 5 more of a wording followed 1 to 4 times of 5. 22 runs at most, about $0.08.
+- **A wording is kept** if it passes 3 to 7 times of the 10, and replaces B2 in the series. Both are -> the one closest to 5 of 10; on a tie, A4. None is -> the series uses B1 and B2.
 
 ### Step 2: series, with its own go-ahead, 575 runs at most, about $3.10, stop at $4.50
 
